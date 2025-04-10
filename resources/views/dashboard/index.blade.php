@@ -1,7 +1,7 @@
 @extends('layout.master')
-@section('title')
-Blank
-@endsection
+
+@section('title', 'Dashboard')
+@section('heading', 'Dashboard')
 @section('main-content')
 <main>
     <div class="container-fluid">

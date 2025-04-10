@@ -94,98 +94,6 @@
                                                <i class="iconoir-xmark close-btn"></i>
                                            </div>
                                        </div>
-                                       <div class="notification-message head-box">
-                                           <div class="message-images">
-                                               <span class="bg-light-dark h-35 w-35 d-flex-center b-r-10 position-relative">
-                                                   <i class="ph-duotone  ph-truck f-s-18"></i>
-                                               </span>
-                                           </div>
-                                           <div class="message-content-box flex-grow-1 ps-2">
-                                               <a class="f-s-15 text-secondary mb-0" href="./read_email.html"
-                                                   target="_blank">Hey
-                                                   <span
-                                                       class="f-w-500 text-secondary">Emery McKenzie</span>,
-                                                   get ready: Your order from <span
-                                                       class="f-w-500 text-secondary">@Shopper.com</span>
-                                                   is out for delivery today!</a>
-                                               <span class="badge text-light-info mt-2"> sep 23 </span>
-
-                                           </div>
-                                           <div class="align-self-start text-end">
-                                               <i class="iconoir-xmark close-btn"></i>
-                                           </div>
-                                       </div>
-                                       <div class="notification-message head-box">
-                                           <div class="message-images">
-                                               <span class="bg-secondary h-35 w-35 d-flex-center b-r-10 position-relative">
-                                                   <img alt="" class="img-fluid b-r-10"
-                                                       src="{{asset('assets/images/ai_avtar/2.jpg')}}">
-                                                   <span
-                                                       class="position-absolute  end-0 p-1 bg-secondary border border-light rounded-circle notification-avtar"></span>
-                                               </span>
-                                           </div>
-                                           <div class="message-content-box flex-grow-1 ps-2">
-                                               <a class="f-s-15 text-secondary mb-0"
-                                                   href="./read_email.html" target="_blank"><span
-                                                       class="f-w-500 text-secondary">Simon Young</span> shared
-                                                   a file called <span
-                                                       class="f-w-500 text-secondary">Dropdown.pdf</span></a>
-                                               <span class="badge text-light-success mt-2"> 30 min</span>
-
-                                           </div>
-                                           <div class="align-self-start text-end">
-                                               <i class="iconoir-xmark close-btn"></i>
-                                           </div>
-                                       </div>
-                                       <div class="notification-message head-box">
-                                           <div class="message-images">
-                                               <span class="bg-secondary h-35 w-35 d-flex-center b-r-10 position-relative">
-                                                   <img alt="" class="img-fluid b-r-10"
-                                                       src="{{asset('assets/images/ai_avtar/5.jpg')}}">
-                                                   <span
-                                                       class="position-absolute end-0 p-1 bg-secondary border border-light rounded-circle notification-avtar"></span>
-                                               </span>
-                                           </div>
-                                           <div class="message-content-box flex-grow-1 ps-2">
-                                               <a class="f-s-15 text-secondary mb-0"
-                                                   href="./read_email.html" target="_blank"><span
-                                                       class="f-w-500 text-secondary">Becky G. Hayes</span> has
-                                                   added a comment to <span
-                                                       class="f-w-500 text-secondary">Final_Report.pdf</span></a>
-                                               <span class="badge text-light-warning mt-2"> 45 min</span>
-                                           </div>
-                                           <div class="align-self-start text-end">
-                                               <i class="iconoir-xmark close-btn"></i>
-                                           </div>
-                                       </div>
-                                       <div class="notification-message head-box">
-                                           <div class="message-images">
-                                               <span class="bg-secondary h-35 w-35 d-flex-center b-r-10 position-relative">
-                                                   <img alt="" class="img-fluid b-r-10"
-                                                       src="{{asset('assets/images/ai_avtar/1.jpg')}}">
-                                                   <span
-                                                       class="position-absolute  end-0 p-1 bg-secondary border border-light rounded-circle notification-avtar"></span>
-                                               </span>
-                                           </div>
-                                           <div class="message-content-box flex-grow-1 ps-2">
-                                               <a class="f-s-15 text-secondary mb-0"
-                                                   href="./read_email.html" target="_blank"><span
-                                                       class="f-w-600 text-secondary">Romaine Nadeau</span>
-                                                   invited you to join a meeting
-                                               </a>
-                                               <div>
-                                                   <a class="d-inline-block f-w-500 text-success me-1"
-                                                       href="#">Join</a>
-                                                   <a class="d-inline-block f-w-500 text-danger" href="#">Decline</a>
-                                               </div>
-
-                                               <span class="badge text-light-secondary mt-2"> 1 hour ago </span>
-                                           </div>
-                                           <div class="align-self-start text-end">
-                                               <i class="iconoir-xmark close-btn"></i>
-                                           </div>
-                                       </div>
-
                                        <div class="hidden-massage py-4 px-3">
                                            <img alt=""
                                                class="w-50 h-50 mb-3 mt-2"
@@ -226,11 +134,7 @@
                                                                </span>
                                                            </div>
                                                            <div class="text-center mt-2">
-                                                               <h6 class="mb-0"> Laura Monaldo <img
-                                                                       alt="instagram-check-mark"
-                                                                       class="w-20 h-20"
-                                                                       src="{{asset('assets/images/profile-app/01.png')}}"></h6>
-                                               <p class="f-s-12 mb-0 text-secondary">lauradesign@gmail.com</p>
+                                                               <h6 class="mb-0"> {{Auth::user()->account_title}} </h6>
                                            </div>
                                        </li>
 
@@ -240,84 +144,8 @@
                                                Details
                                            </a>
                                        </li>
-                                       <li>
-                                           <a class="f-w-500" href="./setting.html" target="_blank">
-                                               <i class="iconoir-settings pe-1 f-s-20"></i> Settings
-                                           </a>
-                                       </li>
                                        <li class="app-divider-v dotted py-1"></li>
-                                       <li>
-                                           <div class="app-dropdown dropstart">
-                                               <a aria-expanded="false" class="f-w-500"
-                                                   data-bs-toggle="dropdown"
-                                                   href="./setting.html"
-                                                   role="button" target="_blank">
-                                                   <i class="iconoir-eye-closed pe-1 f-s-20"></i> Hide
-                                                   Settings
-                                               </a>
-                                               <ul class="dropdown-menu">
-                                                   <li><a class="dropdown-item">Hide Comments</a></li>
-                                                   <li><a class="dropdown-item">Advanced comment filtering</a>
-                                                   </li>
-                                                   <li><a class="dropdown-item">Hide mssage request</a></li>
-                                                   <li>
-                                                       <hr class="dropdown-divider">
-                                                   </li>
-                                                   <li><a class="dropdown-item">Separated link</a></li>
-                                               </ul>
-                                           </div>
-                                       </li>
-                                       <li>
-                                           <div class="d-flex align-items-center justify-content-between">
-                                               <a class="f-w-500" href="#">
-                                                   <i class="iconoir-bell-notification pe-1 f-s-20"></i>
-                                                   Notification
-                                               </a>
-                                               <div class="flex-shrink-0">
-                                                   <div class="form-check form-switch">
-                                                       <input checked
-                                                           class="form-check-input form-check-primary"
-                                                           id="basicSwitch"
-                                                           type="checkbox">
-                                                   </div>
-                                               </div>
-                                           </div>
-                                       </li>
-                                       <li>
-                                           <div class="d-flex align-items-center justify-content-between">
-                                               <div>
-                                                   <a class="f-w-500" href="#">
-                                                       <i class="ph-duotone  ph-detective pe-1 f-s-20"></i>
-                                                       Incognito
-                                                   </a>
-                                               </div>
-                                               <div class="flex-shrink-0">
-                                                   <div class="form-check form-switch">
-                                                       <input class="form-check-input form-check-primary"
-                                                           id="incognitoSwitch"
-                                                           type="checkbox">
-                                                   </div>
-                                               </div>
-                                           </div>
-                                       </li>
-                                       <li class="app-divider-v dotted py-1"></li>
-                                       <li>
-                                           <a class="f-w-500" href="./faq.html" target="_blank">
-                                               <i class="iconoir-help-circle pe-1 f-s-20"></i> Help
-                                           </a>
-                                       </li>
-                                       <li>
-                                           <a class="f-w-500" href="./pricing.html" target="_blank">
-                                               <i class="iconoir-dollar pe-1 f-s-20"></i>
-                                               Pricing
-                                           </a>
-                                       </li>
-                                       <li>
-                                           <a class="mb-0 text-secondary f-w-500" href="./sign_up.html"
-                                               target="_blank">
-                                               <i class="iconoir-plus pe-1 f-s-20"></i> Add account
-                                           </a>
-                                       </li>
+                                    
                                        <li>
                                            <a class="mb-0 btn btn-light-danger btn-sm justify-content-center "
                                                href="{{url('logout')}}"
