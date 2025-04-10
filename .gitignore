@@ -1,13 +1,16 @@
-/.phpunit.cache
+    /.phpunit.cache
 
-/storage/*.key
-/storage/pail
-/storage/framework
-/storage
-/vendor
+    /storage/*.key
+    /storage/pail
+    /storage/framework
+    /storage
+    /vendor
+    .env
+    /.fleet
+    /.idea
+    /.nova
+    /.vscode
+ 
+storage/*
+vendor/
 .env
-/.fleet
-/.idea
-/.nova
-/.vscode
-/.zed
