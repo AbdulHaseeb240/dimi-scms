@@ -33,8 +33,8 @@
                                 <thead>
                                     <tr>
                                         <th style="width: 5%;">#</th>
-                                        <th style="width: 90%;">نام</th>
-                                        <th style="width: 5%;">عمل</th>
+                                        <th style="width: 90%;">Name</th>
+                                        <th style="width: 5%;">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>

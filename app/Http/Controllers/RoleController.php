@@ -36,7 +36,7 @@ class RoleController extends Controller
      */
     public function index(): View
     {
-        $roles = Role::get();  // Get all roles except the one with ID 1
+        $roles = Role::whereNotIn('id', [1])->get();  // Get all roles except the one with ID 1
         // $currentUserRole = Auth::user()->getRoleNames()->first();  // Get the role of the logged-in user
 
         // $permissions = Auth::user()->getAllPermissions();  // This will fetch all the permissions assigned to the user

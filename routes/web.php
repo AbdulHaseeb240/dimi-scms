@@ -3,14 +3,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-// use App\Http\Controllers\{
-//     RoleController,
-//     UserController,
-
-// };
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\RoleController;
+use App\Http\Controllers\{DashboardController,UserController ,RoleController};
 
 
 Route::get('/', [AuthController::class, 'sign_in']);

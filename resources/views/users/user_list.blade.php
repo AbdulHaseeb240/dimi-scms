@@ -47,7 +47,7 @@
                                 <tbody>
                                     @foreach ($data as $k => $value )
                                     <tr>
-                                        <td>{{$value->id}}</td>
+                                        <td>{{$k+1}}</td>
                                         <td>{{$value->account_title}}</td>
                                         <td>{{$value->username}}</td>
                                         <td>{{$value->role_name}}</td>

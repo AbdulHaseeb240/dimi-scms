@@ -159,8 +159,7 @@ class UserController extends Controller
                 'users.city_id',
                 'users.city_title',
                 'users.is_enable'
-            );
-        // ->whereNotIn('users.id', [1, 2]);
+            )->whereNotIn('users.id', [1]);
 
         if ($request->has('account_title') && $request->input('account_title')) {
             $data->where('account_title', 'like', '%' . $request->input('account_title') . '%');
