@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Permission;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\View;
+use App\Models\Menu;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        require_once config_path('constants.php');
+
+        view()->composer('partials.sidebar', function ($view) {
+
+            // // Step 1: Get user permissions
+            // Get the current user's permissions based on roles
+            $userPermissions = Auth::user()->roles->pluck('permissions')->flatten()->pluck('name');
+            // Step 2: Get all active menus
+            $allMenus = Menu::where('status', 1)
+                ->orderBy('sort_order')
+                ->get();
+
+            // Step 3: Filter menus based on permissions
+            $allowedMenus = $allMenus->filter(function ($menu) use ($userPermissions) {
+                // Show if no permission is required
+                if (empty($menu->permission_name)) {
+                    return true;
+                }
+                // Show if user has the permission
+                return $userPermissions->contains($menu->permission_name);
+            });
+
+            // Step 4: Get parent IDs of allowed child menus
+            $parentIds = $allowedMenus->pluck('parent_id')->filter()->unique();
+            // Step 5: Get all parents of those children
+            $parentMenus = $allMenus->whereIn('id', $parentIds);
+            // Step 6: Merge allowedMenus + parentMenus
+            $finalMenus = $allowedMenus->merge($parentMenus)->unique('id')->sortBy('sort_order');
+            // Step 7: Share to view
+            View::share('menuItems', $finalMenus);
+        });
+    }
+}
