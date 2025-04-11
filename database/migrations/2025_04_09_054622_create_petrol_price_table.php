@@ -12,15 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('petrol_prices', function (Blueprint $table) {
-            $table->id(); // id - Primary Key, Auto Increment
-            $table->date('date'); // date
-            $table->integer('price'); // price
-            $table->integer('month'); // month
-            $table->year('year'); // year
-            $table->integer('ym_index'); // ym_index
-            $table->tinyInteger('is_enable')->default(1); // is_enable (default = 1)
-            $table->unsignedBigInteger('created_by')->nullable(); // created_by
+            $table->id();
+            $table->date('date');
+            $table->integer('price');
+            $table->integer('month');
+            $table->year('year');
+            $table->integer('ym_index');
+            $table->tinyInteger('is_enable')->default(1);
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->unsignedBigInteger('deleted_by')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

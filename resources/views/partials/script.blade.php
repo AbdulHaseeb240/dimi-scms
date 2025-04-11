@@ -20,4 +20,9 @@
     <!-- Customizer js-->
     <script src="../assets/js/customizer.js"></script>
 
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    @include('partials.messages')
+    
     @yield('script')

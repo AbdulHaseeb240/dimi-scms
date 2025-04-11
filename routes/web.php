@@ -20,6 +20,6 @@ Route::get('login', [AuthController::class, 'redirectToKeycloak']);
 // logut
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('/petrol-price/create',[PetrolPriceController::class,'create'])->name('petrol-price.create');
-Route::post('/petrol-price/store',[PetrolPriceController::class,'store'])->name('petrol-price.store');
+Route::get('petrol-price/index',[PetrolPriceController::class,'index'])->name('petrol-price.index');
+Route::post('petrol-price/store',[PetrolPriceController::class,'store'])->name('petrol-price.store');
 

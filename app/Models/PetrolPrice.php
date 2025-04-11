@@ -13,6 +13,8 @@ class PetrolPrice extends Model
         'year',
         'ym_index',
         'is_enable',
-        'created_by'
+        'created_by',
+        'updated_by',
+        'deleted_by'
     ];
 }

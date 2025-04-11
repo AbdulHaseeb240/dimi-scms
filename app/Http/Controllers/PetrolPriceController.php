@@ -7,46 +7,45 @@ use App\Models\PetrolPrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\StorePetrolPriceRequest;
 
 class PetrolPriceController extends Controller
 {
-    public function create()
+    public function index(Request $request)
     {
         try {
-            // Fetch all petrol prices from the database
-            $petrol_prices = PetrolPrice::all();
-    
-            // Initialize date range for the current month
-            $start = Carbon::now()->startOfMonth();
-            $end = Carbon::now()->endOfMonth();
-    
+            $allowedMonths = \App\Helpers\MonthHelper::getCurrentAndNextMonthOptions();
+            $selectedMonth = array_key_first($allowedMonths); // Default: current month
+            if ($request->has('selected_month') && array_key_exists($request->selected_month, $allowedMonths)) {
+                $selectedMonth = $request->selected_month;
+            }
+            $year = now()->year;
+            $petrol_prices = PetrolPrice::whereMonth('date', $selectedMonth)->whereYear('date', $year)->get();
+            $start = Carbon::createFromDate($year, $selectedMonth, 1)->startOfMonth();
+            $end = Carbon::createFromDate($year, $selectedMonth, 1)->endOfMonth();
+
             $dates = [];
-    
             for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
                 $dates[$date->format('Y-m-d')] = $date->format('D, d-M-Y');
             }
-    
-            
-    
-            return view('petrol-price', compact('dates', 'petrol_prices'));
-    
+
+            return view('petrol-price', [
+                'dates' => $dates,
+                'petrol_prices' => $petrol_prices,
+                'month_options' => $allowedMonths,
+                'selected_month' => $selectedMonth
+            ]);
+
         } catch (\Exception $e) {
-            // Log the error for debugging
             Log::error('Error in Petrol price create function ' . $e->getMessage());
-    
-            // Redirect back with an error message
-            return redirect()->back()->with('error', 'somthing went wrong');
+            return redirect()->back()->with('error', 'Something went wrong');
         }
-        
     }
 
-    public function store(Request $request)
+    public function store(StorePetrolPriceRequest $request)
     {
-    
-        
         $petrol_prices = $request->input('price');
         $userId = Auth::id();
-
         foreach ($petrol_prices as $date => $price) {
             if (!empty($price)) {
                 $carbonDate = Carbon::parse($date);
@@ -55,7 +54,7 @@ class PetrolPriceController extends Controller
                 $ym_index = $year . $month;
 
                 PetrolPrice::updateOrCreate(
-                ['date' => $date],
+                    ['date' => $date],
                     [
                         'price' => $price,
                         'month' => $month,
@@ -63,6 +62,8 @@ class PetrolPriceController extends Controller
                         'ym_index' => $ym_index,
                         'is_enable' => 1,
                         'created_by' => $userId,
+                        'updated_by' => $userId,
+                        'deleted_by' => $userId,
                     ]
                 );
             }
