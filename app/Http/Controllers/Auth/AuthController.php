@@ -11,10 +11,6 @@ use App\Models\User;
 
 class AuthController extends Controller
 {
-    public function dashboard()
-    {
-        return view('welcome');
-    }
     public function sign_in()
     {
         return view('auth.login');
@@ -24,7 +20,8 @@ class AuthController extends Controller
      * Redirect the user to Keycloak for authentication.
      *
      * @return \Illuminate\Http\RedirectResponse
-     */ public function redirectToKeycloak()
+     */
+    public function redirectToKeycloak()
     {
         $state = Str::uuid()->toString();  // Random state for security
         $nonce = Str::uuid()->toString();  // Random nonce for security
@@ -71,7 +68,14 @@ class AuthController extends Controller
         // Exchange the authorization code for an access token
         $token = $this->getKeycloakAccessToken($code);
         if (!isset($token['access_token'])) {
-            return response()->json(['error' => 'Access token not found'], 400);
+            // Log out from Laravel
+            // Clear session data
+            session()->flush();
+            $redirectUri = config('services.keycloak.logout'); // The page to redirect after logout
+            $logoutUrl = config('services.keycloak.base_url') .
+                'realms/' . config('services.keycloak.realm') .
+                '/protocol/openid-connect/logout?post_logout_redirect_uri=' . urlencode($redirectUri);
+            return redirect()->away($logoutUrl);
         }
 
         // Store the access token in the session
@@ -85,15 +89,12 @@ class AuthController extends Controller
 
         // Check if the user exists in your database, or create a new one
         $existingUser = User::where('keycloak_id', $user['sub'])->first();
-
-        // return $existingUser;
-        if (!$existingUser) {
-            $existingUser = User::create([
-                'keycloak_id' => $user['sub'],
-                // 'username' => $user['username'],
-            ]);
-        }
-
+        // if (!$existingUser) {
+        //     $existingUser = User::create([
+        //         'keycloak_id' => $user['sub'],
+        //         // 'username' => $user['username'],
+        //     ]);
+        // }
         // Log the user in
         Auth::login($existingUser);
 

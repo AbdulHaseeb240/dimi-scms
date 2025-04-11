@@ -3,9 +3,10 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use SocialiteProviders\Keycloak\Provider as KeycloakProvider;
-use Laravel\Socialite\Facades\Socialite;
-use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Permission;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\View;
+use App\Models\Menu;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,29 +23,36 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Schema::defaultStringLength(191);
-        Socialite::extend('keycloak', function ($app) {
-            $config = $app['config']['services.keycloak'];
+        require_once config_path('constants.php');
 
-            // Fetch the current request
-            $request = $app['request'];
+        view()->composer('partials.sidebar', function ($view) {
 
-            // Fetch the event dispatcher
-            $dispatcher = $app['events'];
+            // // Step 1: Get user permissions
+            // Get the current user's permissions based on roles
+            $userPermissions = Auth::user()->roles->pluck('permissions')->flatten()->pluck('name');
+            // Step 2: Get all active menus
+            $allMenus = Menu::where('status', 1)
+                ->orderBy('sort_order')
+                ->get();
 
-            // Add missing parameters like client_secret and redirect_url
-            $clientId = $config['client_id'];
-            $clientSecret = $config['client_secret'] ?? null; // Use null if client secret is not provided
-            $redirectUrl = $config['redirect'];
+            // Step 3: Filter menus based on permissions
+            $allowedMenus = $allMenus->filter(function ($menu) use ($userPermissions) {
+                // Show if no permission is required
+                if (empty($menu->permission_name)) {
+                    return true;
+                }
+                // Show if user has the permission
+                return $userPermissions->contains($menu->permission_name);
+            });
 
-            // Pass all 4 parameters to the KeycloakProvider constructor
-            return new KeycloakProvider(
-                $request,         // The current HTTP request
-                $clientId,        // The Keycloak client ID
-                $clientSecret,    // The Keycloak client secret
-                $redirectUrl,     // The redirect URL
-                []                // Guzzle configuration (optional)
-            );
+            // Step 4: Get parent IDs of allowed child menus
+            $parentIds = $allowedMenus->pluck('parent_id')->filter()->unique();
+            // Step 5: Get all parents of those children
+            $parentMenus = $allMenus->whereIn('id', $parentIds);
+            // Step 6: Merge allowedMenus + parentMenus
+            $finalMenus = $allowedMenus->merge($parentMenus)->unique('id')->sortBy('sort_order');
+            // Step 7: Share to view
+            View::share('menuItems', $finalMenus);
         });
     }
 }
