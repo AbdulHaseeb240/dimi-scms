@@ -80,6 +80,8 @@
                      <li><a href="faq.html">FAQS</a></li>
                      <li><a href="pricing.html">Pricing</a></li>
                      <li><a href="gallery.html">Gallery</a></li>
+                     <li><a href={{ route('finance.permission') }}>Finance User Permission</a></li>
+
                      <li class="another-level">
                          <a aria-expanded="false" class="" data-bs-toggle="collapse" href="#blog-page">
                              Blog Page
