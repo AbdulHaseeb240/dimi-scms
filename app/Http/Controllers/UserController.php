@@ -28,7 +28,7 @@ class UserController extends Controller
     {
         $data['roles'] = Role::pluck('id', 'name');
 
-        return view('users/user_form', $data);
+        return view('admin.users.user_form', $data);
     }
 
     public function add_user(Request $request)
@@ -79,7 +79,7 @@ class UserController extends Controller
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
         $data['user'] = User::find($id);
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
-        return view('users/user_edit', $data);
+        return view('admin.users.user_edit', $data);
     }
 
     public function update_user(Request $request, $id)

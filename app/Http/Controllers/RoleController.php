@@ -41,7 +41,7 @@ class RoleController extends Controller
 
         // $permissions = Auth::user()->getAllPermissions();  // This will fetch all the permissions assigned to the user
         // return $permissions;
-        return view('roles.list', compact('roles'));  // Pass both roles and current user role to the view
+        return view('admin.roles.list', compact('roles'));  // Pass both roles and current user role to the view
     }
 
     /**
@@ -53,7 +53,7 @@ class RoleController extends Controller
     {
         $permission = Permission::with('children')->whereNull('parent_id')->get();
 
-        return view('roles.create', compact('permission'));
+        return view('admin.roles.create', compact('permission'));
     }
 
     /**
@@ -95,7 +95,7 @@ class RoleController extends Controller
             ->where("role_has_permissions.role_id", $id)
             ->get();
 
-        return view('roles.show', compact('role', 'rolePermissions'));
+        return view('admin.roles.show', compact('role', 'rolePermissions'));
     }
 
     /**
@@ -114,7 +114,7 @@ class RoleController extends Controller
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
 
-        return view('roles.edit', compact('role', 'permission', 'rolePermissions'));
+        return view('admin.roles.edit', compact('role', 'permission', 'rolePermissions'));
     }
 
     /**
