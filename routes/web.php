@@ -12,6 +12,11 @@ Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Finance Routes
+Route::get('/finance_permission', [FinanceController::class, 'create'])->name('finance.permission');
+Route::post('/finance_permission', [FinanceController::class, 'create'])->name('finance.permission');
+Route::get('/clients', [FinanceController::class, 'getCountryClients'])->name('clients');
+Route::get('/client-departments', [FinanceController::class, 'getClientDepartments'])->name('client.departments');
 
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
 Route::group(['middleware' => ['auth']], function () {  // Use the role you want to restrict access to
