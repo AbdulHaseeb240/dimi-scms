@@ -29,48 +29,24 @@
 
                     <div class="card-body p-0">
                         <div class="app-datatable-default overflow-auto">
-                            <table class="display app-data-table default-data-table" id="example">
+                            <table id="users-table" class=" display app-data-table default-data-table">
                                 <thead>
                                     <tr>
-                                        <th>Id</th>
-                                        <th>Title</th>
-                                        <th>Name</th>
+                                        <th>ID</th>
+                                        <th>Account Title</th>
+                                        <th>Username</th>
                                         <th>Role</th>
-                                        <th>State</th>
+                                        <th>Province</th>
                                         <th>Division</th>
                                         <th>District</th>
-                                        <th>Tehsil/Town</th>
+                                        <th>Tehsil</th>
                                         <th>City</th>
+                                        <th>Status</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    @foreach ($data as $k => $value )
-                                    <tr>
-                                        <td>{{$k+1}}</td>
-                                        <td>{{$value->account_title}}</td>
-                                        <td>{{$value->username}}</td>
-                                        <td>{{$value->role_name}}</td>
-                                        <td>{{$value->province_title}}</td>
-                                        <td>{{$value->division_title}}</td>
-                                        <td>{{$value->district_title}}</td>
-                                        <td>{{$value->tehsil_title}}</td>
-                                        <td>{{$value->city_title}}</td>
-                                        <td>
-                                            <a href='user_edit/{{ base64_encode($value->id) }}' class="btn btn-light-success icon-btn b-r-4">
-                                                <i class="ti ti-edit text-success"></i>
-                                            </a>
-
-                                            <button class="btn btn-light-danger icon-btn b-r-4 delete-btn"
-                                                type="button">
-                                                <i class="ti ti-trash"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    @endforeach
-
-                                </tbody>
                             </table>
+
                         </div>
                     </div>
                 </div>
@@ -86,11 +62,7 @@
 @section('script')
 
 <!-- latest jquery-->
-<script src="{{asset('assets/vendor/datatable/jquery-3.5.1.js')}}"></script>
-<!-- latest jquery-->
 <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
-
-<script src="{{asset('assets/js/data_table.js')}}"></script>
-
+<script src="{{asset('js/users/dataTable.js')}}"></script>
 
 @endsection

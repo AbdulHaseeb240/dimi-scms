@@ -4,6 +4,7 @@
 <!-- latest jquery-->
 <script src="<?php echo e(asset('assets/js/jquery-3.6.3.min.js')); ?>"></script>
 
+
 <!-- Simple bar js-->
 <script src="<?php echo e(asset('assets/vendor/simplebar/simplebar.js')); ?>"></script>
 

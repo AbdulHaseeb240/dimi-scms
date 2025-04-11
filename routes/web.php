@@ -23,8 +23,8 @@ Route::group(['middleware' => ['auth']], function () {  // Use the role you want
 
     // Users
     Route::get('user_form', [UserController::class, 'user_form'])->name('user_form');
-    Route::post('add_user', [UserController::class, 'add_user']);
-    Route::get('user_edit/{id}', [UserController::class, 'edit_user']);
-    Route::post('update_user/{id}', [UserController::class, 'update_user']);
-    Route::get('user_list', [UserController::class, 'user_list']);
+    Route::post('add_user', [UserController::class, 'add_user'])->name('add_user');
+    Route::get('user_edit/{id}', [UserController::class, 'edit_user'])->name('edit_user');
+    Route::post('update_user/{id}', [UserController::class, 'update_user'])->name('update_user');
+    Route::get('user_list', [UserController::class, 'user_list'])->name('user_list');
 });

@@ -10,6 +10,7 @@ use App\Http\Requests\Roles\{StoreRolesRules, UpdateRoleRequest};
 
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTables;
 
 class RoleController extends Controller
 {
@@ -34,15 +35,23 @@ class RoleController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(): View
+    public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
-        $roles = Role::whereNotIn('id', [1])->get();  // Get all roles except the one with ID 1
-        // $currentUserRole = Auth::user()->getRoleNames()->first();  // Get the role of the logged-in user
+        if ($request->ajax()) {
+            // Query to fetch the roles excluding role ID 1
+            $query = Role::whereNotIn('id', [1]);
 
-        // $permissions = Auth::user()->getAllPermissions();  // This will fetch all the permissions assigned to the user
-        // return $permissions;
-        return view('admin.roles.list', compact('roles'));  // Pass both roles and current user role to the view
+            // Return DataTable response for AJAX requests
+            return DataTables::of($query)
+                ->addColumn('action', function ($role) {
+                    return '<a href="' . route('roles.edit', $role->id) . '" class="btn fa">Edit</a>';
+                })
+                ->make(true);
+        }
+        // Return the view for non-AJAX requests
+        return view('admin.roles.list');
     }
+
 
     /**
      * Show the form for creating a new resource.

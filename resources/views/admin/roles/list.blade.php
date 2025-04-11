@@ -29,7 +29,7 @@
 
                     <div class="card-body p-0">
                         <div class="app-datatable-default overflow-auto">
-                            <table class="display app-data-table default-data-table" id="example">
+                            <table class="display app-data-table default-data-table" id="role-table">
                                 <thead>
                                     <tr>
                                         <th style="width: 5%;">#</th>
@@ -37,15 +37,6 @@
                                         <th style="width: 5%;">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    @foreach($roles as $key => $val)
-                                    <tr>
-                                        <td>{{++$key}}</td>
-                                        <td>{{$val->name}}</td>
-                                        <td><a href="{{ route('roles.edit', $val->id) }}"><i class="fa fa-edit"></i></a></td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -62,9 +53,7 @@
 @section('script')
 
 <!-- latest jquery-->
-<script src="{{asset('assets/vendor/datatable/jquery-3.5.1.js')}}"></script>
-<!-- latest jquery-->
 <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
 
-<script src="{{asset('assets/js/data_table.js')}}"></script>
+<script src="{{asset('js/roles/dataTable.js')}}"></script>
 @endsection
