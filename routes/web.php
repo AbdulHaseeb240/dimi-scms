@@ -3,7 +3,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\{DashboardController,UserController ,RoleController};
+use App\Http\Controllers\PetrolPriceController;
 
 
 Route::get('/', [AuthController::class, 'sign_in']);
@@ -12,11 +12,8 @@ Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-
-// Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
-Route::group(['middleware' => ['auth']], function () {  // Use the role you want to restrict access to
-    // DASHBOARD
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('petrol-price/list',[PetrolPriceController::class,'index'])->name('petrol-price.list');
+Route::post('petrol-price/store',[PetrolPriceController::class,'store'])->name('petrol-price.store');
 
     // Role-related routes
     Route::resource('roles', RoleController::class);

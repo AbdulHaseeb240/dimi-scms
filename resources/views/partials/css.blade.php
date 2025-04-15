@@ -28,6 +28,20 @@
 <!-- App css-->
 <link href="{{asset('assets/css/style.css')}}" rel=" stylesheet" type="text/css">
 
-<!-- Responsive css-->
-<link href="{{asset('assets/css/responsive.css')}}" rel=" stylesheet" type="text/css">
-@yield('css')
+    <!-- App css-->
+    <link href="../assets/css/style.css" rel="stylesheet" type="text/css">
+
+    <!-- Responsive css-->
+    <link href="../assets/css/responsive.css" rel="stylesheet" type="text/css">
+
+    <!-- Toastr CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet"/>
+    
+    <style>
+        #toast-container.toast-top-right {
+            top: 70px;
+            margin-right: 20px;
+        }
+    </style>
+    
+    @yield('css')
