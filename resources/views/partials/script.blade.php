@@ -20,6 +20,7 @@
 
 <!-- Customizer js-->
 <script src="{{asset('assets/js/customizer.js')}}"></script>
+<<<<<<< HEAD
 <script>
     $(document).ajaxStart(function() {
         $('#loader').show(); // jab AJAX request start ho
@@ -30,3 +31,12 @@
     });
 </script>
 @yield('script')
+=======
+
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    @include('partials.messages')
+    
+    @yield('script')
+>>>>>>> 08bd0d015e85da2244881d6e0a715cfb78e46851
