@@ -76,5 +76,6 @@
             transform: rotate(360deg);
         }
     }
+    
 </style>
 @yield('css')
