@@ -39,12 +39,13 @@ class RoleController extends Controller
     {
         if ($request->ajax()) {
             // Query to fetch the roles excluding role ID 1
-            $query = Role::whereNotIn('id', [1]);
+            $query = Role::whereNotIn('id', [0]);
 
             // Return DataTable response for AJAX requests
             return DataTables::of($query)
                 ->addColumn('action', function ($role) {
-                    return '<a href="' . route('roles.edit', $role->id) . '" class="btn fa">Edit</a>';
+                    return '<a href="' . route('roles.edit', $role->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                            <i class="ti ti-edit text-success"></i></a>';
                 })
                 ->make(true);
         }

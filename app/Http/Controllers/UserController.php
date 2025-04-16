@@ -136,23 +136,22 @@ class UserController extends Controller
         $data['roles'] = Role::pluck('id', 'name');
 
         if ($request->ajax()) {
-            $query = DB::table('users')
-                ->leftJoin('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
+            $query = User::leftJoin('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
                 ->leftJoin('roles', 'roles.id', '=', 'model_has_roles.role_id')
                 ->select(
-                    'users.id',
-                    'users.keycloak_id',
-                    'users.account_title',
-                    'users.username',
+                    'users.id as id',
+                    'users.keycloak_id as keycloak_id',
+                    'users.account_title as account_title',
+                    'users.username as username',
                     'roles.name as role_name',
-                    'users.province_title',
-                    'users.division_title',
-                    'users.district_title',
-                    'users.tehsil_title',
-                    'users.city_title',
-                    'users.is_enable'
+                    'users.province_title as province_title',
+                    'users.division_title as division_title',
+                    'users.district_title as district_title',
+                    'users.tehsil_title as tehsil_title',
+                    'users.city_title as city_title',
+                    'users.is_enable as is_enable'
                 )
-                ->whereNotIn('users.id', [1]);
+                ->whereNotIn('users.id', [0]);
 
             // Filters
             if ($request->filled('account_title')) {

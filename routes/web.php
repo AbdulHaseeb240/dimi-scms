@@ -3,14 +3,22 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\{DashboardController,UserController ,RoleController};
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController,MenuController};
 
 
+
+
+// php artisan permission:cache-reset
+
+
+// Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
 Route::get('/', [AuthController::class, 'sign_in']);
 Route::get('sign-in', [AuthController::class, 'sign_in'])->name('sign_in');
 Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+
+
 
 
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
@@ -20,6 +28,16 @@ Route::group(['middleware' => ['auth']], function () {  // Use the role you want
 
     // Role-related routes
     Route::resource('roles', RoleController::class);
+
+    // Permission
+    Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
+    Route::get('/permissions/create', [PermissionController::class, 'create'])->name('permissions.create');
+    Route::post('/permissions', [PermissionController::class, 'store'])->name('permissions.store');
+    Route::get('permissions/{id}', [PermissionController::class, 'edit'])->name('permissions.edit');
+    Route::post('update_permissions/{id}', [PermissionController::class, 'update'])->name('permissions.update');
+
+    //Menus
+    Route::resource('menus', MenuController::class);
 
     // Users
     Route::get('user_form', [UserController::class, 'user_form'])->name('user_form');

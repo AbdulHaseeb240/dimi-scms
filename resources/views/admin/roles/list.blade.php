@@ -1,6 +1,5 @@
 @extends('layout.master')
 
-
 @section('title', 'Roles List')
 @section('heading', 'Role List')
 @section('css')
@@ -55,5 +54,5 @@
 <!-- latest jquery-->
 <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
 
-<script src="{{asset('js/roles/dataTable.js')}}"></script>
+<script src="{{asset('js/roles/list.js')}}"></script>
 @endsection
