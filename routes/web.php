@@ -3,11 +3,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-<<<<<<< HEAD
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController,MenuController};
-=======
-use App\Http\Controllers\PetrolPriceController;
->>>>>>> 08bd0d015e85da2244881d6e0a715cfb78e46851
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController};
 
 
 
@@ -22,7 +18,6 @@ Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-<<<<<<< HEAD
 
 
 
@@ -30,10 +25,6 @@ Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::group(['middleware' => ['auth']], function () {  // Use the role you want to restrict access to
     // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-=======
-Route::get('petrol-price/list',[PetrolPriceController::class,'index'])->name('petrol-price.list');
-Route::post('petrol-price/store',[PetrolPriceController::class,'store'])->name('petrol-price.store');
->>>>>>> 08bd0d015e85da2244881d6e0a715cfb78e46851
 
     // Role-related routes
     Route::resource('roles', RoleController::class);
