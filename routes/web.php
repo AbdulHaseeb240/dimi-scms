@@ -45,4 +45,13 @@ Route::group(['middleware' => ['auth']], function () {  // Use the role you want
     Route::get('user_edit/{id}', [UserController::class, 'edit_user'])->name('edit_user');
     Route::post('update_user/{id}', [UserController::class, 'update_user'])->name('update_user');
     Route::get('user_list', [UserController::class, 'user_list'])->name('user_list');
+
+
+
+    // Fuel Prices
+    Route::resource('petrol-price', PetrolPriceController::class);
+
+    // Route::get('test', [PetrolPriceController::class, 'test'])->name('test');
+    // Route::get('petrol-price/create', [PetrolPriceController::class, 'create'])->name('petrol-price.create');
+    // Route::post('petrol-price/store', [PetrolPriceController::class, 'store'])->name('petrol-price.store');
 });

@@ -54,5 +54,5 @@
 <!-- latest jquery-->
 <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
 
-<script src="{{asset('js/permission/permission.js')}}"></script>
+<script src="{{asset('js/permission/list.js')}}"></script>
 @endsection
