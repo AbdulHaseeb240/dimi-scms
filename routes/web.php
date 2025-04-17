@@ -3,7 +3,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController};
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
 
 
 
@@ -51,7 +51,11 @@ Route::group(['middleware' => ['auth']], function () {  // Use the role you want
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
 
-    // Route::get('test', [PetrolPriceController::class, 'test'])->name('test');
-    // Route::get('petrol-price/create', [PetrolPriceController::class, 'create'])->name('petrol-price.create');
-    // Route::post('petrol-price/store', [PetrolPriceController::class, 'store'])->name('petrol-price.store');
+
+    // TARBIYAT
+    Route::resource('training', TrainingController::class);
+    Route::post('training/update-status', [TrainingController::class, 'update_status'])->name('training.update_status');
+    Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
+    
+
 });
