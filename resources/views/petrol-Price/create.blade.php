@@ -1,8 +1,8 @@
 @extends('layout.master')
 
 
-@section('title', 'Petrol Price Form')
-@section('heading', 'Petrol Price Create')
+@section('title', 'Petrol Price')
+@section('heading', 'Petrol Price')
 @section('css')
 @endsection
 
