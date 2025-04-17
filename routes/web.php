@@ -3,20 +3,41 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\PetrolPriceController;
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController};
 
 
+
+
+// php artisan permission:cache-reset
+
+
+// Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
 Route::get('/', [AuthController::class, 'sign_in']);
 Route::get('sign-in', [AuthController::class, 'sign_in'])->name('sign_in');
 Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('petrol-price/list',[PetrolPriceController::class,'index'])->name('petrol-price.list');
-Route::post('petrol-price/store',[PetrolPriceController::class,'store'])->name('petrol-price.store');
+
+
+
+// Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
+Route::group(['middleware' => ['auth']], function () {  // Use the role you want to restrict access to
+    // DASHBOARD
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Role-related routes
     Route::resource('roles', RoleController::class);
+
+    // Permission
+    Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
+    Route::get('/permissions/create', [PermissionController::class, 'create'])->name('permissions.create');
+    Route::post('/permissions', [PermissionController::class, 'store'])->name('permissions.store');
+    Route::get('permissions/{id}', [PermissionController::class, 'edit'])->name('permissions.edit');
+    Route::post('update_permissions/{id}', [PermissionController::class, 'update'])->name('permissions.update');
+
+    //Menus
+    Route::resource('menus', MenuController::class);
 
     // Users
     Route::get('user_form', [UserController::class, 'user_form'])->name('user_form');
@@ -24,4 +45,13 @@ Route::post('petrol-price/store',[PetrolPriceController::class,'store'])->name('
     Route::get('user_edit/{id}', [UserController::class, 'edit_user'])->name('edit_user');
     Route::post('update_user/{id}', [UserController::class, 'update_user'])->name('update_user');
     Route::get('user_list', [UserController::class, 'user_list'])->name('user_list');
+
+
+
+    // Fuel Prices
+    Route::resource('petrol-price', PetrolPriceController::class);
+
+    // Route::get('test', [PetrolPriceController::class, 'test'])->name('test');
+    // Route::get('petrol-price/create', [PetrolPriceController::class, 'create'])->name('petrol-price.create');
+    // Route::post('petrol-price/store', [PetrolPriceController::class, 'store'])->name('petrol-price.store');
 });

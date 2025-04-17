@@ -41,7 +41,7 @@
                                                 data-parent="{{ $parent->id }}"
                                                 name="permission[]"
                                                 {{ in_array($parent->id, $rolePermissions) ? 'checked' : '' }}>
-                                            <label class="form-check-label fw-semibold">{{ $parent->ur_name }}</label>
+                                            <label class="form-check-label fw-semibold">{{ $parent->name }}</label>
                                         </div>
 
                                         @if($parent->children->count())
@@ -66,7 +66,7 @@
                                                     value="{{ $child->id }}"
                                                     data-parent="{{ $parent->id }}"
                                                     {{ in_array($child->id, $rolePermissions) ? 'checked' : '' }}>
-                                                <label class="form-check-label">{{ $child->ur_name }}</label>
+                                                <label class="form-check-label">{{ $child->name }}</label>
                                             </div>
                                             @endforeach
                                         </div>

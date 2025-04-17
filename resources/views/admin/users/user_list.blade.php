@@ -11,6 +11,8 @@
         height: 25px;
         margin-top: 0;
     }
+
+   
 </style>
 @endsection
 
@@ -63,6 +65,6 @@
 
 <!-- latest jquery-->
 <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
-<script src="{{asset('js/users/dataTable.js')}}"></script>
+<script src="{{asset('js/users/list.js')}}"></script>
 
 @endsection

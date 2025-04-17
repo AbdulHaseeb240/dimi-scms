@@ -2,7 +2,7 @@
 
 namespace App\Rules;
 
-use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Validation\Rule;
 
 class AlphaSpaceUnicode implements Rule
 {

@@ -28,20 +28,54 @@
 <!-- App css-->
 <link href="{{asset('assets/css/style.css')}}" rel=" stylesheet" type="text/css">
 
-    <!-- App css-->
-    <link href="../assets/css/style.css" rel="stylesheet" type="text/css">
 
-    <!-- Responsive css-->
-    <link href="../assets/css/responsive.css" rel="stylesheet" type="text/css">
+<!-- Responsive css-->
+<link href="{{asset('assets/css/responsive.css')}}" rel=" stylesheet" type="text/css">
+<style>
+    #loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.7);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
 
-    <!-- Toastr CSS -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet"/>
-    
-    <style>
-        #toast-container.toast-top-right {
-            top: 70px;
-            margin-right: 20px;
+    .loader-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        direction: rtl;
+        /* For Arabic-style alignment */
+    }
+
+    .spinner {
+        border: 6px solid #f3f3f3;
+        border-top: 6px solid #3498db;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
         }
-    </style>
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
     
-    @yield('css')
+</style>
+@yield('css')
