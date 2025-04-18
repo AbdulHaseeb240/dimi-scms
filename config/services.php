@@ -43,4 +43,7 @@ return [
         'logout' => env('KEYCLOAK_LOGOUT_REDIRECT'),
         
     ],
+    'kpis' => [
+        'base_url' => env('KPIS_BASE_URL'),
+    ],
 ];
