@@ -3,7 +3,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController};
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
 
 
 
@@ -23,11 +23,17 @@ Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
 Route::group(['middleware' => ['auth']], function () {  // Use the role you want to restrict access to
+// web.php
+    Route::get('/select-role', [RoleController::class, 'showRoleSelection'])->name('select.role');
+    Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->name('store.role');
+
     // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Role-related routes
     Route::resource('roles', RoleController::class);
+    // Switch Role
+    Route::post('/switch-role', [RoleController::class, 'switchRole'])->middleware('auth')->name('switch.role');
 
     // Permission
     Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
@@ -51,7 +57,11 @@ Route::group(['middleware' => ['auth']], function () {  // Use the role you want
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
 
-    // Route::get('test', [PetrolPriceController::class, 'test'])->name('test');
-    // Route::get('petrol-price/create', [PetrolPriceController::class, 'create'])->name('petrol-price.create');
-    // Route::post('petrol-price/store', [PetrolPriceController::class, 'store'])->name('petrol-price.store');
+
+    // TARBIYAT
+    Route::resource('training', TrainingController::class);
+    Route::post('training/update-status', [TrainingController::class, 'update_status'])->name('training.update_status');
+    Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
+
+
 });

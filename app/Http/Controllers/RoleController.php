@@ -11,11 +11,17 @@ use App\Http\Requests\Roles\{StoreRolesRules, UpdateRoleRequest};
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\{Auth, Session};
 
 class RoleController extends Controller
 {
+    protected $user_id;
     public function __construct()
     {
+        $this->middleware(function ($request, $next) {
+            $this->user_id = Auth::id();
+            return $next($request);
+        });
         // Permissions for 'role-list', 'role-create', 'role-edit', and 'role-delete'
         $this->middleware('permission:role-list|role-create|role-edit|role-delete', ['only' => ['index', 'store']]);
 
@@ -156,6 +162,7 @@ class RoleController extends Controller
                 ->pluck('name')
                 ->toArray();
 
+
             $role->syncPermissions($validNames);
         }
 
@@ -176,4 +183,61 @@ class RoleController extends Controller
         return redirect()->route('roles.index')
             ->with('success', 'Role deleted successfully');
     }
+    public function showRoleSelection()
+    {
+        $user = Auth::user();
+        $roles = $user->roles;
+
+        return view('auth.select-role', compact('roles'));
+    }
+
+    public function storeRoleSelection(Request $request)
+    {
+        $request->validate([
+            'role_id' => 'required|exists:roles,id',
+        ]);
+
+        $user = Auth::user();
+
+        // Get the role name using ID (Spatie works with role names, not IDs)
+        $role = Role::find($request->role_id);
+
+        // Assign the role to user without removing existing roles
+        if (!$user->hasRole($role->name)) {
+            $user->assignRole($role->name);
+        }
+
+        // Save selected role in session
+        session(['active_role_id' => $request->role_id]);
+
+        return redirect()->route('dashboard');
+    }
+
+
+
+
+
+
+    public function switchRole(Request $request)
+    {
+        $roleId = $request->input('role_id');
+        $user = Auth::user();
+
+        if (!$user->roles->contains('id', $roleId)) {
+            return response()->json(['message' => 'You don\'t have this role.'], 403);
+        }
+
+        // Store both role ID and permissions in session
+        $role = Role::with('permissions')->findOrFail($roleId);
+        session([
+            'active_role_id' => $roleId,
+            'active_permissions' => $role->permissions->pluck('name')->toArray()
+        ]);
+
+        return response()->json([
+            'message' => 'Role switched successfully',
+            'role' => $role->name,
+        ]);
+    }
+
 }

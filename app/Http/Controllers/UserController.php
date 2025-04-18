@@ -46,11 +46,11 @@ class UserController extends Controller
         ]);
 
         $user = new User();
-        $user->account_title    = $request->account_title;
-        $user->username         = $request->username;
-        $user->password         = Hash::make($request->password);
-        $user->country_id       = COUNTRY_ID;
-        $user->country_title    = COUNTRY_TITLE;
+        $user->account_title = $request->account_title;
+        $user->username = $request->username;
+        $user->password = Hash::make($request->password);
+        $user->country_id = COUNTRY_ID;
+        $user->country_title = COUNTRY_TITLE;
         // $user->province_id      = $request->province_id;
         // $user->province_title   = get_province_title($request->province_id);
         // $user->division_id      = $request->division_id;
@@ -61,8 +61,8 @@ class UserController extends Controller
         // $user->tehsil_title     = get_tehsil_title($request->tehsil_id);
         // $user->city_id          = $request->city_id;
         // $user->city_title       = get_city_title($request->city_id);
-        $user->is_enable        = 1;
-        $user->created_by       = Auth::id();
+        $user->is_enable = 1;
+        $user->created_by = Auth::id();
 
         $result = $user->save();
         $user->assignRole($request->input('role'));
@@ -84,18 +84,15 @@ class UserController extends Controller
 
     public function update_user(Request $request, $id)
     {
+        // dd($request->all());
+
         $request->validate([
-            'account_title' => ['required', 'max:100', new AlphaSpaceUnicode],
-            'role' => 'required|numeric',
-            // 'province_id' => 'required|numeric',
-            // 'division_id' => ($request->role == ROLE_PROVINCE) ? '' : 'required|numeric',
-            // 'district_id' => (in_array($request->role, [ROLE_PROVINCE, ROLE_DIVISION])) ? '' : 'required|numeric',
-            // 'tehsil_id' => (in_array($request->role, [ROLE_PROVINCE, ROLE_DIVISION])) ? '' : 'required|numeric',
-            // 'city_id' => (in_array($request->role, [ROLE_PROVINCE, ROLE_DIVISION])) ? '' : 'required|numeric',
+            'account_title' => 'required',
+            'role' => 'required',
         ]);
 
         // Decode the user ID
-        $id = base64_decode($id);
+        $id = (int) base64_decode($id);
 
         // Fetch the post data
         $post_data = Arr::except($request->toArray(), ['role']);
@@ -110,19 +107,13 @@ class UserController extends Controller
             // Update user info
             $user->update($post_data);
 
-            // Remove existing roles
-            DB::table('model_has_roles')->where('model_id', $id)->delete();
+            // Get role IDs from request
+            $roleIds = $request->input('role');
 
-            // Get role ID from request
-            $roleId = $request->input('role');
-
-            // Find role by ID and assign using name
-            $role = Role::find($roleId);
-            if ($role) {
-                $user->assignRole($role->name); // ✅ Use role name instead of ID
-            } else {
-                return response()->json(['error' => 'Invalid role provided or role does not exist.'], 400);
-            }
+            // Get role names from IDs
+            $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
+            // Sync roles (removes old roles and assigns new ones)
+            $user->syncRoles($roleNames);
 
             Session::flash('success', 'آپ کا ڈیٹا تبدیل ہوگیا ہے!');
             return redirect('user_list');
@@ -190,9 +181,9 @@ class UserController extends Controller
 
     public function change_status(Request $request)
     {
-        $id         = $request->id;
-        $is_enable  = $request->is_enable;
-        $route      = $request->route;
+        $id = $request->id;
+        $is_enable = $request->is_enable;
+        $route = $request->route;
 
         switch ($route) {
             case 'user_list':
