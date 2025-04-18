@@ -88,16 +88,21 @@ class AuthController extends Controller
         $user = $this->getUserFromKeycloak();
 
         // Check if the user exists in your database, or create a new one
-        $existingUser = User::where('keycloak_id', $user['sub'])->first();
-        // if (!$existingUser) {
-        //     $existingUser = User::create([
-        //         'keycloak_id' => $user['sub'],
-        //         // 'username' => $user['username'],
-        //     ]);
-        // }
+        $existingUser = User::where('keycloak_id', $user['sub'])
+            ->with('roles') // This will fetch roles from Spatie's roles table
+            ->first();
+
         // Log the user in
         Auth::login($existingUser);
+        $roles = $existingUser->roles;
 
+        if ($roles->count() > 1) {
+            // Redirect to role selection view with roles
+            return redirect()->route('select.role');
+        }
+        if ($roles->count() == 1) {
+            session(['active_role_id' => $roles->first()->id]);
+        }
         // Redirect to the dashboard
         return redirect()->route('dashboard');
     }

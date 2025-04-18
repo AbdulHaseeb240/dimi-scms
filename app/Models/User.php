@@ -10,7 +10,7 @@ use Spatie\Permission\Traits\HasPermissions;  // This trait provides permission 
 
 class User extends Authenticatable
 {
-    use HasFactory, HasRoles, HasPermissions,  Notifiable;
+    use HasFactory, HasRoles, HasPermissions, Notifiable;
     protected $guarded = [
         'id',
         'created_at',

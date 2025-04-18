@@ -23,11 +23,17 @@ Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
 Route::group(['middleware' => ['auth']], function () {  // Use the role you want to restrict access to
+// web.php
+    Route::get('/select-role', [RoleController::class, 'showRoleSelection'])->name('select.role');
+    Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->name('store.role');
+
     // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Role-related routes
     Route::resource('roles', RoleController::class);
+    // Switch Role
+    Route::post('/switch-role', [RoleController::class, 'switchRole'])->middleware('auth')->name('switch.role');
 
     // Permission
     Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
@@ -56,6 +62,6 @@ Route::group(['middleware' => ['auth']], function () {  // Use the role you want
     Route::resource('training', TrainingController::class);
     Route::post('training/update-status', [TrainingController::class, 'update_status'])->name('training.update_status');
     Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
-    
+
 
 });
