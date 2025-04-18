@@ -35,7 +35,7 @@
                                 <div class="accordion-header d-flex align-items-center justify-content-between px-3 py-2">
                                     <div class="form-check m-0">
                                         <input type="checkbox" class="form-check-input parent-checkbox" value="{{ $parent->id }}" data-parent="{{ $parent->id }}" name="permission[]">
-                                        <label class="form-check-label fw-semibold">{{ $parent->ur_name }}</label>
+                                        <label class="form-check-label fw-semibold">{{ $parent->name }}</label>
                                     </div>
 
                                     @if($parent->children->count())
@@ -55,7 +55,7 @@
                                         @foreach($parent->children as $child)
                                         <div class="form-check ms-3">
                                             <input class="form-check-input child-checkbox" type="checkbox" name="permission[]" value="{{ $child->id }}" data-parent="{{ $parent->id }}">
-                                            <label class="form-check-label">{{ $child->ur_name }}</label>
+                                            <label class="form-check-label">{{ $child->name }}</label>
                                         </div>
                                         @endforeach
                                     </div>
