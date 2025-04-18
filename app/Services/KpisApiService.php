@@ -11,7 +11,7 @@ class KpisApiService
 
     public function __construct()
     {
-        $this->baseUrl = config('services.kpis.base_url'); // Using configuration for the base URL
+        $this->baseUrl = config('services.kpis.base_url');
     }
 
     private function formatResponse(string $status, string $message, array $data = []): array
@@ -31,12 +31,12 @@ class KpisApiService
             400 => 'Bad request',
             401 => 'Unauthorized access',
             403 => 'Forbidden',
-            404 => 'Countries not found',
+            404 => 'Resource not found',
             500 => 'Internal server error',
-            default => 'Failed to fetch countries',
+            default => 'Failed to fetch data',
         };
 
-        Log::error('Failed to fetch countries', [
+        Log::error('Failed to fetch data', [
             'status' => $status,
             'response' => $response->json(),
         ]);
@@ -84,26 +84,6 @@ class KpisApiService
         }
     }
 
-    public function getClientHierarchyLevels(array $params = [])
-    {
-        try {
-            $response = Http::get($this->baseUrl . 'clientOrgHierLevel', $params);
-
-            if ($response->successful()) {
-                return $this->formatResponse('success', 'Hierarchy levels of country fetched successfully', $response->json()['data'] ?? []);
-            }
-
-            return $this->handleErrorResponse($response);
-        } catch (\Exception $e) {
-            Log::error('Error fetching country hierarcy levels', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
-        }
-    }
-
     public function getClientDepartments($id, array $params = [])
     {
         try {
@@ -115,27 +95,7 @@ class KpisApiService
 
             return $this->handleErrorResponse($response);
         } catch (\Exception $e) {
-            Log::error('Error fetching country', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
-        }
-    }
-
-    public function getOrgHierarchyLevelParents($id, array $params = [])
-    {
-        try {
-            $response = Http::get($this->baseUrl . 'orgHierLevelParents/' . $id, $params);
-
-            if ($response->successful()) {
-                return $this->formatResponse('success', 'Parent levels fetched successfully', $response->json()['data'] ?? []);
-            }
-
-            return $this->handleErrorResponse($response);
-        } catch (\Exception $e) {
-            Log::error('Error fetching parent levels', [
+            Log::error('Error fetching client departments', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -146,12 +106,17 @@ class KpisApiService
 
     public function getOrgHierarchyLevelChild(array $params = [])
     {
-        // fetch client hierarchy levels and child levels
         try {
+            Log::info('Calling orgHierLevelChildMapped API', ['params' => $params]);
             $response = Http::get($this->baseUrl . 'orgHierLevelChildMapped', $params);
+            Log::info('orgHierLevelChildMapped API response', ['response' => $response->json()]);
 
             if ($response->successful()) {
-                return $this->formatResponse('success', 'Child level fetched successfully', $response->json()['data'] ?? []);
+                $data = $response->json()['data'] ?? [];
+                if (empty($data)) {
+                    Log::warning('No hierarchy levels found in API response', ['params' => $params]);
+                }
+                return $this->formatResponse('success', 'Child level fetched successfully', $data);
             }
 
             return $this->handleErrorResponse($response);
@@ -171,12 +136,12 @@ class KpisApiService
             $response = Http::get($this->baseUrl . 'orgHierDetail', $params);
 
             if ($response->successful()) {
-                return $this->formatResponse('success', 'Parent levels fetched successfully', $response->json()['data'] ?? []);
+                return $this->formatResponse('success', 'Hierarchy details fetched successfully', $response->json()['data'] ?? []);
             }
 
             return $this->handleErrorResponse($response);
         } catch (\Exception $e) {
-            Log::error('Error fetching parent levels', [
+            Log::error('Error fetching hierarchy details', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -185,23 +150,10 @@ class KpisApiService
         }
     }
 
-    public function getOneClient($id, array $params = [])
-    {
-        try {
-            $response = Http::get($this->baseUrl . 'client/' . $id, $params);
 
-            if ($response->successful()) {
-                return $this->formatResponse('success', 'Client fetched successfully', $response->json()['data']['client'] ?? []);
-            }
-
-            return $this->handleErrorResponse($response);
-        } catch (\Exception $e) {
-            Log::error('Error fetching country', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
-        }
-    }
+    // public function fetchLevels($client_id)
+    // {
+    //     $response = Http::get("http://172.17.0.142:3333/api/client_id=$client_id");
+    //     return $response->json();
+    // }
 }

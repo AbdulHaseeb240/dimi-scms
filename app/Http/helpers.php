@@ -65,13 +65,6 @@ function get_city_title($city_id)
     }
 }
 
-function get_society_title($society_id)
-{
-    if($society_id){
-        return DB::table(SOCIETY_TABLE)->where(['id' => $society_id])->pluck('title')->first();
-    }
-}
-
 function get_month_title($id)
 {
     switch ($id) {
@@ -91,69 +84,7 @@ function get_month_title($id)
     return false;
 }
 
-function is_editable($data, $session = null)
-{
-    $session = $session ? $session : DB::table('survey_sessions')->first();
-    $active = true;
-    $today = date('Y-m-d');
 
-    if($data != $session->ym_index ){
-        $active = false;
-    }elseif ($data == $session->ym_index && ($today > $session->end_date)){
-        $active = false;
-    }elseif (Auth::user()->roles->pluck('id')[0] != ROLE_ENTRY){
-        $active = false;
-    }
-    return $active;
-}
-
-function check_isset($value){
-    return isset($value) ? $value : 0;
-}
-
-function validate_report_role($role_id){
-    $role = Auth::user()->roles->pluck('id')[0];
-    $permission = false;
-    switch ($role){
-        case ROLE_COUNTRY:
-        case ROLE_SUPER_ADMIN:
-            if(in_array($role_id, [ROLE_COUNTRY,ROLE_PROVINCE,ROLE_DIVISION,ROLE_DISTRICT,ROLE_TEHSIL,ROLE_CITY,ROLE_ENTRY])){
-                $permission = true;
-            }
-            break;
-        case ROLE_PROVINCE:
-            if(in_array($role_id, [ROLE_PROVINCE,ROLE_DIVISION,ROLE_DISTRICT,ROLE_TEHSIL,ROLE_CITY,ROLE_ENTRY])){
-                $permission = true;
-            }
-            break;
-        case ROLE_DIVISION:
-            if(in_array($role_id, [ROLE_DIVISION,ROLE_DISTRICT,ROLE_TEHSIL,ROLE_CITY,ROLE_ENTRY])){
-                $permission = true;
-            }
-            break;
-        case ROLE_DISTRICT:
-            if(in_array($role_id, [ROLE_DISTRICT,ROLE_TEHSIL,ROLE_CITY,ROLE_ENTRY])){
-                $permission = true;
-            }
-            break;
-        case ROLE_TEHSIL:
-            if(in_array($role_id, [ROLE_TEHSIL,ROLE_CITY,ROLE_ENTRY])){
-                $permission = true;
-            }
-            break;
-        case ROLE_CITY:
-            if(in_array($role_id, [ROLE_CITY,ROLE_ENTRY])){
-                $permission = true;
-            }
-            break;
-        case ROLE_ENTRY:
-            if(in_array($role_id, [ROLE_ENTRY])){
-                $permission = true;
-            }
-            break;
-    }
-    return $permission;
-}
 
 function get_roles_by_permission(){
     $role = Auth::user()->roles->pluck('id')[0];

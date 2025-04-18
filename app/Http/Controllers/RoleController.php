@@ -17,16 +17,16 @@ class RoleController extends Controller
     public function __construct()
     {
         // Permissions for 'role-list', 'role-create', 'role-edit', and 'role-delete'
-        $this->middleware('permission:role-list|role-create|role-edit|role-delete', ['only' => ['index', 'store']]);
+        // $this->middleware('permission:role-list|role-create|role-edit|role-delete', ['only' => ['index', 'store']]);
 
-        // Specific permission for 'role-create'
-        $this->middleware('permission:role-create', ['only' => ['create', 'store']]);
+        // // Specific permission for 'role-create'
+        // $this->middleware('permission:role-create', ['only' => ['create', 'store']]);
 
-        // Specific permission for 'role-edit'
-        $this->middleware('permission:role-edit', ['only' => ['edit', 'update']]);
+        // // Specific permission for 'role-edit'
+        // $this->middleware('permission:role-edit', ['only' => ['edit', 'update']]);
 
-        // Specific permission for 'role-delete'
-        $this->middleware('permission:role-delete', ['only' => ['destroy']]);
+        // // Specific permission for 'role-delete'
+        // $this->middleware('permission:role-delete', ['only' => ['destroy']]);
     }
 
 
@@ -39,12 +39,15 @@ class RoleController extends Controller
     {
         if ($request->ajax()) {
             // Query to fetch the roles excluding role ID 1
-            $query = Role::whereNotIn('id', [1]);
+            $query = Role::whereNotIn('id', [0]);
 
             // Return DataTable response for AJAX requests
             return DataTables::of($query)
                 ->addColumn('action', function ($role) {
-                    return '<a href="' . route('roles.edit', $role->id) . '" class="btn fa">Edit</a>';
+                    return '<a href="' . route('roles.edit', $role->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                            <i class="ti ti-edit text-success"></i>
+                        </a>';
+                    // <a href="' . route('roles.edit', $role->id) . '" class="btn btn-light-success icon-btn b-r-4 "></a>';
                 })
                 ->make(true);
         }
@@ -81,7 +84,6 @@ class RoleController extends Controller
 
             $permissionIds = $request->input('permission');
             $permissionNames = Permission::whereIn('id', $permissionIds)->pluck('name')->toArray();
-
             $role->syncPermissions($permissionNames);
 
             return redirect()->route('roles.index')
@@ -147,13 +149,14 @@ class RoleController extends Controller
                 ->toArray();
 
             // Optional: Debug here
-            // dd($permissionNames);
 
             // Ensure all names exist
             $validNames = Permission::whereIn('name', $permissionNames)
                 ->where('guard_name', 'web')
                 ->pluck('name')
                 ->toArray();
+            // dd($validNames); // Yeh line add karo before syncPermissions
+            dd($role->guard_name);
 
             $role->syncPermissions($validNames);
         }
