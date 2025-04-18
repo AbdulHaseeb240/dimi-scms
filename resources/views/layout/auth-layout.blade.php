@@ -38,6 +38,7 @@
 
     <!-- Responsive css-->
     <link href="../assets/css/responsive.css" rel="stylesheet" type="text/css">
+    @yield('css')
 </head>
 
 <body class="sign-in-bg">

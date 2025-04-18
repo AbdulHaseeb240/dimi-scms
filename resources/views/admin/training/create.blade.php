@@ -1,0 +1,60 @@
+@extends('layout.master')
+
+@section('title', 'Training Form')
+@section('heading', 'Training Create')
+@section('css')
+@endsection
+
+@section('main-content')
+    <main>
+        <div class="container-fluid">
+            <!-- Breadcrumb start -->
+            @include('partials.breadcrumb')
+            <!-- Breadcrumb end -->
+
+            <!-- Data Table start -->
+            <div class="row">
+                <!-- Default Datatable start -->
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <form id="form" method="POST" action="{{ route('training.store') }}" class="needs-validation">
+                                @csrf
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="title">Title:</label>
+                                        <input type="text" class="form-control" name="title" id="title">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="link">link:</label>
+                                        <input type="text" class="form-control" name="link" id="link">
+                                    </div>
+                                    <div class="col-sm-6 col-xxl-4">
+                                        <div class="card equal-card">
+                                            <div class="card-body main-switch main-switch-color">
+                                                <div class="switch-primary my-3">
+                                                    <input class="toggle" id="status" name="status" type="checkbox">
+                                                    <label class="text-dark" for="status">Status</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer text-center mt-3">
+                                        <button class="btn btn-primary" type="submit">Update form</button>
+                                    </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+@endsection
+
+
+
+
+@section('script')
+
+@endsection
