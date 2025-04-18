@@ -179,9 +179,9 @@ class UserController extends Controller
 
             return DataTables::of($query)
                 ->addColumn('action', function ($value) {
-                    return '<a href="' . route('edit_user', base64_encode($value->id)) . '" class="btn btn-light-success icon-btn b-r-4">
-                            <i class="ti ti-edit text-success"></i>
-                        </a>';
+                        return '<a href="' . route('edit_user', base64_encode($value->id)) . '" class="btn btn-light-success icon-btn b-r-4">
+                                <i class="ti ti-edit text-success"></i>
+                            </a>';
                 })
                 ->make(true);
         }

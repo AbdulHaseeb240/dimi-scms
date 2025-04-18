@@ -9,17 +9,7 @@ class Country extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = [
-        'pms_country_id', 'client_id', 'department_id', 'image', 'created_by'
-    ];
+    protected $table = 'countries'; // Explicitly specify the table name
 
-    public function translations()
-    {
-        return $this->hasMany(CountryTranslation::class);
-    }
-    
-    public function hierarchyFiles()
-    {
-        return $this->hasMany(HierarchyFile::class, 'country_id', 'id');
-    }
+    protected $fillable = ['name', 'client_id'];
 }
