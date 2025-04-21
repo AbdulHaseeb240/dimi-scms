@@ -43,6 +43,25 @@ class RoleController extends Controller
      */
     public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
+        // $user = Auth::user();
+
+        // // Get the selected role by ID
+        // $role = Role::findOrFail(session()->get('active_role_id'));
+
+        // // ❌ Don't remove other roles, just add the new one if not already assigned
+        // if (!$user->hasRole($role->name)) {
+        //     $user->assignRole($role->name);
+        // }
+
+        // // 🧹 Clear only the permissions of the currently selected role
+        // $user->permissions()->detach(); // This clears all existing permissions from the user
+
+        // // ✅ Fetch the permissions the user currently has
+        // $permissions = $user->permissions; // This retrieves the permissions assigned to the user
+
+        // // Use dd() to debug the permissions
+        // dd($permissions);
+
         if ($request->ajax()) {
             // Query to fetch the roles excluding role ID 1
             $query = Role::whereNotIn('id', [0]);
@@ -190,7 +209,6 @@ class RoleController extends Controller
 
         return view('auth.select-role', compact('roles'));
     }
-
     public function storeRoleSelection(Request $request)
     {
         $request->validate([
@@ -198,20 +216,28 @@ class RoleController extends Controller
         ]);
 
         $user = Auth::user();
+        $role = Role::findOrFail($request->role_id);
 
-        // Get the role name using ID (Spatie works with role names, not IDs)
-        $role = Role::find($request->role_id);
-
-        // Assign the role to user without removing existing roles
+        // 1️⃣ Ensure user has the selected role (add if not exists)
         if (!$user->hasRole($role->name)) {
             $user->assignRole($role->name);
         }
 
-        // Save selected role in session
-        session(['active_role_id' => $request->role_id]);
+        // 2️⃣ Clear all direct permissions
+        $user->permissions()->detach();
+
+        // 3️⃣ Sync only the selected role's permissions
+        $user->syncPermissions($role->permissions);
+
+        // 4️⃣ Store selected role in session
+        session([
+            'active_role_id' => $request->role_id,
+            'active_role_name' => $role->name
+        ]);
 
         return redirect()->route('dashboard');
     }
+
 
 
 
@@ -222,7 +248,6 @@ class RoleController extends Controller
     {
         $roleId = $request->input('role_id');
         $user = Auth::user();
-
         if (!$user->roles->contains('id', $roleId)) {
             return response()->json(['message' => 'You don\'t have this role.'], 403);
         }

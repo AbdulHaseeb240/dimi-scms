@@ -18,10 +18,11 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-body">
-                            <form id="form" method="post" action="/update_user/{{base64_encode($user->id)}}"
+                            <form id="form" method="POST" action="{{ route('users.update', $user->id) }}"
                                 class="app-form rounded-control row g-3 needs-validation" enctype="multipart/form-data"
                                 novalidate>
                                 @csrf
+                                @method('PATCH')
                                 <div class="col-md-12">
                                     <label class="form-label" for="username">Username</label><br>
                                     <label class="form-label" for="username">{{ $user->username }}</label>
