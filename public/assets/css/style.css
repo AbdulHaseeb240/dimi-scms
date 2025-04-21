@@ -18239,16 +18239,16 @@ div .semi-nav ~ footer {
   min-width: 100px;
 }
 
-.btn-primary {
+/* .btn-primary {
   background-color: rgba(var(--primary), 1);
   border: 1px solid rgba(var(--primary), 1);
   color: rgba(var(--white), 1);
-}
-.btn-primary:hover, .btn-primary:active, .btn-primary.active, .btn-primary.show, .btn-primary:checked, .btn-primary:focus, .btn-primary:focus-visible, .btn-primary.disabled {
+} */
+/* .btn-primary:hover, .btn-primary:active, .btn-primary.active, .btn-primary.show, .btn-primary:checked, .btn-primary:focus, .btn-primary:focus-visible, .btn-primary.disabled {
   background-color: rgba(var(--primary), 1) !important;
   border-color: rgba(var(--primary), 1) !important;
   transition: var(--app-transition);
-}
+} */
 
 .btn-outline-primary {
   background-color: transparent;
@@ -54993,4 +54993,8 @@ select#model {
   .order-1-md {
     order: 1;
   }
+}
+
+.btn{
+  border-radius: 0px !important;
 }

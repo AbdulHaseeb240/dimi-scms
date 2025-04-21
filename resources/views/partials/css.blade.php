@@ -31,7 +31,15 @@
 
 <!-- Responsive css-->
 <link href="{{asset('assets/css/responsive.css')}}" rel=" stylesheet" type="text/css">
+<<<<<<< HEAD
 
 <link href="{{asset('css/custom-style.css')}}" rel=" stylesheet" type="text/css">
 
 @yield('css')
+=======
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+
+
+@yield('css')
+>>>>>>> 0ddf5fb79d6afeda7eec5b2a4415fb3d1f718461

@@ -1,5 +1,4 @@
 <?php
-// routes/web.php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
@@ -29,12 +28,11 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-    // Role-related routes
+    
+    // Roles
     Route::resource('roles', RoleController::class);
 
-
-    // Permission
+    // Permissions
     Route::resource('permissions', PermissionController::class);
 
     //Menus

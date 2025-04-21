@@ -14,7 +14,7 @@
     <link href="../assets/images/logo/favicon.png" rel="icon" type="image/x-icon">
     <link href="../assets/images/logo/favicon.png" rel="shortcut icon" type="image/x-icon">
 
-    <title> @yield('title', 'Index') - شیڈول مینیجمنٹ سسٹم </title>
+    <title> @yield('title', 'Index') SCMS</title>
     @include('partials.css')
 </head>
 

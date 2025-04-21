@@ -264,5 +264,4 @@ class RoleController extends Controller
             'role' => $role->name,
         ]);
     }
-
 }
