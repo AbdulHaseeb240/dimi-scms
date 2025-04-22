@@ -51,7 +51,6 @@ class PetrolPriceController extends Controller
         for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
             $dates[$date->format('Y-m-d')] = $date->format('D, d-M-Y');
         }
-        // dd($allowedMonths);
         if ($request->ajax()) {
             $html = view('petrol-price.create-petrol-price-partial', [
                 'dates' => $dates,

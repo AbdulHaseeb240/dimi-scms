@@ -116,9 +116,11 @@
                                         Please select a valid state.
                                     </div>
                                 </div>
-                                <div class="col-12">
-                                    <button class="btn btn-primary b-r-22" type="submit">Submit form</button>
-                                </div>
+                                @can('user-update')
+                                    <div class="col-12">
+                                        <button class="btn btn-primary b-r-22" type="submit">Update form</button>
+                                    </div>
+                                @endcan
                             </form>
                         </div>
                     </div>

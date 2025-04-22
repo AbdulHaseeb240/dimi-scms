@@ -15,7 +15,7 @@ class StoreRolesRules extends FormRequest
     public function rules()
     {
         return [
-            'role_name' => ['required', 'max:100', new AlphaSpaceUnicode, 'unique:roles,name'],
+            'role_name' => ['required', 'max:100', 'unique:roles,name'],
             'permission' => ['required', 'array'],
         ];
     }

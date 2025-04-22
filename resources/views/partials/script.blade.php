@@ -28,10 +28,6 @@
 <script src="{{asset('assets/js/customizer.js')}}"></script>
 <script src="{{asset('js/custom-script.js')}}"></script>
 
-<!-- Toastr JS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-
-@include('partials.messages')
 
 @yield('script')
 
