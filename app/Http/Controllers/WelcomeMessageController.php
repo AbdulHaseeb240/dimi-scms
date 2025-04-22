@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\WelcomeMessage;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class WelcomeMessageController extends Controller
 {
+
     public function create()
     {
         $welcomeMessage = WelcomeMessage::first();
@@ -18,36 +20,35 @@ class WelcomeMessageController extends Controller
     {
         $validated = $request->validate([
             'message' => 'required|string|max:200',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'is_enable' => 'required|in:0,1',
         ]);
 
         $welcomeMessage = WelcomeMessage::first();
+        $imagePath = $welcomeMessage?->image_path;
 
-        $imagePath = null;
         if ($request->hasFile('image')) {
-            if ($welcomeMessage && $welcomeMessage->image_path) {
-                Storage::delete('public/' . $welcomeMessage->image_path);
+            // Delete old image if exists
+            if ($imagePath && File::exists(public_path($imagePath))) {
+                File::delete(public_path($imagePath));
             }
-            $imagePath = $request->file('image')->store('welcome_messages', 'public');
-        } elseif ($welcomeMessage && $welcomeMessage->image_path) {
-            $imagePath = $welcomeMessage->image_path;
+            // Store new image in public/welcome_images
+            $image = $request->file('image');
+            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('welcome_images'), $imageName);
+            $imagePath = 'welcome_images/' . $imageName;
         }
 
-        $data = [
-            'message' => $validated['message'],
-            'image_path' => $imagePath,
-            'is_enable' => $request->input('is_enable', 0),
-        ];
+        // Use updateOrCreate to handle both create and update
+        WelcomeMessage::updateOrCreate(
+            ['id' => $welcomeMessage?->id],
+            [
+                'message' => $validated['message'],
+                'image_path' => $imagePath,
+                'is_enable' => $validated['is_enable'],
+            ]
+        );
 
-        if ($welcomeMessage) {
-            $welcomeMessage->update($data);
-            $message = 'Welcome message created successfully!';
-        } else {
-            WelcomeMessage::create($data);
-            $message = 'Welcome message created successfully!';
-        }
-
-        return redirect()->back()->with('success', $message);
+        return redirect()->back()->with('success', 'Welcome message saved successfully!');
     }
 }

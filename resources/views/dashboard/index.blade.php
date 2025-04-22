@@ -78,7 +78,7 @@
 
                             @if ($welcomeModal && !empty($welcomeModal->image_path))
                                 <p>
-                                    <img alt="img" class="img-fluid" src="{{ asset('storage/' . $welcomeModal->image_path) }}">
+                                    <img alt="img" class="img-fluid" src="{{ asset($welcomeModal->image_path) }}">
                                 </p>
                             @endif
                         </div>
