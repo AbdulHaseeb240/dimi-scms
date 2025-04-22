@@ -3,6 +3,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\JadwalTaskController;
 use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
 
 
@@ -63,5 +64,8 @@ Route::group(['middleware' => ['auth']], function () {  // Use the role you want
     Route::post('training/update-status', [TrainingController::class, 'update_status'])->name('training.update_status');
     Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
 
+    // Jadwal key kaam
+    Route::get('jadwal/form/create', [JadwalTaskController::class, 'create'])->name('jad.form.index');
+    Route::post('jadwal/form/store', [JadwalTaskController::class, 'store'])->name('jad.form.store');
 
 });
