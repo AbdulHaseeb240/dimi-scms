@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Storage;
 
 class WelcomeMessageController extends Controller
 {
-
     public function create()
     {
         $welcomeMessage = WelcomeMessage::first();
