@@ -67,9 +67,11 @@
                                 </div>
                             </div>
 
+                            @can('menu-update')
                             <div class="card-footer text-center mt-3">
                                 <button class="btn btn-primary" type="submit">Update form</button>
                             </div>
+                            @endcan
                         </form>
                     </div>
                 </div>
