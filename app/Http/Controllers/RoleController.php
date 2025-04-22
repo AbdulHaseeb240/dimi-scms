@@ -210,6 +210,9 @@ class RoleController extends Controller
         // Save selected role in session
         session(['active_role_id' => $request->role_id]);
 
+        // Set session flag for welcome modal
+    Session::put('role_selected', true);
+
         return redirect()->route('dashboard');
     }
 
@@ -239,4 +242,6 @@ class RoleController extends Controller
             'role' => $role->name,
         ]);
     }
+
+    
 }

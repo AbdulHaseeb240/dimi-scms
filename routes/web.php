@@ -1,9 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\FinanceController;
 
-use App\Http\Controllers\{DashboardController, UserController, FinanceController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
+use App\Http\Controllers\LoginMessageController;
+use App\Http\Controllers\{DashboardController, UserController, WelcomeMessageController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
+use Illuminate\Support\Facades\Route;
+
+
 
 
 
@@ -68,4 +72,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/selection', [FinanceController::class, 'loadSelection'])->name('load.selection');
     Route::get('taqaruri', [FinanceController::class, 'countryTaqaruri'])->name('taqaruri');
     Route::get('/get-selection-options', [FinanceController::class, 'getSelectionOptions'])->name('get.selection.options');
+
+
+    // Welcome Message
+    Route::get('/welcome-message/create', [WelcomeMessageController ::class, 'create'])->name('welcome.message.create');
+    Route::post('/welcome-message/store', [WelcomeMessageController ::class, 'store'])->name('welcome.message.store');
 });
