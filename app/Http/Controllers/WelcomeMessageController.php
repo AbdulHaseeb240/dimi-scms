@@ -28,18 +28,15 @@ class WelcomeMessageController extends Controller
         $imagePath = $welcomeMessage?->image_path;
 
         if ($request->hasFile('image')) {
-            // Delete old image if exists
             if ($imagePath && File::exists(public_path($imagePath))) {
                 File::delete(public_path($imagePath));
             }
-            // Store new image in public/welcome_images
             $image = $request->file('image');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
             $image->move(public_path('welcome_images'), $imageName);
             $imagePath = 'welcome_images/' . $imageName;
         }
 
-        // Use updateOrCreate to handle both create and update
         WelcomeMessage::updateOrCreate(
             ['id' => $welcomeMessage?->id],
             [

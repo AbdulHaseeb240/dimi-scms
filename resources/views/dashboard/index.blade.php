@@ -91,7 +91,6 @@
         </div>
     </main>
 @endsection
-
 @section('script')
     @if (isset($showWelcomeModal))
         <script>

@@ -2,6 +2,9 @@ $(document).ready(function () {
     $('#permission-table').DataTable({
         processing: true,
         serverSide: true,
+        processing: true,        
+        bDestroy: true,
+
         ajax: '/permissions',
         columns: [{
             data: 'id',
