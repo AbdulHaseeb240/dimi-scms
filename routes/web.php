@@ -32,10 +32,7 @@ Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->midd
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
 
-});
-    // DASHBOARD
-Route::group(['middleware' => ['auth']], function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('roles', RoleController::class);
 
     // Permissions
