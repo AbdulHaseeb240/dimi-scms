@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Users List')
-@section('heading', 'User List')
+@section('title', 'Keycloak Users List')
+@section('heading', 'Keycloak User List')
 @section('css')
     <!-- Data Table css-->
     <link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">

@@ -1,9 +1,9 @@
 $(document).ready(function () {
     var table = $('#users-table').DataTable({
-        processing: true,
+        processing: false,
         serverSide: true,
         bDestroy: true,
-        ajax: '/user_list',  // Your route to fetch users
+        ajax: '/users',  // Your route to fetch users
         columns: [
             { data: 'id', name: 'users.id' },
             { data: 'account_title', name: 'users.account_title' },
@@ -23,6 +23,35 @@ $(document).ready(function () {
             }
         ]
     });
+    var keycloakTable = $('#keycloak-users-table').DataTable({
+        processing: true,
+        serverSide: true,
+        bDestroy: true,
+        ajax: {
+            url: '/keycloak-users-list',  // Your controller URL
+            type: 'GET',
+            data: function (d) {
+                // Adding extra parameters to send in the AJAX request
+                d.username = $('#username-search').val(); // Search value
+            },
+        },
+        columns: [
+            { data: 'id' },        // ID column
+            { data: 'username' } ,
+            {
+                data: 'action',
+                name: 'action',
+                orderable: false,
+                searchable: false
+            }  // Username column
+        ],
+    });
+
+    // Listen for the submit button click
+    $('#add-user-btn').on('click', function () {
+        keycloakTable.ajax.reload();  // Reload the table with updated search query
+    });
+
 
     // Handle delete button click
     $('#users-table').on('click', '.delete-btn', function () {
