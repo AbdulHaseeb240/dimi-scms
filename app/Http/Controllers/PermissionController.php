@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use App\Http\Requests\Permission\{StorePermissionRules, UpdatePermissionRequest};
 
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\{Auth, Session};
 use Spatie\Permission\PermissionRegistrar;
 
 class PermissionController extends Controller
@@ -51,8 +52,10 @@ class PermissionController extends Controller
             // Return DataTable response for AJAX requests
             return DataTables::of($query)
                 ->addColumn('action', function ($permission) {
-                    return '<a href="' . route('permissions.edit', $permission->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                    if (Auth::user()->can('permission-edit')) {
+                        return '<a href="' . route('permissions.edit', $permission->id) . '" class="btn btn-light-success icon-btn b-r-4">
                             <i class="ti ti-edit text-success"></i></a>';
+                    }
                 })
                 ->make(true);
         }
@@ -88,8 +91,9 @@ class PermissionController extends Controller
         $permission = Permission::where('id', $id)->first();
         return view('admin.permissions.edit', compact('permission', 'parentPermissions'));
     }
-    public function update(UpdatePermissionRequest $request, $id): RedirectResponse
+    public function update(Request $request, $id): RedirectResponse
     {
+        dd("ASD");
         $permission = Permission::find($id);
         $post_data['name'] = $request->name;
         $post_data['guard_name'] = 'web';

@@ -1,0 +1,226 @@
+<?php
+
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+
+function status_button($id = null, $val = null)
+{
+      return    '<div class="form-check-size">
+                    <div class="form-check form-switch form-check-inline">
+                        <input class="form-check-input status check-size" type="checkbox" ref="'.$id.'" '.(($val == 0) ? 'value="0"' : 'value="1" checked="checked"').'>
+                    </div>
+                </div>';
+}
+
+function get_province_title($province_id)
+{
+    return Http::get(env('KPI_LINK'), [
+        'hl_id' => KPI_PROVINCE,
+        'id' => $province_id,
+        'activate' => 1,
+    ])->json()['data']['orgHierarchyDetails'][0]['h_detail'];
+}
+
+function get_division_title($division_id)
+{
+    if($division_id){
+        return Http::get(env('KPI_LINK'), [
+            'hl_id' => KPI_DIVISION,
+            'id' => $division_id,
+            'activate' => 1,
+        ])->json()['data']['orgHierarchyDetails'][0]['h_detail'];
+    }
+}
+
+function get_district_title($district_id)
+{
+    if ($district_id){
+        return Http::get(env('KPI_LINK'), [
+            'hl_id' => KPI_DISTRICT,
+            'id' => $district_id,
+            'activate' => 1,
+        ])->json()['data']['orgHierarchyDetails'][0]['h_detail'];
+    }
+}
+
+function get_tehsil_title($tehsil_id)
+{
+    if($tehsil_id){
+        return Http::get(env('KPI_LINK'), [
+            'hl_id' => KPI_TEHSIL,
+            'id' => $tehsil_id,
+            'activate' => 1,
+        ])->json()['data']['orgHierarchyDetails'][0]['h_detail'];
+    }
+}
+
+function get_city_title($city_id)
+{
+    if($city_id){
+        return DB::table(CITY_TABLE)->where(['id' => $city_id])->pluck('title')->first();
+    }
+    else{
+        return null;
+    }
+}
+
+function get_month_title($id)
+{
+    switch ($id) {
+        case '1': return 'جنوری';
+        case '2': return ' فروری';
+        case '3': return ' مارچ';
+        case '4': return  ' اپریل';
+        case '5': return ' مئی ';
+        case '6': return ' جون';
+        case '7': return  ' جولائی';
+        case '8': return  ' اگست';
+        case '9': return ' ستمبر';
+        case '10': return' اکتوبر';
+        case '11': return' نومبر';
+        case '12': return ' دسمبر';
+    }
+    return false;
+}
+
+
+
+function get_roles_by_permission(){
+    $role = Auth::user()->roles->pluck('id')[0];
+    $role_list = null;
+    switch ($role){
+        case ROLE_COUNTRY:
+        case ROLE_SUPER_ADMIN:
+            $role_list = config('constants')['REPORT_ROLES'];
+            break;
+        case ROLE_PROVINCE:
+            $role_list = config('constants')['REPORT_ROLES'];
+            unset($role_list[ROLE_COUNTRY]);
+            break;
+        case ROLE_DIVISION:
+            $role_list = config('constants')['REPORT_ROLES'];
+            unset($role_list[ROLE_COUNTRY]);
+            unset($role_list[ROLE_PROVINCE]);
+            break;
+        case ROLE_DISTRICT:
+            $role_list = config('constants')['REPORT_ROLES'];
+            unset($role_list[ROLE_COUNTRY]);
+            unset($role_list[ROLE_PROVINCE]);
+            unset($role_list[ROLE_DIVISION]);
+            break;
+        case ROLE_TEHSIL:
+            $role_list = config('constants')['REPORT_ROLES'];
+            unset($role_list[ROLE_COUNTRY]);
+            unset($role_list[ROLE_PROVINCE]);
+            unset($role_list[ROLE_DIVISION]);
+            unset($role_list[ROLE_DISTRICT]);
+            break;
+        case ROLE_CITY:
+            $role_list = config('constants')['REPORT_ROLES'];
+            unset($role_list[ROLE_COUNTRY]);
+            unset($role_list[ROLE_PROVINCE]);
+            unset($role_list[ROLE_DIVISION]);
+            unset($role_list[ROLE_DISTRICT]);
+            unset($role_list[ROLE_TEHSIL]);
+            break;
+        case ROLE_ENTRY:
+            $role_list = config('constants')['REPORT_ROLES'];
+            unset($role_list[ROLE_COUNTRY]);
+            unset($role_list[ROLE_PROVINCE]);
+            unset($role_list[ROLE_DIVISION]);
+            unset($role_list[ROLE_DISTRICT]);
+            unset($role_list[ROLE_TEHSIL]);
+            unset($role_list[ROLE_CITY]);
+            break;
+    }
+    return $role_list;
+}
+
+function get_coloum_by_role_id($role){
+    $data = null;
+    switch ($role){
+        case ROLE_COUNTRY:
+            $data['individual_group'] = 'province_id';
+            $data['overall_group'] = 'country_id';
+            $data['report_title'] = 'ملک رپورٹ';
+            break;
+        case ROLE_PROVINCE:
+            $data['individual_group'] = 'division_id';
+            $data['overall_group'] = 'province_id';
+            $data['report_title'] = 'صوبہ رپورٹ';
+            break;
+        case ROLE_DIVISION:
+            $data['individual_group'] = 'district_id';
+            $data['overall_group'] = 'division_id';
+            $data['report_title'] = 'ڈویژن رپورٹ';
+            break;
+        case ROLE_DISTRICT:
+            $data['individual_group'] = 'tehsil_id';
+            $data['overall_group'] = 'district_id';
+            $data['report_title'] = 'ضلع رپورٹ';
+            break;
+        case ROLE_TEHSIL:
+            $data['individual_group'] = 'city_id';
+            $data['overall_group'] = 'tehsil_id';
+            $data['report_title'] = 'تحصیل/ٹاؤن رپورٹ';
+            break;
+        case ROLE_CITY:
+            $data['individual_group'] = 'society_id';
+            $data['overall_group'] = 'city_id';
+            $data['report_title'] = 'شہر رپورٹ';
+            break;
+        case ROLE_ENTRY:
+            $data['individual_group'] = 'society_id';
+            $data['overall_group'] = 'society_id';
+            $data['report_title'] = 'سوسائٹی رپورٹ';
+            break;
+    }
+    return $data;
+}
+
+function province_list()
+{
+    $provinces = Http::get(env('KPI_LINK'), [
+                    'hl_id' => KPI_PROVINCE,
+                    'activate' => 1,
+                ])->json()['data']['orgHierarchyDetails'];
+
+    return array_column($provinces, 'h_detail', 'id');
+}
+
+function division_list()
+{
+    $divisions = Http::get(env('KPI_LINK'), [
+        'hl_id' => KPI_DIVISION,
+        'activate' => 1,
+    ])->json()['data']['orgHierarchyDetails'];
+
+    return array_column($divisions, 'h_detail', 'id');
+}
+
+function district_list()
+{
+    $districts = Http::get(env('KPI_LINK'), [
+        'hl_id' => KPI_DISTRICT,
+        'activate' => 1,
+    ])->json()['data']['orgHierarchyDetails'];
+
+    return array_column($districts, 'h_detail', 'id');
+}
+
+function tehsil_list()
+{
+    $tehsils = Http::get(env('KPI_LINK'), [
+        'hl_id' => KPI_TEHSIL,
+        'activate' => 1,
+    ])->json()['data']['orgHierarchyDetails'];
+
+    return array_column($tehsils, 'h_detail', 'id');
+}
+
+function city_list()
+{
+    $cities = DB::table(CITY_TABLE)->get()->toArray();
+    return array_column($cities, 'title', 'id');
+}

@@ -1,7 +1,8 @@
 $(document).ready(function () {
     var table = $('#users-table').DataTable({
-        processing: false,
+        processing: true,
         serverSide: true,
+        bDestroy: true,
         ajax: '/user_list',  // Your route to fetch users
         columns: [
             { data: 'id', name: 'users.id' },

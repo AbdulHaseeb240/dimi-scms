@@ -37,9 +37,11 @@
                                     <div class="row" id="price-form-content">
                                         @include('petrol-price.create-petrol-price-partial')
                                     </div>
-                                    <div class="d-flex justify-content-center">
-                                        <button class="btn btn-primary b-r-22" type="submit">Save</button>
-                                    </div>
+                                    @can('petrol-price-store')
+                                        <div class="d-flex justify-content-center">
+                                            <button class="btn btn-primary b-r-22" type="submit">Save</button>
+                                        </div>
+                                    @endcan
                                 </form>
                             </div>
                         </div>

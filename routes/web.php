@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\{
     DashboardController,
@@ -17,8 +16,7 @@ use App\Http\Controllers\{
 
 
 // Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
-Route::get('/', [AuthController::class, 'sign_in']);
-Route::get('sign-in', [AuthController::class, 'sign_in'])->name('sign_in');
+Route::get('/', [AuthController::class, 'sign_in']);Route::get('sign-in', [AuthController::class, 'sign_in'])->name('sign_in');
 Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -32,10 +30,10 @@ Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->midd
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
 
+});
     // DASHBOARD
+Route::group(['middleware' => ['auth']], function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-    // Roles
     Route::resource('roles', RoleController::class);
 
     // Permissions

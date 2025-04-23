@@ -1,6 +1,6 @@
 @extends('layout.master')
 @section('title')
-Blank
+
 @endsection
 @section('main-content')
 <main>
@@ -8,7 +8,7 @@ Blank
         <!-- Breadcrumb start -->
         <div class="row m-1">
             <div class="col-12 ">
-                <h4 class="main-title">Blank</h4>
+                <h4 class="main-title"></h4>
                 <ul class="app-line-breadcrumbs mb-3">
                     <li class="">
                         <a class="f-s-14 f-w-500" href="#">

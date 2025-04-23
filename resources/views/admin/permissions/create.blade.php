@@ -41,9 +41,11 @@
                                     <div class="valid-feedback">Looks good!</div>
                                     <div class="invalid-feedback">Please select parent permission if needed.</div>
                                 </div>
-                                <div class="card-footer text-center mt-3">
-                                    <button class="btn btn-primary" type="submit">Submit form</button>
-                                </div>
+                                @can('permission-store')
+                                    <div class="card-footer text-center mt-3">
+                                        <button class="btn btn-primary" type="submit">Submit form</button>
+                                    </div>
+                                @endcan
                             </form>
 
                         </div>
