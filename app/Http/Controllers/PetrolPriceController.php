@@ -51,6 +51,7 @@ class PetrolPriceController extends Controller
         for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
             $dates[$date->format('Y-m-d')] = $date->format('D, d-M-Y');
         }
+
         if ($request->ajax()) {
             $html = view('petrol-price.create-petrol-price-partial', [
                 'dates' => $dates,
@@ -99,7 +100,7 @@ class PetrolPriceController extends Controller
                     );
                 }
             }
-            return redirect()->route('petrol-price.list', [
+            return redirect()->route('petrol-price.create', [
                 'selected_month' => $selectedMonth
             ])->with('success', 'Prices saved successfully!');
 
