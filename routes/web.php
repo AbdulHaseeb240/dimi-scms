@@ -1,12 +1,20 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
+use App\Http\Controllers\{
+    DashboardController,
+    UserController,
+    RoleController,
+    PermissionController,
+    MenuController,
+    PetrolPriceController,
+    TrainingController,
+    FinanceController,
+    WelcomeMessageController,
+    JadwalTaskController
+};
 
-
-
-
-// php artisan permission:cache-reset
 
 
 // Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
@@ -24,11 +32,7 @@ Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->midd
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
 
-});
-    // DASHBOARD
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    
-    // Roles
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('roles', RoleController::class);
 
     // Permissions
@@ -39,6 +43,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Users
     Route::resource('users', UserController::class);
+    Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
 
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
@@ -60,8 +65,10 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('taqaruri', [FinanceController::class, 'countryTaqaruri'])->name('taqaruri');
     Route::get('/get-selection-options', [FinanceController::class, 'getSelectionOptions'])->name('get.selection.options');
 
-
     // Welcome Message
-    Route::get('/welcome-message/create', [WelcomeMessageController ::class, 'create'])->name('welcome.message.create');
-    Route::post('/welcome-message/store', [WelcomeMessageController ::class, 'store'])->name('welcome.message.store');
+    Route::resource('welcome-message', WelcomeMessageController::class);
+
+    // Jadwal key kaam
+    Route::resource('jadwal-form', JadwalTaskController::class);
+    
 });
