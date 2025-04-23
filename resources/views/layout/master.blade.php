@@ -14,10 +14,7 @@
     <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="icon" type="image/x-icon">
     <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="shortcut icon" type="image/x-icon">
 
-    <title>@yield('title', 'Index') SCMS</title>
-
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title> @yield('title', 'Index') - شیڈول مینیجمنٹ سسٹم </title>
     @include('partials.css')
 </head>
 

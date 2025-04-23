@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\View\View;
-use App\Http\Requests\Menu\{StoreMenuRules,UpdateMenuRules};
+use App\Http\Requests\Menu\{StoreMenuRules, UpdateMenuRules};
 use App\Models\{Menu};
 use Yajra\DataTables\DataTables;
-use Spatie\Permission\PermissionRegistrar;
+use Illuminate\Support\Facades\{Auth, Session};
 
 class MenuController extends Controller
 {
@@ -54,10 +54,17 @@ class MenuController extends Controller
                     return $row->parent_id ? optional($row->parent)->title : '-';
                 })
                 ->addColumn('action', function ($menu) {
-                    return '<a href="' . route('menus.edit', $menu->id) . '" class="btn btn-light-success icon-btn b-r-4">
-                                <i class="ti ti-edit text-success"></i></a>
-                            <a href="' . route('menus.destroy', $menu->id) . '" class="btn btn-light-danger icon-btn b-r-4 ml-1 delete-menu">
-                                <i class="ti ti-trash text-danger"></i></a>';
+                    if (Auth::user()->can('menu-edit')) {
+                        return '<a href="' . route('menus.edit', $menu->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                                <i class="ti ti-edit text-success"></i></a>';
+                    }
+                    if (Auth::user()->can('menu-delete')) {
+                        return '<form action="' . route('menus.destroy', $menu->id) . '" method="POST" style="display:inline;">
+                                ' . csrf_field() . method_field('DELETE') . '
+                                <button type="submit" class="btn btn-light-danger icon-btn b-r-4" onclick="return confirm(\'Are you sure?\')">
+                                    <i class="ti ti-trash text-danger"></i></button>
+                                </form>';
+                    }
                 })
                 ->rawColumns(['action']) // enable raw HTML for buttons
                 ->make(true);
@@ -104,7 +111,7 @@ class MenuController extends Controller
     public function update($id, UpdateMenuRules $request)
     {
         $parentId = (int) $request->filled('parent_id') ? $request->parent_id : null;
-        
+
 
         $menu = Menu::find($id);
         $menu->title = $request->title;

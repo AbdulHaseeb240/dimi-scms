@@ -59,7 +59,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
 
             <!-- Welcome Modal -->
             <div aria-hidden="true" aria-labelledby="welcomeCardLabel" class="modal fade" id="welcomeCardLg" tabindex="-1">

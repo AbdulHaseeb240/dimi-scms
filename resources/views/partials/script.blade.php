@@ -29,8 +29,6 @@
 <script src="{{ asset('js/custom-script.js') }}"></script>
 
 
-@include('partials.messages')
-
 @yield('script')
 
 <script>

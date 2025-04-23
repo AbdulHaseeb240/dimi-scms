@@ -20,109 +20,13 @@ class UserController extends Controller
 {
     function __construct()
     {
-        $this->middleware('permission:user-list', ['only' => ['user_list']]);
-        $this->middleware('permission:user-create', ['only' => ['user_form', 'save_user']]);
+        $this->middleware('permission:user-list', ['only' => ['index']]);
+        $this->middleware('permission:user-create', ['only' => ['create', 'store']]);
+        $this->middleware('permission:user-edit', ['only' => ['edit', 'update']]);
     }
 
-    public function user_form()
-    {
-        $data['roles'] = Role::pluck('id', 'name');
 
-        return view('admin.users.user_form', $data);
-    }
-
-    public function add_user(Request $request)
-    {
-        $request->validate([
-            // 'account_title' => ['required', 'max:100', new AlphaSpaceUnicode],
-            // 'username' => 'required||min:5|max:50|alpha_dash|unique:users,username,' . $request->id,
-            // 'password' => 'required',
-            // 'role' => 'required|Numeric',
-            // 'province_id' => 'required|Numeric',
-            // 'division_id' => ($request->role == ROLE_PROVINCE) ? '' : 'required|Numeric',
-            // 'district_id' => (in_array($request->role, [ROLE_PROVINCE, ROLE_DIVISION])) ? '' : 'required|Numeric',
-            // 'tehsil_id' => (in_array($request->role, [ROLE_PROVINCE, ROLE_DIVISION, ROLE_DISTRICT])) ? '' : 'required|Numeric',
-            // 'city_id' => (in_array($request->role, [ROLE_PROVINCE, ROLE_DIVISION, ROLE_DISTRICT, ROLE_TEHSIL])) ? '' : 'required|Numeric',
-        ]);
-
-        $user = new User();
-        $user->account_title = $request->account_title;
-        $user->username = $request->username;
-        $user->password = Hash::make($request->password);
-        $user->country_id = COUNTRY_ID;
-        $user->country_title = COUNTRY_TITLE;
-        // $user->province_id      = $request->province_id;
-        // $user->province_title   = get_province_title($request->province_id);
-        // $user->division_id      = $request->division_id;
-        // $user->division_title   = get_division_title($request->division_id);
-        // $user->district_id      = $request->district_id;
-        // $user->district_title   = get_district_title($request->district_id);
-        // $user->tehsil_id        = $request->tehsil_id;
-        // $user->tehsil_title     = get_tehsil_title($request->tehsil_id);
-        // $user->city_id          = $request->city_id;
-        // $user->city_title       = get_city_title($request->city_id);
-        $user->is_enable = 1;
-        $user->created_by = Auth::id();
-
-        $result = $user->save();
-        $user->assignRole($request->input('role'));
-
-        if ($result) {
-            Session::flash('success', 'آپ کا ڈیٹا محفوظ ھوگیا ہے!');
-            return redirect('user_list');
-        }
-    }
-
-    public function edit_user($id)
-    {
-        $id = base64_decode($id);
-        $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
-        $data['user'] = User::find($id);
-        $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
-        return view('admin.users.user_edit', $data);
-    }
-
-    public function update_user(Request $request, $id)
-    {
-        // dd($request->all());
-
-        $request->validate([
-            'account_title' => 'required',
-            'role' => 'required',
-        ]);
-
-        // Decode the user ID
-        $id = (int) base64_decode($id);
-
-        // Fetch the post data
-        $post_data = Arr::except($request->toArray(), ['role']);
-        $post_data['country_id'] = COUNTRY_ID;
-        $post_data['country_title'] = COUNTRY_TITLE;
-        $post_data['updated_by'] = Auth::id();
-
-        // Find the user
-        $user = User::find($id);
-
-        if ($user) {
-            // Update user info
-            $user->update($post_data);
-
-            // Get role IDs from request
-            $roleIds = $request->input('role');
-
-            // Get role names from IDs
-            $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
-            // Sync roles (removes old roles and assigns new ones)
-            $user->syncRoles($roleNames);
-
-            Session::flash('success', 'آپ کا ڈیٹا تبدیل ہوگیا ہے!');
-            return redirect('user_list');
-        } else {
-            return response()->json(['error' => 'User not found.'], 404);
-        }
-    }
-
-    public function user_list(Request $request)
+    public function index(Request $request)
     {
         $data['roles'] = Role::pluck('id', 'name');
 
@@ -169,35 +73,58 @@ class UserController extends Controller
 
             return DataTables::of($query)
                 ->addColumn('action', function ($value) {
-                        return '<a href="' . route('edit_user', base64_encode($value->id)) . '" class="btn btn-light-success icon-btn b-r-4">
-                                <i class="ti ti-edit text-success"></i>
-                            </a>';
+                    if (Auth::user()->can('user-edit')) {
+                        return '<a href="' . route('users.edit', $value->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                            <i class="ti ti-edit text-success"></i>
+                        </a>';
+                    }
                 })
                 ->make(true);
         }
 
-        return view('admin.users.user_list', $data);
+        return view('admin.users.index', $data);
     }
 
-    public function change_status(Request $request)
+    public function edit($id)
     {
-        $id = $request->id;
-        $is_enable = $request->is_enable;
-        $route = $request->route;
+        $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
+        $data['user'] = User::find($id);
+        $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
+        return view('admin.users.edit', $data);
+    }
 
-        switch ($route) {
-            case 'user_list':
-                $res = User::where('id', $id)->update(['is_enable' => $is_enable]);
-                break;
-        }
+    public function update(Request $request, $id)
+    {
 
-        if ($res) {
-            $status = 'success';
-            $msg = 'اسٹیٹس تبدیل ہوگیا ہے۔';
+        $request->validate([
+            'account_title' => 'required',
+            'role' => 'required',
+        ]);
+
+        // Fetch the post data
+        $post_data = Arr::except($request->toArray(), ['role']);
+        $post_data['country_id'] = COUNTRY_ID;
+        $post_data['country_title'] = COUNTRY_TITLE;
+        $post_data['updated_by'] = Auth::id();
+
+        // Find the user
+        $user = User::find($id);
+
+        if ($user) {
+            // Update user info
+            $user->update($post_data);
+
+            // Get role IDs from request
+            $roleIds = $request->input('role');
+
+            // Get role names from IDs
+            $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
+            // Sync roles (removes old roles and assigns new ones)
+            $user->syncRoles($roleNames);
+            Session::flash('success', 'آپ کا ڈیٹا تبدیل ہوگیا ہے!');
+            return redirect('users');
         } else {
-            $status = 'success';
-            $msg = 'ایرر';
+            return response()->json(['error' => 'User not found.'], 404);
         }
-        return response()->json(['status' => $status, 'message' => $msg]);
     }
 }

@@ -8,7 +8,7 @@ $(document).ready(function () {
                 role_id: roleId
             },
             success: function (response) {
-                location.reload();
+                location.href = '/dashboard';
             },
             error: function () {
                 alert('Error occurred while changing the user role');

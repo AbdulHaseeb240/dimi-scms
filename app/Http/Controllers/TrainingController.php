@@ -9,18 +9,15 @@ use App\Models\{Training};
 use App\Http\Requests\Training\{UpdateTrainingRules, StoreTrainingRules};
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\DataTables;
+use Spatie\Permission\Models\Role;
 
 class TrainingController extends Controller
 {
 
-    protected $user_id;
 
     public function __construct()
     {
-        $this->middleware(function ($request, $next) {
-            $this->user_id = Auth::id();
-            return $next($request);
-        });
+        $this->middleware('permission:training-create', ['only' => ['user_form', 'save_user']]);
 
         // Permissions for 'training-list', 'training-create', 'training-edit', and 'training-delete'
         $this->middleware('permission:training-list|training-create|training-edit|training-delete', ['only' => ['index', 'store']]);
@@ -30,6 +27,8 @@ class TrainingController extends Controller
 
         // Specific permission for 'training-edit'
         $this->middleware('permission:training-edit', ['only' => ['edit', 'update']]);
+
+        $this->middleware('permission:training-show', ['only' => ['show']]);
 
         // Specific permission for 'training-delete'
         $this->middleware('permission:training-delete', ['only' => ['destroy']]);
@@ -96,7 +95,7 @@ class TrainingController extends Controller
         $training->link = $request->link;
         $training->is_enable = $status;
         $training->created_date = now();
-        $training->created_by = $this->user_id;
+        $training->created_by = Auth::id();
         $training->save();
         return redirect()->route('training.index')->with('success', 'Training created successfully.');
     }
@@ -107,7 +106,7 @@ class TrainingController extends Controller
     public function show()
     {
         $training = Training::where('is_enable', 1)->get();
-        return view('admin.training.show',compact('training'));
+        return view('admin.training.show', compact('training'));
     }
 
     /**
@@ -131,7 +130,7 @@ class TrainingController extends Controller
         $training->link = $request->link;
         $training->is_enable = $request->status;
         $training->modify_date = now();
-        $training->modify_by = $this->user_id;
+        $training->modify_by = Auth::id();
         $training->update();
         return redirect()->route('training.index')->with('success', 'Training updated successfully.');
     }

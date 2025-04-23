@@ -1,6 +1,5 @@
 $(document).ready(function () {
     var table = $('#users-table').DataTable({
-        processing: false,
         processing: true,
         serverSide: true,
         bDestroy: true,

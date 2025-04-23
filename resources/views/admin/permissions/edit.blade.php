@@ -16,10 +16,10 @@
             <div class="col-lg-12">
                 <div class="card">
                     <div class="card-body">
-                        <form id="form" method="post" action="{{ route('permissions.update',$permission->id) }}"
+                        <form id="form" method="post" action="{{ route('permissions.update', $permission->id) }}"
                             class="app-form rounded-control row g-3 needs-validation" novalidate>
                             @csrf
-
+                            @method('PATCH')
                             <div class="row g-3">
                                 <div class="col-md-12">
                                     <label class="form-label" for="name">Permission Name</label>
@@ -45,9 +45,11 @@
                                     <div class="invalid-feedback">Please select parent permission if needed.</div>
                                 </div>
                             </div>
-                            <div class="card-footer text-center mt-3">
-                                <button class="btn btn-primary" type="submit">Submit form</button>
-                            </div>
+                            @can('permission-update')
+                                <div class="card-footer text-center mt-3">
+                                    <button class="btn btn-primary" type="submit">Update form</button>
+                                </div>
+                            @endcan
                         </form>
 
                     </div>
