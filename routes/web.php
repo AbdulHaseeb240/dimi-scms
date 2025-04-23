@@ -1,7 +1,13 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
+use App\Http\Controllers\FinanceController;
+
+use App\Http\Controllers\LoginMessageController;
+use App\Http\Controllers\{DashboardController, UserController, WelcomeMessageController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
+use Illuminate\Support\Facades\Route;
+
+
 
 
 
@@ -15,30 +21,37 @@ Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-
-// Switch Role
-Route::post('/switch-role', [RoleController::class, 'switchRole'])->middleware('auth')->name('switch.role');
-Route::get('/select-role', [RoleController::class, 'showRoleSelection'])->middleware('auth')->name('select.role');
-Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->middleware('auth')->name('store.role');
-
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
-Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
+Route::group(['middleware' => ['auth']], function () {  // Use the role you want to restrict access to
+// web.php
+    Route::get('/select-role', [RoleController::class, 'showRoleSelection'])->name('select.role');
+    Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->name('store.role');
 
 });
     // DASHBOARD
+Route::group(['middleware' => ['auth']], function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    
-    // Roles
     Route::resource('roles', RoleController::class);
+    // Switch Role
+    Route::post('/switch-role', [RoleController::class, 'switchRole'])->middleware('auth')->name('switch.role');
 
-    // Permissions
-    Route::resource('permissions', PermissionController::class);
+    // Permission
+    Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
+    Route::get('/permissions/create', [PermissionController::class, 'create'])->name('permissions.create');
+    Route::post('/permissions', [PermissionController::class, 'store'])->name('permissions.store');
+    Route::get('permissions/{id}', [PermissionController::class, 'edit'])->name('permissions.edit');
+    Route::post('update_permissions/{id}', [PermissionController::class, 'update'])->name('permissions.update');
 
     //Menus
     Route::resource('menus', MenuController::class);
 
-    // Users
-    Route::resource('users', UserController::class);
+    Route::get('user_form', [UserController::class, 'user_form'])->name('user_form');
+    Route::post('add_user', [UserController::class, 'add_user'])->name('add_user');
+    Route::get('user_edit/{id}', [UserController::class, 'edit_user'])->name('edit_user');
+    Route::post('update_user/{id}', [UserController::class, 'update_user'])->name('update_user');
+    Route::get('user_list', [UserController::class, 'user_list'])->name('user_list');
+
+
 
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);

@@ -44,7 +44,6 @@ class WelcomeMessageController extends Controller
                 'is_enable' => $validated['is_enable'],
             ]
         );
-
         return redirect()->back()->with('success', 'Welcome message saved successfully!');
     }
 }

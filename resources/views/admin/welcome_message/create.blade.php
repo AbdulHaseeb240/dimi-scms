@@ -1,12 +1,12 @@
 @extends('layout.master')
 
-@section('title')
-    Add Welcome Message
-@endsection
+@section('title', 'Add Welcome Message')
+@section('heading', 'Welcome Message Create')
 
 @section('main-content')
     <main>
         <div class="container-fluid">
+            @include('partials.breadcrumb')
             @if (session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     {{ session('success') }}
