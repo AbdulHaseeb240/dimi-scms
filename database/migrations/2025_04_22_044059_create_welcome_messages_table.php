@@ -6,12 +6,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+   
     public function up(): void
     {
-        Schema::create('welcome__messages', function (Blueprint $table) {
+        Schema::create('welcome_messages', function (Blueprint $table) {
             $table->id();
             $table->text('message');
             $table->string('image_path');
@@ -20,11 +18,10 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+   
+    
     public function down(): void
     {
-        Schema::dropIfExists('welcome__messages');
+        Schema::dropIfExists('welcome_messages');
     }
 };

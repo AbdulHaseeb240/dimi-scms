@@ -1,13 +1,12 @@
 @extends('layout.master')
 
-@section('title')
-    Add Welcome Message
-@endsection
+@section('title', 'Add Welcome Message')
+@section('heading', 'Welcome Message Create')
 
 @section('main-content')
     <main>
         <div class="container-fluid">
-            <!-- Success Message -->
+            @include('partials.breadcrumb')
             @if (session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     {{ session('success') }}
@@ -15,7 +14,6 @@
                 </div>
             @endif
 
-            <!-- Error Message -->
             @if (session('error'))
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     {{ session('error') }}
@@ -26,14 +24,13 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
-                        <h5>Welcome Message</h5>
+                        <h5>Add Welcome Message</h5>
                     </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" action="{{ route('welcome.message.store') }}"
                             method="POST" enctype="multipart/form-data">
                             @csrf
 
-                            <!-- Message Textarea -->
                             <div class="row mb-3 mt-5">
                                 <div class="col-sm-8 col-lg-8">
                                     <label for="message" class="form-label">Message</label>
@@ -45,19 +42,18 @@
                                 </div>
                             </div>
 
-                            <!-- Image Upload -->
                             <div class="row mb-3">
                                 <div class="col-sm-8 col-lg-8">
                                     <label for="image" class="form-label">Image Upload</label>
-                                    <input class="form-control" type="file" id="image" name="image" required
+                                    <input class="form-control" type="file" id="image" name="image"
                                         accept="image/*">
                                     @error('image')
                                         <div class="text-danger">{{ $message }}</div>
                                     @enderror
                                     @if ($welcomeMessage && $welcomeMessage->image_path)
                                         <p class="mt-2">Current Image:
-                                            <img src="{{ asset('storage/' . $welcomeMessage->image_path) }}"
-                                                alt="Current Image" width="100">
+                                            <img src="{{ asset($welcomeMessage->image_path) }}" alt="Current Image"
+                                                width="100">
                                         </p>
                                     @endif
                                 </div>
@@ -75,9 +71,8 @@
                                 </div>
                             </div>
 
-                            <!-- Submit Button -->
                             <div class="d-flex justify-content-center mb-3">
-                                <button type="submit" class="btn btn-primary">Save</button>
+                                <button type="submit" class="btn btn-primary px-5">Save</button>
                             </div>
                         </form>
                     </div>
@@ -85,4 +80,5 @@
             </div>
         </div>
     </main>
+    
 @endsection

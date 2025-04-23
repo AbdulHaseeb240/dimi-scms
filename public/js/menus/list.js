@@ -2,6 +2,8 @@ $(document).ready(function () {
     $('#menu-table').DataTable({
         processing: true,
         serverSide: true,
+        processing: true,
+        bDestroy: true,
         ajax: '/menus',
         columns: [
             { data: 'title', name: 'title' },
