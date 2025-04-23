@@ -1,16 +1,17 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController, WelcomeMessageController};
+use Illuminate\Support\Facades\Route;
 
 
 
 
-// php artisan permission:cache-reset
 
 
 // Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
-Route::get('/', [AuthController::class, 'sign_in']);Route::get('sign-in', [AuthController::class, 'sign_in'])->name('sign_in');
+Route::get('/', [AuthController::class, 'sign_in']);
+Route::get('sign-in', [AuthController::class, 'sign_in'])->name('sign_in');
 Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -23,11 +24,9 @@ Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->midd
 
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
-
-});
     // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    
+
     // Roles
     Route::resource('roles', RoleController::class);
 
@@ -62,6 +61,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
 
     // Welcome Message
-    Route::get('/welcome-message/create', [WelcomeMessageController ::class, 'create'])->name('welcome.message.create');
-    Route::post('/welcome-message/store', [WelcomeMessageController ::class, 'store'])->name('welcome.message.store');
+    Route::get('/welcome-message/create', [WelcomeMessageController::class, 'create'])->name('welcome.message.create');
+    Route::post('/welcome-message/store', [WelcomeMessageController::class, 'store'])->name('welcome.message.store');
 });
