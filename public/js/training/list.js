@@ -2,7 +2,9 @@ $(document).ready(function () {
 
     var table = $('#training-table').DataTable({
         processing: true,
+        processing: true,
         serverSide: true,
+        bDestroy: true,
         ajax: '/training',
         columns: [
             { data: 'id', name: 'id' },

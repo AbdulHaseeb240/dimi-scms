@@ -22,7 +22,7 @@
                 <label class="form-label">{{ $dateLabel }}</label>
                 @error("price.$dateKey")
                     <div class="invalid-feedback d-block">
-                        <span style="font-size: small;">{{ $errors->first("price.$dateKey") }}</span>
+                        <span style="font-size: small; color: #F00AC8;">{{ $errors->first("price.$dateKey") }}</span>
                     </div>
                 @enderror
             </div>

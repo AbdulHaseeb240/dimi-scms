@@ -59,7 +59,6 @@
                         </div>
                     </div>
                 </div>
-
             <!-- Welcome Modal -->
             <div aria-hidden="true" aria-labelledby="welcomeCardLabel" class="modal fade" id="welcomeCardLg" tabindex="-1">
                 <div class="modal-dialog modal-fullscreen-lg-down">
@@ -77,7 +76,7 @@
 
                             @if ($welcomeModal && !empty($welcomeModal->image_path))
                                 <p>
-                                    <img alt="img" class="img-fluid" src="{{ asset('storage/' . $welcomeModal->image_path) }}">
+                                    <img alt="img" class="img-fluid" src="{{ asset($welcomeModal->image_path) }}">
                                 </p>
                             @endif
                         </div>
@@ -90,7 +89,6 @@
         </div>
     </main>
 @endsection
-
 @section('script')
     @if (isset($showWelcomeModal))
         <script>
@@ -128,4 +126,5 @@
             });
         </script>
     @endif
+    
 @endsection

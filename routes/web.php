@@ -1,10 +1,8 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController, WelcomeMessageController};
 use Illuminate\Support\Facades\Route;
-
-
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController, WelcomeMessageController,JadwalTaskController};
 
 
 
@@ -38,6 +36,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Users
     Route::resource('users', UserController::class);
+    Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
 
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
@@ -59,8 +58,10 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('taqaruri', [FinanceController::class, 'countryTaqaruri'])->name('taqaruri');
     Route::get('/get-selection-options', [FinanceController::class, 'getSelectionOptions'])->name('get.selection.options');
 
-
     // Welcome Message
-    Route::get('/welcome-message/create', [WelcomeMessageController::class, 'create'])->name('welcome.message.create');
-    Route::post('/welcome-message/store', [WelcomeMessageController::class, 'store'])->name('welcome.message.store');
+    Route::resource('welcome-message', WelcomeMessageController::class);
+
+    // Jadwal key kaam
+    Route::resource('jadwal-form', JadwalTaskController::class);
+    
 });

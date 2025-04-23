@@ -1,7 +1,9 @@
 $(document).ready(function () {
     $('#role-table').DataTable({
         processing: true,
+        processing: true,
         serverSide: true,
+        bDestroy: true,
         ajax: '/roles',
         columns: [{
             data: 'id',
