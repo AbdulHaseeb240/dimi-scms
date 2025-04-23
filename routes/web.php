@@ -72,6 +72,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::resource('welcome-message', WelcomeMessageController::class);
 
     // Jadwal key kaam
-    Route::resource('jadwal-form', [JadwalTaskController::class]);
+    Route::resource('jadwal-form', JadwalTaskController::class);
     
 });
