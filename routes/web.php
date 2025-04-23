@@ -1,28 +1,55 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\FinanceController;
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController};
 
-Route::get('/', [AuthController::class, 'sign_in']);
-Route::get('sign-in', [AuthController::class, 'sign_in'])->name('sign_in');
+
+
+
+// php artisan permission:cache-reset
+
+
+// Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
+Route::get('/', [AuthController::class, 'sign_in']);Route::get('sign-in', [AuthController::class, 'sign_in'])->name('sign_in');
 Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::group(['middleware' => ['auth']], function () {
+
+// Switch Role
+Route::post('/switch-role', [RoleController::class, 'switchRole'])->middleware('auth')->name('switch.role');
+Route::get('/select-role', [RoleController::class, 'showRoleSelection'])->middleware('auth')->name('select.role');
+Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->middleware('auth')->name('store.role');
+
+// Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
+Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
+
+});
+    // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    
+    // Roles
     Route::resource('roles', RoleController::class);
 
-    Route::get('user_form', [UserController::class, 'user_form'])->name('user_form');
-    Route::post('add_user', [UserController::class, 'add_user'])->name('add_user');
-    Route::get('user_edit/{id}', [UserController::class, 'edit_user'])->name('edit_user');
-    Route::post('update_user/{id}', [UserController::class, 'update_user'])->name('update_user');
-    Route::get('user_list', [UserController::class, 'user_list'])->name('user_list');
+    // Permissions
+    Route::resource('permissions', PermissionController::class);
 
+    //Menus
+    Route::resource('menus', MenuController::class);
+
+    // Users
+    Route::resource('users', UserController::class);
+
+    // Fuel Prices
+    Route::resource('petrol-price', PetrolPriceController::class);
+
+
+    // TARBIYAT
+    Route::resource('training', TrainingController::class);
+    Route::post('training/update-status', [TrainingController::class, 'update_status'])->name('training.update_status');
+    Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
+
+    // Finance Permission
     Route::get('/finance_permission_create', [FinanceController::class, 'create'])->name('finance.permission');
     Route::post('/finance_permission_create', [FinanceController::class, 'create'])->name('finance.permission');
     Route::get('/clients', [FinanceController::class, 'getCountryClients'])->name('clients');
@@ -32,4 +59,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/selection', [FinanceController::class, 'loadSelection'])->name('load.selection');
     Route::get('taqaruri', [FinanceController::class, 'countryTaqaruri'])->name('taqaruri');
     Route::get('/get-selection-options', [FinanceController::class, 'getSelectionOptions'])->name('get.selection.options');
+
+
+    // Welcome Message
+    Route::get('/welcome-message/create', [WelcomeMessageController ::class, 'create'])->name('welcome.message.create');
+    Route::post('/welcome-message/store', [WelcomeMessageController ::class, 'store'])->name('welcome.message.store');
 });

@@ -1,8 +1,8 @@
 $(document).ready(function () {
     var table = $('#users-table').DataTable({
-        processing: true,
+        processing: false,
         serverSide: true,
-        ajax: '/user_list',  // Your route to fetch users
+        ajax: '/users',  // Your route to fetch users
         columns: [
             { data: 'id', name: 'users.id' },
             { data: 'account_title', name: 'users.account_title' },
@@ -15,7 +15,6 @@ $(document).ready(function () {
             { data: 'city_title', name: 'users.city_title' },
             { data: 'is_enable', name: 'users.is_enable' },
             {
-                
                 data: 'action',
                 name: 'action',
                 orderable: false,

@@ -10,10 +10,11 @@
     <meta content="admin template, axelit admin template, dashboard template, flat admin template, responsive admin template, web app"
         name="keywords">
     <meta content="la-themes" name="author">
-    <link href="../assets/images/logo/favicon.png" rel="icon" type="image/x-icon">
-    <link href="../assets/images/logo/favicon.png" rel="shortcut icon" type="image/x-icon">
+    <meta name="csrf-token" content="{{ csrf_token() }}"> 
+    <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="icon" type="image/x-icon">
+    <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="shortcut icon" type="image/x-icon">
 
-    <title> @yield('title', 'Index') SCMS</title>
+    <title> @yield('title', 'Index') - شیڈول مینیجمنٹ سسٹم </title>
     @include('partials.css')
 </head>
 
@@ -33,7 +34,6 @@
         <!-- Menu Navigation starts -->
         @include('partials.sidebar')
         <!-- Menu Navigation ends -->
-
 
         <div class="app-content">
             <div class="">
@@ -55,13 +55,13 @@
                 <!-- Footer Section starts-->
                 @include('partials.footer')
                 <!-- Footer Section ends-->
-
             </div>
         </div>
     </div>
 
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     @include('partials.script')
-
 </body>
 
 </html>

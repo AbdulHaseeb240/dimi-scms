@@ -6,6 +6,7 @@ use Spatie\Permission\Models\Permission as SpatiePermission;
 
 class Permission extends SpatiePermission
 {
+    protected $fillable = ['name', 'guard_name','parent_id'];
     public function parent()
     {
         return $this->belongsTo(Permission::class, 'parent_id');

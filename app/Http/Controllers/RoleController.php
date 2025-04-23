@@ -11,22 +11,28 @@ use App\Http\Requests\Roles\{StoreRolesRules, UpdateRoleRequest};
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\{Auth, Session};
 
 class RoleController extends Controller
 {
+    protected $user_id;
     public function __construct()
     {
+        $this->middleware(function ($request, $next) {
+            $this->user_id = Auth::id();
+            return $next($request);
+        });
         // Permissions for 'role-list', 'role-create', 'role-edit', and 'role-delete'
-        // $this->middleware('permission:role-list|role-create|role-edit|role-delete', ['only' => ['index', 'store']]);
+        $this->middleware('permission:role-list|role-create|role-edit|role-delete', ['only' => ['index', 'store']]);
 
-        // // Specific permission for 'role-create'
-        // $this->middleware('permission:role-create', ['only' => ['create', 'store']]);
+        // Specific permission for 'role-create'
+        $this->middleware('permission:role-create', ['only' => ['create', 'store']]);
 
-        // // Specific permission for 'role-edit'
-        // $this->middleware('permission:role-edit', ['only' => ['edit', 'update']]);
+        // Specific permission for 'role-edit'
+        $this->middleware('permission:role-edit', ['only' => ['edit', 'update']]);
 
-        // // Specific permission for 'role-delete'
-        // $this->middleware('permission:role-delete', ['only' => ['destroy']]);
+        // Specific permission for 'role-delete'
+        $this->middleware('permission:role-delete', ['only' => ['destroy']]);
     }
 
 
@@ -37,17 +43,18 @@ class RoleController extends Controller
      */
     public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
+
+        // dd(Auth::user()->getAllPermissions());
         if ($request->ajax()) {
             // Query to fetch the roles excluding role ID 1
             $query = Role::whereNotIn('id', [0]);
-
             // Return DataTable response for AJAX requests
             return DataTables::of($query)
                 ->addColumn('action', function ($role) {
-                    return '<a href="' . route('roles.edit', $role->id) . '" class="btn btn-light-success icon-btn b-r-4">
-                            <i class="ti ti-edit text-success"></i>
-                        </a>';
-                    // <a href="' . route('roles.edit', $role->id) . '" class="btn btn-light-success icon-btn b-r-4 "></a>';
+                    if (Auth::user()->can('role-edit')) {
+                        return '<a href="' . route('roles.edit', $role->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                                    <i class="ti ti-edit text-success"></i></a>';
+                    }
                 })
                 ->make(true);
         }
@@ -84,6 +91,7 @@ class RoleController extends Controller
 
             $permissionIds = $request->input('permission');
             $permissionNames = Permission::whereIn('id', $permissionIds)->pluck('name')->toArray();
+
             $role->syncPermissions($permissionNames);
 
             return redirect()->route('roles.index')
@@ -99,22 +107,7 @@ class RoleController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function ASDshow($id): View
-    {
-        $role = Role::find($id);
-        $rolePermissions = Permission::join("role_has_permissions", "role_has_permissions.permission_id", "=", "permissions.id")
-            ->where("role_has_permissions.role_id", $id)
-            ->get();
 
-        return view('admin.roles.show', compact('role', 'rolePermissions'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id): View
     {
         $role = Role::find($id);
@@ -137,32 +130,31 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, $id): RedirectResponse
     {
-        $role = Role::find($id);
+            $role = Role::find($id);
+            if ($role) {
+                $permissionIds = array_map('intval', $request->input('permission', []));
 
-        if ($role) {
-            $permissionIds = array_map('intval', $request->input('permission', []));
+                // Valid permission names only
+                $permissionNames = Permission::whereIn('id', $permissionIds)
+                    ->where('guard_name', 'web')
+                    ->pluck('name')
+                    ->toArray();
 
-            // Valid permission names only
-            $permissionNames = Permission::whereIn('id', $permissionIds)
-                ->where('guard_name', 'web')
-                ->pluck('name')
-                ->toArray();
+                // Optional: Debug here
 
-            // Optional: Debug here
+                // Ensure all names exist
+                $validNames = Permission::whereIn('name', $permissionNames)
+                    ->where('guard_name', 'web')
+                    ->pluck('name')
+                    ->toArray();
 
-            // Ensure all names exist
-            $validNames = Permission::whereIn('name', $permissionNames)
-                ->where('guard_name', 'web')
-                ->pluck('name')
-                ->toArray();
-            // dd($validNames); // Yeh line add karo before syncPermissions
-            dd($role->guard_name);
 
-            $role->syncPermissions($validNames);
-        }
+                $role->syncPermissions($validNames);
+            }
 
-        return redirect()->route('roles.index')
-            ->with('success', 'Role updated successfully');
+            return redirect()->route('roles.index')
+                ->with('success', 'Role updated successfully');
+        
     }
 
 
@@ -174,8 +166,79 @@ class RoleController extends Controller
      */
     public function destroy($id): RedirectResponse
     {
-        DB::table("roles")->where('id', $id)->delete();
-        return redirect()->route('roles.index')
-            ->with('success', 'Role deleted successfully');
+        try {
+            DB::table("roles")->where('id', $id)->delete();
+            return redirect()->route('roles.index')
+                ->with('success', 'Role deleted successfully');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('fail', 'Kuch error hua: ' . $e->getMessage());
+        }
     }
+    public function showRoleSelection()
+    {
+        $user = Auth::user();
+        $roles = $user->roles;
+
+        return view('auth.select-role', compact('roles'));
+    }
+    public function storeRoleSelection(Request $request)
+    {
+        $request->validate([
+            'role_id' => 'required|exists:roles,id',
+        ]);
+
+        $user = Auth::user();
+        $role = Role::findOrFail($request->role_id);
+
+        // 1️⃣ Ensure user has the selected role (add if not exists)
+        if (!$user->hasRole($role->name)) {
+            $user->assignRole($role->name);
+        }
+
+        // 2️⃣ Clear all direct permissions
+        $user->permissions()->detach();
+
+        // 3️⃣ Sync only the selected role's permissions
+        $user->syncPermissions($role->permissions);
+
+        // 4️⃣ Store selected role in session
+        session([
+            'active_role_id' => $request->role_id,
+            'active_role_name' => $role->name
+        ]);
+
+        // Set session flag for welcome modal
+    Session::put('role_selected', true);
+
+        return redirect()->route('dashboard');
+    }
+
+
+
+
+
+
+
+    public function switchRole(Request $request)
+    {
+        $roleId = $request->input('role_id');
+        $user = Auth::user();
+        if (!$user->roles->contains('id', $roleId)) {
+            return response()->json(['message' => 'You don\'t have this role.'], 403);
+        }
+
+        // Store both role ID and permissions in session
+        $role = Role::with('permissions')->findOrFail($roleId);
+        session([
+            'active_role_id' => $roleId,
+            'active_permissions' => $role->permissions->pluck('name')->toArray()
+        ]);
+
+        return response()->json([
+            'message' => 'Role switched successfully',
+            'role' => $role->name,
+        ]);
+    }
+
+    
 }

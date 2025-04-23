@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Users List')
-@section('heading', 'User List')
+@section('title', 'Permissions List')
+@section('heading', 'Permission List')
 @section('css')
 <!-- Data Table css-->
 <link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">
@@ -13,7 +13,6 @@
     }
 </style>
 @endsection
-
 @section('main-content')
 <main>
     <div class="container-fluid">
@@ -29,24 +28,15 @@
 
                     <div class="card-body p-0">
                         <div class="app-datatable-default overflow-auto">
-                            <table id="users-table" class=" display app-data-table default-data-table">
+                            <table class="display app-data-table default-data-table" id="permission-table">
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Account Title</th>
-                                        <th>Username</th>
-                                        <th>Role</th>
-                                        <th>Province</th>
-                                        <th>Division</th>
-                                        <th>District</th>
-                                        <th>Tehsil</th>
-                                        <th>City</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
+                                        <th style="width: 5%;">#</th>
+                                        <th style="width: 90%;">Name</th>
+                                        <th style="width: 5%;">Action</th>
                                     </tr>
                                 </thead>
                             </table>
-
                         </div>
                     </div>
                 </div>
@@ -63,6 +53,6 @@
 
 <!-- latest jquery-->
 <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
-<script src="{{asset('js/users/dataTable.js')}}"></script>
 
+<script src="{{asset('js/permission/list.js')}}"></script>
 @endsection

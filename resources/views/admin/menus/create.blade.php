@@ -1,0 +1,83 @@
+@extends('layout.master')
+
+@section('title', 'Menus Form')
+@section('heading', 'Menu Create')
+@section('css')
+@endsection
+
+@section('main-content')
+    <main>
+        <div class="container-fluid">
+            <!-- Breadcrumb start -->
+            @include('partials.breadcrumb')
+            <!-- Breadcrumb end -->
+
+            <!-- Data Table start -->
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-body">
+                        <form id="form" method="post" action="{{ route('menus.store') }}"
+                            class="app-form rounded-control row g-3 needs-validation" novalidate>
+                            @csrf
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label" for="title">Title</label>
+                                    <input class="form-control" id="title" name="title" type="text" placeholder="Title"
+                                        required>
+                                    <div class="valid-feedback">Looks good!</div>
+                                    <div class="invalid-feedback">Please enter a Title.</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="route">Route</label>
+                                    <input class="form-control" id="route" name="route" type="text" placeholder="Route  ">
+                                    <div class="valid-feedback">Looks good!</div>
+                                    <div class="invalid-feedback">Please enter a Route.</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="permission_name">Permission Name</label>
+                                    <input class="form-control" id="permission_name" name="permission_name" type="text"
+                                        placeholder="Permission Name" required>
+                                    <div class="valid-feedback">Looks good!</div>
+                                    <div class="invalid-feedback">Please enter a Permission Name.</div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label" for="icon">Icon</label>
+                                    <input class="form-control" id="icon" name="icon" type="text" placeholder="Icon"
+                                        required>
+                                    <div class="valid-feedback">Looks good!</div>
+                                    <div class="invalid-feedback">Please enter a Icon.</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="parent_id">Parent Menus (optional)</label>
+                                    <select class="form-select" id="parent_id" name="parent_id">
+                                        <option value="">Select Parent (if any)</option>
+                                        @foreach ($parentMenu as $parent)
+                                            <option value="{{ $parent->id }}">{{ $parent->title }} </option>
+                                        @endforeach
+                                    </select>
+                                    <div class="valid-feedback">Looks good!</div>
+                                    <div class="invalid-feedback">Please select parent permission if needed.</div>
+                                </div>
+                            </div>
+                            @can('menu-store')
+                                <div class="card-footer text-center mt-3">
+                                    <button class="btn btn-primary" type="submit">Submit form</button>
+                                </div>
+                            @endcan
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+@endsection
+
+@section('script')
+    <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
+    <script src="{{asset('js/menus/create.js')}}"></script>
+@endsection

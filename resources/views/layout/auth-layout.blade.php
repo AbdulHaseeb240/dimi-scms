@@ -7,7 +7,8 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Multipurpose, super flexible, powerful, clean modern responsive bootstrap 5 admin template"
         name="description">
-    <meta content="admin template, axelit admin template, dashboard template, flat admin template, responsive admin template, web app"
+    <meta
+        content="admin template, axelit admin template, dashboard template, flat admin template, responsive admin template, web app"
         name="keywords">
     <meta content="la-themes" name="author">
     <link href="../assets/images/logo/favicon.png" rel="icon" type="image/x-icon">
@@ -38,6 +39,7 @@
 
     <!-- Responsive css-->
     <link href="../assets/css/responsive.css" rel="stylesheet" type="text/css">
+    @yield('css')
 </head>
 
 <body class="sign-in-bg">
@@ -45,26 +47,10 @@
         <div class="main-container">
             <!-- Body main section starts -->
             <div class="container">
-                <div class="row sign-in-content-bg">
-                    <div class="col-lg-6 image-contentbox d-none d-lg-block">
-                        <div class="form-container ">
-                            <div class="signup-content mt-4">
-                                <span>
-                                    <img alt="" class="img-fluid " src="../assets/images/logo/1.png">
-                                </span>
-                            </div>
-
-                            <div class="signup-bg-img">
-                                <img alt="" class="img-fluid" src="../assets/images/login/01.png">
-                            </div>
-                        </div>
-
-                    </div>
-                    @yield('login-section')
-                </div>
+                @yield('login-section')
             </div>
-            <!-- Body main section ends -->
         </div>
+        <!-- Body main section ends -->
     </div>
     <!-- latest jquery-->
     <script src="../assets/js/jquery-3.6.3.min.js"></script>
