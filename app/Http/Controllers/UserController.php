@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Session;
 use Spatie\Permission\Models\Role;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Cache;
 
 class UserController extends Controller
 {
@@ -126,5 +127,97 @@ class UserController extends Controller
         } else {
             return response()->json(['error' => 'User not found.'], 404);
         }
+    }
+
+
+    public function generate_keycloak_token()
+    {
+        $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/realms/' . env('KEYCLOAK_REALM') . '/protocol/openid-connect/token';
+        $KEYCLOAK_USERNAME = env('KEYCLOAK_USERNAME');
+        $KEYCLOAK_PASSWORD = env('KEYCLOAK_PASSWORD');
+        $KEYCLOAK_CLIENT_ID = env('KEYCLOAK_CLIENT_ID');
+
+        if ($KEYCLOAK_URL && $KEYCLOAK_USERNAME && $KEYCLOAK_PASSWORD && $KEYCLOAK_CLIENT_ID) {
+            // Generate keycloak token
+            $response = Http::asForm()->post($KEYCLOAK_URL, [
+                'grant_type' => 'password',
+                'client_id' => $KEYCLOAK_CLIENT_ID,
+                'username' => $KEYCLOAK_USERNAME,
+                'password' => $KEYCLOAK_PASSWORD,
+            ]);
+
+            // Check if the response is successful and contains the access token
+            if ($response->successful()) {
+                $responseData = $response->json();  // Get the response as an array
+                return $responseData['access_token'] ?? null; // Return the access token if available
+            } else {
+                // Handle error case where the response is not successful
+                return response()->json(['error' => 'Failed to retrieve token', 'message' => $response->body()], 500);
+            }
+        } else {
+            return response()->json('No Keycloak environment found', 404);
+        }
+    }
+
+
+
+    public function keycloak_users_list(Request $request)
+    {
+        $is_fresh = $request->isFresh;
+        $username = $request->username;
+        $user_list = Cache::get('user_list');
+
+        $token = $this->generate_keycloak_token();
+        $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
+
+        if ($is_fresh === "true") {
+            $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
+                'timeout' => 300, // Response timeout
+            ]);
+            $user_list = $user_list_response->getBody()->getContents();
+            Cache::put('user_list', $user_list, 3600);
+        } elseif ($username != null) {
+            $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
+                'username' => $username,
+                'timeout' => 300,
+            ]);
+            $user_list = $user_list_response->getBody()->getContents();
+        } elseif (!$user_list) {
+            $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
+                'timeout' => 300,
+            ]);
+            $user_list = $user_list_response->getBody()->getContents();
+            Cache::put('user_list', $user_list, 3600);
+        }
+
+        // Convert the JSON response to an array
+        $user_list = json_decode($user_list, true);
+        // Add created_at field based on createdTimestamp
+        // Extract only 'username' and 'id' from the user list
+        $filtered_user_list = [];
+        foreach ($user_list as $user) {
+            if (isset($user['username']) && isset($user['id'])) {
+                $filtered_user_list[] = [
+                    'id' => $user['id'],
+                    'username' => $user['username']
+                ];
+            }
+        }
+        if ($request->ajax()) {
+            // Convert the array to a collection
+            $filtered_user_list_collection = collect($filtered_user_list);
+
+            // Return DataTable response for AJAX requests
+            return DataTables::of($filtered_user_list_collection)
+                ->addColumn('action', function ($list) {
+                    return '<a href="#" class="btn btn-light-success icon-btn b-r-4"><i class="ti ti-edit text-success"></i></a>';
+                })
+                ->make(true);
+        }
+
+        return view('admin.users.keycloak_users_list', [
+            'user_list' => $filtered_user_list,
+            'is_fresh' => $is_fresh,
+        ]);
     }
 }

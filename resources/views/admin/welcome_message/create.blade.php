@@ -27,7 +27,7 @@
                         <h5>Add Welcome Message</h5>
                     </div>
                     <div class="card-body">
-                        <form class="app-form rounded-control row g-3" action="{{ route('welcome.message.store') }}"
+                        <form class="app-form rounded-control row g-3" action="{{ route('welcome-message.store') }}"
                             method="POST" enctype="multipart/form-data">
                             @csrf
 
