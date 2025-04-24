@@ -106,4 +106,61 @@ return [
         ROLE_CITY          => 'شہر سطح',
         ROLE_ENTRY         => 'سروے سطح',
     ],
+    'WORK_TYPE_OPTIONS' => [
+        '1' => 'Madani Mashwara',
+        '2' => 'Other Work',
+    ],
+    'MEETING_TYPE_OPTIONS' => [
+        '1' => 'With One',
+        '2' => 'With Everyone',
+    ],
+    'DEPART_MEETING_OPTIONS' => [
+        '1' => 'Yes',
+        '0' => 'No',
+    ],
+    'CLIENT_OPTIONS' => [
+        'pakistan' => 'Pakistan',
+    ],
+    'LEVEL_OPTIONS' => [
+        '1' => 'Country',
+        '2' => 'Province',
+    ],
+    'WORK_TIME_OPTIONS' => [
+        '1' => 'Daily',
+        '2' => 'Weekly',
+        '3' => 'Monthly',
+    ],
+    'REPLY_OPTION_OPTIONS' => [
+        '1' => 'Check Box',
+        '2' => 'One Input Field',
+        '3' => 'Comparison Field',
+    ],
+    'TRAVEL_EXPENSES_OPTIONS' => [
+        '1' => 'Yes',
+        '0' => 'No',
+    ],
+    'NUMBERING_FORMULA_OPTIONS' => [
+        '1' => 'In Percentage Terms',
+        '2' => 'In Terms of Numbers',
+    ],
+    'DURATION_OPTIONS' => [
+        '1' => 'One Month',
+        '2' => 'Two Month',
+        '3' => 'Three Month',
+        '4' => 'Four Month',
+        '5' => 'Five Month',
+        '6' => 'Six Month',
+        '7' => 'Seven Month',
+        '8' => 'Eight Month',
+        '9' => 'Nine Month',
+        '10' => 'Ten Month',
+        '11' => 'Eleven Month',
+        '12' => 'Twelve Month',
+    ],
+    'POINT_SETTING_STATUS_OPTIONS' => [
+        '1' => 'Excellent',
+        '2' => 'Better',
+        '3' => 'Satisfactory',
+        '4' => 'Weak',
+    ],
 ];

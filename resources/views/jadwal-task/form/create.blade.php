@@ -53,8 +53,9 @@
                                 <label class="form-label">Type of Work</label>
                                 <select class="form-select" id="workType" name="work_type" required>
                                     <option disabled selected value="">select the option</option>
-                                    <option value="1" {{ old('work_type') == '1' ? 'selected' : '' }}>Madani Mashwara</option>
-                                    <option value="2" {{ old('work_type') == '2' ? 'selected' : '' }}>Other Work</option>
+                                    @foreach (config('constants.WORK_TYPE_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('work_type') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid type.</div>
                             </div>
@@ -62,8 +63,9 @@
                                 <label class="form-label">Type of Meeting</label>
                                 <select class="form-select" id="validationCustom03" name="meeting_type">
                                     <option disabled selected value="">select the option</option>
-                                    <option value="1" {{ old('meeting_type') == '1' ? 'selected' : '' }}>With One</option>
-                                    <option value="2" {{ old('meeting_type') == '2' ? 'selected' : '' }}>With Everyone</option>
+                                    @foreach (config('constants.MEETING_TYPE_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('meeting_type') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid type.</div>
                             </div>
@@ -71,8 +73,9 @@
                                 <label class="form-label">Meeting of Department</label>
                                 <select class="form-select" id="validationCustom04" name="depart_meeting">
                                     <option disabled selected value="">select the option</option>
-                                    <option value="1" {{ old('depart_meeting') == '1' ? 'selected' : '' }}>Yes</option>
-                                    <option value="0" {{ old('depart_meeting') == '0' ? 'selected' : '' }}>No</option>
+                                    @foreach (config('constants.DEPART_MEETING_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('depart_meeting') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid type.</div>
                             </div>
@@ -80,7 +83,9 @@
                                 <label class="form-label">Client</label>
                                 <select class="form-select" id="validationCustom05" name="client" required>
                                     <option disabled selected value="">select the option</option>
-                                    <option value="pakistan" {{ old('client') == 'pakistan' ? 'selected' : '' }}>Pakistan</option>
+                                    @foreach (config('constants.CLIENT_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('client') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid client.</div>
                             </div>
@@ -88,8 +93,9 @@
                                 <label class="form-label">Level</label>
                                 <select class="form-select" id="validationCustom06" name="level" required>
                                     <option disabled selected value="">select the option</option>
-                                    <option value="1" {{ old('level') == '1' ? 'selected' : '' }}>Country</option>
-                                    <option value="2" {{ old('level') == '2' ? 'selected' : '' }}>Province</option>
+                                    @foreach (config('constants.LEVEL_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('level') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid level.</div>
                             </div>
@@ -97,9 +103,9 @@
                                 <label class="form-label">Time of Work</label>
                                 <select class="form-select" id="validationCustom08" name="work_time" required>
                                     <option disabled selected value="">select the option</option>
-                                    <option value="1" {{ old('work_time') == '1' ? 'selected' : '' }}>Daily</option>
-                                    <option value="2" {{ old('work_time') == '2' ? 'selected' : '' }}>Weekly</option>
-                                    <option value="3" {{ old('work_time') == '3' ? 'selected' : '' }}>Monthly</option>
+                                    @foreach (config('constants.WORK_TIME_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('work_time') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid time.</div>
                             </div>
@@ -107,9 +113,9 @@
                                 <label class="form-label">Reply Option</label>
                                 <select class="form-select" id="replyOption" name="reply_option" required>
                                     <option disabled selected value="">select the option</option>
-                                    <option value="1" {{ old('reply_option') == '1' ? 'selected' : '' }}>Check Box</option>
-                                    <option value="2" {{ old('reply_option') == '2' ? 'selected' : '' }}>One Input Field</option>
-                                    <option value="3" {{ old('reply_option') == '3' ? 'selected' : '' }}>Comparison Field</option>
+                                    @foreach (config('constants.REPLY_OPTION_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('reply_option') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid reply option.</div>
                             </div>
@@ -122,8 +128,9 @@
                                 <label class="form-label">Travel Expenses</label>
                                 <select class="form-select" id="validationCustom10" name="travel_expenses" required>
                                     <option disabled selected value="">select the option</option>
-                                    <option value="1" {{ old('travel_expenses') == '1' ? 'selected' : '' }}>Yes</option>
-                                    <option value="0" {{ old('travel_expenses') == '0' ? 'selected' : '' }}>No</option>
+                                    @foreach (config('constants.TRAVEL_EXPENSES_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('travel_expenses') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid travel expense.</div>
                             </div>
@@ -131,8 +138,9 @@
                                 <label class="form-label">Numbering Formula</label>
                                 <select class="form-select" id="validationCustom11" name="numbering_formula" required>
                                     <option disabled selected value="">select the option</option>
-                                    <option value="1" {{ old('numbering_formula') == '1' ? 'selected' : '' }}>In Percentage Terms</option>
-                                    <option value="2" {{ old('numbering_formula') == '2' ? 'selected' : '' }}>In Terms of Numbers</option>
+                                    @foreach (config('constants.NUMBERING_FORMULA_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('numbering_formula') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid numbering formula.</div>
                             </div>
@@ -140,18 +148,9 @@
                                 <label class="form-label">Duration of Target Completion</label>
                                 <select class="form-select" id="validationCustom12" name="duration" required>
                                     <option disabled selected value="">select the option</option>
-                                    <option value="1" {{ old('duration') == '1' ? 'selected' : '' }}>One Month</option>
-                                    <option value="2" {{ old('duration') == '2' ? 'selected' : '' }}>Two Month</option>
-                                    <option value="3" {{ old('duration') == '3' ? 'selected' : '' }}>Three Month</option>
-                                    <option value="4" {{ old('duration') == '4' ? 'selected' : '' }}>Four Month</option>
-                                    <option value="5" {{ old('duration') == '5' ? 'selected' : '' }}>Five Month</option>
-                                    <option value="6" {{ old('duration') == '6' ? 'selected' : '' }}>Six Month</option>
-                                    <option value="7" {{ old('duration') == '7' ? 'selected' : '' }}>Seven Month</option>
-                                    <option value="8" {{ old('duration') == '8' ? 'selected' : '' }}>Eight Month</option>
-                                    <option value="9" {{ old('duration') == '9' ? 'selected' : '' }}>Nine Month</option>
-                                    <option value="10" {{ old('duration') == '10' ? 'selected' : '' }}>Ten Month</option>
-                                    <option value="11" {{ old('duration') == '11' ? 'selected' : '' }}>Eleven Month</option>
-                                    <option value="12" {{ old('duration') == '12' ? 'selected' : '' }}>Twelve Month</option>
+                                    @foreach (config('constants.DURATION_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('duration') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid duration.</div>
                             </div>
@@ -178,10 +177,9 @@
                                             <div class="col-md-3">
                                                 <select class="form-select" id="status{{ $index }}" name="point_settings[{{ $index }}][status]" required>
                                                     <option disabled selected value="">select the option</option>
-                                                    <option value="1" {{ $pointSetting['status'] == '1' ? 'selected' : '' }}>Excellent</option>
-                                                    <option value="2" {{ $pointSetting['status'] == '2' ? 'selected' : '' }}>Better</option>
-                                                    <option value="3" {{ $pointSetting['status'] == '3' ? 'selected' : '' }}>Satisfactory</option>
-                                                    <option value="4" {{ $pointSetting['status'] == '4' ? 'selected' : '' }}>Weak</option>
+                                                    @foreach (config('constants.POINT_SETTING_STATUS_OPTIONS') as $value => $label)
+                                                        <option value="{{ $value }}" {{ $pointSetting['status'] == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                                    @endforeach
                                                 </select>
                                                 <div class="invalid-feedback">Please select a valid status.</div>
                                                 <div class="dynamic-field-actions">
@@ -207,10 +205,9 @@
                                         <div class="col-md-3">
                                             <select class="form-select" id="status0" name="point_settings[0][status]" required>
                                                 <option disabled selected value="">select the option</option>
-                                                <option value="1" {{ old('point_settings.0.status') == '1' ? 'selected' : '' }}>Excellent</option>
-                                                <option value="2" {{ old('point_settings.0.status') == '2' ? 'selected' : '' }}>Better</option>
-                                                <option value="3" {{ old('point_settings.0.status') == '3' ? 'selected' : '' }}>Satisfactory</option>
-                                                <option value="4" {{ old('point_settings.0.status') == '4' ? 'selected' : '' }}>Weak</option>
+                                                @foreach (config('constants.POINT_SETTING_STATUS_OPTIONS') as $value => $label)
+                                                    <option value="{{ $value }}" {{ old('point_settings.0.status') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                                @endforeach
                                             </select>
                                             <div class="invalid-feedback">Please select a valid status.</div>
                                             <div class="dynamic-field-actions">
