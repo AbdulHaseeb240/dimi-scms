@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController, WelcomeMessageController,JadwalTaskController};
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController, WelcomeMessageController, JadwalTaskController};
 
 
 
@@ -37,6 +37,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Users
     Route::resource('users', UserController::class);
     Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
+    Route::post('/keycloak-users-list/update', [UserController::class, 'keycloak_users_list_update'])->name('users.keycloak_users_list_update');
 
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
@@ -63,5 +64,5 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Jadwal key kaam
     Route::resource('jadwal-form', JadwalTaskController::class);
-    
+
 });

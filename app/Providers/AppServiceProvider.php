@@ -40,7 +40,6 @@ class AppServiceProvider extends ServiceProvider
                 ->pluck('name');
 
             // Get the current user's permissions based on roles
-            // dd($userPermissions);
             // Step 2: Get all active menus
             $allMenus = Menu::where('status', 1)
                 ->orderBy('sort_order')
@@ -64,7 +63,7 @@ class AppServiceProvider extends ServiceProvider
             // Step 6: Merge allowedMenus + parentMenus
             $finalMenus = $allowedMenus->merge($parentMenus)->unique('id')->sortBy('sort_order');
             // Step 7: Share to view
-            View::share(['parentMenu'=> $finalMenus->whereNull('parent_id'),'menuItems'=>$finalMenus]);
+            View::share(['parentMenu' => $finalMenus->whereNull('parent_id'), 'menuItems' => $finalMenus]);
 
         });
     }

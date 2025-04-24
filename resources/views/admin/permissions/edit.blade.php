@@ -31,7 +31,15 @@
                             </div>
                             <div class="row g-3">
                                 <div class="col-md-12">
-
+                                    <label class="form-label" for="route">Route</label>
+                                    <input class="form-control" id="route" value="{{ $permission->route }}" name="route"
+                                        type="text" placeholder="Route" required>
+                                    <div class="valid-feedback">Looks good!</div>
+                                    <div class="invalid-feedback">Please enter a Route name.</div>
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-12">
                                     <label class="form-label" for="parent_id">Parent Permission (optional)</label>
                                     <select class="form-select" id="parent_id" name="parent_id">
                                         <option value="">Select Parent (if any)</option>

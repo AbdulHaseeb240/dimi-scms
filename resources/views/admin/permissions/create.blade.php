@@ -31,15 +31,26 @@
                                     </div>
                                 </div>
                                 <div class="row g-3">
-                                    <label class="form-label" for="parent_id">Parent Permission (optional)</label>
-                                    <select class="form-select" id="parent_id" name="parent_id">
-                                        <option value="">Select Parent (if any)</option>
-                                        @foreach ($parentPermissions as $parent)
-                                            <option value="{{ $parent->id }}">{{ $parent->name }} </option>
-                                        @endforeach
-                                    </select>
-                                    <div class="valid-feedback">Looks good!</div>
-                                    <div class="invalid-feedback">Please select parent permission if needed.</div>
+                                    <div class="col-md-12">
+                                        <label class="form-label" for="route">Route</label>
+                                        <input class="form-control" id="route" name="route" type="text" placeholder="Route"
+                                            required>
+                                        <div class="valid-feedback">Looks good!</div>
+                                        <div class="invalid-feedback">Please enter a Route name.</div>
+                                    </div>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-12">
+                                        <label class="form-label" for="parent_id">Parent Permission (optional)</label>
+                                        <select class="form-select" id="parent_id" name="parent_id">
+                                            <option value="">Select Parent (if any)</option>
+                                            @foreach ($parentPermissions as $parent)
+                                                <option value="{{ $parent->id }}">{{ $parent->name }} </option>
+                                            @endforeach
+                                        </select>
+                                        <div class="valid-feedback">Looks good!</div>
+                                        <div class="invalid-feedback">Please select parent permission if needed.</div>
+                                    </div>
                                 </div>
                                 @can('permission-store')
                                     <div class="card-footer text-center mt-3">

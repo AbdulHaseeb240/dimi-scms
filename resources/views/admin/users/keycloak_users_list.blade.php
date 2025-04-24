@@ -5,6 +5,7 @@
 @section('css')
     <!-- Data Table css-->
     <link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">
+    <link href="{{asset('assets/vendor/notifications/toastify.min.css')}}" rel="stylesheet">
     <style>
         .form-check-size .form-check-inline .check-size {
             width: 50px;
@@ -72,5 +73,11 @@
     <!-- latest jquery-->
     <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
     <script src="{{asset('js/users/list.js')}}"></script>
+    <!-- animated icon js  -->
+    <script src="{{asset('assets/vendor/animated_icon/iconify-icon.min.js')}}"></script>
+    <!-- animated icon custom js-->
+    <script src="{{asset('assets/js/animated_icon.js')}}"></script>
 
+    <!-- sweetalert js-->
+    <script src="{{asset('assets/vendor/sweetalert/sweetalert.js')}}"></script>
 @endsection
