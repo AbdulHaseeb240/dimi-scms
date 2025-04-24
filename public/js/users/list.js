@@ -37,7 +37,7 @@ $(document).ready(function () {
         },
         columns: [
             { data: 'id' },        // ID column
-            { data: 'username' } ,
+            { data: 'username' },
             {
                 data: 'action',
                 name: 'action',
@@ -75,6 +75,60 @@ $(document).ready(function () {
                     alert('Error occurred while deleting the user');
                 }
             });
+        }
+    });
+});
+
+$('body').on('click', '.add_to_database', function () {
+    var keycloak_id = $(this).data('id');
+    var username = $(this).data('username');
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "You won't to Add this In your Database!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, add it!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+
+            // AJAX request
+            $.ajax({
+                url: '/keycloak-users-list/update', // Replace this with your actual route
+                method: 'POST',
+                data: {
+                    keycloak_id: keycloak_id,
+                    username: username,
+                    _token: $('meta[name="csrf-token"]').attr('content') // important for Laravel
+                },
+                success: function (response) {
+                    if (response.status === 'exists') {
+                        Swal.fire(
+                            response.message,
+                            'User is already in the database.',
+                            'info'
+                        );
+                    } else if (response.status === 'success') {
+                        Swal.fire(
+                            'Success!',
+                            'User has been added to the database.',
+                            'success'
+                        );
+
+                        // Optional: Remove row or reload table
+                        // $('#user_row_' + keycloak_id).remove(); 
+                    }
+                },                
+                error: function (xhr) {
+                    Swal.fire(
+                        'Error!',
+                        'Something went wrong.',
+                        'error'
+                    );
+                }
+            });
+
         }
     });
 });

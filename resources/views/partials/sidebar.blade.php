@@ -11,7 +11,6 @@
 
     <div class="app-nav" id="app-simple-bar">
         <ul class="main-nav p-0 mt-2">
-
             @include('partials._menu-items', ['menus' => $parentMenu, 'menuItems' => $menuItems])
         </ul>
     </div>
