@@ -16,12 +16,6 @@ class StoreMenuRules extends FormRequest
     {
         return [
             'title' => ['required', 'max:100', 'unique:menus,title'],
-            'route' => [
-                Rule::requiredIf(function () {
-                    $parent = request('parent_id');
-                    return !is_null($parent) && $parent != 0;
-                })
-            ],
             'permission_name' => ['required'],
             'parent_id' => ['nullable', 'exists:menus,id'],
         ];
