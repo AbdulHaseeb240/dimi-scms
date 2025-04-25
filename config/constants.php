@@ -114,9 +114,9 @@ return [
         '1' => 'With One',
         '2' => 'With Everyone',
     ],
-    'DEPART_MEETING_OPTIONS' => [
-        '1' => 'Yes',
-        '0' => 'No',
+    'LEVEL_OF_TASK_OPTIONS' => [
+        '1' => 'Org Hierarchy Level',
+        '2' => 'Other',
     ],
     'CLIENT_OPTIONS' => [
         'pakistan' => 'Pakistan',

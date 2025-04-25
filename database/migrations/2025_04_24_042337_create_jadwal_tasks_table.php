@@ -12,10 +12,10 @@ return new class extends Migration
             $table->id();
             $table->string('heading');
             $table->integer('work_type');
+            $table->integer('level_task');
             $table->integer('meeting_type')->nullable();
-            $table->boolean('depart_meeting')->nullable();
-            $table->string('client');
-            $table->integer('level');
+            $table->string('countries')->nullable();
+            $table->integer('client')->nullable();
             $table->integer('work_time');
             $table->integer('reply_option');
             $table->integer('target')->nullable();

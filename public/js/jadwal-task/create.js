@@ -1,46 +1,74 @@
 $(document).ready(function () {
-    
-    $('#workType').on('change', function () {
-        var workType = $(this).val();
-        if (workType === '1') { 
+    // Initial state setup based on current values
+    function initializeFormState() {
+        
+        var levelTask = $('#level_task').val();
+        if (levelTask === '1') {
             $('#meetingTypeField').show();
-            $('#departMeetingField').show();
+            $('#countryField').show();
+            $('#clientField').show();
             $('#validationCustom03').prop('required', true);
-            $('#validationCustom04').prop('required', true);
-        } else { 
+            $('#validationCustom05').prop('required', true);
+            $('#validationCustom06').prop('required', true);
+        } else {
             $('#meetingTypeField').hide();
-            $('#departMeetingField').hide();
+            $('#countryField').hide();
+            $('#clientField').hide();
             $('#validationCustom03').prop('required', false);
-            $('#validationCustom04').prop('required', false);
+            $('#validationCustom05').prop('required', false);
+            $('#validationCustom06').prop('required', false);
+        }
+    }
+
+    // Call initializeFormState on page load
+    initializeFormState();
+
+    $('#level_task').on('change', function () {
+        var levelTask = $(this).val();
+        if (levelTask === '1') {
+            $('#meetingTypeField').show();
+            $('#countryField').show();
+            $('#clientField').show();
+            $('#validationCustom03').prop('required', true).addClass('highlight-field');
+            $('#validationCustom05').prop('required', true).addClass('highlight-field');
+            $('#validationCustom06').prop('required', true).addClass('highlight-field');
+            setTimeout(function() {
+                $('#validationCustom03,#validationCustom05, #validationCustom06').removeClass('highlight-field');
+            }, 1500);
+        } else {
+            $('#meetingTypeField').hide();
+            $('#countryField').hide();
+            $('#clientField').hide();
+            $('#validationCustom03').prop('required', false);
+            $('#validationCustom05').prop('required', false);
+            $('#validationCustom06').prop('required', false);
             $('#validationCustom03').val('');
-            $('#validationCustom04').val('');
+            $('#validationCustom05').val('');
+            $('#validationCustom06').val('');
         }
     });
 
-    
     $('#replyOption').on('change', function () {
         var replyOption = $(this).val();
-        if (replyOption === '3') { 
+        if (replyOption === '3') {
             $('#targetField').hide();
             $('#validationCustom09').prop('required', false);
             $('#validationCustom09').val('');
-        } else { // Check Box ya One Input Field
+        } else {
             $('#targetField').show();
             $('#validationCustom09').prop('required', true);
         }
     });
 
     // Dynamic Point Setting Fields
-    let fieldIndex = 1; 
+    let fieldIndex = 1;
 
-    
     $('.add-point-setting').off('click').on('click', function () {
         console.log('Add Point Setting button clicked');
         addNewFieldSet(fieldIndex);
         fieldIndex++;
     });
 
-    
     $(document).off('click', '.remove-field').on('click', '.remove-field', function () {
         console.log('Remove field icon clicked');
         $(this).closest('.dynamic-field-set').remove();
@@ -78,7 +106,6 @@ $(document).ready(function () {
         $('#pointSettingFields').append(newFieldSet);
     }
 
-    
     (function () {
         'use strict';
         var forms = document.querySelectorAll('.needs-validation');

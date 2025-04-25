@@ -19,7 +19,6 @@ class jadwalTaskController extends Controller
     {
         $user_id = Auth::user()->id;
         $validated = $request->validated();
-
        // Transform point_settings to desired JSON format
         $pointSettings = [
             'start' => array_column($validated['point_settings'], 'start'),
@@ -31,10 +30,10 @@ class jadwalTaskController extends Controller
        JadwalTask::create([
            'heading' => $validated['heading'],
            'work_type' => $validated['work_type'],
+           'level_task' => $validated['level_task'],
            'meeting_type' => $validated['meeting_type'] ?? null,
-           'depart_meeting' => $validated['depart_meeting'] ?? null,
-           'client' => $validated['client'],
-           'level' => $validated['level'],
+           'countries' => $validated['countries'] ?? null,
+           'client' => $validated['client'] ?? null,
            'work_time' => $validated['work_time'],
            'reply_option' => $validated['reply_option'],
            'target' => $validated['target'] ?? null,

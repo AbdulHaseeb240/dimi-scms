@@ -23,6 +23,24 @@
             margin-left: 10px;
             font-size: 1rem;
         }
+        .highlight-field {
+            animation: pulse-border 1.5s ease-in-out;
+            border-radius: 0.375rem;
+        }
+        @keyframes pulse-border {
+            0% {
+                border: 2px solid #3498db;
+                box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+            }
+            50% {
+                border: 2px solid #3498db;
+                box-shadow: 0 0 15px rgba(52, 152, 219, 1);
+            }
+            100% {
+                border: 2px solid #dee2e6; /* Match Bootstrap's default border */
+                box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+            }
+        }
     </style>
 @endsection
 
@@ -59,6 +77,16 @@
                                 </select>
                                 <div class="invalid-feedback">Please select a valid type.</div>
                             </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Level of Task</label>
+                                <select class="form-select" id="level_task" name="level_task" required>
+                                    <option disabled selected value="">select the option</option>
+                                    @foreach (config('constants.LEVEL_OF_TASK_OPTIONS') as $value => $label)
+                                    <option value="{{ $value }}" {{ old('level_meeting') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="invalid-feedback">Please select a valid Level.</div>
+                            </div>
                             <div class="col-md-4 conditional-field" id="meetingTypeField">
                                 <label class="form-label">Type of Meeting</label>
                                 <select class="form-select" id="validationCustom03" name="meeting_type">
@@ -69,35 +97,25 @@
                                 </select>
                                 <div class="invalid-feedback">Please select a valid type.</div>
                             </div>
-                            <div class="col-md-4 conditional-field" id="departMeetingField">
-                                <label class="form-label">Meeting of Department</label>
-                                <select class="form-select" id="validationCustom04" name="depart_meeting">
-                                    <option disabled selected value="">select the option</option>
-                                    @foreach (config('constants.DEPART_MEETING_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('depart_meeting') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                                    @endforeach
-                                </select>
-                                <div class="invalid-feedback">Please select a valid type.</div>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Client</label>
-                                <select class="form-select" id="validationCustom05" name="client" required>
+                            <div class="col-md-4 conditional-field" id="countryField">
+                                <label class="form-label">Countries</label>
+                                <select class="form-select" id="validationCustom05" name="countries" required>
                                     <option disabled selected value="">select the option</option>
                                     @foreach (config('constants.CLIENT_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('countries') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="invalid-feedback">Please select a valid Countries.</div>
+                            </div>
+                            <div class="col-md-4 conditional-field" id="clientField">
+                                <label class="form-label">Client</label>
+                                <select class="form-select" id="validationCustom06" name="client" required>
+                                    <option disabled selected value="">select the option</option>
+                                    @foreach (config('constants.LEVEL_OPTIONS') as $value => $label)
                                         <option value="{{ $value }}" {{ old('client') == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid client.</div>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Level</label>
-                                <select class="form-select" id="validationCustom06" name="level" required>
-                                    <option disabled selected value="">select the option</option>
-                                    @foreach (config('constants.LEVEL_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('level') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                                    @endforeach
-                                </select>
-                                <div class="invalid-feedback">Please select a valid level.</div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Time of Work</label>
