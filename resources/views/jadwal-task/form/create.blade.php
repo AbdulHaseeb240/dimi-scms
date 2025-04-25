@@ -3,6 +3,7 @@
 @section('title', 'Jadwal Entry Form')
 @section('heading', 'Jadwal Entry Form')
 @section('css')
+
     <style>
         .conditional-field {
             display: none;
@@ -238,6 +239,16 @@
                             <div class="col-12">
                                 <button type="button" class="btn btn-success btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
                             </div>
+                            <div class="app-divider-v dotted"></div>
+                            <div class="col-md-6">
+                                <label class="form-label">Question List</label>
+                                <select class="form-select" name="select_question" required>
+                                    <option disabled selected value="">select the question</option>
+                                    @foreach ($jadwal_question_list as $question)
+                                        <option value="{{ $question->id }}" {{ old('select_question') == $question->id ? 'selected' : '' }}>{{ $question->question }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                             <div class="col-12 d-flex justify-content-center">
                                 <button class="btn btn-primary b-r-22" type="submit">Submit form</button>
                             </div>
@@ -252,4 +263,5 @@
 @section('script')
     <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
     <script src="{{ asset('js/jadwal-task/create.js') }}"></script>
+    
 @endsection

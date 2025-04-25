@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\JadwalTask\JadwalTasksRequest;
+use App\Models\jadwalQuestion;
 use App\Models\JadwalTask;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,9 +11,33 @@ use Illuminate\Support\Facades\Auth;
 
 class jadwalTaskController extends Controller
 {
+    public function createQuestion(){
+        return view('jadwal-task.form.create-question');
+    }
+
+    public function storeQuestion(Request $request)
+    {
+        $user_id = Auth::user()->id;
+        $validated = $request->validate([
+            'question' => 'required',
+        ]);
+
+        jadwalQuestion::create([
+            'question' => $validated['question'],
+            'is_enable' => true,
+            'created_by' => $user_id ?? null,
+            'updated_by' => $user_id ?? null,
+            'deleted_by' => $user_id ?? null,
+        ]);
+ 
+        return redirect()->back()->with('success', 'Question created successfully!');
+        
+    }
     public function create()
     {
-        return view('jadwal-task.form.create');
+        $jadwal_question_list = jadwalQuestion::all();
+        // dd($jadwal_question_list);
+        return view('jadwal-task.form.create',compact('jadwal_question_list'));
     }
 
     public function store(JadwalTasksRequest $request)
