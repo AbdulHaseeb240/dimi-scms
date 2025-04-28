@@ -7,16 +7,24 @@ $(document).ready(function () {
             $('#meetingTypeField').show();
             $('#countryField').show();
             $('#clientField').show();
+            $('#departField').show();
+            $('#levelField').show();
             $('#validationCustom03').prop('required', true);
             $('#validationCustom05').prop('required', true);
             $('#validationCustom06').prop('required', true);
+            $('#validationCustom13').prop('required', true);
+            $('#validationCustom14').prop('required', true);
         } else {
             $('#meetingTypeField').hide();
             $('#countryField').hide();
             $('#clientField').hide();
+            $('#departField').hide();
+            $('#levelField').hide();
             $('#validationCustom03').prop('required', false);
             $('#validationCustom05').prop('required', false);
             $('#validationCustom06').prop('required', false);
+            $('#validationCustom13').prop('required', false);
+            $('#validationCustom14').prop('required', false);
         }
     }
 
@@ -29,22 +37,32 @@ $(document).ready(function () {
             $('#meetingTypeField').show();
             $('#countryField').show();
             $('#clientField').show();
+            $('#departField').show();
+            $('#levelField').show();
             $('#validationCustom03').prop('required', true).addClass('highlight-field');
             $('#validationCustom05').prop('required', true).addClass('highlight-field');
             $('#validationCustom06').prop('required', true).addClass('highlight-field');
+            $('#validationCustom13').prop('required', true).addClass('highlight-field');
+            $('#validationCustom14').prop('required', true).addClass('highlight-field');
             setTimeout(function() {
-                $('#validationCustom03,#validationCustom05, #validationCustom06').removeClass('highlight-field');
+                $('#validationCustom03,#validationCustom05, #validationCustom06','#validationCustom13','#validationCustom14').removeClass('highlight-field');
             }, 1500);
         } else {
             $('#meetingTypeField').hide();
             $('#countryField').hide();
             $('#clientField').hide();
+            $('#departField').hide();
+            $('#levelField').hide();
             $('#validationCustom03').prop('required', false);
             $('#validationCustom05').prop('required', false);
             $('#validationCustom06').prop('required', false);
+            $('#validationCustom13').prop('required', false);
+            $('#validationCustom14').prop('required', false);
             $('#validationCustom03').val('');
             $('#validationCustom05').val('');
             $('#validationCustom06').val('');
+            $('#validationCustom13').val('');
+            $('#validationCustom14').val('');
         }
     });
 

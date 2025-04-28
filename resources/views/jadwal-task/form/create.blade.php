@@ -3,7 +3,7 @@
 @section('title', 'Jadwal Entry Form')
 @section('heading', 'Jadwal Entry Form')
 @section('css')
-
+    <link href="{{asset('assets/vendor/select/select2.min.css')}}" rel="stylesheet" type="text/css">
     <style>
         .conditional-field {
             display: none;
@@ -102,7 +102,7 @@
                                 <label class="form-label">Countries</label>
                                 <select class="form-select" id="validationCustom05" name="countries" required>
                                     <option disabled selected value="">select the option</option>
-                                    @foreach (config('constants.CLIENT_OPTIONS') as $value => $label)
+                                    @foreach (config('constants.COUNTRIES_OPTIONS') as $value => $label)
                                         <option value="{{ $value }}" {{ old('countries') == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
@@ -112,11 +112,31 @@
                                 <label class="form-label">Client</label>
                                 <select class="form-select" id="validationCustom06" name="client" required>
                                     <option disabled selected value="">select the option</option>
-                                    @foreach (config('constants.LEVEL_OPTIONS') as $value => $label)
+                                    @foreach (config('constants.CLIENT_OPTIONS') as $value => $label)
                                         <option value="{{ $value }}" {{ old('client') == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid client.</div>
+                            </div>
+                            <div class="col-md-4 conditional-field" id="departField">
+                                <label class="form-label">Department</label>
+                                <select class="form-select" id="validationCustom13" name="department" required>
+                                    <option disabled selected value="">select the option</option>
+                                    @foreach (config('constants.DEPARTMENT_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('department') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="invalid-feedback">Please select a valid department.</div>
+                            </div>
+                            <div class="col-md-4 conditional-field" id="levelField">
+                                <label class="form-label">Level</label>
+                                <select class="form-select" id="validationCustom14" name="level" required>
+                                    <option disabled selected value="">select the option</option>
+                                    @foreach (config('constants.LEVEL_OPTIONS') as $value => $label)
+                                        <option value="{{ $value }}" {{ old('level') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="invalid-feedback">Please select a valid level.</div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Time of Work</label>
@@ -240,14 +260,16 @@
                                 <button type="button" class="btn btn-success btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
                             </div>
                             <div class="app-divider-v dotted"></div>
-                            <div class="col-md-6">
-                                <label class="form-label">Question List</label>
-                                <select class="form-select" name="select_question" required>
-                                    <option disabled selected value="">select the question</option>
-                                    @foreach ($jadwal_question_list as $question)
-                                        <option value="{{ $question->id }}" {{ old('select_question') == $question->id ? 'selected' : '' }}>{{ $question->question }}</option>
-                                    @endforeach
-                                </select>
+                            <div class="col-md-4">
+                                <div class="select_dark mt-4">
+                                    <label class="form-label">Question List</label>
+                                    <select class="select-basic-multiple-four w-100" multiple="multiple"
+                                            name="selected_question[]">
+                                            @foreach ($jadwal_question_list as $question)
+                                            <option value="{{ $question->id }}" {{ old('selected_question') == $question->id ? 'selected' : '' }}>{{ $question->question }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
                             </div>
                             <div class="col-12 d-flex justify-content-center">
                                 <button class="btn btn-primary b-r-22" type="submit">Submit form</button>
@@ -262,6 +284,9 @@
 
 @section('script')
     <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
+    <!-- select2 -->
+    <script src="{{asset('assets/vendor/select/select2.min.js')}}"></script>
+    <script src="{{asset('assets/js/select.js')}}"></script>
     <script src="{{ asset('js/jadwal-task/create.js') }}"></script>
     
 @endsection

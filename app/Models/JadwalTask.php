@@ -26,6 +26,7 @@ class JadwalTask extends Model
         'numbering_formula',
         'duration',
         'point_settings',
+        'selected_question',
         'is_enable',
         'created_by',
         'updated_by',

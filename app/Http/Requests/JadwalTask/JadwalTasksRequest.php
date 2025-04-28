@@ -26,6 +26,8 @@ class JadwalTasksRequest extends FormRequest
             'meeting_type' => 'required_if:level_task,1',
             'countries' => 'required_if:level_task,1',
             'client' => 'required_if:level_task,1',
+            'department' => 'required_if:level_task,1',
+            'level' => 'required_if:level_task,1',
             'work_time' => 'required',
             'reply_option' => 'required',
             'target' => 'required_unless:reply_option,3|integer|nullable',
@@ -37,6 +39,8 @@ class JadwalTasksRequest extends FormRequest
             'point_settings.*.end' => 'required',
             'point_settings.*.number_obtain' => 'required',
             'point_settings.*.status' => 'required',
+            'selected_question' => 'nullable|array',
+            'selected_question.*' => 'exists:jadwal_questions,id',
         ];
     }
 

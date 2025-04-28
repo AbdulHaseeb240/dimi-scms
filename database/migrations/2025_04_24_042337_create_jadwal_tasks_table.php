@@ -16,6 +16,8 @@ return new class extends Migration
             $table->integer('meeting_type')->nullable();
             $table->string('countries')->nullable();
             $table->integer('client')->nullable();
+            $table->integer('department')->nullable();
+            $table->integer('level')->nullable();
             $table->integer('work_time');
             $table->integer('reply_option');
             $table->integer('target')->nullable();
@@ -23,6 +25,7 @@ return new class extends Migration
             $table->integer('numbering_formula');
             $table->integer('duration');
             $table->json('point_settings');
+            $table->json('selected_question');
             $table->boolean('is_enable')->default(true);
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

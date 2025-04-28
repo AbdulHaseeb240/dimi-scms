@@ -118,12 +118,18 @@ return [
         '1' => 'Org Hierarchy Level',
         '2' => 'Other',
     ],
-    'CLIENT_OPTIONS' => [
+    'COUNTRIES_OPTIONS' => [
         'pakistan' => 'Pakistan',
     ],
+    'CLIENT_OPTIONS' => [
+        '1' => 'pak office',
+    ],
+    'DEPARTMENT_OPTIONS' => [
+        '1' => 'IT',
+    ],
     'LEVEL_OPTIONS' => [
-        '1' => 'Country',
-        '2' => 'Province',
+        '1' => 'fsd',
+        '2' => 'jaranwala',
     ],
     'WORK_TIME_OPTIONS' => [
         '1' => 'Daily',
