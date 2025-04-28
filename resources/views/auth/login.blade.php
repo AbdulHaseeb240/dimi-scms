@@ -32,8 +32,12 @@
 
                         <div class="col-12">
                             <div class="mb-3">
-                                <a class="btn btn-light-primary w-100" href="{{url('login')}}" role="button">Sign
+                                <a class="btn btn-light-primary w-100" href="{{route('login')}}" role="button">Sign
                                     In</a>
+                            </div>
+                            <div class="mb-3">
+                                <a class="btn btn-light-primary w-100" href="{{route( 'forgot_password')}}" role="button">Forgot
+                                    Password</a>
                             </div>
                         </div>
                     </div>
