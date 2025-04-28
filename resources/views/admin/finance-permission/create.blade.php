@@ -174,10 +174,7 @@
         $(document).ready(function() {
             // Initialize Select2
             const dropdowns = [
-                // {
-                //     id: 'role_selection',
-                //     placeholder: 'Select Role'
-                // },
+
                 {
                     id: 'pms_country_id',
                     placeholder: 'Select Country'
