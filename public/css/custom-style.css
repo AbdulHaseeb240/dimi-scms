@@ -42,3 +42,60 @@
         transform: rotate(360deg);
     }
 }
+
+/* finance user Permission */
+.search-results-container {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-width: 1380px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.result-item {
+    display: flex;
+    align-items: center;
+    padding: 5px 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    width: 270px;
+    margin-top: 15px;
+}
+
+
+.button-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.main-switch-color .switch-info input[type=checkbox].toggle:checked+label::before {
+    background-color: white !important;
+}
+
+/* Welcome Message Model  */
+.modal-body {
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.modal-body p {
+    margin-bottom: 10px;
+}
+
+.modal-body img {
+    max-width: 100%;
+    height: auto;
+}
+
+.modal-dialog {
+    max-width: 700px;
+}
+
+.result-checkbox {
+    height: 18px;
+    width: 18px;
+}

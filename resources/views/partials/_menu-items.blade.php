@@ -1,5 +1,3 @@
-
-
 @foreach ($menus as $menu)
     @php
         $children = $menuItems->where('parent_id', $menu->id);

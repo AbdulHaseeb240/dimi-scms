@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Services\KpisApiService;
+use App\Models\FinancePermission;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class FinanceController extends Controller
 {
@@ -19,6 +23,7 @@ class FinanceController extends Controller
     public function create(Request $request)
     {
         $selections = ['Nigran', 'Shuba Zimadar'];
+        $users = User::all();
 
         try {
             $params = [
@@ -30,7 +35,7 @@ class FinanceController extends Controller
             $countries = $response['status'] === 'success' ? $response['data'] : [];
             Log::info('Countries fetched', ['countries' => $countries]);
 
-            return view('admin.finance', compact('countries', 'selections'));
+            return view('admin.finance-permission.create', compact('countries', 'selections', 'users'));
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
@@ -41,6 +46,38 @@ class FinanceController extends Controller
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'finance_user' => 'required|exists:users,id',
+            'hierarchy_ids' => 'required|array',
+            'hierarchy_ids.*' => 'required|string',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $adminId = Auth::id();
+            $hierarchyIds = $request->input('hierarchy_ids', []);
+
+            foreach ($hierarchyIds as $hierarchyId) {
+                FinancePermission::create([
+                    'finance_user_id' => $request->finance_user,
+                    'hierarchy_detail_id' => $hierarchyId,
+                    'admin_id' => $adminId,
+                ]);
+            }
+
+            DB::commit();
+
+            return redirect()->back()->with('success', 'Data save successfully');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
+        }
+    }
+
 
     public function getCountryClients(Request $request)
     {
@@ -62,13 +99,21 @@ class FinanceController extends Controller
     {
         try {
             $response = $this->kpisApiService->getClientDepartments($request->clientId);
+            Log::info('Controller received response for client departments', [
+                'clientId' => $request->clientId,
+                'response' => $response
+            ]);
             if ($response['status'] === 'success') {
-                $departments = isset($response['data']['departments'])
-                    ? array_column($response['data']['departments'], 'dept_name', 'id')
-                    : [];
+                $departments = [];
+                foreach ($response['data'] as $item) {
+                    if (isset($item['clientDepartment']['department'])) {
+                        $department = $item['clientDepartment']['department'];
+                        $departments[$department['id']] = $department['dept_name'];
+                    }
+                }
                 return response()->json(['success' => true, 'data' => $departments]);
             }
-            return response()->json(['success' => false, 'message' => $response['message'] ?? 'Failed to fetch departments']);
+            return response()->json(['success' => true, 'data' => []]);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
         }
@@ -139,18 +184,73 @@ class FinanceController extends Controller
         }
     }
 
-    public function getSelectionOptions()
+    public function searchHierarchy(Request $request)
     {
-        $options = [
-            ['value' => 'Nigran', 'text' => 'Nigran'],
-            ['value' => 'Finance', 'text' => 'Finance'],
-            ['value' => 'Admin', 'text' => 'Admin'],
-            // Add other dynamic options as needed
-        ];
+        try {
+            $clientId = $request->client_id;
+            $hlId = $request->hl_id; 
+            $hierarchyLevels = $request->hierarchy_levels; 
 
-        return response()->json([
-            'success' => true,
-            'data' => $options
-        ]);
+            if (!$clientId || !$hlId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Client ID and Level ID are required.'
+                ]);
+            }
+
+            if (empty($hierarchyLevels) || !is_array($hierarchyLevels)) {
+                $params = [
+                    'hl_id' => $hlId,
+                    'client_id' => $clientId,
+                    'activate' => 1
+                ];
+                $response = $this->kpisApiService->getOrgHierDetail($params);
+
+                if ($response['status'] !== 'success') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $response['message'] ?? 'Failed to fetch hierarchy data.',
+                    ]);
+                }
+
+                $results = array_column($response['data']['orgHierarchyDetails'], 'h_detail', 'id');
+                return response()->json([
+                    'success' => true,
+                    'data' => $results
+                ]);
+            }
+
+            // If hierarchy levels are selected, fetch specific data
+            $lastHierarchyId = end($hierarchyLevels); 
+            $params = [
+                'hl_id' => $hlId,
+                'parent_hd_id' => $lastHierarchyId,
+                'client_id' => $clientId,
+                'activate' => 1
+            ];
+            $response = $this->kpisApiService->getOrgHierDetail($params);
+
+            if ($response['status'] !== 'success') {
+                return response()->json([
+                    'success' => false,
+                    'message' => $response['message'] ?? 'Failed to fetch specific hierarchy data.',
+                ]);
+            }
+
+            $results = array_column($response['data']['orgHierarchyDetails'], 'h_detail', 'id');
+            return response()->json([
+                'success' => true,
+                'data' => $results
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error in searchHierarchy', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred: ' . $e->getMessage(),
+            ]);
+        }
     }
 }
