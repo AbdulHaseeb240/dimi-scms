@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\{AuthController, ForgotPasswordController};
 use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController, WelcomeMessageController, JadwalTaskController};
 
 
@@ -13,6 +13,7 @@ Route::get('sign-in', [AuthController::class, 'sign_in'])->name('sign_in');
 Route::get('/callback', [AuthController::class, 'handleProviderCallback']);
 Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/forgot-password', [ForgotPasswordController::class, 'forgot_password'])->name('forgot_password');
 
 
 // Switch Role
