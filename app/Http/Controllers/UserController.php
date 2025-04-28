@@ -16,11 +16,15 @@ use Illuminate\Support\Facades\Session;
 use Spatie\Permission\Models\Role;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Cache;
+use App\Services\KpisApiService;
 
 class UserController extends Controller
 {
-    function __construct()
+    protected $kpisApiService;
+    function __construct(KpisApiService $kpisApiService)
     {
+        $this->kpisApiService = $kpisApiService;
+
         $this->middleware('permission:user-list', ['only' => ['index']]);
         $this->middleware('permission:user-create', ['only' => ['create']]);
         $this->middleware('permission:user-store', ['only' => ['store']]);
@@ -95,7 +99,13 @@ class UserController extends Controller
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
         $data['user'] = User::find($id);
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
-        return view('admin.users.edit', $data);
+        $params = [
+            'activate' => 1,
+            'order_by' => 'id',
+            'order_type' => 'asc',
+        ];
+        $data['countries']['data'] = $this->kpisApiService->getCountries($params);
+        return view('admin.users.edit', compact('data'));
     }
 
     public function update(Request $request, $id)
