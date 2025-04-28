@@ -150,11 +150,10 @@
                                         @foreach ($searchResults as $id => $value)
                                             <div class="result-item">
                                                 <div class="check-container">
-                                                    <label class="check-box">
-                                                        <input type="checkbox" class="result-checkbox"
-                                                            name="hierarchy_ids[]" value="{{ $id }}" />
-                                                        <span class="checkmark check-info ms-2"></span>
-                                                        <span>{{ $value }}</span>
+                                                    <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]"
+                                                        value="{{ $id }}" />
+                                                    <span class="checkmark check-info ms-2"></span>
+                                                    <span>{{ $value }}</span>
                                                     </label>
                                                 </div>
                                             </div>
@@ -378,7 +377,6 @@
                                 resultHtml += `
                                     <div class="result-item">
                                         <div class="check-container">
-                                            <label class="check-box">
                                                 <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${id}" />
                                                 <span class="checkmark check-info ms-2"></span>
                                                 <span>${value} - ${role || 'Not Selected'}</span>
@@ -394,7 +392,6 @@
                             resultHtml = `
                                 <div class="result-item">
                                     <div class="check-container">
-                                        <label class="check-box">
                                             <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" />
                                             <span class="checkmark check-info ms-2"></span>
                                             <span>${displayText}</span>

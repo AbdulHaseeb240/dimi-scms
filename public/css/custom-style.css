@@ -64,9 +64,6 @@
     margin-top: 15px;
 }
 
-.check-container input[type="checkbox"] {
-    padding: 50px !important;
-}
 
 .button-container {
     display: flex;
@@ -95,4 +92,9 @@
 
 .modal-dialog {
     max-width: 700px;
+}
+
+.result-checkbox {
+    height: 18px;
+    width: 18px;
 }
