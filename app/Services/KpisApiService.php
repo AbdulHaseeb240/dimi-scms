@@ -87,23 +87,24 @@ class KpisApiService
     public function getClientDepartments($id, array $params = [])
     {
         try {
-            $response = Http::get($this->baseUrl . 'client/' . $id, $params);
-
+            $response = Http::get($this->baseUrl . 'clientDept/' . $id);
+            Log::info('clientDept API raw response', [
+                'clientId' => $id,
+                'response' => $response->json()
+            ]);
             if ($response->successful()) {
-                return $this->formatResponse('success', 'Client Departments fetched successfully', $response->json()['data']['client'] ?? []);
+                $data = $response->json() ?? [];
+                return $this->formatResponse('success', 'Client Departments fetched successfully', $data);
             }
-
             return $this->handleErrorResponse($response);
         } catch (\Exception $e) {
             Log::error('Error fetching client departments', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
-
             return $this->formatResponse('error', 'Service unavailable. Please try again later.');
         }
     }
-
     public function getOrgHierarchyLevelChild(array $params = [])
     {
         try {
@@ -149,11 +150,4 @@ class KpisApiService
             return $this->formatResponse('error', 'Service unavailable. Please try again later.');
         }
     }
-
-
-    // public function fetchLevels($client_id)
-    // {
-    //     $response = Http::get("http://172.17.0.142:3333/api/client_id=$client_id");
-    //     return $response->json();
-    // }
 }
