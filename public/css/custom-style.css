@@ -43,6 +43,7 @@
     }
 }
 
+/* finance user Permission */
 .search-results-container {
 
     display: flex;
@@ -75,7 +76,7 @@
     background-color: white !important;
 }
 
-
+/* Welcome Message Model  */
 .modal-body {
     word-wrap: break-word;
     white-space: normal;
