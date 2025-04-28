@@ -20,11 +20,13 @@ class PermissionController extends Controller
         // Permissions for 'permission-list', 'permission-create', 'permission-edit', and 'permission-delete'
         $this->middleware('permission:permission-list|permission-create|permission-edit|permission-delete', ['only' => ['index', 'store']]);
 
-        // Specific permission for 'permission-create'
-        $this->middleware('permission:permission-create', ['only' => ['create', 'store']]);
+        // Specific permission for 'permission-create/store'
+        $this->middleware('permission:permission-create', ['only' => ['create']]);
+        $this->middleware('permission:permission-store', ['only' => ['store']]);
 
-        // Specific permission for 'permission-edit'
-        $this->middleware('permission:permission-edit', ['only' => ['edit', 'update']]);
+        // Specific permission for 'permission-edit/update'
+        $this->middleware('permission:permission-edit', ['only' => ['edit']]);
+        $this->middleware('permission:permission-update', ['only' => ['update']]);
 
         // Specific permission for 'permission-delete'
         $this->middleware('permission:permission-delete', ['only' => ['destroy']]);
@@ -74,6 +76,7 @@ class PermissionController extends Controller
         // Create a new permission
         Permission::create([
             'name' => $request->name,
+            'route' => $request->route,
             'guard_name' => 'web',
             'parent_id' => $request->parent_id ? (int) $request->parent_id : null,
         ]);
@@ -93,10 +96,10 @@ class PermissionController extends Controller
     }
     public function update(Request $request, $id): RedirectResponse
     {
-        dd("ASD");
         $permission = Permission::find($id);
         $post_data['name'] = $request->name;
         $post_data['guard_name'] = 'web';
+        $post_data['route'] = $request->route;
         $post_data['parent_id'] = (int) $request->parent_id;
         if ($permission) {
             $permission->update($post_data);

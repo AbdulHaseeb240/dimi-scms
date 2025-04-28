@@ -16,12 +16,6 @@ class UpdateMenuRules extends FormRequest
     {
         return [
             'title' => ['required', 'max:100'],
-            'route' => [
-                Rule::requiredIf(function () {
-                    $parent = request('parent_id');
-                    return !is_null($parent) && $parent != 0;
-                })
-            ],
             'permission_name' => ['required'],
             'parent_id' => ['nullable', 'exists:menus,id'],
         ];
@@ -34,7 +28,6 @@ class UpdateMenuRules extends FormRequest
             'title.max' => 'Menu title may not be greater than 100 characters.',
             'title.unique' => 'This menu title already exists.',
 
-            'url.required' => 'URL is required.',
             'permission_name.required' => 'Permission name is required.',
             'parent_id.exists' => 'Selected parent menu does not exist.',
         ];

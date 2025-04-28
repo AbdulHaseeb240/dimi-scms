@@ -173,7 +173,7 @@
     <script>
         $(document).ready(function() {
             // Initialize Select2
-            
+
             const dropdowns = [
 
                 {
