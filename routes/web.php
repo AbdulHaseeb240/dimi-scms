@@ -79,5 +79,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('jadwal-form', JadwalTaskController::class);
     Route::get('jadwal-task-create-question', [JadwalTaskController::class,'createQuestion'])->name('jadwal.create-question');
     Route::post('jadwal-task-store-question', [JadwalTaskController::class,'storeQuestion'])->name('jadwal.store-question');
+    Route::get('jadwal-task-list-question', [JadwalTaskController::class,'listQuestion'])->name('jadwal.list-question');
+    Route::post('jadwal-question/toggle-status/{id}', [JadwalTaskController::class, 'questionToggleStatus'])->name('jadwal.question-toggle-status');
     
 });
