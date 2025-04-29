@@ -77,8 +77,7 @@ class FinanceController extends Controller
             return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
         }
     }
-
-
+    
     public function getCountryClients(Request $request)
     {
         try {
@@ -99,21 +98,28 @@ class FinanceController extends Controller
     {
         try {
             $response = $this->kpisApiService->getClientDepartments($request->clientId);
+
             Log::info('Controller received response for client departments', [
                 'clientId' => $request->clientId,
                 'response' => $response
             ]);
-            if ($response['status'] === 'success') {
-                $departments = [];
-                foreach ($response['data'] as $item) {
-                    if (isset($item['clientDepartment']['department'])) {
-                        $department = $item['clientDepartment']['department'];
+
+            $departments = [];
+
+            if (
+                $response['status'] === 'success' &&
+                isset($response['data']['data']['clientDepartments']) &&
+                is_array($response['data']['data']['clientDepartments'])
+            ) {
+                foreach ($response['data']['data']['clientDepartments'] as $item) {
+                    if (isset($item['department'])) {
+                        $department = $item['department'];
                         $departments[$department['id']] = $department['dept_name'];
                     }
                 }
-                return response()->json(['success' => true, 'data' => $departments]);
             }
-            return response()->json(['success' => true, 'data' => []]);
+
+            return response()->json(['success' => true, 'data' => $departments]);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
         }
@@ -188,8 +194,8 @@ class FinanceController extends Controller
     {
         try {
             $clientId = $request->client_id;
-            $hlId = $request->hl_id; 
-            $hierarchyLevels = $request->hierarchy_levels; 
+            $hlId = $request->hl_id;
+            $hierarchyLevels = $request->hierarchy_levels;
 
             if (!$clientId || !$hlId) {
                 return response()->json([
@@ -221,7 +227,7 @@ class FinanceController extends Controller
             }
 
             // If hierarchy levels are selected, fetch specific data
-            $lastHierarchyId = end($hierarchyLevels); 
+            $lastHierarchyId = end($hierarchyLevels);
             $params = [
                 'hl_id' => $hlId,
                 'parent_hd_id' => $lastHierarchyId,

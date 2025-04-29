@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\{AuthController, ForgotPasswordController};
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController, WelcomeMessageController, JadwalTaskController};
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController, WelcomeMessageController, JadwalTaskController, JDAssignController};
 
 
 
@@ -30,7 +30,10 @@ Route::get('/selection', [FinanceController::class, 'loadSelection'])->middlewar
 Route::get('taqaruri', [FinanceController::class, 'countryTaqaruri'])->middleware('auth')->name('taqaruri');
 Route::post('/search-hierarchy', [FinanceController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
 
-// Route::get('/get-selection-options', [FinanceController::class, 'getSelectionOptions'])->name('get.selection.options');
+// JD Assign
+Route::get('/jd-assign', [JDAssignController::class, 'create'])->middleware('auth')->name('jd.assign');
+Route::post('/jd-assign', [JDAssignController::class, 'store'])->middleware('auth')->name('jd.assign');
+
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
     // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -61,10 +64,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Finance Permission
     Route::get('/finance-permission', [FinanceController::class, 'create'])->name('finance.permission');
     Route::post('/finance-permission', [FinanceController::class, 'store'])->name('finance.permission');
-
-
-// Route::post('/finance/permission', [FinanceController::class, 'store'])->name('finance.permission');
-
     
 
     // Welcome Message
@@ -74,5 +73,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('jadwal-form', JadwalTaskController::class);
     Route::get('jadwal-task-create-question', [JadwalTaskController::class,'createQuestion'])->name('jadwal.create-question');
     Route::post('jadwal-task-store-question', [JadwalTaskController::class,'storeQuestion'])->name('jadwal.store-question');
+
+ 
     
 });
