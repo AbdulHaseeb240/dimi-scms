@@ -39,8 +39,7 @@ class jadwalTaskController extends Controller
             'updated_by' => $user_id ?? null,
             'deleted_by' => $user_id ?? null,
         ]);
-
-        return redirect()->back()->with('success', 'Question created successfully!');
+        return redirect()->route('jadwal.list-question')->with('success', 'Question added successfully!');
     }
 
     public function listQuestion(Request $request)
