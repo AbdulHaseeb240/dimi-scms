@@ -144,6 +144,64 @@ class jadwalTaskController extends Controller
         return redirect()->back()->with('success', 'Jadwal created successfully!');
     }
 
+    public function index(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = JadwalTask::with('enrollerUser')->select('id', 'heading','work_type','work_time','created_by' ,'is_enable as status');
+
+            return DataTables::of($query)
+            ->editColumn('work_type', function ($task) {
+                return $task->work_type == 1 ? 'Madani Mashwara' : 'Other Work';
+            })
+            ->editColumn('work_time', function ($task) {
+                return $task->work_time == 1 ? 'Daily' : ($task->work_time == 2 ? 'Weekly' : 'Monthly');
+            })
+            ->editColumn('created_by', function ($task) {
+                return $task->enrollerUser->account_title ?? 'Unknown';
+            })
+                ->addColumn('status', function ($task) {
+                    $checked = $task->status ? 'checked' : '';
+                    $id = 'check_' . $task->id;
+                    return '<div class="card-body main-switch main-switch-color">
+                                <div class="switch-warning swich-size2 my-3">
+                                    <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $task->id . '"
+                                        type="checkbox">
+                                    <label class="text-dark" for="' . $id . '"></label>
+                                </div>
+                            </div>';
+                })
+                ->rawColumns(['status'])
+                ->make(true);
+        }
+        return view('jadwal-task.form.list');
+    }
+
+    public function taskUpdateStatus(Request $request, $id)
+    {
+        try {
+            $status = $request->input('status');
+
+            $task = jadwalTask::find($id);
+            if (!$task) {
+                Log::warning('Task not found', ['id' => $id]);
+                return response()->json(['message' => 'Task not found'], 404);
+            }
+
+            $task->is_enable = $status;
+            $task->save();
+
+            Log::info('Task status updated', ['id' => $id, 'status' => $status]);
+            return response()->json(['message' => 'Status updated successfully']);
+        } catch (\Exception $e) {
+            Log::error('Error updating task status', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['message' => 'Error updating status'], 500);
+        }
+    }
+
     public function getCountryClients(Request $request)
     {
         try {
