@@ -100,9 +100,9 @@ class jadwalTaskController extends Controller
         ];
         $response = $this->kpisApiService->getCountries($params);
         $countries = $response['status'] === 'success' ? $response['data'] : [];
-        $jadwal_question_list = jadwalQuestion::all();
+        $question_list = jadwalQuestion::all();
         // dd($jadwal_question_list);
-        return view('jadwal-task.form.create', compact('jadwal_question_list', 'countries'));
+        return view('jadwal-task.form.create', compact('question_list', 'countries'));
     }
 
     public function store(JadwalTasksRequest $request)

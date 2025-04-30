@@ -289,7 +289,7 @@
                                     <label class="form-label">Question List</label>
                                     <select class="select-basic-multiple-four w-100" multiple="multiple" name="selected_question[]">
                                         <option value="" disabled>Select the questions</option>
-                                        @foreach ($jadwal_question_list as $question)
+                                        @foreach ($question_list as $question)
                                             @if ($question->is_enable == 1)
                                                 <option value="{{ $question->id }}" {{ in_array($question->id, old('selected_question', [])) ? 'selected' : '' }}>{{ $question->question }}</option>
                                             @endif
