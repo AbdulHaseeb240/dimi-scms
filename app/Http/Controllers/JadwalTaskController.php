@@ -46,28 +46,50 @@ class jadwalTaskController extends Controller
     public function listQuestion(Request $request)
     {
         if ($request->ajax()) {
-            $query = jadwalQuestion::whereNotIn('id', [0]);
+            $query = jadwalQuestion::select('id', 'question', 'is_enable as status');
+
             return DataTables::of($query)
                 ->addColumn('status', function ($question) {
-                    $checked = $question->is_enable ? 'checked' : '';
-                    return '<label class="switch">
-                            <input type="checkbox" class="toggle-status" data-id="' . $question->id . '" ' . $checked . '>
-                            <span class="slider round"></span>
-                        </label>';
+                    $checked = $question->status ? 'checked' : '';
+                    $id = 'check_' . $question->id;
+                    return '<div class="card-body main-switch main-switch-color">
+                                <div class="switch-warning swich-size2 my-3">
+                                    <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $question->id . '"
+                                        type="checkbox">
+                                    <label class="text-dark" for="' . $id . '"></label>
+                                </div>
+                            </div>';
                 })
                 ->rawColumns(['status'])
                 ->make(true);
         }
-        // Return the view for non-AJAX requests
-        return view('jadwal-task.form.list-question');
+        return view('jadwal-task.form.question-list');
     }
 
-    public function questionToggleStatus(Request $request, $id)
+    public function questionUpdateStatus(Request $request, $id)
     {
-        $question = jadwalQuestion::findOrFail($id);
-        $question->is_enable = $request->is_enable;
-        $question->save();
-        return response()->json(['success' => true]);
+        try {
+            $status = $request->input('status');
+
+            $question = jadwalQuestion::find($id);
+            if (!$question) {
+                Log::warning('Question not found', ['id' => $id]);
+                return response()->json(['message' => 'Question not found'], 404);
+            }
+
+            $question->is_enable = $status;
+            $question->save();
+
+            Log::info('Question status updated', ['id' => $id, 'status' => $status]);
+            return response()->json(['message' => 'Status updated successfully']);
+        } catch (\Exception $e) {
+            Log::error('Error updating question status', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['message' => 'Error updating status'], 500);
+        }
     }
     
     public function create()

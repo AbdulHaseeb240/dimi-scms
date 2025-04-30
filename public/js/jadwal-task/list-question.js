@@ -1,46 +1,55 @@
 $(document).ready(function () {
    
+    var listUrl = $('#question-table').data('list-url');
+    var updateUrlTemplate = $('#question-table').data('update-url');
+
     var table = $('#question-table').DataTable({
         processing: true,
         serverSide: true,
         bDestroy: true,
-        ajax: '/jadwal-task-list-question',
+        ajax: {
+            url: listUrl,
+            error: function (xhr, error, thrown) {
+                console.error('DataTables AJAX error:', xhr.responseText);
+                alert('Error loading questions: ' + (xhr.responseJSON?.message || 'Unknown error'));
+            }
+        },
         columns: [
-            {
-                data: 'id',
-                name: 'jadwal_questions.id'
-            },
-            {
-                data: 'question',
-                name: 'jadwal_questions.question'
-            },
+            { data: 'id', name: 'id' },
+            { data: 'question', name: 'question' },
             {
                 data: 'status',
-                name: 'jadwal_questions.is_enable',
-                orderable: true,
+                name: 'status',
+                orderable: false,
                 searchable: false
-            }
-            
-        ]
+            },
+        ],
+        columnDefs: [{
+            targets: ['_all'],
+            className: 'align-middle'
+        }]
     });
 
+    // Handle toggle switch changes
+    $('#question-table').on('change', '.toggle', function () {
+        var id = $(this).data('id');
+        var status = $(this).is(':checked') ? 1 : 0;
+        var $toggle = $(this);
 
-    $('#question-table').on('change', '.toggle-status', function(e) {
-        e.preventDefault();
-        var $checkbox = $(this);
-        var questionId = $checkbox.data('id');
-        var isEnable = $checkbox.is(':checked') ? 1 : 0;
-
-        $checkbox.prop('disabled', true);
         $.ajax({
-            url: 'jadwal-question/toggle-status/' + questionId,
-            type: 'POST',
+            url: updateUrlTemplate.replace(':id', id),
+            method: 'POST',
             data: {
-                is_enable: isEnable
+                status: status
             },
-            success: function(response) {
-                alert('Status updated successfully!'); // Show alert once
-                $checkbox.prop('disabled', false); // Re-enable checkbox
+            success: function (response) {
+                alert(response.message || 'Status updated successfully');
+            },
+            error: function (xhr) {
+                console.error('Error updating status:', xhr.responseText);
+                alert('Error updating status: ' + (xhr.responseJSON?.message || 'Unknown error'));
+                // Revert the toggle if error occurs
+                $toggle.prop('checked', !status);
             }
         });
     });
