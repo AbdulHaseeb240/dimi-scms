@@ -32,9 +32,9 @@
                                 data-update-url="{{ route('jadwal.question-update-status', ':id') }}">
                                 <thead>
                                     <tr>
-                                        <th style="width: 5%;">#</th>
-                                        <th style="width: 80%;">Question</th>
-                                        <th style="width: 10%;">Status</th>
+                                        <th>#</th>
+                                        <th>Question</th>
+                                        <th>Status</th>
                                     </tr>
                                 </thead>
                             </table>
