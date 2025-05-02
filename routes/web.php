@@ -70,9 +70,10 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Jadwal key kaam
     Route::resource('jadwal-form', JadwalTaskController::class);
-    Route::get('jadwal-task-create-question', [JadwalTaskController::class,'createQuestion'])->name('jadwal.create-question');
-    Route::post('jadwal-task-store-question', [JadwalTaskController::class,'storeQuestion'])->name('jadwal.store-question');
-
- 
+    Route::post('jadwal-form/update-status/{id}', [jadwalTaskController::class,'taskUpdateStatus'])->name('jadwal-form.update-status');
+    Route::get('jadwal-task/create-question', [JadwalTaskController::class,'createQuestion'])->name('jadwal.create-question');
+    Route::post('jadwal-task/store-question', [JadwalTaskController::class,'storeQuestion'])->name('jadwal.store-question');
+    Route::get('jadwal-task/question-list', [JadwalTaskController::class,'listQuestion'])->name('jadwal.list-question');
+    Route::post('question/update-status/{id}', [JadwalTaskController::class, 'questionUpdateStatus'])->name('jadwal.question-update-status');
     
 });

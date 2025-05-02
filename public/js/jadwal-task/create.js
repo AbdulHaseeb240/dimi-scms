@@ -1,8 +1,8 @@
 $(document).ready(function () {
     // Initial state setup based on current values
     function initializeFormState() {
-        
-        var levelTask = $('#level_task').val();
+        // Get the value from the select, fallback to Laravel's old input if available
+        var levelTask = $('#level_task').val() || "{{ old('level_task') }}";
         if (levelTask === '1') {
             $('#meetingTypeField').show();
             $('#countryField').show();
@@ -10,10 +10,10 @@ $(document).ready(function () {
             $('#departField').show();
             $('#levelField').show();
             $('#validationCustom03').prop('required', true);
-            $('#validationCustom05').prop('required', true);
-            $('#validationCustom06').prop('required', true);
-            $('#validationCustom13').prop('required', true);
-            $('#validationCustom14').prop('required', true);
+            $('#pms_country_id').prop('required', true);
+            $('#client_id').prop('required', true);
+            $('#department_id').prop('required', true);
+            $('#level').prop('required', true);
         } else {
             $('#meetingTypeField').hide();
             $('#countryField').hide();
@@ -21,10 +21,10 @@ $(document).ready(function () {
             $('#departField').hide();
             $('#levelField').hide();
             $('#validationCustom03').prop('required', false);
-            $('#validationCustom05').prop('required', false);
-            $('#validationCustom06').prop('required', false);
-            $('#validationCustom13').prop('required', false);
-            $('#validationCustom14').prop('required', false);
+            $('#pms_country_id').prop('required', false);
+            $('#client_id').prop('required', false);
+            $('#department_id').prop('required', false);
+            $('#level').prop('required', false);
         }
     }
 
@@ -40,12 +40,12 @@ $(document).ready(function () {
             $('#departField').show();
             $('#levelField').show();
             $('#validationCustom03').prop('required', true).addClass('highlight-field');
-            $('#validationCustom05').prop('required', true).addClass('highlight-field');
-            $('#validationCustom06').prop('required', true).addClass('highlight-field');
-            $('#validationCustom13').prop('required', true).addClass('highlight-field');
-            $('#validationCustom14').prop('required', true).addClass('highlight-field');
+            $('#pms_country_id').prop('required', true).addClass('highlight-field');
+            $('#client_id').prop('required', true).addClass('highlight-field');
+            $('#department_id').prop('required', true).addClass('highlight-field');
+            $('#level').prop('required', true).addClass('highlight-field');
             setTimeout(function() {
-                $('#validationCustom03,#validationCustom05, #validationCustom06','#validationCustom13','#validationCustom14').removeClass('highlight-field');
+                $('#validationCustom03, #pms_country_id, #client_id, #department_id, #level').removeClass('highlight-field');
             }, 1500);
         } else {
             $('#meetingTypeField').hide();
@@ -54,15 +54,15 @@ $(document).ready(function () {
             $('#departField').hide();
             $('#levelField').hide();
             $('#validationCustom03').prop('required', false);
-            $('#validationCustom05').prop('required', false);
-            $('#validationCustom06').prop('required', false);
-            $('#validationCustom13').prop('required', false);
-            $('#validationCustom14').prop('required', false);
+            $('#pms_country_id').prop('required', false);
+            $('#client_id').prop('required', false);
+            $('#department_id').prop('required', false);
+            $('#level').prop('required', false);
             $('#validationCustom03').val('');
-            $('#validationCustom05').val('');
-            $('#validationCustom06').val('');
-            $('#validationCustom13').val('');
-            $('#validationCustom14').val('');
+            $('#pms_country_id').val('');
+            $('#client_id').val('');
+            $('#department_id').val('');
+            $('#level').val('');
         }
     });
 
