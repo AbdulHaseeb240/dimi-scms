@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class JadwalAssign extends Model
+{
+    protected $fillable = [
+        'year',
+        'month',
+        'role_selection',
+        'pms_country_id',
+        'client_id',
+        'department_id',
+        'level',
+        'jadwal_id',
+        'hierarchy_detail_id',
+        'admin_id',
+        'created_at',
+        'updated_at',
+    ];
+
+    protected $table = 'jadwal_assigns';
+}

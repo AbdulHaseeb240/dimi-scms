@@ -34,50 +34,34 @@
                     </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" id="searchForm" method="POST"
-                            action="{{ route('finance.permission') }}">
+                            action="{{ route('jd-assign.store') }}">
                             @csrf
                             <div class="row g-3 first-row">
                                 <div class="col-md-3">
-                                    <label class="form-label" for="role_selection">Month:</label>
-                                     <select class="form-select" id="month-select">
-                                    <option disabled>Select Month</option>
-                                    @foreach ($month_options as $key => $label)
-                                        <option value="{{ $key }}" {{ $selected_month == $key ? 'selected' : '' }}>
-                                            {{ $label }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                    <span class="text-danger error-message" id="role_selection_error"></span>
-                                    @error('role_selection')
+                                    <label class="form-label" for="year">Year:</label>
+                                    <select class="form-select " id="year" name="year">
+                                        <option value="" disabled>Select Year</option>
+                                    </select>
+                                    <span class="text-danger error-message" id="year_error"></span>
+                                    @error('year')
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
 
-
-                                    {{-- <div class="col-md-3">
-                                    <label class="form-label" for="role_selection">Selection:</label>
-                                    <select name="role_selection" id="role_selection" class="form-select "
-                                        onchange="toggleDropdowns()">
-                                        <option value="">Select Role</option>
-                                        @if (isset($selections) && is_array($selections))
-                                            @foreach ($selections as $selection)
-                                                <option value="{{ $selection }}"
-                                                    {{ old('role_selection') == $selection ? 'selected' : '' }}>
-                                                    {{ $selection }}
-                                                </option>
-                                            @endforeach
-                                        @endif
+                                <div class="col-md-3">
+                                    <label class="form-label" for="month">Month:</label>
+                                    <select class="form-select select2-icons" id="month" name="month">
+                                        <option value="" disabled>Select Month</option>
                                     </select>
-                                    <span class="text-danger error-message" id="role_selection_error"></span>
-                                    @error('role_selection')
+                                    <span class="text-danger error-message" id="month_error"></span>
+                                    @error('month')
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
-                                </div> --}}
+                                </div>
 
-
-                                    <div class="col-md-3">
+                                <div class="col-md-3">
                                     <label class="form-label" for="role_selection">Selection:</label>
-                                    <select name="role_selection" id="role_selection" class="form-select "
+                                    <select name="role_selection" id="role_selection" class="form-select"
                                         onchange="toggleDropdowns()">
                                         <option value="">Select Role</option>
                                         @if (isset($selections) && is_array($selections))
@@ -111,7 +95,9 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
+                            </div>
 
+                            <div class="row g-3 second-row">
                                 <div class="col-md-3">
                                     <label for="client_id" class="form-label">Client:</label>
                                     <select name="client_id" id="client_id" class="form-select select2-icons"
@@ -135,9 +121,7 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-                            </div>
 
-                            <div class="row g-3" id="hierarchyRow">
                                 <div class="col-md-3" id="level_container">
                                     <label class="form-label" for="level">Level:</label>
                                     <select name="level" id="level" class="form-select select2-icons"
@@ -149,56 +133,67 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-                            </div>
 
-                            <div class="row g-3">
+                                {{-- <div class="row g-3"> --}}
                                 <div class="col-md-3">
-                                    <label class="form-label" for="finance_user">User List:</label>
-                                    <select name="finance_user" id="finance_user" class="form-select select2-icons">
-                                        <option value="">Select Finance User</option>
-                                        @if (isset($users) && $users->isNotEmpty())
-                                            @foreach ($users as $user)
-                                                <option value="{{ $user->id }}">{{ $user->username }}</option>
-                                            @endforeach
-                                        @endif
+                                    <label class="form-label" for="jadwal_id">Jadwal List:</label>
+                                    <select name="jadwal_id" id="jadwal_id" class="form-select select2-icons">
+                                        <option value="">Select Dadwal</option>
+                                        <option value="1">Jadwal 1 </option>
+                                        <option value="2">Jadwal 2</option>
+
+                                        {{-- @if (isset($users) && $users->isNotEmpty())
+                                                @foreach ($users as $user)
+                                                    <option value="{{ $user->id }}">{{ $user->username }}</option>
+                                                @endforeach
+                                            @endif --}}
                                     </select>
-                                    <span class="text-danger error-message" id="finance_user_error"></span>
-                                    @error('finance_user')
+                                    <span class="text-danger error-message" id="jadwal_id_error"></span>
+                                    @error('jadwal_id')
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-                            </div>
+                                {{-- </div> --}}
 
-                            <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
-                                <div class="switch-info switch-unchecked-info switch-border-info my-3">
-                                    <input checked class="toggle m-3" id="selectAllSwitch" type="checkbox"
-                                        name="select_all" onchange="toggleSelectAll()">
-                                    <label for="selectAllSwitch" style="font-size: 15px;font-weight:bold">Select
-                                        All</label>
+
+                                <div class="row g-3" id="hierarchyRow">
+                                    <!-- Dynamic hierarchy dropdowns will be added here -->
                                 </div>
-                            </div>
 
-                            <div class="button-container">
-                                <button class="btn btn-primary me-4 px-5" type="submit" id="saveButton">Save</button>
-                                <button class="btn btn-success px-5" type="button" onclick="search()">Search</button>
-                            </div>
-                            <div style="margin-top:40px">
-                                <div id="searchResults" class="search-results-container">
-                                    @if (isset($searchResults) && !empty($searchResults))
-                                        @foreach ($searchResults as $id => $value)
-                                            <div class="result-item">
-                                                <div class="check-container">
-                                                    <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]"
-                                                        value="{{ $id }}" />
-                                                    <span class="checkmark check-info ms-2"></span>
-                                                    <span>{{ $value }}</span>
-                                                    </label>
+
+
+                                <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
+                                    <div class="switch-info switch-unchecked-info switch-border-info my-3">
+                                        <input class="toggle m-3" id="selectAllSwitch" type="checkbox" name="select_all"
+                                            onchange="toggleSelectAll()">
+                                        <label for="selectAllSwitch" style="font-size: 15px;font-weight:bold">Select
+                                            All</label>
+                                    </div>
+                                </div>
+
+                                <div class="button-container">
+                                    <button class="btn btn-primary me-4 px-5" type="submit"
+                                        id="saveButton">Save</button>
+                                    <button class="btn btn-success px-5" type="button"
+                                        onclick="search()">Search</button>
+                                </div>
+                                <div style="margin-top:40px">
+                                    <div id="searchResults" class="search-results-container">
+                                        @if (isset($searchResults) && !empty($searchResults))
+                                            @foreach ($searchResults as $id => $value)
+                                                <div class="result-item">
+                                                    <div class="check-container">
+                                                        <input type="checkbox" class="result-checkbox"
+                                                            name="hierarchy_ids[]" value="{{ $id }}" />
+                                                        <span class="checkmark check-info ms-2"></span>
+                                                        <span>{{ $value }}</span>
+                                                        </label>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        @endforeach
-                                    @endif
+                                            @endforeach
+                                        @endif
+                                    </div>
                                 </div>
-                            </div>
                         </form>
                     </div>
                 </div>
@@ -206,15 +201,11 @@
         </div>
     </main>
 @endsection
-
 @section('script')
     <script>
         $(document).ready(function() {
             // Initialize Select2
-
-            const dropdowns = [
-
-                {
+            const dropdowns = [{
                     id: 'pms_country_id',
                     placeholder: 'Select Country'
                 },
@@ -231,9 +222,15 @@
                     placeholder: 'Select Level'
                 },
                 {
-                    id: 'finance_user',
-                    placeholder: 'Select Finance User'
-                }
+                    id: 'jadwal_list',
+                    placeholder: 'Select Dadwal'
+                },
+                {
+                    id: 'month',
+                    placeholder: 'Select Month'
+                },
+
+
             ];
             dropdowns.forEach(d => {
                 $(`#${d.id}`).select2({
@@ -242,6 +239,52 @@
                 });
             });
 
+            // Populate Year Dropdown
+            const years = @json($years);
+            const currentYear = new Date().getFullYear();
+            const yearDropdown = $('#year');
+            yearDropdown.empty().append('<option value="" disabled>Select Year</option>');
+            years.forEach(year => {
+                yearDropdown.append(`<option value="${year}">${year}</option>`);
+            });
+            yearDropdown.val(currentYear).prop('disabled', false).trigger('change.select2');
+
+            function populateMonths(selectedYear) {
+                const currentMonth = new Date().getMonth() + 1;
+                const currentYear = new Date().getFullYear();
+                const monthNames = @json($months);
+                const monthDropdown = $('#month');
+                monthDropdown.empty().append('<option value="" disabled>Select Month</option>');
+
+                // If selected year is the current year, show months from current month onwards
+                if (parseInt(selectedYear) === currentYear) {
+                    for (let index = currentMonth - 1; index < monthNames.length; index++) {
+                        const monthValue = index + 1;
+                        monthDropdown.append(
+                            `<option value="${monthValue}">${monthNames[index]}</option>`
+                        );
+                    }
+                    monthDropdown.val(currentMonth).prop('disabled', false).trigger('change.select2');
+                } else if (parseInt(selectedYear) > currentYear) {
+                    // If selected year is in the future, show all months
+                    for (let index = 0; index < monthNames.length; index++) {
+                        const monthValue = index + 1;
+                        monthDropdown.append(
+                            `<option value="${monthValue}">${monthNames[index]}</option>`
+                        );
+                    }
+                    monthDropdown.val(1).prop('disabled', false).trigger('change.select2');
+                }
+            }
+
+            // Populate months on page load
+            populateMonths(yearDropdown.val());
+
+            // Update months when year changes
+            yearDropdown.on('change', function() {
+                const selectedYear = $(this).val();
+                populateMonths(selectedYear);
+            });
             // Disable dropdowns initially
             $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
 
@@ -297,7 +340,9 @@
             $('#validationError').addClass('d-none');
             let isValid = true;
 
-            const fields = [{
+            const fields = [
+
+                {
                     id: 'role_selection',
                     message: 'This field is required'
                 },
@@ -319,13 +364,14 @@
                     message: 'This field is required'
                 },
                 {
-                    id: 'finance_user',
+                    id: 'jadwal_id',
                     message: 'This field is required'
                 }
             ];
 
             fields.forEach(field => {
-                if (!field.skip && !$(`#${field.id}`).val()) {
+                const fieldValue = $(`#${field.id}`).val();
+                if (!field.skip && (fieldValue === null || fieldValue === '' || fieldValue === undefined)) {
                     $(`#${field.id}_error`).text(field.message);
                     isValid = false;
                 }
@@ -346,7 +392,9 @@
             $('#validationError').addClass('d-none');
             let isValid = true;
 
-            const fields = [{
+            const fields = [
+
+                {
                     id: 'role_selection',
                     message: 'This field is required'
                 },
@@ -370,7 +418,8 @@
             ];
 
             fields.forEach(field => {
-                if (!field.skip && !$(`#${field.id}`).val()) {
+                const fieldValue = $(`#${field.id}`).val();
+                if (!field.skip && (fieldValue === null || fieldValue === '' || fieldValue === undefined)) {
                     $(`#${field.id}_error`).text(field.message);
                     isValid = false;
                 }
@@ -611,15 +660,17 @@
             // Function to load a single dropdown
             const loadHierarchyDropdown = (hlId, parentHdId, levelName, index, prevDropdownValue = null) => {
                 const dropdownId = `hierarchy_dropdown_${index}`;
+                // Create a new col-md-3 for each hierarchy dropdown
                 const dropdownHtml = `
-            <div class="col-md-3 hierarchy-dropdown" data-index="${index}" data-hl-id="${hlId}">
-                <label class="form-label" for="${dropdownId}">${levelName}:</label>
-                <select name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
-                    <option value="">Select ${levelName}</option>
-                </select>
-            </div>
-        `;
+                    <div class="col-md-3 hierarchy-dropdown" data-index="${index}" data-hl-id="${hlId}">
+                        <label class="form-label" for="${dropdownId}">${levelName}:</label>
+                        <select name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
+                            <option value="">Select ${levelName}</option>
+                        </select>
+                    </div>
+                `;
 
+                // Append each dropdown as a separate column in the same row
                 $('#hierarchyRow').append(dropdownHtml);
                 const $dropdown = $(`#${dropdownId}`);
 

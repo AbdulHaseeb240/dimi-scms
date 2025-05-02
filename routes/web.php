@@ -31,8 +31,7 @@ Route::get('taqaruri', [FinanceController::class, 'countryTaqaruri'])->middlewar
 Route::post('/search-hierarchy', [FinanceController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
 
 // JD Assign
-Route::get('/jd-assign', [JDAssignController::class, 'create'])->middleware('auth')->name('jd.assign');
-Route::post('/jd-assign', [JDAssignController::class, 'store'])->middleware('auth')->name('jd.assign');
+Route::resource('jd-assign', JDAssignController::class)->middleware('auth');
 
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
     // DASHBOARD

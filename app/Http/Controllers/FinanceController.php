@@ -50,6 +50,12 @@ class FinanceController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+
+            'role_selection' => 'required|string',
+            'pms_country_id' => 'required|integer',
+            'client_id' => 'required|integer',
+            'department_id' => 'nullable|integer',
+            'level' => 'required|integer',
             'finance_user' => 'required|exists:users,id',
             'hierarchy_ids' => 'required|array',
             'hierarchy_ids.*' => 'required|string',
@@ -63,9 +69,17 @@ class FinanceController extends Controller
 
             foreach ($hierarchyIds as $hierarchyId) {
                 FinancePermission::create([
+
+                    'role_selection' => $request->role_selection,
+                    'pms_country_id' => $request->pms_country_id,
+                    'client_id' => $request->client_id,
+                    'department_id' => $request->input('department_id', null),
+                    'level' => $request->level,
                     'finance_user_id' => $request->finance_user,
                     'hierarchy_detail_id' => $hierarchyId,
                     'admin_id' => $adminId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
 
@@ -77,7 +91,7 @@ class FinanceController extends Controller
             return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
         }
     }
-    
+
     public function getCountryClients(Request $request)
     {
         try {
