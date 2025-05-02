@@ -714,7 +714,6 @@
                     });
                 }
 
-                // Add onchange event to update subsequent dropdowns
                 $dropdown.on('change', function() {
                     const selectedValue = $(this).val();
                     const currentIndex = parseInt($(this).closest('.hierarchy-dropdown').data('index'));
@@ -767,7 +766,6 @@
                         }
                     }
 
-                    // Clear subsequent dropdowns' data (but keep them visible)
                     for (let i = currentIndex + 2; i <= selectedIndex; i++) {
                         const subsequentDropdown = $(`#hierarchy_dropdown_${i}`);
                         if (subsequentDropdown.length) {

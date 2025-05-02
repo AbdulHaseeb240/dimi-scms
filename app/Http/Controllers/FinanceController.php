@@ -31,6 +31,7 @@ class FinanceController extends Controller
                 'order_by' => 'id',
                 'order_type' => 'asc',
             ];
+
             $response = $this->kpisApiService->getCountries($params);
             $countries = $response['status'] === 'success' ? $response['data'] : [];
             Log::info('Countries fetched', ['countries' => $countries]);
@@ -240,7 +241,6 @@ class FinanceController extends Controller
                 ]);
             }
 
-            // If hierarchy levels are selected, fetch specific data
             $lastHierarchyId = end($hierarchyLevels);
             $params = [
                 'hl_id' => $hlId,

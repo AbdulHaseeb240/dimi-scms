@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class FinancePermission extends Model
 {
     protected $fillable = [
+        
 
         'role_selection',
         'pms_country_id',

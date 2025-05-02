@@ -15,7 +15,6 @@ Route::get('login', [AuthController::class, 'redirectToKeycloak'])->name('login'
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/forgot-password', [ForgotPasswordController::class, 'forgot_password'])->name('forgot_password');
 
-
 // Switch Role
 Route::post('/switch-role', [RoleController::class, 'switchRole'])->middleware('auth')->name('switch.role');
 Route::get('/select-role', [RoleController::class, 'showRoleSelection'])->middleware('auth')->name('select.role');

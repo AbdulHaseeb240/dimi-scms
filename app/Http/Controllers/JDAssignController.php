@@ -27,7 +27,6 @@ class JDAssignController  extends Controller
     {
         $selections = ['Nigran', 'Shuba Zimadar'];
 
-        // Fetch years and months from helper
         $years = Helper::getYears();
         $months = Helper::getMonths();
         $users = User::all();
@@ -56,7 +55,6 @@ class JDAssignController  extends Controller
 
     public function store(Request $request)
     {
-
 
         $validated = $request->validate([
             'year' => 'required|integer',

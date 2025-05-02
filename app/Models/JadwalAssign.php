@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class JadwalAssign extends Model
 {
     protected $fillable = [
+        
         'year',
         'month',
         'role_selection',
