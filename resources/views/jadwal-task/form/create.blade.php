@@ -6,7 +6,7 @@
     <link href="{{ asset('assets/vendor/select/select2.min.css') }}" rel="stylesheet" type="text/css">
     <style>
         .conditional-field {
-            display: none;
+            display: none !important;
         }
         .dynamic-field-set {
             border: 1px solid #ddd;
@@ -24,34 +24,13 @@
             margin-left: 10px;
             font-size: 1rem;
         }
-        .highlight-field {
-            animation: pulse-border 1.5s ease-in-out;
-            border-radius: 0.375rem;
-        }
-        @keyframes pulse-border {
-            0% {
-                border: 2px solid #3498db;
-                box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
-            }
-            50% {
-                border: 2px solid #3498db;
-                box-shadow: 0 0 15px rgba(52, 152, 219, 1);
-            }
-            100% {
-                border: 2px solid #dee2e6; /* Match Bootstrap's default border */
-                box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
-            }
-        }
     </style>
 @endsection
 
 @section('main-content')
     <main>
         <div class="container-fluid">
-            <!-- Breadcrumb start -->
             @include('partials.breadcrumb')
-            <!-- Breadcrumb end -->
-
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
@@ -59,7 +38,6 @@
                             <a href="#" class="btn btn-primary btn-sm b-r-22">List View</a>
                         </div>
                     </div>
-                    
                     <div class="card-body">
                         <form method="POST" action="{{ route('jadwal-form.store') }}" class="app-form rounded-control row g-3 needs-validation" novalidate>
                             @csrf
@@ -114,11 +92,9 @@
                                 <label class="form-label">Client</label>
                                 <select name="client_id" id="client_id" class="form-select" onchange="loadHierarchyLevels()">
                                     <option value="">Select Client</option>
-                                    @if (old('client_id') && isset($clients) && is_array($clients))
+                                    @if (isset($clients) && is_array($clients))
                                         @foreach ($clients as $client)
-                                            @if ($client['id'] == old('client_id'))
-                                                <option value="{{ $client['id'] }}" selected>{{ $client['name'] }}</option>
-                                            @endif
+                                            <option value="{{ $client['id'] }}" {{ old('client_id') == $client['id'] ? 'selected' : '' }}>{{ $client['name'] }}</option>
                                         @endforeach
                                     @endif
                                 </select>
@@ -126,30 +102,26 @@
                             </div>
                             <div class="col-md-4 conditional-field" id="departField">
                                 <label class="form-label">Department</label>
-                                <select name="department_id" id="department_id" class="form-select" onchange="clearSearchResults()">
+                                <select name="department_id" id="department_id" class="form-select" onchange="clearSearchResults()" {{ old('meeting_type') === '2' ? 'disabled' : '' }}>
                                     <option value="">Select Department</option>
-                                    @if (old('department_id') && isset($departments) && is_array($departments))
+                                    @if (isset($departments) && is_array($departments))
                                         @foreach ($departments as $department)
-                                            @if ($department['id'] == old('department_id'))
-                                                <option value="{{ $department['id'] }}" selected>{{ $department['name'] }}</option>
-                                            @endif
+                                            <option value="{{ $department['id'] }}" {{ old('meeting_type') !== '2' && old('department_id') == $department['id'] ? 'selected' : '' }}>{{ $department['name'] }}</option>
                                         @endforeach
                                     @endif
                                 </select>
                                 <div class="invalid-feedback">Please select a valid department.</div>
                             </div>
-                            <div class="col-md-4" id="multiDepartField">
-                                <div class="select_dark">
-                                    <label class="form-label">Departments</label>
-                                    <select class="select-basic-multiple-four w-100 form-select" id="multi_department_id" multiple="multiple" name="department_id[]">
-                                        <option value="" disabled>Select the departments</option>
-                                        @if (isset($departments) && is_array($departments))
-                                            @foreach ($departments as $department)
-                                                <option value="{{ $department['id'] }}" {{ in_array($department['id'], old('department_id', [])) ? 'selected' : '' }}>{{ $department['name'] }}</option>
-                                            @endforeach
-                                        @endif
-                                    </select>
-                                </div>
+                            <div class="col-md-4 conditional-field" id="multiDepartField">
+                                <label class="form-label">Departments</label>
+                                <select class="select-basic-multiple-four w-100 form-select" id="multi_department_id" multiple="multiple" name="department_id[]" {{ old('meeting_type') !== '2' ? 'disabled' : '' }}>
+                                    <option value="" disabled>Select the departments</option>
+                                    @if (isset($departments) && is_array($departments))
+                                        @foreach ($departments as $department)
+                                            <option value="{{ $department['id'] }}" {{ old('meeting_type') === '2' && in_array($department['id'], old('department_id', [])) ? 'selected' : '' }}>{{ $department['name'] }}</option>
+                                        @endforeach
+                                    @endif
+                                </select>
                                 <div class="invalid-feedback">Please select a valid departments.</div>
                             </div>
                             <div class="col-md-4 conditional-field" id="levelField">
@@ -184,7 +156,7 @@
                             </div>
                             <div class="col-md-4 conditional-target" id="targetField">
                                 <label class="form-label">Target</label>
-                                <input class="form-control" id="validationCustom09" name="target" required type="text" value="{{ old('target') }}" placeholder="Target">
+                                <input class="form-control" id="validationCustom09" name="target" type="text" value="{{ old('target') }}" placeholder="Target">
                                 <div class="invalid-feedback">Please provide a valid target.</div>
                             </div>
                             <div class="col-md-4">
@@ -280,14 +252,15 @@
                                     </div>
                                 @endif
                             </div>
+
                             <div class="col-12">
                                 <button type="button" class="btn btn-success btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
                             </div>
                             <div class="app-divider-v dotted"></div>
                             <div class="col-md-4">
-                                <div class="select_dark mt-4">
+                                <div class="mt-4">
                                     <label class="form-label">Question List</label>
-                                    <select class="select-basic-multiple-four w-100" multiple="multiple" name="selected_question[]">
+                                    <select class="select-basic-multiple-four w-100 form-select" multiple="multiple" name="selected_question[]">
                                         <option value="" disabled>Select the questions</option>
                                         @foreach ($question_list as $question)
                                             @if ($question->is_enable == 1)
@@ -310,12 +283,14 @@
 
 @section('script')
     <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
-    <!-- select2 -->
     <script src="{{ asset('assets/vendor/select/select2.min.js') }}"></script>
     <script src="{{ asset('assets/js/select.js') }}"></script>
     <script src="{{ asset('js/jadwal-task/create.js') }}"></script>
     <script>
-        // Clear search results
+        // Pass old values to JS
+        window.formOldValues = @json(old());
+
+        // Keep original AJAX functions untouched
         function clearSearchResults() {
             $('#searchResults').empty();
         }
@@ -328,7 +303,7 @@
 
             $clientDropdown.empty().append('<option value="">Select Client</option>').prop('disabled', true).trigger('change');
             $deptDropdown.empty().append('<option value="">Select Department</option>').prop('disabled', true).trigger('change');
-            $multiDeptDropdown.empty().append('<option value="">Select the departments</option>').prop('disabled', true).trigger('change');
+            $multiDeptDropdown.empty().append('<option value="" disabled>Select the departments</option>').prop('disabled', true).trigger('change');
             $levelDropdown.empty().append('<option value="">Select Level</option>').prop('disabled', true).trigger('change');
 
             if (!countryId) return;
@@ -389,7 +364,6 @@
                 }
             });
 
-            // Load hierarchy levels
             $.ajax({
                 url: "{{ route('hier.levels') }}",
                 type: 'GET',
@@ -417,11 +391,9 @@
             const clientId = $('#client_id').val();
             const countryId = $('#pms_country_id').val();
 
-            // Clear existing hierarchy dropdowns
             $('#hierarchyRow').find('.hierarchy-dropdown').remove();
             if (!hlId || !clientId || !countryId) return;
 
-            // Get all hierarchy levels
             const levels = [];
             $('#level option').each(function() {
                 const hlId = parseInt($(this).data('hl-id'));
@@ -437,26 +409,10 @@
             clearSearchResults();
         }
 
-        // Reload old values on page load
+        // Initialize old values (minimal to trigger AJAX)
         $(document).ready(function () {
-            if ("{{ old('pms_country_id') }}") {
-                $('#pms_country_id').val("{{ old('pms_country_id') }}").trigger('change');
-                setTimeout(function() {
-                    if ("{{ old('client_id') }}") {
-                        $('#client_id').val("{{ old('client_id') }}").trigger('change');
-                        setTimeout(function() {
-                            if ("{{ old('department_id') }}") {
-                                $('#department_id').val("{{ old('department_id') }}").trigger('change.select2');
-                            }
-                            @if (old('department_id'))
-                                @foreach (old('department_id', []) as $deptId)
-                                    $('#multi_department_id').find(`option[value="${{{ $deptId }}}"]`).prop('selected', true);
-                                @endforeach
-                                $('#multi_department_id').trigger('change.select2');
-                            @endif
-                        }, 500);
-                    }
-                }, 500);
+            if (window.formOldValues?.pms_country_id) {
+                $('#pms_country_id').val(window.formOldValues.pms_country_id).trigger('change');
             }
         });
     </script>

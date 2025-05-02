@@ -107,9 +107,13 @@ class jadwalTaskController extends Controller
 
     public function store(JadwalTasksRequest $request)
     {
-        dd($request->all());
+        // dd($request->all());
         $user_id = Auth::user()->id;
         $validated = $request->validated();
+        $departmentIds = $request->input('department_id');
+        if ($request->meeting_type === '2') {
+            $departmentIds = $request->input('department_id', []);
+        }
         // Transform point_settings to desired JSON format
         $pointSettings = [
             'start' => array_column($validated['point_settings'], 'start'),
@@ -123,9 +127,9 @@ class jadwalTaskController extends Controller
             'work_type' => $validated['work_type'],
             'level_task' => $validated['level_task'],
             'meeting_type' => $validated['meeting_type'] ?? null,
-            'countries' => $validated['countries'] ?? null,
-            'client' => $validated['client'] ?? null,
-            'department' => $validated['department'] ?? null,
+            'pms_country_id' => $validated['pms_country_id'] ?? null,
+            'client_id' => $validated['client_id'] ?? null,
+            'department_ids' => json_encode($departmentIds)?? null,
             'level' => $validated['level'] ?? null,
             'work_time' => $validated['work_time'],
             'reply_option' => $validated['reply_option'],
@@ -202,83 +206,4 @@ class jadwalTaskController extends Controller
         }
     }
 
-    public function getCountryClients(Request $request)
-    {
-        try {
-            $response = $this->kpisApiService->getOneCountry($request->countryId);
-            return $response;
-
-            if ($response['status'] === 'success') {
-                $clients = isset($response['data']['clients'])
-                    ? array_column($response['data']['clients'], 'client_name', 'id')
-                    : [];
-                return response()->json(['success' => true, 'data' => $clients]);
-            }
-            return response()->json(['success' => false, 'message' => $response['message'] ?? 'Failed to fetch clients']);
-        } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
-        }
-    }
-
-    public function getClientDepartments(Request $request)
-    {
-        try {
-            $response = $this->kpisApiService->getClientDepartments($request->clientId);
-            return $response;
-            Log::info('Controller received response for client departments', [
-                'clientId' => $request->clientId,
-                'response' => $response
-            ]);
-            if ($response['status'] === 'success') {
-                $departments = [];
-                foreach ($response['data'] as $item) {
-                    if (isset($item['clientDepartment']['department'])) {
-                        $department = $item['clientDepartment']['department'];
-                        $departments[$department['id']] = $department['dept_name'];
-                    }
-                }
-                return response()->json(['success' => true, 'data' => $departments]);
-            }
-            return response()->json(['success' => true, 'data' => []]);
-        } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
-        }
-    }
-
-    public function getClientHierLevels(Request $request)
-    {
-        try {
-            $clientId = $request->clientId;
-            $params = [
-                'client_id' => $clientId,
-                'order_by' => 'order',
-                'order_type' => 'asc',
-                'activate' => 1
-            ];
-            $response = $this->kpisApiService->getOrgHierarchyLevelChild($params);
-
-            if ($response['status'] !== 'success') {
-                Log::error('Failed to fetch hierarchy levels', ['response' => $response]);
-                return response()->json([
-                    'success' => false,
-                    'message' => $response['message'] ?? 'Failed to fetch hierarchy levels.',
-                ]);
-            }
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Data fetched successfully!',
-                'data' => $response['data']
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Error in getClientHierLevels', [
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred: ' . $e->getMessage(),
-            ]);
-        }
-    }
 }

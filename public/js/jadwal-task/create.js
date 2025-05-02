@@ -1,82 +1,120 @@
-$(document).ready(function () {
-    // Initial state setup based on current values
+$(document).ready(function() {
+    // Initialize Select2
+    try {
+        $('#pms_country_id, #client_id, #department_id, #multi_department_id, #level, .select-basic-multiple-four').select2({
+            placeholder: 'Select an option',
+            allowClear: true
+        });
+    } catch (e) {
+        console.error('Select2 initialization error:', e);
+    }
+
+    // Initialize form state
     function initializeFormState() {
-        // Get the value from the select, fallback to Laravel's old input if available
-        var levelTask = $('#level_task').val() || "{{ old('level_task') }}";
+        const levelTask = $('#level_task').val() || window.formOldValues?.level_task || '';
+        // Default hide all conditional fields
+        $('#meetingTypeField, #countryField, #clientField, #departField, #levelField, #multiDepartField').addClass('conditional-field').hide();
+        $('#validationCustom03, #pms_country_id, #client_id, #department_id, #level, #multi_department_id').prop('required', false);
+
+        // Nullify conditional field values when hiding
+        if (levelTask !== '1') {
+            $('#validationCustom03').val('').trigger('change.select2');
+            $('#pms_country_id').val(null).trigger('change.select2');
+            $('#client_id').val(null).trigger('change.select2');
+            $('#department_id').val(null).trigger('change.select2');
+            $('#multi_department_id').val(null).trigger('change.select2');
+            $('#level').val(null).trigger('change.select2');
+        }
+
         if (levelTask === '1') {
-            $('#meetingTypeField').show();
-            $('#countryField').show();
-            $('#clientField').show();
-            $('#departField').show();
-            $('#levelField').show();
-            $('#validationCustom03').prop('required', true);
-            $('#pms_country_id').prop('required', true);
-            $('#client_id').prop('required', true);
-            $('#department_id').prop('required', true);
-            $('#level').prop('required', true);
+            $('#meetingTypeField, #countryField, #clientField, #levelField').removeClass('conditional-field').show();
+            $('#validationCustom03, #pms_country_id, #client_id, #level').prop('required', true);
+
+            // Toggle department fields
+            toggleDepartmentFields();
+        }
+
+        // Toggle target field
+        toggleTargetField();
+    }
+
+    // Toggle department fields based on meeting_type
+    function toggleDepartmentFields() {
+        const meetingType = $('#validationCustom03').val() || window.formOldValues?.meeting_type || '';
+
+        if (meetingType === '1') {
+            $('#departField').removeClass('conditional-field').show();
+            $('#multiDepartField').addClass('conditional-field').hide();
+            $('#department_id').prop('disabled', false).prop('required', true);
+            $('#multi_department_id').prop('disabled', true).prop('required', false).val(null).trigger('change.select2');
+        } else if (meetingType === '2') {
+            $('#multiDepartField').removeClass('conditional-field').show();
+            $('#departField').addClass('conditional-field').hide();
+            $('#multi_department_id').prop('disabled', false).prop('required', true);
+            $('#department_id').prop('disabled', true).prop('required', false).val('').trigger('change.select2');
         } else {
-            $('#meetingTypeField').hide();
-            $('#countryField').hide();
-            $('#clientField').hide();
-            $('#departField').hide();
-            $('#levelField').hide();
-            $('#validationCustom03').prop('required', false);
-            $('#pms_country_id').prop('required', false);
-            $('#client_id').prop('required', false);
-            $('#department_id').prop('required', false);
-            $('#level').prop('required', false);
+            $('#departField, #multiDepartField').addClass('conditional-field').hide();
+            $('#department_id, #multi_department_id').prop('disabled', true).prop('required', false).val(null).trigger('change.select2');
         }
     }
 
-    // Call initializeFormState on page load
-    initializeFormState();
-
-    $('#level_task').on('change', function () {
-        var levelTask = $(this).val();
-        if (levelTask === '1') {
-            $('#meetingTypeField').show();
-            $('#countryField').show();
-            $('#clientField').show();
-            $('#departField').show();
-            $('#levelField').show();
-            $('#validationCustom03').prop('required', true).addClass('highlight-field');
-            $('#pms_country_id').prop('required', true).addClass('highlight-field');
-            $('#client_id').prop('required', true).addClass('highlight-field');
-            $('#department_id').prop('required', true).addClass('highlight-field');
-            $('#level').prop('required', true).addClass('highlight-field');
-            setTimeout(function() {
-                $('#validationCustom03, #pms_country_id, #client_id, #department_id, #level').removeClass('highlight-field');
-            }, 1500);
-        } else {
-            $('#meetingTypeField').hide();
-            $('#countryField').hide();
-            $('#clientField').hide();
-            $('#departField').hide();
-            $('#levelField').hide();
-            $('#validationCustom03').prop('required', false);
-            $('#pms_country_id').prop('required', false);
-            $('#client_id').prop('required', false);
-            $('#department_id').prop('required', false);
-            $('#level').prop('required', false);
-            $('#validationCustom03').val('');
-            $('#pms_country_id').val('');
-            $('#client_id').val('');
-            $('#department_id').val('');
-            $('#level').val('');
-        }
-    });
-
-    $('#replyOption').on('change', function () {
-        var replyOption = $(this).val();
+    // Toggle target field based on reply_option
+    function toggleTargetField() {
+        const replyOption = $('#replyOption').val() || window.formOldValues?.reply_option || '';
         if (replyOption === '3') {
-            $('#targetField').hide();
-            $('#validationCustom09').prop('required', false);
-            $('#validationCustom09').val('');
+            $('#targetField').addClass('conditional-field').hide();
+            $('#validationCustom09').prop('required', false).val('');
         } else {
-            $('#targetField').show();
+            $('#targetField').removeClass('conditional-field').show();
             $('#validationCustom09').prop('required', true);
         }
-    });
+    }
+
+    // Reload old values
+    function reloadOldValues() {
+        const oldValues = window.formOldValues || {};
+        const oldMeetingType = oldValues.meeting_type || '';
+        const oldDepartmentId = oldValues.department_id || '';
+        const oldReplyOption = oldValues.reply_option || '';
+
+        // console.log('Reloading old meeting type:', oldMeetingType);
+
+        // Reload pms_country_id
+        if (oldValues.pms_country_id) {
+            console.log('Reloading old pms_country_id:', oldValues.pms_country_id);
+            $('#pms_country_id').val(oldValues.pms_country_id).trigger('change');
+        }
+
+        // Reload client_id
+        if (oldValues.client_id) {
+            console.log('Reloading old client_id:', oldValues.client_id);
+            $('#client_id').val(oldValues.client_id).trigger('change');
+        }
+
+        // Reload level
+        if (oldValues.level) {
+            console.log('Reloading old level:', oldValues.level);
+            $('#level').val(oldValues.level).trigger('change.select2');
+        }
+
+        // Reload department_id
+        if (oldMeetingType === '1' && oldDepartmentId) {
+            console.log('Reloading old department:', oldDepartmentId);
+            $('#department_id').val(oldDepartmentId).trigger('change.select2');
+        } else if (oldMeetingType === '2' && Array.isArray(oldDepartmentId)) {
+            console.log('Reloading old multi departments:', oldDepartmentId);
+            oldDepartmentId.forEach(deptId => {
+                $('#multi_department_id').find(`option[value="${deptId}"]`).prop('selected', true);
+            });
+            $('#multi_department_id').trigger('change.select2');
+        }
+
+        // Reload reply_option
+        if (oldReplyOption) {
+            console.log('Reloading old reply option:', oldReplyOption);
+            $('#replyOption').val(oldReplyOption).trigger('change.select2');
+        }
+    }
 
     // Dynamic Point Setting Fields
     let fieldIndex = 1;
@@ -124,17 +162,21 @@ $(document).ready(function () {
         $('#pointSettingFields').append(newFieldSet);
     }
 
-    (function () {
-        'use strict';
-        var forms = document.querySelectorAll('.needs-validation');
-        Array.prototype.slice.call(forms).forEach(function (form) {
-            form.addEventListener('submit', function (event) {
-                if (!form.checkValidity()) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                }
-                form.classList.add('was-validated');
-            }, false);
-        });
-    })();
+
+    // Event listeners
+    $('#level_task').on('change', function() {
+        initializeFormState();
+    });
+
+    $('#validationCustom03').on('change', function() {
+        toggleDepartmentFields();
+    });
+
+    $('#replyOption').on('change', function() {
+        toggleTargetField();
+    });
+
+    // Initialize on load
+    initializeFormState();
+    reloadOldValues();
 });
