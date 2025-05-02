@@ -471,3 +471,6 @@
 #64 C:\\wamp64\\www\\new-jadwal\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\resources\\server.php(23): require_once('C:\\\\wamp64\\\\www\\\\n...')
 #65 {main}
 "} 
+[2025-04-28 07:00:19] local.INFO: Role selected flag found in session  
+[2025-04-28 07:00:19] local.INFO: Login message data fetched: {"id":1,"message":"tests","image_path":"welcome_messages/j8jsFzct8S663LSyaFVRtIRFykw3V6NaD3TnvyMk.jpg","is_enable":1,"created_at":"2025-04-22T11:19:27.000000Z","updated_at":"2025-04-23T05:50:32.000000Z"} 
+[2025-04-28 07:00:19] local.INFO: showWelcomeModal final value: {"showWelcomeModal":true} 
