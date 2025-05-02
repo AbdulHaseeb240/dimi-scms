@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers;
+
+
+use App\Models\JadwalAssign;
+use App\Models\User;
+use App\Helpers\Helper;
+use Illuminate\Http\Request;
+use App\Services\KpisApiService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+
+
+class JDAssignController  extends Controller
+{
+    protected $kpisApiService;
+
+    public function __construct(KpisApiService $kpisApiService)
+    {
+        $this->kpisApiService = $kpisApiService;
+    }
+
+    public function index(Request $request)
+    {
+        $selections = ['Nigran', 'Shuba Zimadar'];
+
+        $years = Helper::getYears();
+        $months = Helper::getMonths();
+        $users = User::all();
+
+        try {
+            $params = [
+                'activate' => 1,
+                'order_by' => 'id',
+                'order_type' => 'asc',
+            ];
+            $response = $this->kpisApiService->getCountries($params);
+            $countries = $response['status'] === 'success' ? $response['data'] : [];
+            Log::info('Countries fetched', ['countries' => $countries]);
+
+            return view('admin.jd-assign.create', compact('years', 'months', 'countries', 'selections', 'users'));
+        } catch (\Exception $e) {
+            Log::error('Error in FinanceController create method', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            $countries = [];
+            return view('admin.finance', compact('countries', 'selections'))
+                ->with('error', 'Failed to fetch data: ' . $e->getMessage());
+        }
+    }
+
+    public function store(Request $request)
+    {
+
+        $validated = $request->validate([
+            'year' => 'required|integer',
+            'month' => 'required|integer|between:1,12',
+            'role_selection' => 'required|string',
+            'pms_country_id' => 'required|integer',
+            'client_id' => 'required|integer',
+            'department_id' => 'nullable|integer',
+            'level' => 'required|integer',
+            'jadwal_id' => 'required|integer',
+            'hierarchy_ids' => 'required|array',
+            'hierarchy_ids.*' => 'required|string',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $adminId = Auth::id();
+            $hierarchyIds = $request->input('hierarchy_ids', []);
+
+            foreach ($hierarchyIds as $hierarchyId) {
+                JadwalAssign::create([
+                    'year' => $request->year,
+                    'month' => $request->month,
+                    'role_selection' => $request->role_selection,
+                    'pms_country_id' => $request->pms_country_id,
+                    'client_id' => $request->client_id,
+                    'department_id' => $request->input('department_id', null),
+                    'level' => $request->level,
+                    'jadwal_id' => $request->jadwal_id,
+                    'hierarchy_detail_id' => $hierarchyId,
+                    'admin_id' => $adminId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            DB::commit();
+
+            return redirect()->back()->with('success', 'Jadwal assign successfully');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
+        }
+    }
+}

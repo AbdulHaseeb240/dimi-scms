@@ -17,7 +17,7 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="d-flex justify-content-end">
-                            <a href="#" class="btn btn-primary btn-sm b-r-22">List View</a>
+                            <a href="{{ route('jadwal.list-question') }}" class="btn btn-primary btn-sm b-r-22">List View</a>
                         </div>
                     </div>
                     

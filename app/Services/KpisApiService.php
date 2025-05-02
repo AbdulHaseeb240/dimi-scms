@@ -87,7 +87,8 @@ class KpisApiService
     public function getClientDepartments($id, array $params = [])
     {
         try {
-            $response = Http::get($this->baseUrl . 'clientDept/' . $id);
+            $response = Http::get($this->baseUrl . 'clientDept', ['client_id' => $id]);
+
             Log::info('clientDept API raw response', [
                 'clientId' => $id,
                 'response' => $response->json()

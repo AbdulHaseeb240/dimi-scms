@@ -32,5 +32,8 @@ class JadwalTask extends Model
         'updated_by',
         'deleted_by',
     ];
-
+    public function enrollerUser()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
 }

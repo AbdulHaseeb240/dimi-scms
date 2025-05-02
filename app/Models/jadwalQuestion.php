@@ -14,7 +14,6 @@ class jadwalQuestion extends Model
 
     protected $fillable = [
         'question',
-        'reply_option',
         'is_enable',
         'created_by',
         'updated_by',
