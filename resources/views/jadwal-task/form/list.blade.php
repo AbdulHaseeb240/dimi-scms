@@ -37,7 +37,8 @@
                         <div class="app-datatable-default overflow-auto">
                             <table class="display app-data-table default-data-table" id="task-table"
                                 data-list-url="{{ route('jadwal-form.index') }}"
-                                data-update-url="{{ route('jadwal-form.update-status', ':id') }}">
+                                data-update-url="{{ route('jadwal-form.update-status', ':id') }}"
+                                data-view-url="{{ route('jadwal-form.show', ':id') }}">
                                 <thead>
                                     <tr>
                                         <th>#</th>
@@ -46,6 +47,7 @@
                                         <th>Time of work</th>
                                         <th>Enroller</th>
                                         <th>Status</th>
+                                        <th>Action</th>
                                     </tr>
                                 </thead>
                             </table>
@@ -56,6 +58,69 @@
             <!-- Default Datatable end -->
         </div>
         <!-- Data Table end -->
+
+        <!-- Full Screen XXL Modal -->
+        <div aria-hidden="true" aria-labelledby="showTaskDetail" class="modal fade" id="showTaskDetail" tabindex="-1">
+            <div class="modal-dialog modal-fullscreen-xxl-down">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h6 class="modal-title" id="showTaskDetail">Task Information</h6>
+                        <button aria-label="Close" class="btn-close m-0 fs-5" data-bs-dismiss="modal" type="button"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="task-details">
+                            <!-- Task Details Card -->
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Heading:</strong> <span id="heading" class="text-muted"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Type of Work:</strong> <span id="work-type" class="text-muted"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Level of Task:</strong> <span id="task-level" class="text-muted"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Type of Meeting:</strong> <span id="meeting-type" class="text-muted"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Time of Work:</strong> <span id="work-time" class="text-muted"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Target:</strong> <span id="target" class="text-muted"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Duration:</strong> <span id="duration" class="text-muted"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Travel Expenses:</strong> <span id="travel-expense" class="text-muted"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Numbering Formula:</strong> <span id="numbering-formula" class="text-muted"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Point Score</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="point-settings" class="list-group">
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-light-secondary btn-sm" data-bs-dismiss="modal" type="button">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </main>
 @endsection

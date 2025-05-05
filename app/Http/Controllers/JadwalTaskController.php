@@ -101,7 +101,6 @@ class jadwalTaskController extends Controller
         $response = $this->kpisApiService->getCountries($params);
         $countries = $response['status'] === 'success' ? $response['data'] : [];
         $question_list = jadwalQuestion::all();
-        // dd($jadwal_question_list);
         return view('jadwal-task.form.create', compact('question_list', 'countries'));
     }
 
@@ -114,7 +113,7 @@ class jadwalTaskController extends Controller
         if ($request->meeting_type === '2') {
             $departmentIds = $request->input('department_id', []);
         }
-        // Transform point_settings to desired JSON format
+
         $pointSettings = [
             'start' => array_column($validated['point_settings'], 'start'),
             'end' => array_column($validated['point_settings'], 'end'),
@@ -145,7 +144,7 @@ class jadwalTaskController extends Controller
             'deleted_by' => $user_id ?? null,
         ]);
 
-        return redirect()->back()->with('success', 'Jadwal created successfully!');
+        return redirect()->route('jadwal-form.index')->with('success', 'Task created successfully!');
     }
 
     public function index(Request $request)
@@ -155,27 +154,38 @@ class jadwalTaskController extends Controller
 
             return DataTables::of($query)
             ->editColumn('work_type', function ($task) {
-                return $task->work_type == 1 ? 'Madani Mashwara' : 'Other Work';
+                return config('constants.WORK_TYPE_OPTIONS.' . $task->work_type, '');
             })
             ->editColumn('work_time', function ($task) {
-                return $task->work_time == 1 ? 'Daily' : ($task->work_time == 2 ? 'Weekly' : 'Monthly');
+                return config('constants.WORK_TIME_OPTIONS.' . $task->work_time, '');
             })
             ->editColumn('created_by', function ($task) {
                 return $task->enrollerUser->account_title ?? 'Unknown';
             })
-                ->addColumn('status', function ($task) {
-                    $checked = $task->status ? 'checked' : '';
-                    $id = 'check_' . $task->id;
-                    return '<div class="card-body main-switch main-switch-color">
-                                <div class="switch-warning swich-size2 my-3">
-                                    <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $task->id . '"
-                                        type="checkbox">
-                                    <label class="text-dark" for="' . $id . '"></label>
-                                </div>
-                            </div>';
-                })
-                ->rawColumns(['status'])
-                ->make(true);
+            ->addColumn('status', function ($task) {
+                $checked = $task->status ? 'checked' : '';
+                $id = 'check_' . $task->id;
+                return '<div class="card-body main-switch main-switch-color">
+                            <div class="switch-warning swich-size2 my-3">
+                                <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $task->id . '"
+                                    type="checkbox">
+                                <label class="text-dark" for="' . $id . '"></label>
+                            </div>
+                        </div>';
+            })
+            ->addColumn('action', function ($task) {
+                return '<button type="button" 
+                    class="btn btn-light-primary icon-btn b-r-4 view-btn" 
+                    data-id="' . $task->id . '" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#exampleModalFullscreenXxl">
+                    <i class="ti ti-eye text-primary"></i>
+                </button>';
+            })
+            
+            
+            ->rawColumns(['status','action'])
+            ->make(true);
         }
         return view('jadwal-task.form.list');
     }
@@ -203,6 +213,41 @@ class jadwalTaskController extends Controller
                 'trace' => $e->getTraceAsString()
             ]);
             return response()->json(['message' => 'Error updating status'], 500);
+        }
+    }
+    public function show($id)
+    {
+        try {
+            $task = JadwalTask::findOrFail($id);
+
+            $pointSetting = json_decode($task->point_settings, true) ?? [];
+            if (isset($pointSetting['status']) && is_array($pointSetting['status'])) {
+                $pointSetting['status'] = array_map(function ($status) {
+                    return config('constants.POINT_SETTING_STATUS_OPTIONS.' . $status, $status);
+                }, $pointSetting['status']);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'heading' => $task->heading,
+                    'work_type' => config('constants.WORK_TYPE_OPTIONS.' . $task->work_type, ''),
+                    'level_task' => config('constants.LEVEL_OF_TASK_OPTIONS.' . $task->level_task, ''),
+                    'meeting_type' => config('constants.MEETING_TYPE_OPTIONS.' . $task->meeting_type, ''),
+                    'work_time' => config('constants.WORK_TIME_OPTIONS.' . $task->work_type, ''),
+                    'reply_option' => config('constants.REPLY_OPTION_OPTIONS.' . $task->reply_option, ''),
+                    'target' => $task->target,
+                    'duration' => config('constants.DURATION_OPTIONS.' . $task->duration, ''),
+                    'travel_expenses' => config('constants.TRAVEL_EXPENSES_OPTIONS.' . $task->travel_expenses, ''),
+                    'numbering_formula' => config('constants.NUMBERING_FORMULA_OPTIONS.' . $task->numbering_formula, ''),
+                    'point_settings' => $pointSetting,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Task not found or error occurred.'
+            ], 404);
         }
     }
 
