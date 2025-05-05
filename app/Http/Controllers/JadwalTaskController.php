@@ -111,7 +111,6 @@ class jadwalTaskController extends Controller
         $user_id = Auth::user()->id;
         $validated = $request->validated();
 
-        // Create JadwalTask
         $task = JadwalTask::create([
             'heading' => $validated['heading'],
             'work_type' => $validated['work_type'],
@@ -132,7 +131,6 @@ class jadwalTaskController extends Controller
             'deleted_by' => $user_id ?? null,
         ]);
 
-        // Save departments (API-based)
         $departmentIds = $request->input('department_id');
         if ($request->meeting_type === '2') {
             $departmentIds = $request->input('department_id', []);
@@ -147,7 +145,6 @@ class jadwalTaskController extends Controller
             }
         }
 
-        // Save point settings
         if (!empty($validated['point_settings'])) {
             foreach ($validated['point_settings'] as $setting) {
                 TaskPointSetting::create([
@@ -160,7 +157,6 @@ class jadwalTaskController extends Controller
             }
         }
 
-        // Save questions with timestamps
         if (!empty($validated['selected_question'])) {
             $task->questions()->sync($validated['selected_question']);
         }
