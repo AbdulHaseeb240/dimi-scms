@@ -16,7 +16,6 @@ return new class extends Migration
             $table->integer('meeting_type')->nullable();
             $table->string('pms_country_id')->nullable();
             $table->integer('client_id')->nullable();
-            $table->json('department_ids')->nullable();
             $table->integer('level')->nullable();
             $table->integer('work_time');
             $table->integer('reply_option');
@@ -24,8 +23,6 @@ return new class extends Migration
             $table->boolean('travel_expenses');
             $table->integer('numbering_formula');
             $table->integer('duration');
-            $table->json('point_settings');
-            $table->json('selected_question');
             $table->boolean('is_enable')->default(true);
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

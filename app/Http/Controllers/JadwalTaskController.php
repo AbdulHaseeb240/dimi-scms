@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\{jadwalQuestion, JadwalTask};
+use App\Models\TaskDepartment;
+use App\Models\TaskPointSetting;
 use App\Services\KpisApiService;
+use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use App\Models\{jadwalQuestion, JadwalTask};
 use App\Http\Requests\JadwalTask\JadwalTasksRequest;
-use Yajra\DataTables\DataTables;
 
 
 
@@ -106,29 +108,17 @@ class jadwalTaskController extends Controller
 
     public function store(JadwalTasksRequest $request)
     {
-        // dd($request->all());
         $user_id = Auth::user()->id;
         $validated = $request->validated();
-        $departmentIds = $request->input('department_id');
-        if ($request->meeting_type === '2') {
-            $departmentIds = $request->input('department_id', []);
-        }
 
-        $pointSettings = [
-            'start' => array_column($validated['point_settings'], 'start'),
-            'end' => array_column($validated['point_settings'], 'end'),
-            'number' => array_column($validated['point_settings'], 'number_obtain'),
-            'status' => array_column($validated['point_settings'], 'status'),
-        ];
-
-        JadwalTask::create([
+        // Create JadwalTask
+        $task = JadwalTask::create([
             'heading' => $validated['heading'],
             'work_type' => $validated['work_type'],
             'level_task' => $validated['level_task'],
             'meeting_type' => $validated['meeting_type'] ?? null,
             'pms_country_id' => $validated['pms_country_id'] ?? null,
             'client_id' => $validated['client_id'] ?? null,
-            'department_ids' => json_encode($departmentIds)?? null,
             'level' => $validated['level'] ?? null,
             'work_time' => $validated['work_time'],
             'reply_option' => $validated['reply_option'],
@@ -136,13 +126,44 @@ class jadwalTaskController extends Controller
             'travel_expenses' => $validated['travel_expenses'],
             'numbering_formula' => $validated['numbering_formula'],
             'duration' => $validated['duration'],
-            'point_settings' => json_encode($pointSettings),
-            'selected_question' => json_encode($validated['selected_question'] ?? []),
             'is_enable' => true,
             'created_by' => $user_id ?? null,
             'updated_by' => $user_id ?? null,
             'deleted_by' => $user_id ?? null,
         ]);
+
+        // Save departments (API-based)
+        $departmentIds = $request->input('department_id');
+        if ($request->meeting_type === '2') {
+            $departmentIds = $request->input('department_id', []);
+        }
+        if ($departmentIds) {
+            $departments = is_array($departmentIds) ? $departmentIds : [$departmentIds];
+            foreach ($departments as $deptId) {
+                TaskDepartment::create([
+                    'jadwal_task_id' => $task->id,
+                    'department_id' => $deptId,
+                ]);
+            }
+        }
+
+        // Save point settings
+        if (!empty($validated['point_settings'])) {
+            foreach ($validated['point_settings'] as $setting) {
+                TaskPointSetting::create([
+                    'jadwal_task_id' => $task->id,
+                    'start' => $setting['start'],
+                    'end' => $setting['end'],
+                    'number_obtain' => $setting['number_obtain'],
+                    'status' => $setting['status'],
+                ]);
+            }
+        }
+
+        // Save questions with timestamps
+        if (!empty($validated['selected_question'])) {
+            $task->questions()->sync($validated['selected_question']);
+        }
 
         return redirect()->route('jadwal-form.index')->with('success', 'Task created successfully!');
     }
@@ -218,13 +239,21 @@ class jadwalTaskController extends Controller
     public function show($id)
     {
         try {
-            $task = JadwalTask::findOrFail($id);
+            $task = JadwalTask::with('pointSettings')->findOrFail($id);
 
-            $pointSetting = json_decode($task->point_settings, true) ?? [];
-            if (isset($pointSetting['status']) && is_array($pointSetting['status'])) {
-                $pointSetting['status'] = array_map(function ($status) {
-                    return config('constants.POINT_SETTING_STATUS_OPTIONS.' . $status, $status);
-                }, $pointSetting['status']);
+            // Build point_settings in JSON-like format
+            $pointSetting = [
+                'start' => [],
+                'end' => [],
+                'number' => [],
+                'status' => [],
+            ];
+
+            foreach ($task->pointSettings as $setting) {
+                $pointSetting['start'][] = $setting->start;
+                $pointSetting['end'][] = $setting->end;
+                $pointSetting['number'][] = $setting->number_obtain;
+                $pointSetting['status'][] = config('constants.POINT_SETTING_STATUS_OPTIONS.' . $setting->status, $setting->status);
             }
 
             return response()->json([
