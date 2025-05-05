@@ -18,7 +18,7 @@ return new class extends Migration
             $table->integer('client_id');
             $table->integer('department_id')->nullable();
             $table->integer('level');
-            $table->foreignId('jadwal_id')->constrained('jadwal_list')->cascadeOnDelete();
+            $table->foreignId('jadwal_id')->constrained('jadwal')->cascadeOnDelete();
             $table->foreignId('hierarchy_detail_id')->constrained()->cascadeOnDelete();
             $table->foreignId('admin_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();

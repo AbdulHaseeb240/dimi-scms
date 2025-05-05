@@ -2,7 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\{AuthController, ForgotPasswordController};
-use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController, WelcomeMessageController, JadwalTaskController, JDAssignController};
+use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController,
+     WelcomeMessageController, JadwalTaskController, JDAssignController,
+    HierarchyController,
+    JDController};
 
 
 
@@ -21,16 +24,21 @@ Route::get('/select-role', [RoleController::class, 'showRoleSelection'])->middle
 Route::post('/select-role', [RoleController::class, 'storeRoleSelection'])->middleware('auth')->name('store.role');
 
 // Apply the 'auth' and 'auth.role' middleware for role-based and authentication checks
-Route::get('/clients', [FinanceController::class, 'getCountryClients'])->middleware('auth')->name('clients');
-Route::get('/client-departments', [FinanceController::class, 'getClientDepartments'])->middleware('auth')->name('client.departments');
-Route::get('/hierLevels', [FinanceController::class, 'getClientHierLevels'])->middleware('auth')->name('hier.levels');
-Route::get('/orgHierDetail', [FinanceController::class, 'orgHierDetail'])->middleware('auth')->name('org.hier.detail');
-Route::get('/selection', [FinanceController::class, 'loadSelection'])->middleware('auth')->name('load.selection');
-Route::get('taqaruri', [FinanceController::class, 'countryTaqaruri'])->middleware('auth')->name('taqaruri');
-Route::post('/search-hierarchy', [FinanceController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
+Route::get('/clients', [HierarchyController ::class, 'getCountryClients'])->middleware('auth')->name('clients');
+Route::get('/client-departments', [HierarchyController ::class, 'getClientDepartments'])->middleware('auth')->name('client.departments');
+Route::get('/hierLevels', [HierarchyController ::class, 'getClientHierLevels'])->middleware('auth')->name('hier.levels');
+Route::get('/orgHierDetail', [HierarchyController ::class, 'orgHierDetail'])->middleware('auth')->name('org.hier.detail');
+Route::get('/selection', [HierarchyController ::class, 'loadSelection'])->middleware('auth')->name('load.selection');
+Route::get('taqaruri', [HierarchyController ::class, 'countryTaqaruri'])->middleware('auth')->name('taqaruri');
+Route::post('/search-hierarchy', [HierarchyController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
 
 // JD Assign
 Route::resource('jd-assign', JDAssignController::class)->middleware('auth');
+
+// JD Create
+Route::get('jd-create', [JDController::class, 'index'])->name('jd.create')->middleware('auth');
+Route::post('jd-create', [JDController::class, 'store'])->name('jd.create')->middleware('auth');
+
 
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
     // DASHBOARD

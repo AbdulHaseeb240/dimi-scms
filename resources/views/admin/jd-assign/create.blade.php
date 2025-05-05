@@ -134,26 +134,22 @@
                                     @enderror
                                 </div>
 
-                                {{-- <div class="row g-3"> --}}
                                 <div class="col-md-3">
                                     <label class="form-label" for="jadwal_id">Jadwal List:</label>
                                     <select name="jadwal_id" id="jadwal_id" class="form-select select2-icons">
                                         <option value="">Select Dadwal</option>
-                                        <option value="1">Jadwal 1 </option>
-                                        <option value="2">Jadwal 2</option>
+                                        @if (isset($jadwal_list) && $jadwal_list->isNotEmpty())
 
-                                        {{-- @if (isset($users) && $users->isNotEmpty())
-                                                @foreach ($users as $user)
-                                                    <option value="{{ $user->id }}">{{ $user->username }}</option>
-                                                @endforeach
-                                            @endif --}}
+                                            @foreach ($jadwal_list as $jadwal)
+                                                <option value="{{ $jadwal->id }}">{{ $jadwal->jadwal_title }}</option>
+                                            @endforeach
+                                        @endif
                                     </select>
                                     <span class="text-danger error-message" id="jadwal_id_error"></span>
                                     @error('jadwal_id')
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-                                {{-- </div> --}}
 
 
                                 <div class="row g-3" id="hierarchyRow">
@@ -229,7 +225,6 @@
                     id: 'month',
                     placeholder: 'Select Month'
                 },
-
 
             ];
             dropdowns.forEach(d => {
