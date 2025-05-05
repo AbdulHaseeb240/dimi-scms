@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Models\JadwalAssign;
 use App\Models\User;
 use App\Helpers\Helper;
+use App\Models\Jadwal;
 use Illuminate\Http\Request;
 use App\Services\KpisApiService;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,7 @@ class JDAssignController  extends Controller
         $years = Helper::getYears();
         $months = Helper::getMonths();
         $users = User::all();
+        $jadwal_list = Jadwal::all();
 
         try {
             $params = [
@@ -41,7 +43,7 @@ class JDAssignController  extends Controller
             $countries = $response['status'] === 'success' ? $response['data'] : [];
             Log::info('Countries fetched', ['countries' => $countries]);
 
-            return view('admin.jd-assign.create', compact('years', 'months', 'countries', 'selections', 'users'));
+            return view('admin.jd-assign.create', compact('years', 'months', 'countries', 'selections', 'users', 'jadwal_list'));
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
