@@ -35,7 +35,7 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="d-flex justify-content-end">
-                            <a href="#" class="btn btn-primary btn-sm b-r-22">List View</a>
+                            <a href="{{ route('jadwal-form.index') }}" class="btn btn-primary btn-sm b-r-22">List View</a>
                         </div>
                     </div>
                     <div class="card-body">
@@ -115,7 +115,6 @@
                             <div class="col-md-4 conditional-field" id="multiDepartField">
                                 <label class="form-label">Departments</label>
                                 <select class="select-basic-multiple-four w-100 form-select" id="multi_department_id" multiple="multiple" name="department_id[]" {{ old('meeting_type') !== '2' ? 'disabled' : '' }}>
-                                    <option value="" disabled>Select the departments</option>
                                     @if (isset($departments) && is_array($departments))
                                         @foreach ($departments as $department)
                                             <option value="{{ $department['id'] }}" {{ old('meeting_type') === '2' && in_array($department['id'], old('department_id', [])) ? 'selected' : '' }}>{{ $department['name'] }}</option>

@@ -32,6 +32,8 @@ $(document).ready(function () {
                 orderable: false,
                 searchable: false
             },
+            { data: 'created_at', name: 'created_at' },
+
         ],
         columnDefs: [{
             targets: ['_all'],
@@ -83,28 +85,17 @@ $(document).ready(function () {
                     $('#travel-expense').text(task.travel_expenses);
                     $('#numbering-formula').text(task.numbering_formula);
     
+                    var pointSettings = task.point_settings || [];
+                    var pointSettingItems = pointSettings.length ? pointSettings.map(setting => `
+                        <div class="list-group-item">
+                            ${setting.start} to ${setting.end} = ${setting.number} (${setting.status})
+                        </div>
+                    `).join('') : `
+                        <div class="list-group-item text-center text-muted">
+                            No data available
+                        </div>
+                    `;
                     
-                    var pointSetting = task.point_settings || {};
-                    var pointSettingItems = '';
-                    if (pointSetting.start && pointSetting.end && pointSetting.number && pointSetting.status && 
-                        pointSetting.start.length === pointSetting.end.length && 
-                        pointSetting.end.length === pointSetting.number.length && 
-                        pointSetting.number.length === pointSetting.status.length) {
-                        for (var i = 0; i < pointSetting.start.length; i++) {
-                            pointSettingItems += `
-                                <div class="list-group-item">
-                                    ${pointSetting.start[i]} to ${pointSetting.end[i]} = ${pointSetting.number[i]} (${pointSetting.status[i]})
-                                </div>
-                            `;
-                        }
-                    } else {
-                        pointSettingItems = `
-                            <div class="list-group-item text-center text-muted">
-                                No data available
-                            </div>
-                        `;
-                    }
-
                     $('#point-settings').html(pointSettingItems);
                     $('#showTaskDetail').modal('show');
                 } else {

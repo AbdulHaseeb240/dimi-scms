@@ -48,6 +48,7 @@
                                         <th>Enroller</th>
                                         <th>Status</th>
                                         <th>Action</th>
+                                        <th>Created_at</th>
                                     </tr>
                                 </thead>
                             </table>
