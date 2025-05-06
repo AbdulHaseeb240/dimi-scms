@@ -16,7 +16,6 @@ $(document).ready(function() {
         $('#meetingTypeField, #countryField, #clientField, #departField, #levelField, #multiDepartField').addClass('conditional-field').hide();
         $('#validationCustom03, #pms_country_id, #client_id, #department_id, #level, #multi_department_id').prop('required', false);
 
-        // Nullify conditional field values when hiding
         if (levelTask !== '1') {
             $('#validationCustom03').val('').trigger('change.select2');
             $('#pms_country_id').val(null).trigger('change.select2');
@@ -30,15 +29,12 @@ $(document).ready(function() {
             $('#meetingTypeField, #countryField, #clientField, #levelField').removeClass('conditional-field').show();
             $('#validationCustom03, #pms_country_id, #client_id, #level').prop('required', true);
 
-            // Toggle department fields
             toggleDepartmentFields();
         }
 
-        // Toggle target field
         toggleTargetField();
     }
 
-    // Toggle department fields based on meeting_type
     function toggleDepartmentFields() {
         const meetingType = $('#validationCustom03').val() || window.formOldValues?.meeting_type || '';
 
@@ -58,7 +54,6 @@ $(document).ready(function() {
         }
     }
 
-    // Toggle target field based on reply_option
     function toggleTargetField() {
         const replyOption = $('#replyOption').val() || window.formOldValues?.reply_option || '';
         if (replyOption === '3') {
@@ -76,8 +71,6 @@ $(document).ready(function() {
         const oldMeetingType = oldValues.meeting_type || '';
         const oldDepartmentId = oldValues.department_id || '';
         const oldReplyOption = oldValues.reply_option || '';
-
-        // console.log('Reloading old meeting type:', oldMeetingType);
 
         // Reload pms_country_id
         if (oldValues.pms_country_id) {
