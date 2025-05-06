@@ -5,22 +5,7 @@
 
 @section('css')
     <link href="{{ asset('assets/vendor/apexcharts/apexcharts.css') }}" rel="stylesheet" type="text/css">
-    <style>
-        .modal-body {
-            word-wrap: break-word; 
-            white-space: normal; 
-        }
-        .modal-body p {
-            margin-bottom: 10px; 
-        }
-        .modal-body img {
-            max-width: 100%; 
-            height: auto;
-        }
-         .modal-dialog {
-            max-width: 700px;
-        }
-    </style>
+
 @endsection
 
 @section('main-content')
@@ -59,34 +44,37 @@
                         </div>
                     </div>
                 </div>
-            <!-- Welcome Modal -->
-            <div aria-hidden="true" aria-labelledby="welcomeCardLabel" class="modal fade" id="welcomeCardLg" tabindex="-1">
-                <div class="modal-dialog modal-fullscreen-lg-down">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="welcomeCardLabel">Important Message!</h5>
-                            <button aria-label="Close" class="btn-close m-0 fs-5" data-bs-dismiss="modal" type="button"></button>
-                        </div>
-                        <div class="modal-body">
-                            @if ($welcomeModal && !empty($welcomeModal->message))
-                                <p class="text-secondary fw-600">
-                                    <span>{{ $welcomeModal->message }}</span>
-                                </p>
-                            @endif
+                <!-- Welcome Modal -->
+                <div aria-hidden="true" aria-labelledby="welcomeCardLabel" class="modal fade" id="welcomeCardLg"
+                    tabindex="-1">
+                    <div class="modal-dialog modal-fullscreen-lg-down">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="welcomeCardLabel">Important Message!</h5>
+                                <button aria-label="Close" class="btn-close m-0 fs-5" data-bs-dismiss="modal"
+                                    type="button"></button>
+                            </div>
+                            <div class="modal-body">
+                                @if ($welcomeModal && !empty($welcomeModal->message))
+                                    <p class="text-secondary fw-600">
+                                        <span>{{ $welcomeModal->message }}</span>
+                                    </p>
+                                @endif
 
-                            @if ($welcomeModal && !empty($welcomeModal->image_path))
-                                <p>
-                                    <img alt="img" class="img-fluid" src="{{ asset($welcomeModal->image_path) }}">
-                                </p>
-                            @endif
-                        </div>
-                        <div class="modal-footer">
-                            <button class="btn btn-light-secondary btn-sm" data-bs-dismiss="modal" type="button">Close</button>
+                                @if ($welcomeModal && !empty($welcomeModal->image_path))
+                                    <p>
+                                        <img alt="img" class="img-fluid" src="{{ asset($welcomeModal->image_path) }}">
+                                    </p>
+                                @endif
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-light-secondary btn-sm" data-bs-dismiss="modal"
+                                    type="button">Close</button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
     </main>
 @endsection
 @section('script')
@@ -102,13 +90,13 @@
                         var modalElement = document.getElementById('welcomeCardLg');
                         if (modalElement) {
                             var welcomeModal = new bootstrap.Modal(modalElement, {
-                                backdrop: true, 
-                                keyboard: true 
+                                backdrop: true,
+                                keyboard: true
                             });
                             welcomeModal.show();
                             console.log('Welcome modal shown successfully');
 
-                            modalElement.addEventListener('hidden.bs.modal', function () {
+                            modalElement.addEventListener('hidden.bs.modal', function() {
                                 console.log('Modal closed, cleaning up...');
                                 document.querySelector('.modal-backdrop')?.remove();
                                 document.body.classList.remove('modal-open');
@@ -126,5 +114,5 @@
             });
         </script>
     @endif
-    
+
 @endsection

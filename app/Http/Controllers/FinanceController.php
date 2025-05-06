@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Services\KpisApiService;
+use App\Models\FinancePermission;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class FinanceController extends Controller
 {
@@ -19,6 +23,7 @@ class FinanceController extends Controller
     public function create(Request $request)
     {
         $selections = ['Nigran', 'Shuba Zimadar'];
+        $users = User::all();
 
         try {
             $params = [
@@ -26,11 +31,12 @@ class FinanceController extends Controller
                 'order_by' => 'id',
                 'order_type' => 'asc',
             ];
+
             $response = $this->kpisApiService->getCountries($params);
             $countries = $response['status'] === 'success' ? $response['data'] : [];
             Log::info('Countries fetched', ['countries' => $countries]);
 
-            return view('admin.finance', compact('countries', 'selections'));
+            return view('admin.finance-permission.create', compact('countries', 'selections', 'users'));
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
@@ -42,115 +48,48 @@ class FinanceController extends Controller
         }
     }
 
-    public function getCountryClients(Request $request)
+    public function store(Request $request)
     {
-        try {
-            $response = $this->kpisApiService->getOneCountry($request->countryId);
-            if ($response['status'] === 'success') {
-                $clients = isset($response['data']['clients'])
-                    ? array_column($response['data']['clients'], 'client_name', 'id')
-                    : [];
-                return response()->json(['success' => true, 'data' => $clients]);
-            }
-            return response()->json(['success' => false, 'message' => $response['message'] ?? 'Failed to fetch clients']);
-        } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
-        }
-    }
+        $validated = $request->validate([
 
-    public function getClientDepartments(Request $request)
-    {
-        try {
-            $response = $this->kpisApiService->getClientDepartments($request->clientId);
-            if ($response['status'] === 'success') {
-                $departments = isset($response['data']['departments'])
-                    ? array_column($response['data']['departments'], 'dept_name', 'id')
-                    : [];
-                return response()->json(['success' => true, 'data' => $departments]);
-            }
-            return response()->json(['success' => false, 'message' => $response['message'] ?? 'Failed to fetch departments']);
-        } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
-        }
-    }
+            'role_selection' => 'required|string',
+            'pms_country_id' => 'required|integer',
+            'client_id' => 'required|integer',
+            'department_id' => 'nullable|integer',
+            'level' => 'required|integer',
+            'finance_user' => 'required|exists:users,id',
+            'hierarchy_ids' => 'required|array',
+            'hierarchy_ids.*' => 'required|string',
+        ]);
 
-    public function getClientHierLevels(Request $request)
-    {
         try {
-            $clientId = $request->clientId;
-            $params = [
-                'client_id' => $clientId,
-                'order_by' => 'order',
-                'order_type' => 'asc',
-                'activate' => 1
-            ];
-            $response = $this->kpisApiService->getOrgHierarchyLevelChild($params);
+            DB::beginTransaction();
 
-            if ($response['status'] !== 'success') {
-                Log::error('Failed to fetch hierarchy levels', ['response' => $response]);
-                return response()->json([
-                    'success' => false,
-                    'message' => $response['message'] ?? 'Failed to fetch hierarchy levels.',
+            $adminId = Auth::id();
+            $hierarchyIds = $request->input('hierarchy_ids', []);
+
+            foreach ($hierarchyIds as $hierarchyId) {
+                FinancePermission::create([
+
+                    'role_selection' => $request->role_selection,
+                    'pms_country_id' => $request->pms_country_id,
+                    'client_id' => $request->client_id,
+                    'department_id' => $request->input('department_id', null),
+                    'level' => $request->level,
+                    'finance_user_id' => $request->finance_user,
+                    'hierarchy_detail_id' => $hierarchyId,
+                    'admin_id' => $adminId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Data fetched successfully!',
-                'data' => $response['data']
-            ]);
+            DB::commit();
+
+            return redirect()->back()->with('success', 'Data save successfully');
         } catch (\Exception $e) {
-            Log::error('Error in getClientHierLevels', [
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred: ' . $e->getMessage(),
-            ]);
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
         }
-    }
-
-    public function orgHierDetail(Request $request)
-    {
-        try {
-            $parentHdId = $request->parent_hd_id;
-            $hlId = $request->hl_id;
-
-            $params = [
-                'parent_hd_id' => $parentHdId,
-                'hl_id' => $hlId,
-                'activate' => 1
-            ];
-            $response = $this->kpisApiService->getOrgHierDetail($params);
-
-            $hlDetails = array_column($response['data']['orgHierarchyDetails'], 'h_detail', 'id');
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Fetched successfully.',
-                'hlDetails' => $hlDetails,
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred: ' . $e->getMessage(),
-            ]);
-        }
-    }
-
-    public function getSelectionOptions()
-    {
-        $options = [
-            ['value' => 'Nigran', 'text' => 'Nigran'],
-            ['value' => 'Finance', 'text' => 'Finance'],
-            ['value' => 'Admin', 'text' => 'Admin'],
-            // Add other dynamic options as needed
-        ];
-
-        return response()->json([
-            'success' => true,
-            'data' => $options
-        ]);
     }
 }

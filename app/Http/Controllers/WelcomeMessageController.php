@@ -12,7 +12,7 @@ class WelcomeMessageController extends Controller
     public function create()
     {
         $welcomeMessage = WelcomeMessage::first();
-        return view('admin.welcome_message.create', compact('welcomeMessage'));
+        return view('admin.welcome-message.create', compact('welcomeMessage'));
     }
 
     public function store(Request $request)
