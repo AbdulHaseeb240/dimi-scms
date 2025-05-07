@@ -36,9 +36,9 @@
                     <div class="card-body p-0">
                         <div class="app-datatable-default overflow-auto">
                             <table class="display app-data-table default-data-table" id="task-table"
-                                data-list-url="{{ route('jadwal-form.index') }}"
-                                data-update-url="{{ route('jadwal-form.update-status', ':id') }}"
-                                data-view-url="{{ route('jadwal-form.show', ':id') }}">
+                                data-list-url="{{ route('task.index') }}"
+                                data-update-url="{{ route('task.update-status', ':id') }}"
+                                data-view-url="{{ route('task.show', ':id') }}">
                                 <thead>
                                     <tr>
                                         <th>#</th>

@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Jadwal Entry Form')
-@section('heading', 'Jadwal Entry Form')
+@section('title', 'Task Entry Form')
+@section('heading', 'Task Entry Form')
 @section('css')
     <link href="{{ asset('assets/vendor/select/select2.min.css') }}" rel="stylesheet" type="text/css">
     <style>
@@ -35,11 +35,11 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="d-flex justify-content-end">
-                            <a href="{{ route('jadwal-form.index') }}" class="btn btn-primary btn-sm b-r-22">List View</a>
+                            <a href="{{ route('task.index') }}" class="btn btn-primary btn-sm b-r-22">List View</a>
                         </div>
                     </div>
                     <div class="card-body">
-                        <form method="POST" action="{{ route('jadwal-form.store') }}" class="app-form rounded-control row g-3 needs-validation" novalidate>
+                        <form method="POST" action="{{ route('task.store') }}" class="app-form rounded-control row g-3 needs-validation" novalidate>
                             @csrf
                             <div class="col-md-4">
                                 <label class="form-label">Heading of Work</label>
@@ -82,7 +82,7 @@
                                     <option value="">Select Country</option>
                                     @if (isset($countries) && is_array($countries))
                                         @foreach ($countries as $country)
-                                            <option value="{{ $country['id'] }}" {{ old('pms_country_id') == $country['id'] ? 'selected' : '' }}>{{ $country['name'] }}</option>
+                                            <option value="{{ $country['id'] }}">{{ $country['name'] }}</option>
                                         @endforeach
                                     @endif
                                 </select>
@@ -94,7 +94,7 @@
                                     <option value="">Select Client</option>
                                     @if (isset($clients) && is_array($clients))
                                         @foreach ($clients as $client)
-                                            <option value="{{ $client['id'] }}" {{ old('client_id') == $client['id'] ? 'selected' : '' }}>{{ $client['name'] }}</option>
+                                            <option value="{{ $client['id'] }}">{{ $client['name'] }}</option>
                                         @endforeach
                                     @endif
                                 </select>
@@ -106,7 +106,7 @@
                                     <option value="">Select Department</option>
                                     @if (isset($departments) && is_array($departments))
                                         @foreach ($departments as $department)
-                                            <option value="{{ $department['id'] }}" {{ old('meeting_type') !== '2' && old('department_id') == $department['id'] ? 'selected' : '' }}>{{ $department['name'] }}</option>
+                                            <option value="{{ $department['id'] }}">{{ $department['name'] }}</option>
                                         @endforeach
                                     @endif
                                 </select>
@@ -117,7 +117,7 @@
                                 <select class="select-basic-multiple-four w-100 form-select" id="multi_department_id" multiple="multiple" name="department_id[]" {{ old('meeting_type') !== '2' ? 'disabled' : '' }}>
                                     @if (isset($departments) && is_array($departments))
                                         @foreach ($departments as $department)
-                                            <option value="{{ $department['id'] }}" {{ old('meeting_type') === '2' && in_array($department['id'], old('department_id', [])) ? 'selected' : '' }}>{{ $department['name'] }}</option>
+                                            <option value="{{ $department['id'] }}">{{ $department['name'] }}</option>
                                         @endforeach
                                     @endif
                                 </select>
@@ -127,7 +127,7 @@
                                 <label class="form-label">Level</label>
                                 <select name="level" id="level" class="form-select" onchange="loadDependentHierarchies()">
                                     <option value="">Select Level</option>
-                                    @if (old('level'))
+                                 @if (old('level'))
                                         <option value="{{ old('level') }}" selected>{{ old('level') }}</option>
                                     @endif
                                 </select>
@@ -155,7 +155,7 @@
                             </div>
                             <div class="col-md-4 conditional-target" id="targetField">
                                 <label class="form-label">Target</label>
-                                <input class="form-control" id="validationCustom09" name="target" type="text" value="{{ old('target') }}" placeholder="Target">
+                                <input class="form-control" id="validationCustom09" name="target" type="number" value="{{ old('target') }}" placeholder="Target">
                                 <div class="invalid-feedback">Please provide a valid target.</div>
                             </div>
                             <div class="col-md-4">
@@ -197,15 +197,15 @@
                                     @foreach (old('point_settings') as $index => $pointSetting)
                                         <div class="dynamic-field-set row g-3" data-index="{{ $index }}">
                                             <div class="col-md-3">
-                                                <input class="form-control" id="start{{ $index }}" name="point_settings[{{ $index }}][start]" required type="text" value="{{ $pointSetting['start'] }}" placeholder="Start">
+                                                <input class="form-control" id="start{{ $index }}" name="point_settings[{{ $index }}][start]" required type="number" value="{{ $pointSetting['start'] }}" placeholder="Start">
                                                 <div class="invalid-feedback">Please provide a valid start.</div>
                                             </div>
                                             <div class="col-md-3">
-                                                <input class="form-control" id="end{{ $index }}" name="point_settings[{{ $index }}][end]" required type="text" value="{{ $pointSetting['end'] }}" placeholder="End">
+                                                <input class="form-control" id="end{{ $index }}" name="point_settings[{{ $index }}][end]" required type="number" value="{{ $pointSetting['end'] }}" placeholder="End">
                                                 <div class="invalid-feedback">Please provide a valid end.</div>
                                             </div>
                                             <div class="col-md-3">
-                                                <input class="form-control" id="number_obtain{{ $index }}" name="point_settings[{{ $index }}][number_obtain]" required type="text" value="{{ $pointSetting['number_obtain'] }}" placeholder="Number Obtained">
+                                                <input class="form-control" id="number_obtain{{ $index }}" name="point_settings[{{ $index }}][number_obtain]" required type="number" value="{{ $pointSetting['number_obtain'] }}" placeholder="Number Obtained">
                                                 <div class="invalid-feedback">Please provide a valid number obtained.</div>
                                             </div>
                                             <div class="col-md-3">
@@ -225,15 +225,15 @@
                                 @else
                                     <div class="dynamic-field-set row g-3" data-index="0">
                                         <div class="col-md-3">
-                                            <input class="form-control" id="start0" name="point_settings[0][start]" required type="text" value="{{ old('point_settings.0.start') }}" placeholder="Start">
+                                            <input class="form-control" id="start0" name="point_settings[0][start]" required type="number" value="{{ old('point_settings.0.start') }}" placeholder="Start">
                                             <div class="invalid-feedback">Please provide a valid start.</div>
                                         </div>
                                         <div class="col-md-3">
-                                            <input class="form-control" id="end0" name="point_settings[0][end]" required type="text" value="{{ old('point_settings.0.end') }}" placeholder="End">
+                                            <input class="form-control" id="end0" name="point_settings[0][end]" required type="number" value="{{ old('point_settings.0.end') }}" placeholder="End">
                                             <div class="invalid-feedback">Please provide a valid end.</div>
                                         </div>
                                         <div class="col-md-3">
-                                            <input class="form-control" id="number_obtain0" name="point_settings[0][number_obtain]" required type="text" value="{{ old('point_settings.0.number_obtain') }}" placeholder="Number Obtained">
+                                            <input class="form-control" id="number_obtain0" name="point_settings[0][number_obtain]" required type="number" value="{{ old('point_settings.0.number_obtain') }}" placeholder="Number Obtained">
                                             <div class="invalid-feedback">Please provide a valid number obtained.</div>
                                         </div>
                                         <div class="col-md-3">
@@ -261,10 +261,8 @@
                                     <label class="form-label">Question List</label>
                                     <select class="select-basic-multiple-four w-100 form-select" multiple="multiple" name="selected_question[]">
                                         <option value="" disabled>Select the questions</option>
-                                        @foreach ($question_list as $question)
-                                            @if ($question->is_enable == 1)
-                                                <option value="{{ $question->id }}" {{ in_array($question->id, old('selected_question', [])) ? 'selected' : '' }}>{{ $question->question }}</option>
-                                            @endif
+                                        @foreach ($question_list as $question)   
+                                            <option value="{{ $question->id }}" {{ in_array($question->id, old('selected_question', [])) ? 'selected' : '' }}>{{ $question->question }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -408,11 +406,5 @@
             clearSearchResults();
         }
 
-        // Initialize old values (minimal to trigger AJAX)
-        $(document).ready(function () {
-            if (window.formOldValues?.pms_country_id) {
-                $('#pms_country_id').val(window.formOldValues.pms_country_id).trigger('change');
-            }
-        });
     </script>
 @endsection

@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Jadwal Entry Form')
-@section('heading', 'Jadwal Dublicate Entry Form')
+@section('title', 'Task Entry Form')
+@section('heading', 'Task Dublicate Entry Form')
 @section('css')
     <link href="{{ asset('assets/vendor/select/select2.min.css') }}" rel="stylesheet" type="text/css">
     <style>
@@ -35,15 +35,15 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="d-flex justify-content-end">
-                            <a href="{{ route('jadwal-form.index') }}" class="btn btn-primary btn-sm b-r-22">List View</a>
+                            <a href="{{ route('task.index') }}" class="btn btn-primary btn-sm b-r-22">List View</a>
                         </div>
                     </div>
                     <div class="card-body">
-                        <form method="POST" action="{{ route('jadwal-form.store') }}" class="app-form rounded-control row g-3 needs-validation" novalidate>
+                        <form method="POST" action="{{ route('task.store') }}" class="app-form rounded-control row g-3 needs-validation" novalidate>
                             @csrf
                             <div class="col-md-4">
                                 <label class="form-label">Heading of Work</label>
-                                <input class="form-control" id="validationCustom01" name="heading" required type="text" value="{{ old('heading', $task->heading) }}" placeholder="Heading of Work">
+                                <input class="form-control" id="validationCustom01" name="heading" required type="text" value="{{$task->heading}}" placeholder="Heading of Work">
                                 <div class="invalid-feedback">Please select a valid heading.</div>
                             </div>
                             <div class="col-md-4">
@@ -51,7 +51,7 @@
                                 <select class="form-select" id="workType" name="work_type" required>
                                     <option disabled value="">select the option</option>
                                     @foreach (config('constants.WORK_TYPE_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('work_type', $task->work_type) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{  $task->work_type == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid type.</div>
@@ -61,7 +61,7 @@
                                 <select class="form-select" id="level_task" name="level_task" required>
                                     <option disabled value="">select the option</option>
                                     @foreach (config('constants.LEVEL_OF_TASK_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('level_task', $task->level_task) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{  $task->level_task == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid Level.</div>
@@ -71,7 +71,7 @@
                                 <select class="form-select" id="validationCustom03" name="meeting_type">
                                     <option disabled value="">select the option</option>
                                     @foreach (config('constants.MEETING_TYPE_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('meeting_type', $task->meeting_type) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{  $task->meeting_type == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid type.</div>
@@ -82,7 +82,7 @@
                                     <option value="">Select Country</option>
                                     @if (isset($countries) && is_array($countries))
                                         @foreach ($countries as $country)
-                                            <option value="{{ $country['id'] }}" {{ old('pms_country_id', $task->pms_country_id) == $country['id'] ? 'selected' : '' }}>{{ $country['name'] }}</option>
+                                            <option value="{{ $country['id'] }}" {{  $task->pms_country_id == $country['id'] ? 'selected' : '' }}>{{ $country['name'] }}</option>
                                         @endforeach
                                     @endif
                                 </select>
@@ -98,7 +98,7 @@
                             </div>
                             <div class="col-md-4 conditional-field" id="departField">
                                 <label class="form-label">Department</label>
-                                <select name="department_id" id="department_id" class="form-select" onchange="clearSearchResults()" {{ old('meeting_type', $task->meeting_type) === '2' ? 'disabled' : '' }}>
+                                <select name="department_id" id="department_id" class="form-select" onchange="clearSearchResults()" {{  $task->meeting_type === '2' ? 'disabled' : '' }}>
                                     <option value="">Select Department</option>
                                     <!-- Departments will be loaded via AJAX -->
                                 </select>
@@ -106,7 +106,7 @@
                             </div>
                             <div class="col-md-4 conditional-field" id="multiDepartField">
                                 <label class="form-label">Departments</label>
-                                <select class="select-basic-multiple-four w-100 form-select" id="multi_department_id" multiple="multiple" name="department_id[]" {{ old('meeting_type', $task->meeting_type) !== '2' ? 'disabled' : '' }}>
+                                <select class="select-basic-multiple-four w-100 form-select" id="multi_department_id" multiple="multiple" name="department_id[]" {{  $task->meeting_type !== '2' ? 'disabled' : '' }}>
                                     <!-- Departments will be loaded via AJAX -->
                                 </select>
                                 <div class="invalid-feedback">Please select a valid departments.</div>
@@ -124,7 +124,7 @@
                                 <select class="form-select" id="validationCustom08" name="work_time" required>
                                     <option disabled value="">select the option</option>
                                     @foreach (config('constants.WORK_TIME_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('work_time', $task->work_time) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{  $task->work_time == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid time.</div>
@@ -134,14 +134,14 @@
                                 <select class="form-select" id="replyOption" name="reply_option" required>
                                     <option disabled value="">select the option</option>
                                     @foreach (config('constants.REPLY_OPTION_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('reply_option', $task->reply_option) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{  $task->reply_option == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid reply option.</div>
                             </div>
                             <div class="col-md-4 conditional-target" id="targetField">
                                 <label class="form-label">Target</label>
-                                <input class="form-control" id="validationCustom09" name="target" type="text" value="{{ old('target', $task->target) }}" placeholder="Target">
+                                <input class="form-control" id="validationCustom09" name="target" type="number" value="{{  $task->target }}" placeholder="Target">
                                 <div class="invalid-feedback">Please provide a valid target.</div>
                             </div>
                             <div class="col-md-4">
@@ -149,7 +149,7 @@
                                 <select class="form-select" id="validationCustom10" name="travel_expenses" required>
                                     <option disabled value="">select the option</option>
                                     @foreach (config('constants.TRAVEL_EXPENSES_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('travel_expenses', $task->travel_expenses) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{  $task->travel_expenses == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid travel expense.</div>
@@ -159,7 +159,7 @@
                                 <select class="form-select" id="validationCustom11" name="numbering_formula" required>
                                     <option disabled value="">select the option</option>
                                     @foreach (config('constants.NUMBERING_FORMULA_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('numbering_formula', $task->numbering_formula) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{  $task->numbering_formula == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid numbering formula.</div>
@@ -169,7 +169,7 @@
                                 <select class="form-select" id="validationCustom12" name="duration" required>
                                     <option disabled value="">select the option</option>
                                     @foreach (config('constants.DURATION_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('duration', $task->duration) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{  $task->duration == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid duration.</div>
@@ -182,15 +182,15 @@
                                 @forelse ($task->pointSettings as $index => $pointSetting)
                                     <div class="dynamic-field-set row g-3" data-index="{{ $index }}">
                                         <div class="col-md-3">
-                                            <input class="form-control" id="start{{ $index }}" name="point_settings[{{ $index }}][start]" required type="text" value="{{ old('point_settings.' . $index . '.start', $pointSetting->start) }}" placeholder="Start">
+                                            <input class="form-control" id="start{{ $index }}" name="point_settings[{{ $index }}][start]" required type="number" value="{{ old('point_settings.' . $index . '.start', $pointSetting->start) }}" placeholder="Start">
                                             <div class="invalid-feedback">Please provide a valid start.</div>
                                         </div>
                                         <div class="col-md-3">
-                                            <input class="form-control" id="end{{ $index }}" name="point_settings[{{ $index }}][end]" required type="text" value="{{ old('point_settings.' . $index . '.end', $pointSetting->end) }}" placeholder="End">
+                                            <input class="form-control" id="end{{ $index }}" name="point_settings[{{ $index }}][end]" required type="number" value="{{ old('point_settings.' . $index . '.end', $pointSetting->end) }}" placeholder="End">
                                             <div class="invalid-feedback">Please provide a valid end.</div>
                                         </div>
                                         <div class="col-md-3">
-                                            <input class="form-control" id="number_obtain{{ $index }}" name="point_settings[{{ $index }}][number_obtain]" required type="text" value="{{ old('point_settings.' . $index . '.number_obtain', $pointSetting->number_obtain) }}" placeholder="Number Obtained">
+                                            <input class="form-control" id="number_obtain{{ $index }}" name="point_settings[{{ $index }}][number_obtain]" required type="number" value="{{ old('point_settings.' . $index . '.number_obtain', $pointSetting->number_obtain) }}" placeholder="Number Obtained">
                                             <div class="invalid-feedback">Please provide a valid number obtained.</div>
                                         </div>
                                         <div class="col-md-3">
@@ -202,22 +202,22 @@
                                             </select>
                                             <div class="invalid-feedback">Please select a valid status.</div>
                                             <div class="dynamic-field-actions">
-                                                <i class="fa fa-trash remove-point-setting"></i>
+                                                <i class="fa fa-trash text-danger remove-point-setting" style="cursor: pointer;"></i>
                                             </div>
                                         </div>
                                     </div>
                                 @empty
                                     <div class="dynamic-field-set row g-3" data-index="0">
                                         <div class="col-md-3">
-                                            <input class="form-control" id="start0" name="point_settings[0][start]" required type="text" value="{{ old('point_settings.0.start') }}" placeholder="Start">
+                                            <input class="form-control" id="start0" name="point_settings[0][start]" required type="number" value="{{ old('point_settings.0.start') }}" placeholder="Start">
                                             <div class="invalid-feedback">Please provide a valid start.</div>
                                         </div>
                                         <div class="col-md-3">
-                                            <input class="form-control" id="end0" name="point_settings[0][end]" required type="text" value="{{ old('point_settings.0.end') }}" placeholder="End">
+                                            <input class="form-control" id="end0" name="point_settings[0][end]" required type="number" value="{{ old('point_settings.0.end') }}" placeholder="End">
                                             <div class="invalid-feedback">Please provide a valid end.</div>
                                         </div>
                                         <div class="col-md-3">
-                                            <input class="form-control" id="number_obtain0" name="point_settings[0][number_obtain]" required type="text" value="{{ old('point_settings.0.number_obtain') }}" placeholder="Number Obtained">
+                                            <input class="form-control" id="number_obtain0" name="point_settings[0][number_obtain]" required type="number" value="{{ old('point_settings.0.number_obtain') }}" placeholder="Number Obtained">
                                             <div class="invalid-feedback">Please provide a valid number obtained.</div>
                                         </div>
                                         <div class="col-md-3">

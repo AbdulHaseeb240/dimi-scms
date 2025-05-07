@@ -76,11 +76,11 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('welcome-message', WelcomeMessageController::class);
 
     // Jadwal key kaam
-    Route::resource('jadwal-form', JadwalTaskController::class);
-    Route::post('jadwal-form/update-status/{id}', [jadwalTaskController::class,'taskUpdateStatus'])->name('jadwal-form.update-status');
-    Route::get('jadwal-task/create-question', [JadwalTaskController::class,'createQuestion'])->name('jadwal.create-question');
-    Route::post('jadwal-task/store-question', [JadwalTaskController::class,'storeQuestion'])->name('jadwal.store-question');
-    Route::get('jadwal-task/question-list', [JadwalTaskController::class,'listQuestion'])->name('jadwal.list-question');
-    Route::post('question/update-status/{id}', [JadwalTaskController::class, 'questionUpdateStatus'])->name('jadwal.question-update-status');
+    Route::resource('task', JadwalTaskController::class);
+    Route::post('task/update-status/{id}', [jadwalTaskController::class,'taskUpdateStatus'])->name('task.update-status');
+    Route::get('create-question', [JadwalTaskController::class,'createQuestion'])->name('create.question');
+    Route::post('store-question', [JadwalTaskController::class,'storeQuestion'])->name('store.question');
+    Route::get('question-list', [JadwalTaskController::class,'listQuestion'])->name('list.question');
+    Route::post('update-status/{id}', [JadwalTaskController::class, 'questionUpdateStatus'])->name('question.update.status');
     
 });

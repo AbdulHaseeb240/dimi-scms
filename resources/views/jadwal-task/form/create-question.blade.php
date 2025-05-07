@@ -17,12 +17,12 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="d-flex justify-content-end">
-                            <a href="{{ route('jadwal.list-question') }}" class="btn btn-primary btn-sm b-r-22">List View</a>
+                            <a href="{{ route('list.question') }}" class="btn btn-primary btn-sm b-r-22">List View</a>
                         </div>
                     </div>
                     
                     <div class="card-body">
-                        <form method="POST" action="{{ route('jadwal.store-question') }}" class="app-form rounded-control row g-3 needs-validation" novalidate>
+                        <form method="POST" action="{{ route('store.question') }}" class="app-form rounded-control row g-3 needs-validation" novalidate>
                             @csrf
                             <div class="col-md-12">
                                 <label class="form-label">Question</label>

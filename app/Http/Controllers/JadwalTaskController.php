@@ -3,13 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\TaskDepartment;
-use App\Models\TaskPointSetting;
 use App\Services\KpisApiService;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
-use App\Models\{jadwalQuestion, JadwalTask};
+use App\Models\{jadwalQuestion, JadwalTask,TaskDepartment,TaskPointSetting};
 use App\Http\Requests\JadwalTask\JadwalTasksRequest;
 
 
@@ -41,7 +39,7 @@ class jadwalTaskController extends Controller
             'updated_by' => $user_id ?? null,
             'deleted_by' => $user_id ?? null,
         ]);
-        return redirect()->route('jadwal.list-question')->with('success', 'Question added successfully!');
+        return redirect()->route('list.question')->with('success', 'Question added successfully!');
     }
 
     public function listQuestion(Request $request)
@@ -102,13 +100,12 @@ class jadwalTaskController extends Controller
         ];
         $response = $this->kpisApiService->getCountries($params);
         $countries = $response['status'] === 'success' ? $response['data'] : [];
-        $question_list = jadwalQuestion::all();
+        $question_list = jadwalQuestion::where('is_enable', 1)->get();
         return view('jadwal-task.form.create', compact('question_list', 'countries'));
     }
 
     public function store(JadwalTasksRequest $request)
     {
-        dd($request->all());
         $user_id = Auth::user()->id;
         $validated = $request->validated();
 
@@ -162,7 +159,7 @@ class jadwalTaskController extends Controller
             $task->questions()->sync($validated['selected_question']);
         }
 
-        return redirect()->route('jadwal-form.index')->with('success', 'Task created successfully!');
+        return redirect()->route('task.index')->with('success', 'Task created successfully!');
     }
 
     public function index(Request $request)
@@ -202,7 +199,7 @@ class jadwalTaskController extends Controller
                     data-bs-target="#exampleModalFullscreenXxl">
                     <i class="ti ti-eye text-primary"></i>
                 </button>
-                <a href="' . route('jadwal-form.edit', $task->id) . '" 
+                <a href="' . route('task.edit', $task->id) . '" 
                             class="btn btn-light-success icon-btn b-r-4 edit-btn" 
                             data-id="' . $task->id . '">
                             <i class="ti ti-pencil text-success"></i>
@@ -290,7 +287,6 @@ class jadwalTaskController extends Controller
         $countries = $response['status'] === 'success' ? $response['data'] : [];
 
         $task = JadwalTask::with('questions', 'departments', 'pointSettings')->findOrFail($id);
-        $questions = JadwalQuestion::where('is_enable', true)->get();
         $questions = JadwalQuestion::where('is_enable', true)->get();
         return view('jadwal-task.form.edit', compact('task', 'questions', 'countries'));
     }

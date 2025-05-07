@@ -11,9 +11,9 @@ return new class extends Migration
         Schema::create('task_point_settings', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('jadwal_task_id');
-            $table->string('start');
-            $table->string('end');
-            $table->string('number_obtain');
+            $table->integer('start');
+            $table->integer('end');
+            $table->integer('number_obtain');
             $table->integer('status');
             $table->timestamps();
 
