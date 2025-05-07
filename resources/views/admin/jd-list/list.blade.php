@@ -11,44 +11,45 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-body p-0">
-                             @if (session('success'))
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                {{ session('success') }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        @endif
-                        @if (session('error') || isset($error))
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                {{ session('error') ?? $error }}
+                            @if (session('success'))
+                                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                    {{ session('success') }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                        aria-label="Close"></button>
+                                </div>
+                            @endif
+                            @if (session('error') || isset($error))
+                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                    {{ session('error') ?? $error }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                        aria-label="Close"></button>
+                                </div>
+                            @endif
+                            <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
+                                role="alert">
+                                <span id="validationErrorMessage"></span>
                                 <button type="button" class="btn-close" data-bs-dismiss="alert"
                                     aria-label="Close"></button>
                             </div>
-                        @endif
-                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
-                            role="alert">
-                            <span id="validationErrorMessage"></span>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
-                    </div>
-                            <div class="app-datatable-default overflow-auto">
-                                <table class="display app-data-table default-data-table" id="jadwal-table">
-                                 <a href="{{ route('jd.create') }}" class="btn btn-success new-button">Add New</a>
+                        <div class="app-datatable-default overflow-auto">
+                            <table class="display app-data-table default-data-table" id="jadwal-table">
+                                <a href="{{ route('jd.create') }}" class="btn btn-success new-button">Add New</a>
 
-                                    <thead>
-                                        <tr>
-                                            <th style="width: 5%;">#</th>
-                                            <th style="width: 15%;">Jadwal Title</th>
-                                            <th style="width: 10%;">User Name</th>
-                                            <th style="width: 15%;">Entry Date</th>
-                                            <th style="width: 15%;">Action</th>
-                                        </tr>
-                                    </thead>
-                                </table>
-                            </div>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 15%;">Jadwal Title</th>
+                                        <th style="width: 10%;">User Name</th>
+                                        <th style="width: 15%;">Entry Date</th>
+                                        <th style="width: 15%;">Action</th>
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
         </div>
 
         <!-- Modal -->
@@ -84,7 +85,7 @@
     </main>
 @endsection
 
-@section('script') 
+@section('script')
 
     <script>
         $(document).ready(function() {
@@ -93,11 +94,8 @@
                 serverSide: true,
                 bDestroy: true,
                 ajax: '{{ route('jadwal.index') }}',
-                columns: [{
-                        data: 'id',
-                        name: 'id',
-                        width: '5%'
-                    },
+                columns: [
+
                     {
                         data: 'jadwal_title',
                         name: 'jadwal_title',
