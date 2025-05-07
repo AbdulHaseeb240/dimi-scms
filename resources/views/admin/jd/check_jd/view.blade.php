@@ -170,7 +170,6 @@
 <script>
     window.years = JSON.parse('{!! json_encode($years) !!}');
     window.monthNames = JSON.parse('{!! json_encode($months) !!}');
-
 </script>
   <script src="{{asset('js/jd/view.js') }}"></script>
 @endsection
