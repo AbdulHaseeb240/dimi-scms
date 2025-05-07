@@ -17,9 +17,6 @@ class TaskPointSetting extends Model
         'status',
     ];
 
-    protected $casts = [
-        'point_settings' => 'array',
-    ];
 
     public function jadwalTask()
     {

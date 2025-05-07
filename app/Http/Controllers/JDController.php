@@ -183,7 +183,7 @@ class JDController  extends Controller
     public function view($id)
     {
         $jadwal = Jadwal::with(['works' => function ($query) {
-            $query->where('is_enable', 1)->with('pointSettings');
+            $query->where('is_enable', 1)->with('point');
         }])->find($id);
 
         if (!$jadwal) {

@@ -142,10 +142,10 @@
                             response.jadwal.works.forEach(function(work, index) {
                                 var srNo = index + 1;
                                 var jadwalWork = work.heading ? work.heading : 'N/A';
-                                var number = work.point_settings && work.point_settings
+                                var number = work.point && work.point
                                     .hasOwnProperty('number_obtain') && work
-                                    .point_settings.number_obtain !== null ?
-                                    parseInt(work.point_settings.number_obtain) :
+                                    .point.number_obtain !== null ?
+                                    parseInt(work.point.number_obtain) :
                                     'N/A';
                                 var rowTotal = (typeof number === 'number' && !isNaN(
                                     number)) ? number : 0;
