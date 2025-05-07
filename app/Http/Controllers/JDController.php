@@ -124,6 +124,7 @@ class JDController  extends Controller
                 ->where('ja.role_selection', $request->input('role_selection'))
                 ->where('ja.pms_country_id', $request->input('pms_country_id'))
                 ->where('ja.client_id', $request->input('client_id'))
+                ->where('ja.level', $request->input('hl_id'))
                 ->when(!empty($hierarchyLevels), function ($query) use ($hierarchyLevels) {
                     $query->whereExists(function ($subquery) use ($hierarchyLevels) {
                         $subquery->select(DB::raw(1))

@@ -56,101 +56,85 @@
                                         Please select a valid state.
                                     </div>
                                 </div>
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label" for="role_selection">Selection:</label>
+                                    <select name="role_selection" id="role_selection" class="form-select"
+                                        onchange="toggleDropdowns()">
+                                        <option value="">Select Role</option>
+                                        @if (isset($data['selections']) && is_array($data['selections']))
+                                            @foreach ($data['selections'] as $selection)
+                                                <option value="{{ $selection }}"
+                                                    {{ old('role_selection') == $selection ? 'selected' : '' }}>
+                                                    {{ $selection }}
+                                                </option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                    <span class="text-danger error-message" id="role_selection_error"></span>
+                                    @error('role_selection')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                                </div>
                                 <div class="col-md-3">
                                     <label for="pms_country_id" class="form-label">Country:</label>
                                     <select name="pms_country_id" id="pms_country_id" class="form-select select2-icons"
-                                        required>
+                                        required  onchange="loadClients()">
                                         <option value="">Select Country</option>
                                       
                                         @if (isset($data['countries']['data']['data']) && is_array($data['countries']['data']['data']))
                                             @foreach ($data['countries']['data']['data'] as $country)
-                                            @php
-                                                print_r($country);
-                                            @endphp
-                                                <option value="{{ $country->id }}">{{ $country->name }} </option>
+                                                <option value="{{ $country['id'] }}">{{ $country['name'] }} </option>
                                             @endforeach
                                         @endif
                                     </select>
                                 </div>
-
+                                <div class="row g-3 second-row">
                                 <div class="col-md-3">
                                     <label for="client_id" class="form-label">Client:</label>
-                                    <select name="client_id" id="client_id" class="form-select select2-icons" required>
+                                    <select name="client_id" id="client_id" class="form-select select2-icons"
+                                        onchange="loadHierarchyLevels()">
                                         <option value="">Select Client</option>
                                     </select>
+                                    <span class="text-danger error-message" id="client_id_error"></span>
+                                    @error('client_id')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
                                 </div>
 
                                 <div class="col-md-3" id="department_container">
                                     <label for="department_id" class="form-label">Department:</label>
                                     <select name="department_id" id="department_id" class="form-select select2-icons"
-                                        required>
+                                        onchange="clearSearchResults()">
                                         <option value="">Select Department</option>
                                     </select>
+                                    <span class="text-danger error-message" id="department_id_error"></span>
+                                    @error('department_id')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-3" id="level_container">
+                                    <label class="form-label" for="level">Level:</label>
+                                    <select name="hl_id" id="level" class="form-select select2-icons"
+                                        onchange="loadDependentHierarchies()">
+                                        <option value="">Select Level</option>
+                                    </select>
+                                    <span class="text-danger error-message" id="level_error"></span>
+                                    @error('level')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
                                 </div>
 
 
+                                <div class="row g-3" id="hierarchyRow">
+                                    <!-- Dynamic hierarchy dropdowns will be added here -->
+                                </div>
+                                </div>
 
-                                <!-- <div class="col-md-4 province_div">
-                                        <label class="form-label" for="province_id">Province</label>
-                                        <select class="form-select" id="province_id" name="province_id">
-                                            <option selected="" disabled="" value="">-- Select One --</option>
-                                        </select>
-                                        <div class="valid-feedback">
-                                            Looks good!
-                                        </div>
-                                        <div class="invalid-feedback">
-                                            Please select a valid state.
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 division_div">
-                                        <label class="form-label" for="division_id">Division</label>
-                                        <select class="form-select" id="division_id" name="division_id">
-                                            <option selected="" disabled="" value="">-- Select One --</option>
-                                        </select>
-                                        <div class="valid-feedback">
-                                            Looks good!
-                                        </div>
-                                        <div class="invalid-feedback">
-                                            Please select a valid state.
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 district_div">
-                                        <label class="form-label" for="district_id">District</label>
-                                        <select class="form-select" id="district_id" name="district_id">
-                                            <option selected="" disabled="" value="">-- Select One --</option>
-                                        </select>
-                                        <div class="valid-feedback">
-                                            Looks good!
-                                        </div>
-                                        <div class="invalid-feedback">
-                                            Please select a valid state.
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 tehsil_div">
-                                        <label class="form-label" for="tehsil_id">Tehsil</label>
-                                        <select class="form-select" id="tehsil_id" name="tehsil_id">
-                                            <option selected="" disabled="" value="">-- Select One --</option>
-                                        </select>
-                                        <div class="valid-feedback">
-                                            Looks good!
-                                        </div>
-                                        <div class="invalid-feedback">
-                                            Please select a valid state.
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 city_div">
-                                        <label class="form-label" for="city_id">city</label>
-                                        <select class="form-select" id="city_id" name="city_id">
-                                            <option selected="" disabled="" value="">-- Select One --</option>
-                                        </select>
-                                        <div class="valid-feedback">
-                                            Looks good!
-                                        </div>
-                                        <div class="invalid-feedback">
-                                            Please select a valid state.
-                                        </div>
-                                    </div> -->
-                                @can('user-update')
+
+                                  @can('user-update')
                                     <div class="col-12">
                                         <button class="btn btn-primary b-r-22" type="submit">Update form</button>
                                     </div>
@@ -172,7 +156,7 @@
 
     <!--js-->
     <script src="{{asset('assets/js/formvalidation.js')}}"></script>
-    <script src="{{asset('assets/js/script.js')}}"></script>
+    <script src="{{asset('js/users/edit.js')}}"></script>
 
 
 @endsection

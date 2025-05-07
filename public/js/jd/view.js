@@ -245,13 +245,13 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
                 response.data.forEach(function (item) {
                     $('#jdTableBody').append(`
                         <tr>
-                            <td>${item.jadwal_title}</td>
+                            <td><h4>${item.jadwal_title}</h4></td>
                         </tr>
                     `);
                 });
             } else {
-                $("#jdTable").hide();
-                $('#jdTableBody').html('<div class="text-danger">No results found.</div>');
+                $("#jdTable").show();
+                $('#jdTableBody').html('<tr><td><h4>No results found</h4></td> ');
             }
         },
         error: function (xhr) {
