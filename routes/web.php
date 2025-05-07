@@ -31,6 +31,7 @@ Route::get('/orgHierDetail', [HierarchyController ::class, 'orgHierDetail'])->mi
 Route::get('/selection', [HierarchyController ::class, 'loadSelection'])->middleware('auth')->name('load.selection');
 Route::get('taqaruri', [HierarchyController ::class, 'countryTaqaruri'])->middleware('auth')->name('taqaruri');
 Route::post('/search-hierarchy', [HierarchyController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
+Route::post('/get-selected-jd', [JDController::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd');
 
 // JD Assign
 Route::resource('jd-assign', JDAssignController::class)->middleware('auth');
@@ -91,4 +92,8 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('jadwal-task/question-list', [JadwalTaskController::class,'listQuestion'])->name('jadwal.list-question');
     Route::post('question/update-status/{id}', [JadwalTaskController::class, 'questionUpdateStatus'])->name('jadwal.question-update-status');
     
+
+
+    Route::get('jd/check-jd', [JDController::class, 'check_jd'])->name('jd.check_jd');
+
 });

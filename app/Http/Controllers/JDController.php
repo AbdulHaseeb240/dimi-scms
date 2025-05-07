@@ -3,17 +3,10 @@
 namespace App\Http\Controllers;
 
 
-use App\Models\User;
-use App\Models\Jadwal;
+use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail};
 use App\Helpers\Helper;
-use App\Models\JadwalTask;
-use App\Models\JadwalWork;
-use App\Models\JadwalAssign;
-use App\Models\JadwalOption;
 use Illuminate\Http\Request;
 use App\Services\KpisApiService;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
@@ -46,10 +39,10 @@ class JDController  extends Controller
         $jadwalOptions = JadwalTask::whereIn('id', $validatedData['jadwal'])->where('is_enable', 1)->get();
 
         $maxNumbers = $jadwalOptions->map(function ($task) {
-            $maxNumber = DB::table('task_point_settings')
-                ->where('jadwal_task_id', $task->id)
-                ->max('number_obtain');
-            return (int)$maxNumber ?? 0;
+            $settings = json_decode($task->point_settings, true);
+            $numbers = $settings['number'] ?? [];
+
+            return collect($numbers)->map(fn($val) => (int) $val)->max();
         });
 
         $overallMax = $maxNumbers->sum();
@@ -69,81 +62,81 @@ class JDController  extends Controller
         return redirect()->back()->with('success', 'Jadwal saved successfully');
     }
 
-    public function create(Request $request)
+    public function check_jd()
     {
-        if ($request->ajax()) {
-            $query = Jadwal::select('id', 'jadwal_title', 'created_at', 'user_id')
-                ->with('user')
-                ->whereHas('works', function ($query) {
-                    $query->where('is_enable', 1);
-                })->orderBy('created_at', 'desc');
+        $selections = ['Nigran', 'Shuba Zimadar'];
+        $years = Helper::getYears();
+        $months = Helper::getMonths();
+        $users = User::all();
+        try {
+            $params = [
+                'activate' => 1,
+                'order_by' => 'id',
+                'order_type' => 'asc',
+            ];
+            $response = $this->kpisApiService->getCountries($params);
+            $countries = $response['status'] === 'success' ? $response['data'] : [];
+            Log::info('Countries fetched', ['countries' => $countries]);
 
-
-            return DataTables::of($query)
-                ->addColumn('user_name', function ($jadwal) {
-                    return $jadwal->user ? ($jadwal->user->username ?? 'Unknown') : 'Unknown';
-                })
-                ->addColumn('created_at', function ($jadwal) {
-                    return $jadwal->created_at ? $jadwal->created_at->format('Y-m-d H:i:s') : 'N/A';
-                })
-                ->addColumn('action', function ($jadwal) {
-                    return '<button class="btn btn-light-info icon-btn b-r-4 mr-1 view-jadwal" data-id="' . $jadwal->id . '">
-                                <i class="ti ti-eye text-info"></i>
-                            </button>
-                            <a href="' . route('jadwal.edit', $jadwal->id) . '" class="btn btn-light-success icon-btn b-r-4">
-                                <i class="ti ti-edit text-success"></i>
-                            </a>';
-                })
-                ->rawColumns(['action'])
-                ->make(true);
+            return view('admin.jd.check_jd.view', compact('years', 'months', 'countries', 'selections', 'users'));
+        } catch (\Exception $e) {
+            Log::error('Error in FinanceController create method', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            $countries = [];
+            return view('admin.finance', compact('countries', 'selections'))
+                ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
-
-        return view('admin.jd-list.list');
     }
-
-    public function view($id)
+    public function searchSelectedJd(Request $request)
     {
-        $jadwal = Jadwal::with(['works' => function ($query) {
-            $query->where('is_enable', 1)->with('pointSettings');
-        }])->find($id);
 
-        if (!$jadwal) {
-            return response()->json(['error' => 'Jadwal not found'], 404);
+        // 2. Check if master (jadwal_assigns) record exists
+        $master = JadwalAssign::where([
+            ['year', '=', $request->year],
+            ['month', '=', $request->month],
+            ['role_selection', '=', $request->role_selection],
+            ['pms_country_id', '=', $request->pms_country_id],
+            ['client_id', '=', $request->client_id],
+            ['level', '=', $request->hl_id],
+        ])->first();
+        if (!$master) {
+            return response()->json(['message' => 'No master record found.'], 404);
         }
+        // 4. Fetch jadwal name if jadwal_id is present
+        if ($master && $master->jadwal_id) {
+            $hierarchyLevels = $request->input('hierarchy_levels'); // [4837, 4838]
+            $hierarchyLevels = $request->input('hierarchy_levels'); // [4837, 4838]
 
+            $results = DB::table('jadwal_assigns as ja')
+                ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id') // ← join added
+                ->select('j.jadwal_title')
+                ->where('ja.year', $request->input('year'))
+                ->where('ja.month', $request->input('month'))
+                ->where('ja.role_selection', $request->input('role_selection'))
+                ->where('ja.pms_country_id', $request->input('pms_country_id'))
+                ->where('ja.client_id', $request->input('client_id'))
+                ->when(!empty($hierarchyLevels), function ($query) use ($hierarchyLevels) {
+                    $query->whereExists(function ($subquery) use ($hierarchyLevels) {
+                        $subquery->select(DB::raw(1))
+                            ->from('jadwal_assign_hierarchy_detail as jahd')
+                            ->whereColumn('jahd.jadwal_assign_id', 'ja.id')
+                            ->whereIn('jahd.hierarchy_detail_id', $hierarchyLevels);
+                    });
+                })
+                ->get();
+        }
+        if (($results->isEmpty())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No records found.'
+            ]);
+        }
         return response()->json([
-            'jadwal' => $jadwal,
-            'user_name' => $jadwal->user->name ?? 'N/A',
+            'success' => true,
+            'data' => $results,
         ]);
     }
 
-
-    public function edit($id)
-    {
-        $jadwal = Jadwal::with('works')->findOrFail($id);
-        $jadwalTask = JadwalTask::where('is_enable', 1)->get();
-
-        return view('admin.jd-list.edit', compact('jadwal', 'jadwalTask'));
-    }
-
-    public function save(Request $request)
-    {
-        $request->validate([
-            'jadwal_title' => 'required|string|max:255',
-            'jadwal_task_id' => 'required|exists:jadwal_tasks,ids',
-        ]);
-
-        $jadwal = Jadwal::create([
-            'jadwal_title' => $request->jadwal_title,
-            'user_id' => Auth::id(),
-            'created_at' => now(),
-        ]);
-
-        JadwalWork::create([
-            'jadwal_id' => $jadwal->id,
-            'jadwal_task_id' => $request->jadwal_task_id,
-        ]);
-
-        return redirect()->route('jadwal.index')->with('success', 'New Jadwal and Work added successfully');
-    }
 }
