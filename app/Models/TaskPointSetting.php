@@ -10,8 +10,12 @@ class TaskPointSetting extends Model
     use HasFactory;
 
     protected $fillable = [
-        'jadwal_task_id', 'start', 'end', 'number_obtain', 'status',
-    ]
+        'jadwal_task_id',
+        'start',
+        'end',
+        'number_obtain',
+        'status',
+    ];
 
     protected $casts = [
         'point_settings' => 'array',

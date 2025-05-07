@@ -20,76 +20,6 @@ class jadwalTaskController extends Controller
     {
         $this->kpisApiService = $kpisApiService;
     }
-    public function createQuestion()
-    {
-        return view('jadwal-task.form.create-question');
-    }
-
-    public function storeQuestion(Request $request)
-    {
-        $user_id = Auth::user()->id;
-        $validated = $request->validate([
-            'question' => 'required',
-        ]);
-
-        jadwalQuestion::create([
-            'question' => $validated['question'],
-            'is_enable' => true,
-            'created_by' => $user_id ?? null,
-            'updated_by' => $user_id ?? null,
-            'deleted_by' => $user_id ?? null,
-        ]);
-        return redirect()->route('list.question')->with('success', 'Question added successfully!');
-    }
-
-    public function listQuestion(Request $request)
-    {
-        if ($request->ajax()) {
-            $query = jadwalQuestion::select('id', 'question', 'is_enable as status');
-
-            return DataTables::of($query)
-                ->addColumn('status', function ($question) {
-                    $checked = $question->status ? 'checked' : '';
-                    $id = 'check_' . $question->id;
-                    return '<div class="card-body main-switch main-switch-color">
-                                <div class="switch-warning swich-size2 my-3">
-                                    <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $question->id . '"
-                                        type="checkbox">
-                                    <label class="text-dark" for="' . $id . '"></label>
-                                </div>
-                            </div>';
-                })
-                ->rawColumns(['status'])
-                ->make(true);
-        }
-        return view('jadwal-task.form.question-list');
-    }
-
-    public function questionUpdateStatus(Request $request, $id)
-    {
-        try {
-            $status = $request->input('status');
-
-            $question = jadwalQuestion::find($id);
-            if (!$question) {
-                Log::warning('Question not found', ['id' => $id]);
-                return response()->json(['message' => 'Question not found'], 404);
-            }
-
-            $question->is_enable = $status;
-            $question->save();
-
-            Log::info('Question status updated', ['id' => $id, 'status' => $status]);
-            return response()->json(['message' => 'Status updated successfully']);
-        } catch (\Exception $e) {
-            Log::error('Error updating question status', [
-                'id' => $id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            return response()->json(['message' => 'Error updating status'], 500);
-        }
-    }
 
     public function create()
     {
@@ -128,7 +58,7 @@ class jadwalTaskController extends Controller
             'updated_by' => $user_id ?? null,
             'deleted_by' => $user_id ?? null,
         ]);
-
+        
         $departmentIds = $request->input('department_id');
         if ($request->meeting_type === '2') {
             $departmentIds = $request->input('department_id', []);
