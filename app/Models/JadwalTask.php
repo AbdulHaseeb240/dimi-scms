@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class JadwalTask extends Model
 {
-    use HasFactory , SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'jadwal_tasks';
 
@@ -37,5 +37,11 @@ class JadwalTask extends Model
     public function enrollerUser()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+
+    public function jadwals()
+    {
+        return $this->belongsToMany(Jadwal::class, 'jadwal_works')->withPivot('id')->withTimestamps();
     }
 }

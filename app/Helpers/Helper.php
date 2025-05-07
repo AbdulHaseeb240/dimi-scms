@@ -1,10 +1,12 @@
 <?php
+
 namespace App\Helpers;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
+
 class Helper
 {
     public static function status_button($id = null, $val = null)
@@ -320,6 +322,33 @@ class Helper
         return [
             $currentMonth->month => $currentMonth->format('F'),
             $nextMonth->month => $nextMonth->format('F')
+        ];
+    }
+
+    public static function getYears()
+    {
+        $currentYear = date('Y');
+        return [
+            $currentYear,
+            $currentYear + 1
+        ];
+    }
+
+    public static function getMonths()
+    {
+        return [
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December'
         ];
     }
 }

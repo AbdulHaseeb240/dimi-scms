@@ -88,6 +88,7 @@ class KpisApiService
     {
         try {
             $response = Http::get($this->baseUrl . 'clientDept', ['client_id' => $id]);
+
             Log::info('clientDept API raw response', [
                 'clientId' => $id,
                 'response' => $response->json()

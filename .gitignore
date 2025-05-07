@@ -10,7 +10,8 @@
     /.idea
     /.nova
     /.vscode
- 
+ storage/logs/laravel.log
+
 storage/*
 vendor/
 .env
