@@ -19,4 +19,9 @@ class jadwalQuestion extends Model
         'updated_by',
         'deleted_by',
     ];
+    public function jadwalTasks()
+    {
+        return $this->belongsToMany(JadwalTask::class, 'task_questions', 'question_id', 'jadwal_task_id')
+                    ->withTimestamps();
+    }
 }

@@ -5,7 +5,7 @@ use App\Http\Controllers\Auth\{AuthController, ForgotPasswordController};
 use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController,
      WelcomeMessageController, JadwalTaskController, JDAssignController,
     HierarchyController,
-    JDController};
+    JDController, QuestionController};
 
 
 
@@ -85,12 +85,12 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('welcome-message', WelcomeMessageController::class);
 
     // Jadwal key kaam
-    Route::resource('jadwal-form', JadwalTaskController::class);
-    Route::post('jadwal-form/update-status/{id}', [jadwalTaskController::class,'taskUpdateStatus'])->name('jadwal-form.update-status');
-    Route::get('jadwal-task/create-question', [JadwalTaskController::class,'createQuestion'])->name('jadwal.create-question');
-    Route::post('jadwal-task/store-question', [JadwalTaskController::class,'storeQuestion'])->name('jadwal.store-question');
-    Route::get('jadwal-task/question-list', [JadwalTaskController::class,'listQuestion'])->name('jadwal.list-question');
-    Route::post('question/update-status/{id}', [JadwalTaskController::class, 'questionUpdateStatus'])->name('jadwal.question-update-status');
+    Route::resource('task', JadwalTaskController::class);
+    Route::post('task/update-status/{id}', [jadwalTaskController::class,'taskUpdateStatus'])->name('task.update-status');
+
+
+    Route::resource('question', QuestionController::class);
+    Route::post('question/update-status/{id}', [QuestionController::class, 'questionUpdateStatus'])->name('question.update.status');
     
 
 
