@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use App\Services\KpisApiService;
 use App\Models\FinancePermission;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use App\Models\JadwalAssignHierarchyDetail;
 
 class HierarchyController extends Controller
 {
@@ -137,12 +138,14 @@ class HierarchyController extends Controller
         }
     }
 
+
     public function searchHierarchy(Request $request)
     {
         try {
             $clientId = $request->client_id;
             $hlId = $request->hl_id;
             $hierarchyLevels = $request->hierarchy_levels;
+            $jadwalId = $request->jadwal_id;
 
             if (!$clientId || !$hlId) {
                 return response()->json([
@@ -151,6 +154,7 @@ class HierarchyController extends Controller
                 ]);
             }
 
+            // Fetch hierarchy details
             if (empty($hierarchyLevels) || !is_array($hierarchyLevels)) {
                 $params = [
                     'hl_id' => $hlId,
@@ -158,41 +162,42 @@ class HierarchyController extends Controller
                     'activate' => 1
                 ];
                 $response = $this->kpisApiService->getOrgHierDetail($params);
-
                 if ($response['status'] !== 'success') {
                     return response()->json([
                         'success' => false,
                         'message' => $response['message'] ?? 'Failed to fetch hierarchy data.',
                     ]);
                 }
-
                 $results = array_column($response['data']['orgHierarchyDetails'], 'h_detail', 'id');
-                return response()->json([
-                    'success' => true,
-                    'data' => $results
-                ]);
+            } else {
+                $lastHierarchyId = end($hierarchyLevels);
+                $params = [
+                    'hl_id' => $hlId,
+                    'parent_hd_id' => $lastHierarchyId,
+                    'client_id' => $clientId,
+                    'activate' => 1
+                ];
+                $response = $this->kpisApiService->getOrgHierDetail($params);
+                if ($response['status'] !== 'success') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $response['message'] ?? 'Failed to fetch specific hierarchy data.',
+                    ]);
+                }
+                $results = array_column($response['data']['orgHierarchyDetails'], 'h_detail', 'id');
             }
 
-            $lastHierarchyId = end($hierarchyLevels);
-            $params = [
-                'hl_id' => $hlId,
-                'parent_hd_id' => $lastHierarchyId,
-                'client_id' => $clientId,
-                'activate' => 1
-            ];
-            $response = $this->kpisApiService->getOrgHierDetail($params);
-
-            if ($response['status'] !== 'success') {
-                return response()->json([
-                    'success' => false,
-                    'message' => $response['message'] ?? 'Failed to fetch specific hierarchy data.',
-                ]);
+            $assignedHierarchyIds = [];
+            if ($jadwalId) {
+                $assignedHierarchyIds = JadwalAssignHierarchyDetail::whereHas('jadwalAssign', function ($query) use ($jadwalId) {
+                    $query->where('jadwal_id', $jadwalId);
+                })->pluck('hierarchy_detail_id')->toArray();
             }
 
-            $results = array_column($response['data']['orgHierarchyDetails'], 'h_detail', 'id');
             return response()->json([
                 'success' => true,
-                'data' => $results
+                'data' => $results,
+                'assigned_hierarchy_ids' => $assignedHierarchyIds
             ]);
         } catch (\Exception $e) {
             Log::error('Error in searchHierarchy', [
@@ -205,5 +210,4 @@ class HierarchyController extends Controller
             ]);
         }
     }
-
 }

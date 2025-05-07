@@ -8,36 +8,35 @@ use App\Helpers\Helper;
 use Illuminate\Http\Request;
 use App\Services\KpisApiService;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\DB;
-class JDController extends Controller
+use Illuminate\Support\Facades\Auth;
+use Yajra\DataTables\Facades\DataTables;
+
+
+class JDController  extends Controller
 {
-
-    protected $kpisApiService;
-
-    public function __construct(KpisApiService $kpisApiService)
-    {
-        $this->kpisApiService = $kpisApiService;
-    }
 
     public function index()
     {
-        $jadwalTask = JadwalTask::all();
+        $jadwalTask = JadwalTask::where('is_enable', 1)->get();
         return view('admin.jd-create.create', compact('jadwalTask'));
     }
 
-
     public function store(Request $request)
     {
+
         $validatedData = $request->validate([
             'jadwal_title' => 'required|string|max:255',
             'jadwal' => 'required|array|min:1',
+            'jadwal.*' => 'integer|exists:jadwal_tasks,id',
         ], [
             'jadwal_title.required' => 'The jadwal title field is required.',
             'jadwal.required' => 'The jadwal field is required.',
             'jadwal.min' => 'At least one jadwal work must be selected.',
+            'jadwal.*.integer' => 'Invalid jadwal work selected.',
+            'jadwal.*.exists' => 'Selected jadwal work does not exist.',
         ]);
 
-        $jadwalOptions = JadwalTask::whereIn('id', $validatedData['jadwal'])->get();
+        $jadwalOptions = JadwalTask::whereIn('id', $validatedData['jadwal'])->where('is_enable', 1)->get();
 
         $maxNumbers = $jadwalOptions->map(function ($task) {
             $settings = json_decode($task->point_settings, true);
@@ -46,14 +45,19 @@ class JDController extends Controller
             return collect($numbers)->map(fn($val) => (int) $val)->max();
         });
 
-        $overallMax = $maxNumbers->max();
+        $overallMax = $maxNumbers->sum();
 
         $jadwal = Jadwal::create([
             'jadwal_title' => $validatedData['jadwal_title'],
             'total_number' => $overallMax,
+            'user_id' => Auth::id(),
         ]);
 
-        $jadwal->works()->attach($validatedData['jadwal']);
+        $jadwal->works()->sync($validatedData['jadwal']);
+
+        if ($request->input('action') === 'update') {
+            return redirect()->route('jadwal.index')->with('success', 'Jadwal saved successfully');
+        }
 
         return redirect()->back()->with('success', 'Jadwal saved successfully');
     }
