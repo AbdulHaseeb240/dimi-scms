@@ -42,11 +42,4 @@ class JadwalTask extends Model
     {
         return $this->hasOne(TaskPointSetting::class, 'jadwal_task_id', 'id');
     }
-
-    protected $primaryKey = 'id';
-    public $incrementing = false;
-    protected $keyType = 'string';
-    protected $casts = [
-        'selected_question' => 'array', // 'question' ki jagah 'selected_question' use kiya kyunki yeh column hai
-    ];
 }
