@@ -10,9 +10,6 @@ class TaskPointSetting extends Model
 
     protected $fillable = ['jadwal_task_id', 'number_obtain'];
 
-    protected $casts = [
-        'point_settings' => 'array',
-    ];
 
     public function jadwalTask()
     {
