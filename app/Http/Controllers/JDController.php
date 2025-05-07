@@ -103,7 +103,9 @@ class JDController  extends Controller
 
     public function view($id)
     {
-        $jadwal = Jadwal::with(['works.pointSettings'])->find($id);
+        $jadwal = Jadwal::with(['works' => function ($query) {
+            $query->where('is_enable', 1)->with('pointSettings');
+        }])->find($id);
 
         if (!$jadwal) {
             return response()->json(['error' => 'Jadwal not found'], 404);
@@ -114,6 +116,7 @@ class JDController  extends Controller
             'user_name' => $jadwal->user->name ?? 'N/A',
         ]);
     }
+
 
     public function edit($id)
     {

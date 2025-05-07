@@ -41,10 +41,6 @@ Route::get('jd-create', [JDController::class, 'index'])->name('jd.create')->midd
 Route::post('jd-create', [JDController::class, 'store'])->name('jd.create')->middleware('auth');
 
 // JD List
-// Route::get('jd-list', [JDController::class, 'create'])->name('jd.create')->middleware('auth');
-
-
-
 Route::get('/jadwal', [JDController::class, 'create'])->name('jadwal.index');
 Route::get('/jadwal/{id}/view', [JDController::class, 'view'])->name('jadwal.view');
 Route::get('/jadwal/{id}/edit', [JDController::class, 'edit'])->name('jadwal.edit');
