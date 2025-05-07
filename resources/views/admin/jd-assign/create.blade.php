@@ -423,7 +423,6 @@
             return isValid;
         }
 
-        // Search function
         function search() {
             if (!validateSearchForm()) return;
 
@@ -431,6 +430,7 @@
             const clientId = $('#client_id').val();
             const level = $('#level option:selected').text();
             const hlId = $('#level option:selected').data('hl-id');
+            const jadwalId = $('#jadwal_id').val();
             const hierarchyDropdowns = $('#hierarchyRow .hierarchy-dropdown select').map(function() {
                 const $this = $(this);
                 const value = $this.val();
@@ -447,38 +447,43 @@
                     _token: '{{ csrf_token() }}',
                     client_id: clientId,
                     hl_id: hlId,
-                    hierarchy_levels: hierarchyDropdowns.map(h => h.value)
+                    hierarchy_levels: hierarchyDropdowns.map(h => h.value),
+                    jadwal_id: jadwalId
                 },
                 success: function(response) {
                     if (response.success) {
                         let resultHtml = '';
+                        const assignedHierarchyIds = response.assigned_hierarchy_ids ||
+                    []; // New: Get assigned hierarchy IDs
                         if (Object.keys(response.data).length > 0) {
                             $.each(response.data, function(id, value) {
+                                const isChecked = assignedHierarchyIds.includes(parseInt(id)) ?
+                                    'checked' : '';
                                 resultHtml += `
-                                    <div class="result-item">
-                                        <div class="check-container">
-                                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${id}" />
-                                                <span class="checkmark check-info ms-2"></span>
-                                                <span>${value} - ${role || 'Not Selected'}</span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                `;
+                            <div class="result-item">
+                                <div class="check-container">
+                                    <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${id}" ${isChecked} />
+                                    <span class="checkmark check-info ms-2"></span>
+                                    <span>${value} - ${role || 'Not Selected'}</span>
+                                </div>
+                            </div>
+                        `;
                             });
                         } else {
                             const displayText = (hierarchyDropdowns.length > 0 ? hierarchyDropdowns[
                                     hierarchyDropdowns.length - 1].name : level) +
                                 ` - ${role || 'Not Selected'}`;
+                            const isChecked = assignedHierarchyIds.includes(parseInt(hlId)) ? 'checked' :
+                                '';
                             resultHtml = `
-                                <div class="result-item">
-                                    <div class="check-container">
-                                            <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" />
-                                            <span class="checkmark check-info ms-2"></span>
-                                            <span>${displayText}</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            `;
+                        <div class="result-item">
+                            <div class="check-container">
+                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" ${isChecked} />
+                                <span class="checkmark check-info ms-2"></span>
+                                <span>${displayText}</span>
+                            </div>
+                        </div>
+                    `;
                         }
                         $('#searchResults').html(resultHtml);
                         if ($('#selectAllSwitch').is(':checked')) {

@@ -96,6 +96,8 @@ class UserController extends Controller
 
     public function edit($id)
     {
+        $data['selections'] = ['Nigran', 'Shuba Zimadar'];
+
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
         $data['user'] = User::find($id);
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();

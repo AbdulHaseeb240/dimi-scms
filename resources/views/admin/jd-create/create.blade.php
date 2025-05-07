@@ -10,10 +10,9 @@
             <div class="col-12">
                 <div class="card mystyle">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
-
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0">Add Jadwal</h5>
-                            <a href="" class="btn btn-success">List View</a>
+                            <a href="{{ route('jadwal.index') }}" class="btn btn-success">List View</a>
                         </div>
 
                         @if (session('success'))
@@ -45,7 +44,7 @@
                                     <label class="form-label" for="jadwal_title">Jadwal Title</label>
                                     <input class="form-control" id="jadwal_title" name="jadwal_title" type="text"
                                         placeholder="Jadwal Title">
-                                    <span class="text-danger error-message"></span>
+                                    <span class="text-danger error-message" id="jadwalTitleError"></span>
                                     @error('jadwal_title')
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
@@ -54,20 +53,28 @@
                                 <div class="col-md-4">
                                     <div class="select_info">
                                         <label class="form-label">Jadwal Work</label>
-                                        <select class="select-basic-multiple-four w-100 select_primary" multiple="multiple"
+                                        @php
+                                            $oldJadwal = old('jadwal');
+                                        @endphp
+
+                                        <select class="select-basic-multiple-four w-100 select_primary" multiple
                                             name="jadwal[]">
                                             @foreach ($jadwalTask as $option)
                                                 @php
-                                                    $settings = json_decode($option->point_settings, true);
-                                                    $numbers = $settings['number'] ?? [];
-                                                    $max = collect($numbers)->map(fn($v) => (int) $v)->max();
+                                                    $max =
+                                                        DB::table('task_point_settings')
+                                                            ->where('jadwal_task_id', $option->id)
+                                                            ->max('number_obtain') ?? 0;
                                                 @endphp
-                                                <option value="{{ $option->id }}" data-value="{{ $max }}">
+
+                                                <option value="{{ $option->id }}" data-value="{{ $max }}"
+                                                    {{ is_array($oldJadwal) && in_array((string) $option->id, array_map('strval', $oldJadwal)) ? 'selected' : '' }}>
                                                     {{ $option->heading }} ({{ $max }})
                                                 </option>
                                             @endforeach
                                         </select>
-                                        <span class="text-danger error-message"></span>
+
+                                        <span class="text-danger error-message" id="jadwalWorkError"></span>
                                         @error('jadwal')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
@@ -75,9 +82,9 @@
                                 </div>
                             </div>
 
-                            <div class="total-count" id="totalCount">Total Number: <span id="selectedSum">0</span></div>
+                            <div class="total-count" id="totalCount" style="display: none;">Total Number: <span
+                                    id="selectedSum">0</span></div>
                             <div class="button-container custom-button">
-
                                 <button class="btn btn-primary text-center ps-5 pe-5" type="submit"
                                     id="saveButton">Save</button>
                             </div>
@@ -109,6 +116,7 @@
                 } else {
                     $('#totalCount').css('display', 'none');
                 }
+
             });
 
             $('#searchForm').on('submit', function(e) {

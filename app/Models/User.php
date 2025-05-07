@@ -17,4 +17,19 @@ class User extends Authenticatable
         'created_at',
         'updated_at',
     ];
+
+    // protected $fillable = [
+    //     'username', // Ya jo bhi column hai (e.g., 'name')
+    //     'email',
+    //     'password',
+    // ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+    ];
 }
