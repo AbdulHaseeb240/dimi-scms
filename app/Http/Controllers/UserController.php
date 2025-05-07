@@ -16,14 +16,22 @@ use Illuminate\Support\Facades\Session;
 use Spatie\Permission\Models\Role;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Cache;
+use App\Services\KpisApiService;
 
 class UserController extends Controller
 {
-    function __construct()
+    protected $kpisApiService;
+    function __construct(KpisApiService $kpisApiService)
     {
+        $this->kpisApiService = $kpisApiService;
+
         $this->middleware('permission:user-list', ['only' => ['index']]);
-        $this->middleware('permission:user-create', ['only' => ['create', 'store']]);
-        $this->middleware('permission:user-edit', ['only' => ['edit', 'update']]);
+        $this->middleware('permission:user-create', ['only' => ['create']]);
+        $this->middleware('permission:user-store', ['only' => ['store']]);
+        $this->middleware('permission:user-edit', ['only' => ['edit']]);
+        $this->middleware('permission:user-update', ['only' => ['update']]);
+        $this->middleware('permission:keycloak-users-list', ['only' => ['keycloak_users_list']]);
+        $this->middleware('permission:keycloak-users-list-update', ['only' => ['keycloak_users_list_update']]);
     }
 
 
@@ -91,7 +99,13 @@ class UserController extends Controller
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
         $data['user'] = User::find($id);
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
-        return view('admin.users.edit', $data);
+        $params = [
+            'activate' => 1,
+            'order_by' => 'id',
+            'order_type' => 'asc',
+        ];
+        $data['countries']['data'] = $this->kpisApiService->getCountries($params);
+        return view('admin.users.edit', compact('data'));
     }
 
     public function update(Request $request, $id)
@@ -192,32 +206,68 @@ class UserController extends Controller
 
         // Convert the JSON response to an array
         $user_list = json_decode($user_list, true);
-        // Add created_at field based on createdTimestamp
+
         // Extract only 'username' and 'id' from the user list
         $filtered_user_list = [];
         foreach ($user_list as $user) {
-            if (isset($user['username']) && isset($user['id'])) {
-                $filtered_user_list[] = [
-                    'id' => $user['id'],
-                    'username' => $user['username']
-                ];
+            // Check if project-role exists and contains '6'
+            $roles = $user['attributes']['project-role'] ?? [];
+
+            if (in_array('6', $roles)) {
+                if (isset($user['username']) && isset($user['id'])) {
+                    $filtered_user_list[] = [
+                        'id' => $user['id'],
+                        'username' => $user['username'],
+                    ];
+                }
             }
         }
+
         if ($request->ajax()) {
             // Convert the array to a collection
             $filtered_user_list_collection = collect($filtered_user_list);
 
             // Return DataTable response for AJAX requests
             return DataTables::of($filtered_user_list_collection)
-                ->addColumn('action', function ($list) {
-                    return '<a href="#" class="btn btn-light-success icon-btn b-r-4"><i class="ti ti-edit text-success"></i></a>';
+                ->addColumn('action', function ($data) {
+                    return ' <button class="btn btn-light-success icon-btn b-r-4 add_to_database" data-username="' . base64_encode($data['username']) . '" data-id="' . base64_encode($data['id']) . '"  type="button">
+                                <iconify-icon icon="line-md:arrow-align-right"></iconify-icon>
+                            </button>';
                 })
                 ->make(true);
         }
-
         return view('admin.users.keycloak_users_list', [
             'user_list' => $filtered_user_list,
             'is_fresh' => $is_fresh,
         ]);
     }
+    public function keycloak_users_list_update(Request $request)
+    {
+        $keycloakId = base64_decode($request->keycloak_id);
+        $username = base64_decode($request->username);
+        // Assuming your table is named 'users' and you have 'keycloak_id' column
+        $exists = DB::table('users')->where('keycloak_id', $keycloakId)->exists();
+        if ($exists) {
+            return response()->json([
+                'status' => 'exists',
+                'message' => 'User already added.'
+            ], 200);
+        }
+
+        // Insert new user
+        DB::table('users')->insert([
+            'keycloak_id' => $keycloakId,
+            'username' => $username,
+            'created_at' => now(),
+            'updated_at' => now(),
+            'created_by' => Auth::id(),
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'User added successfully.'
+        ], 200);
+    }
+
+
 }

@@ -75,7 +75,7 @@ class MenuController extends Controller
 
     public function create()
     {
-        $parentMenu = Menu::whereNull('parent_id')->get();
+        $parentMenu = Menu::whereNull('route')->get();
         return view('admin.menus.create', compact('parentMenu'));
     }
 
@@ -103,7 +103,7 @@ class MenuController extends Controller
     public function edit($id): View
     {
         $parents = Menu::find($id);
-        $parentMenu = Menu::whereNull('parent_id')->get();
+        $parentMenu = Menu::whereNull('route')->get();
 
         return view('admin.menus.edit', compact('parents', 'parentMenu'));
     }
