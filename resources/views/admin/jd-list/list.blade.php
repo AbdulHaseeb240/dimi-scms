@@ -32,7 +32,7 @@
                     </div>
                             <div class="app-datatable-default overflow-auto">
                                 <table class="display app-data-table default-data-table" id="jadwal-table">
-                                 <a href="{{ route('jd.create') }}" class="btn btn-success">Add New</a>
+                                 <a href="{{ route('jd.create') }}" class="btn btn-success new-button">Add New</a>
 
                                     <thead>
                                         <tr>
