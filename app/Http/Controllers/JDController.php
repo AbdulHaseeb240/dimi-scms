@@ -10,10 +10,17 @@ use App\Services\KpisApiService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Facades\DB;
 
 
 class JDController  extends Controller
 {
+    protected $kpisApiService;
+
+    public function __construct(KpisApiService $kpisApiService)
+    {
+        $this->kpisApiService = $kpisApiService;
+    }
 
     public function index()
     {
@@ -138,5 +145,4 @@ class JDController  extends Controller
             'data' => $results,
         ]);
     }
-
 }
