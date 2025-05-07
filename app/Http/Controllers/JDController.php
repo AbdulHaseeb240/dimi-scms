@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 
-use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail};
 use App\Helpers\Helper;
+use App\Models\JadwalWork;
 use Illuminate\Http\Request;
 use App\Services\KpisApiService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Facades\DB;
+use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail};
 
 
 class JDController  extends Controller
@@ -145,5 +146,82 @@ class JDController  extends Controller
             'success' => true,
             'data' => $results,
         ]);
+    }
+
+    public function create(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = Jadwal::select('id', 'jadwal_title', 'created_at', 'user_id')
+                ->with('user')
+                ->whereHas('works', function ($query) {
+                    $query->where('is_enable', 1);
+                })->orderBy('created_at', 'desc');
+
+
+            return DataTables::of($query)
+                ->addColumn('user_name', function ($jadwal) {
+                    return $jadwal->user ? ($jadwal->user->username ?? 'Unknown') : 'Unknown';
+                })
+                ->addColumn('created_at', function ($jadwal) {
+                    return $jadwal->created_at ? $jadwal->created_at->format('Y-m-d H:i:s') : 'N/A';
+                })
+                ->addColumn('action', function ($jadwal) {
+                    return '<button class="btn btn-light-info icon-btn b-r-4 mr-1 view-jadwal" data-id="' . $jadwal->id . '">
+                                <i class="ti ti-eye text-info"></i>
+                            </button>
+                            <a href="' . route('jadwal.edit', $jadwal->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                                <i class="ti ti-edit text-success"></i>
+                            </a>';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+
+        return view('admin.jd-list.list');
+    }
+
+    public function view($id)
+    {
+        $jadwal = Jadwal::with(['works' => function ($query) {
+            $query->where('is_enable', 1)->with('pointSettings');
+        }])->find($id);
+
+        if (!$jadwal) {
+            return response()->json(['error' => 'Jadwal not found'], 404);
+        }
+
+        return response()->json([
+            'jadwal' => $jadwal,
+            'user_name' => $jadwal->user->name ?? 'N/A',
+        ]);
+    }
+
+    public function edit($id)
+    {
+        $jadwal = Jadwal::with('works')->findOrFail($id);
+        $jadwalTask = JadwalTask::where('is_enable', 1)->get();
+
+        return view('admin.jd-list.edit', compact('jadwal', 'jadwalTask'));
+    }
+
+    public function save(Request $request)
+    {
+        $request->validate([
+            'jadwal_title' => 'required|string|max:255',
+            'jadwal_task_id' => 'required|exists:jadwal_tasks,ids',
+        ]);
+
+        $jadwal = Jadwal::create([
+            'jadwal_title' => $request->jadwal_title,
+            'user_id' => Auth::id(),
+            'created_at' => now(),
+        ]);
+
+        JadwalWork::create([
+            'jadwal_id' => $jadwal->id,
+            'jadwal_task_id' => $request->jadwal_task_id,
+        ]);
+
+        return redirect()->route('jadwal.index')->with('success', 'New Jadwal and Work added successfully');
     }
 }
