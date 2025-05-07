@@ -38,8 +38,15 @@ class JadwalTask extends Model
     }
 
 
-    public function jadwals()
+    public function pointSettings()
     {
-        return $this->belongsToMany(Jadwal::class, 'jadwal_works')->withPivot('id')->withTimestamps();
+        return $this->hasOne(TaskPointSetting::class, 'jadwal_task_id', 'id');
     }
+
+    protected $primaryKey = 'id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    protected $casts = [
+        'selected_question' => 'array', // 'question' ki jagah 'selected_question' use kiya kyunki yeh column hai
+    ];
 }

@@ -153,3 +153,45 @@
     display: flex;
     justify-content: center;
 }
+
+/* Jadwal Work List  */
+
+.form-check-size .form-check-inline .check-size {
+    width: 50px;
+    height: 25px;
+    margin-top: 0;
+}
+
+.modal-content {
+    border-radius: 8px;
+}
+
+.modal-header {
+    background-color: #007bff;
+    color: white;
+}
+
+.modal-body table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.modal-body table th,
+.modal-body table td {
+    padding: 8px;
+    border: 1px solid #dee2e6;
+    text-align: center;
+}
+
+.modal-body table th {
+    background-color: #007bff;
+    color: white;
+}
+
+.modal-body table td {
+    background-color: #f8f9fa;
+}
+
+.modal-title {
+    color: white;
+}

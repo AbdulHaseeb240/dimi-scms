@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 
-use App\Models\JadwalAssign;
-use App\Models\User;
+use App\Models\{User, JadwalAssign, Jadwal, JadwalAssignHierarchyDetail};
 use App\Helpers\Helper;
-use App\Models\Jadwal;
 use Illuminate\Http\Request;
 use App\Services\KpisApiService;
 use Illuminate\Support\Facades\DB;
@@ -67,8 +65,7 @@ class JDAssignController  extends Controller
             'department_id' => 'nullable|integer',
             'level' => 'required|integer',
             'jadwal_id' => 'required|integer',
-            'hierarchy_ids' => 'required|array',
-            'hierarchy_ids.*' => 'required|string',
+          
         ]);
 
         try {
@@ -77,20 +74,28 @@ class JDAssignController  extends Controller
             $adminId = Auth::id();
             $hierarchyIds = $request->input('hierarchy_ids', []);
 
+            $jadwalAssign = JadwalAssign::create([
+                'year' => $request->year,
+                'month' => $request->month,
+                'role_selection' => $request->role_selection,
+                'pms_country_id' => $request->pms_country_id,
+                'client_id' => $request->client_id,
+                'department_id' => $request->input('department_id', null),
+                'level' => $request->level,
+                'jadwal_id' => $request->jadwal_id,
+                'admin_id' => $adminId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $id = $jadwalAssign->id;
+            JadwalAssignHierarchyDetail::where('jadwal_assign_id', $id)->delete();
+
             foreach ($hierarchyIds as $hierarchyId) {
-                JadwalAssign::create([
-                    'year' => $request->year,
-                    'month' => $request->month,
-                    'role_selection' => $request->role_selection,
-                    'pms_country_id' => $request->pms_country_id,
-                    'client_id' => $request->client_id,
-                    'department_id' => $request->input('department_id', null),
-                    'level' => $request->level,
-                    'jadwal_id' => $request->jadwal_id,
+
+                JadwalAssignHierarchyDetail::create([
+                    'jadwal_assign_id' => $id,
                     'hierarchy_detail_id' => $hierarchyId,
-                    'admin_id' => $adminId,
                     'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
             }
 
