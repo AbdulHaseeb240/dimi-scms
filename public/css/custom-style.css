@@ -196,7 +196,15 @@
     color: white;
 }
 
-.new-button{
+.new-button {
     margin-top: 15px;
     margin-left: 20px;
+}
+
+#jadwal-table tr th {
+    text-align: center;
+}
+
+#jadwal-table tr td {
+    text-align: center;
 }

@@ -64,7 +64,7 @@ class JDController  extends Controller
         $jadwal->works()->sync($validatedData['jadwal']);
 
         if ($request->input('action') === 'update') {
-            return redirect()->route('jadwal.index')->with('success', 'Jadwal saved successfully');
+            return redirect()->route('jadwal.index')->with('success', 'Jadwal updated successfully');
         }
 
         return redirect()->back()->with('success', 'Jadwal saved successfully');
@@ -183,7 +183,7 @@ class JDController  extends Controller
     public function view($id)
     {
         $jadwal = Jadwal::with(['works' => function ($query) {
-            $query->where('is_enable', 1)->with('pointSettings');
+            $query->where('is_enable', 1)->with('point');
         }])->find($id);
 
         if (!$jadwal) {

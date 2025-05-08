@@ -1,7 +1,7 @@
 $(document).ready(function () {
-   
     var listUrl = $('#task-table').data('list-url');
     var updateUrlTemplate = $('#task-table').data('update-url');
+    var viewUrlTemplate = $('#task-table').data('view-url');
 
     var table = $('#task-table').DataTable({
         processing: true,
@@ -26,6 +26,14 @@ $(document).ready(function () {
                 orderable: false,
                 searchable: false
             },
+            {
+                data: 'action',
+                name: 'action',
+                orderable: false,
+                searchable: false
+            },
+            { data: 'created_at', name: 'created_at' },
+
         ],
         columnDefs: [{
             targets: ['_all'],
@@ -33,7 +41,6 @@ $(document).ready(function () {
         }]
     });
 
-    // Handle toggle switch changes
     $('#task-table').on('change', '.toggle', function () {
         var id = $(this).data('id');
         var status = $(this).is(':checked') ? 1 : 0;
@@ -43,7 +50,7 @@ $(document).ready(function () {
             url: updateUrlTemplate.replace(':id', id),
             method: 'POST',
             data: {
-                status: status
+                status: status,
             },
             success: function (response) {
                 alert(response.message || 'Status updated successfully');
@@ -51,8 +58,53 @@ $(document).ready(function () {
             error: function (xhr) {
                 console.error('Error updating status:', xhr.responseText);
                 alert('Error updating status: ' + (xhr.responseJSON?.message || 'Unknown error'));
-                // Revert the toggle if error occurs
                 $toggle.prop('checked', !status);
+            }
+        });
+    });
+
+    // Handle view button click
+    $('#task-table').on('click', '.view-btn', function () {
+        var id = $(this).data('id');
+        var viewUrl = viewUrlTemplate.replace(':id', id);
+
+        $.ajax({
+            url: viewUrl,
+            method: 'GET',
+            success: function (response) {
+                if (response.success) {
+                    var task = response.data;
+                    $('#heading').text(task.heading);
+                    $('#work-type').text((task.work_type));
+                    $('#task-level').text((task.level_task));
+                    $('#meeting-type').text((task.meeting_type));
+                    $('#work-time').text(task.work_time);
+                    $('#reply-option').text(task.reply_option);
+                    $('#target').text(task.target);
+                    $('#duration').text(task.duration);
+                    $('#travel-expense').text(task.travel_expenses);
+                    $('#numbering-formula').text(task.numbering_formula);
+    
+                    var pointSettings = task.point_settings || [];
+                    var pointSettingItems = pointSettings.length ? pointSettings.map(setting => `
+                        <div class="list-group-item">
+                            ${setting.start} to ${setting.end} = ${setting.number} (${setting.status})
+                        </div>
+                    `).join('') : `
+                        <div class="list-group-item text-center text-muted">
+                            No data available
+                        </div>
+                    `;
+                    
+                    $('#point-settings').html(pointSettingItems);
+                    $('#showTaskDetail').modal('show');
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            },
+            error: function (xhr) {
+                console.error('Error fetching task details:', xhr.responseText);
+                alert('Error fetching task details: ' + (xhr.responseJSON?.message || 'Unknown error'));
             }
         });
     });
