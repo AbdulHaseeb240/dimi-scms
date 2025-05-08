@@ -217,13 +217,11 @@
             });
         });
 
-        // Clear search results
         function clearSearchResults() {
             $('#searchResults').empty();
             $('#validationError').addClass('d-none');
         }
 
-        // Toggle dropdowns
         function toggleDropdowns() {
             const role = $('#role_selection').val();
             const $deptContainer = $('#department_container');
@@ -411,7 +409,6 @@
             });
         }
 
-        // Load clients
         function loadClients() {
             const countryId = $('#pms_country_id').val();
             const $clientDropdown = $('#client_id');
@@ -756,5 +753,4 @@
             }
         }
     </script>
-
 @endsection
