@@ -13,25 +13,27 @@ class JadwalTask extends Model
     protected $table = 'jadwal_tasks';
 
     protected $fillable = [
-        'heading',
-        'work_type',
-        'meeting_type',
-        'level_task',
-        'countries',
-        'client',
-        'work_time',
-        'reply_option',
-        'target',
-        'travel_expenses',
-        'numbering_formula',
-        'duration',
-        'point_settings',
-        'selected_question',
-        'is_enable',
-        'created_by',
-        'updated_by',
-        'deleted_by',
+        'heading', 'work_type', 'level_task', 'meeting_type', 'pms_country_id',
+        'client_id', 'level', 'work_time', 'reply_option', 'target',
+        'travel_expenses', 'numbering_formula', 'duration', 'is_enable',
+        'created_by', 'updated_by', 'deleted_by',
     ];
+
+    public function departments()
+    {
+        return $this->hasMany(TaskDepartment::class, 'jadwal_task_id');
+    }
+
+    public function pointSettings()
+    {
+        return $this->hasMany(TaskPointSetting::class, 'jadwal_task_id');
+    }
+
+    public function questions()
+    {
+        return $this->belongsToMany(JadwalQuestion::class, 'task_questions', 'jadwal_task_id', 'question_id')
+                    ->withTimestamps();
+    }
     public function enrollerUser()
     {
         return $this->belongsTo(User::class, 'created_by');
