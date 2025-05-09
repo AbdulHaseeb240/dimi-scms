@@ -173,10 +173,7 @@
     <script>
         $(document).ready(function() {
             // Initialize Select2
-
-            const dropdowns = [
-
-                {
+            const dropdowns = [{
                     id: 'pms_country_id',
                     placeholder: 'Select Country'
                 },
@@ -220,13 +217,11 @@
             });
         });
 
-        // Clear search results
         function clearSearchResults() {
             $('#searchResults').empty();
             $('#validationError').addClass('d-none');
         }
 
-        // Toggle dropdowns
         function toggleDropdowns() {
             const role = $('#role_selection').val();
             const $deptContainer = $('#department_container');
@@ -373,30 +368,28 @@
                         if (Object.keys(response.data).length > 0) {
                             $.each(response.data, function(id, value) {
                                 resultHtml += `
-                                    <div class="result-item">
-                                        <div class="check-container">
-                                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${id}" />
-                                                <span class="checkmark check-info ms-2"></span>
-                                                <span>${value} - ${role || 'Not Selected'}</span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                `;
+                            <div class="result-item">
+                                <div class="check-container">
+                                    <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${id}" />
+                                    <span class="checkmark check-info ms-2"></span>
+                                    <span>${value} - ${role || 'Not Selected'}</span>
+                                </div>
+                            </div>
+                        `;
                             });
                         } else {
                             const displayText = (hierarchyDropdowns.length > 0 ? hierarchyDropdowns[
                                     hierarchyDropdowns.length - 1].name : level) +
                                 ` - ${role || 'Not Selected'}`;
                             resultHtml = `
-                                <div class="result-item">
-                                    <div class="check-container">
-                                            <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" />
-                                            <span class="checkmark check-info ms-2"></span>
-                                            <span>${displayText}</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            `;
+                        <div class="result-item">
+                            <div class="check-container">
+                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" />
+                                <span class="checkmark check-info ms-2"></span>
+                                <span>${displayText}</span>
+                            </div>
+                        </div>
+                    `;
                         }
                         $('#searchResults').html(resultHtml);
                         if ($('#selectAllSwitch').is(':checked')) {
@@ -416,7 +409,6 @@
             });
         }
 
-        // Load clients
         function loadClients() {
             const countryId = $('#pms_country_id').val();
             const $clientDropdown = $('#client_id');
@@ -522,14 +514,15 @@
                     $levelDropdown.empty().append('<option value="">Select Level</option>');
                     if (response.success && response.data?.length > 0) {
                         $.each(response.data, (key, level) => {
-                            $levelDropdown.append(
-                                `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}">${level.hl_name}</option>`
-                            );
+                            if (level.id !== 48) {
+                                $levelDropdown.append(
+                                    `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}">${level.hl_name}</option>`
+                                );
+                            }
                         });
                         $levelDropdown.prop('disabled', false).trigger('change.select2');
                     } else {
-                        $('#validationErrorMessage').text(response.message ||
-                            'No hierarchy levels found!');
+                        $('#validationErrorMessage').text(response.message || 'No hierarchy levels found!');
                         $('#validationError').removeClass('d-none');
                     }
                 },
@@ -542,7 +535,6 @@
 
             clearSearchResults();
         }
-
         // Load dependent hierarchies
         function loadDependentHierarchies() {
             const selectedOption = $('#level').find('option:selected');
@@ -554,7 +546,45 @@
             $('#hierarchyRow').find('.hierarchy-dropdown').remove();
             if (!hlId || !clientId || !countryId) return;
 
-            // Get all hierarchy levels
+            // Define hierarchy order
+            const hierarchyOrder = [{
+                    id: 34,
+                    name: "ملک"
+                },
+                {
+                    id: 35,
+                    name: "صوبہ / سٹی"
+                },
+                {
+                    id: 36,
+                    name: "ڈویژن"
+                },
+                {
+                    id: 37,
+                    name: "ڈسٹرکٹ/میٹرو پولیٹن"
+                },
+                {
+                    id: 45,
+                    name: "تحصیل/ٹاؤن/زون"
+                },
+                {
+                    id: 193,
+                    name: "سب تحصیل/سب ٹاؤن/ایریا"
+                },
+                {
+                    id: 46,
+                    name: "UC/سیکٹر"
+                },
+                {
+                    id: 47,
+                    name: "وارڈ/سب سیکٹر/ موضع"
+                },
+                {
+                    id: 48,
+                    name: "ذیلی حلقہ"
+                }
+            ];
+
             const levels = [];
             $('#level option').each(function() {
                 const hlId = parseInt($(this).data('hl-id'));
@@ -565,12 +595,18 @@
                     });
                 }
             });
-            levels.sort((a, b) => a.id - b.id);
+
+            levels.sort((a, b) => {
+                const aIndex = hierarchyOrder.findIndex(item => item.id === a.id);
+                const bIndex = hierarchyOrder.findIndex(item => item.id === b.id);
+                return aIndex - bIndex;
+            });
+
+            console.log("Sorted Levels:", levels);
 
             const selectedIndex = levels.findIndex(level => level.id === hlId);
             if (selectedIndex < 0) return;
 
-            // Function to load a single dropdown
             const loadHierarchyDropdown = (hlId, parentHdId, levelName, index, prevDropdownValue = null) => {
                 const dropdownId = `hierarchy_dropdown_${index}`;
                 const dropdownHtml = `
@@ -625,7 +661,6 @@
                     });
                 }
 
-                // Add onchange event to update subsequent dropdowns
                 $dropdown.on('change', function() {
                     const selectedValue = $(this).val();
                     const currentIndex = parseInt($(this).closest('.hierarchy-dropdown').data('index'));
@@ -678,7 +713,6 @@
                         }
                     }
 
-                    // Clear subsequent dropdowns' data (but keep them visible)
                     for (let i = currentIndex + 2; i <= selectedIndex; i++) {
                         const subsequentDropdown = $(`#hierarchy_dropdown_${i}`);
                         if (subsequentDropdown.length) {
@@ -692,7 +726,6 @@
                 });
             };
 
-            // Initialize all dropdowns
             for (let i = 0; i <= selectedIndex; i++) {
                 loadHierarchyDropdown(levels[i].id, null, levels[i].name, i, i > 0 ? $(`#hierarchy_dropdown_${i-1}`).val() :
                     null);
@@ -701,7 +734,6 @@
             clearSearchResults();
         }
 
-        // Toggle select all
         function toggleSelectAll() {
             const isChecked = $('#selectAllSwitch').is(':checked');
             const checkboxes = $('#searchResults .result-checkbox');
