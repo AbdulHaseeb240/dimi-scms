@@ -80,12 +80,11 @@
 @section('script')
     @if (isset($showWelcomeModal))
         <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                console.log('Checking if welcome modal should be shown...');
-                console.log('showWelcomeModal value:', {{ json_encode($showWelcomeModal) }});
+            document.addEventListener('DOMContentLoaded', function () {
+                // Use a variable to store the Blade output
+                var showWelcomeModal = "{{ json_encode($showWelcomeModal) }}" === "true";
 
-                if ({{ json_encode($showWelcomeModal) }} === true) {
-                    console.log('showWelcomeModal is true, attempting to show modal');
+                if (showWelcomeModal === true) {
                     try {
                         var modalElement = document.getElementById('welcomeCardLg');
                         if (modalElement) {
@@ -96,8 +95,7 @@
                             welcomeModal.show();
                             console.log('Welcome modal shown successfully');
 
-                            modalElement.addEventListener('hidden.bs.modal', function() {
-                                console.log('Modal closed, cleaning up...');
+                            modalElement.addEventListener('hidden.bs.modal', function () {
                                 document.querySelector('.modal-backdrop')?.remove();
                                 document.body.classList.remove('modal-open');
                                 document.body.style.overflow = 'auto';
