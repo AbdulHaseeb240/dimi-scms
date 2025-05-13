@@ -423,7 +423,6 @@
             return isValid;
         }
 
-        // Search function
         function search() {
             if (!validateSearchForm()) return;
 
@@ -431,6 +430,7 @@
             const clientId = $('#client_id').val();
             const level = $('#level option:selected').text();
             const hlId = $('#level option:selected').data('hl-id');
+            const jadwalId = $('#jadwal_id').val();
             const hierarchyDropdowns = $('#hierarchyRow .hierarchy-dropdown select').map(function() {
                 const $this = $(this);
                 const value = $this.val();
@@ -447,38 +447,43 @@
                     _token: '{{ csrf_token() }}',
                     client_id: clientId,
                     hl_id: hlId,
-                    hierarchy_levels: hierarchyDropdowns.map(h => h.value)
+                    hierarchy_levels: hierarchyDropdowns.map(h => h.value),
+                    jadwal_id: jadwalId
                 },
                 success: function(response) {
                     if (response.success) {
                         let resultHtml = '';
+                        const assignedHierarchyIds = response.assigned_hierarchy_ids ||
+                    []; // New: Get assigned hierarchy IDs
                         if (Object.keys(response.data).length > 0) {
                             $.each(response.data, function(id, value) {
+                                const isChecked = assignedHierarchyIds.includes(parseInt(id)) ?
+                                    'checked' : '';
                                 resultHtml += `
-                                    <div class="result-item">
-                                        <div class="check-container">
-                                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${id}" />
-                                                <span class="checkmark check-info ms-2"></span>
-                                                <span>${value} - ${role || 'Not Selected'}</span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                `;
+                            <div class="result-item">
+                                <div class="check-container">
+                                    <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${id}" ${isChecked} />
+                                    <span class="checkmark check-info ms-2"></span>
+                                    <span>${value} - ${role || 'Not Selected'}</span>
+                                </div>
+                            </div>
+                        `;
                             });
                         } else {
                             const displayText = (hierarchyDropdowns.length > 0 ? hierarchyDropdowns[
                                     hierarchyDropdowns.length - 1].name : level) +
                                 ` - ${role || 'Not Selected'}`;
+                            const isChecked = assignedHierarchyIds.includes(parseInt(hlId)) ? 'checked' :
+                                '';
                             resultHtml = `
-                                <div class="result-item">
-                                    <div class="check-container">
-                                            <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" />
-                                            <span class="checkmark check-info ms-2"></span>
-                                            <span>${displayText}</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            `;
+                        <div class="result-item">
+                            <div class="check-container">
+                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" ${isChecked} />
+                                <span class="checkmark check-info ms-2"></span>
+                                <span>${displayText}</span>
+                            </div>
+                        </div>
+                    `;
                         }
                         $('#searchResults').html(resultHtml);
                         if ($('#selectAllSwitch').is(':checked')) {
@@ -604,14 +609,15 @@
                     $levelDropdown.empty().append('<option value="">Select Level</option>');
                     if (response.success && response.data?.length > 0) {
                         $.each(response.data, (key, level) => {
-                            $levelDropdown.append(
-                                `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}">${level.hl_name}</option>`
-                            );
+                            if (level.id !== 48) {
+                                $levelDropdown.append(
+                                    `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}">${level.hl_name}</option>`
+                                );
+                            }
                         });
                         $levelDropdown.prop('disabled', false).trigger('change.select2');
                     } else {
-                        $('#validationErrorMessage').text(response.message ||
-                            'No hierarchy levels found!');
+                        $('#validationErrorMessage').text(response.message || 'No hierarchy levels found!');
                         $('#validationError').removeClass('d-none');
                     }
                 },
@@ -624,7 +630,6 @@
 
             clearSearchResults();
         }
-
         // Load dependent hierarchies
         function loadDependentHierarchies() {
             const selectedOption = $('#level').find('option:selected');
@@ -636,7 +641,45 @@
             $('#hierarchyRow').find('.hierarchy-dropdown').remove();
             if (!hlId || !clientId || !countryId) return;
 
-            // Get all hierarchy levels
+            // Define hierarchy order
+            const hierarchyOrder = [{
+                    id: 34,
+                    name: "ملک"
+                },
+                {
+                    id: 35,
+                    name: "صوبہ / سٹی"
+                },
+                {
+                    id: 36,
+                    name: "ڈویژن"
+                },
+                {
+                    id: 37,
+                    name: "ڈسٹرکٹ/میٹرو پولیٹن"
+                },
+                {
+                    id: 45,
+                    name: "تحصیل/ٹاؤن/زون"
+                },
+                {
+                    id: 193,
+                    name: "سب تحصیل/سب ٹاؤن/ایریا"
+                },
+                {
+                    id: 46,
+                    name: "UC/سیکٹر"
+                },
+                {
+                    id: 47,
+                    name: "وارڈ/سب سیکٹر/ موضع"
+                },
+                {
+                    id: 48,
+                    name: "ذیلی حلقہ"
+                }
+            ];
+
             const levels = [];
             $('#level option').each(function() {
                 const hlId = parseInt($(this).data('hl-id'));
@@ -647,25 +690,29 @@
                     });
                 }
             });
-            levels.sort((a, b) => a.id - b.id);
+
+            levels.sort((a, b) => {
+                const aIndex = hierarchyOrder.findIndex(item => item.id === a.id);
+                const bIndex = hierarchyOrder.findIndex(item => item.id === b.id);
+                return aIndex - bIndex;
+            });
+
+            console.log("Sorted Levels:", levels);
 
             const selectedIndex = levels.findIndex(level => level.id === hlId);
             if (selectedIndex < 0) return;
 
-            // Function to load a single dropdown
             const loadHierarchyDropdown = (hlId, parentHdId, levelName, index, prevDropdownValue = null) => {
                 const dropdownId = `hierarchy_dropdown_${index}`;
-                // Create a new col-md-3 for each hierarchy dropdown
                 const dropdownHtml = `
-                    <div class="col-md-3 hierarchy-dropdown" data-index="${index}" data-hl-id="${hlId}">
-                        <label class="form-label" for="${dropdownId}">${levelName}:</label>
-                        <select name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
-                            <option value="">Select ${levelName}</option>
-                        </select>
-                    </div>
-                `;
+            <div class="col-md-3 hierarchy-dropdown" data-index="${index}" data-hl-id="${hlId}">
+                <label class="form-label" for="${dropdownId}">${levelName}:</label>
+                <select name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
+                    <option value="">Select ${levelName}</option>
+                </select>
+            </div>
+        `;
 
-                // Append each dropdown as a separate column in the same row
                 $('#hierarchyRow').append(dropdownHtml);
                 const $dropdown = $(`#${dropdownId}`);
 
@@ -774,7 +821,6 @@
                 });
             };
 
-            // Initialize all dropdowns
             for (let i = 0; i <= selectedIndex; i++) {
                 loadHierarchyDropdown(levels[i].id, null, levels[i].name, i, i > 0 ? $(`#hierarchy_dropdown_${i-1}`).val() :
                     null);

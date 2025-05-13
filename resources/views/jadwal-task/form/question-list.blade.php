@@ -36,8 +36,8 @@
                     <div class="card-body p-0">
                         <div class="app-datatable-default overflow-auto">
                             <table class="display app-data-table default-data-table" id="question-table"
-                                data-list-url="{{ route('jadwal.list-question') }}"
-                                data-update-url="{{ route('jadwal.question-update-status', ':id') }}">
+                                data-list-url="{{ route('question.index') }}"
+                                data-update-url="{{ route('question.update.status', ':id') }}">
                                 <thead>
                                     <tr>
                                         <th>#</th>
