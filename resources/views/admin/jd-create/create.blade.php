@@ -43,7 +43,7 @@
                                 <div class="col-md-4">
                                     <label class="form-label" for="jadwal_title">Jadwal Title</label>
                                     <input class="form-control" id="jadwal_title" name="jadwal_title" type="text"
-                                        placeholder="Jadwal Title">
+                                        placeholder="Jadwal Title" value="{{ old('jadwal_title') }}">
                                     <span class="text-danger error-message" id="jadwalTitleError"></span>
                                     @error('jadwal_title')
                                         <span class="text-danger">{{ $message }}</span>
