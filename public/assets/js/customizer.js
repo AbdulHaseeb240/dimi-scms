@@ -97,8 +97,7 @@ function loadConfiguration() {
 
   // Check if layout is set in LocalStorage, otherwise default to session value
   let layoutOption = getLocalStorageItem("layout-option", "ltr");
-
-  if (appLocale === "ur" && layoutOption !== "rtl") {
+  if (appLocale === "ur") {
     // If locale is Urdu, force rtl layout
     layoutOption = "rtl";
     setLocalStorageItem("layout-option", "rtl");
