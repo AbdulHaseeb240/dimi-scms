@@ -3,11 +3,11 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Spatie\Permission\Models\Permission;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use App\Models\{Menu};
-use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Session;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -65,6 +65,13 @@ class AppServiceProvider extends ServiceProvider
             // Step 7: Share to view
             View::share(['parentMenu' => $finalMenus->whereNull('parent_id'), 'menuItems' => $finalMenus]);
 
+        });
+
+        view()->composer('*', function ($view) {
+            $locale = session('app_locale', config('app.locale'));
+            // Set the application locale
+            App::setLocale($locale);
+            $view->with('locale', $locale);
         });
     }
 }

@@ -1,7 +1,4 @@
-<button class="customizer-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#customizerOptions"
-        aria-controls="customizerOptions">
-  <i class="iconoir-settings"></i>
-</button>
+
 
 <div class="offcanvas offcanvas-end app-customizer" data-bs-scroll="true" tabindex="-1" id="customizerOptions"
      aria-labelledby="customizerOptionsLabel">
