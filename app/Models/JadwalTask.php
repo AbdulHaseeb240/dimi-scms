@@ -42,6 +42,6 @@ class JadwalTask extends Model
 
     public function point()
     {
-        return $this->hasOne(TaskPointSetting::class, 'jadwal_task_id', 'id');
+        return $this->hasMany(TaskPointSetting::class, 'jadwal_task_id', 'id');
     }
 }

@@ -37,7 +37,7 @@
                     </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" id="saveForm" method="POST"
-                            action="{{ route('jd.create') }}">
+                            action="{{ route('jadwal.store') }}">
                             @csrf
                             <div class="row g-3 first-row myrow">
                                 <div class="col-md-4">

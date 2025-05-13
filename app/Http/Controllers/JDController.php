@@ -23,7 +23,7 @@ class JDController  extends Controller
         $this->kpisApiService = $kpisApiService;
     }
 
-    public function index()
+    public function create()
     {
         $jadwalTask = JadwalTask::where('is_enable', 1)->get();
         return view('admin.jd-create.create', compact('jadwalTask'));
@@ -31,7 +31,6 @@ class JDController  extends Controller
 
     public function store(Request $request)
     {
-
         $validatedData = $request->validate([
             'jadwal_title' => 'required|string|max:255',
             'jadwal' => 'required|array|min:1',
@@ -40,17 +39,14 @@ class JDController  extends Controller
             'jadwal_title.required' => 'The jadwal title field is required.',
             'jadwal.required' => 'The jadwal field is required.',
             'jadwal.min' => 'At least one jadwal work must be selected.',
-            'jadwal.*.integer' => 'Invalid jadwal work selected.',
-            'jadwal.*.exists' => 'Selected jadwal work does not exist.',
+
         ]);
 
         $jadwalOptions = JadwalTask::whereIn('id', $validatedData['jadwal'])->where('is_enable', 1)->get();
 
         $maxNumbers = $jadwalOptions->map(function ($task) {
-            $settings = json_decode($task->point_settings, true);
-            $numbers = $settings['number'] ?? [];
-
-            return collect($numbers)->map(fn($val) => (int) $val)->max();
+            $pointSetting = $task->point;
+            return $pointSetting->max('number_obtain') ?? 0;
         });
 
         $overallMax = $maxNumbers->sum();
@@ -148,7 +144,7 @@ class JDController  extends Controller
         ]);
     }
 
-    public function create(Request $request)
+    public function index(Request $request)
     {
         if ($request->ajax()) {
             $query = Jadwal::select('id', 'jadwal_title', 'created_at', 'user_id')
@@ -202,26 +198,5 @@ class JDController  extends Controller
         $jadwalTask = JadwalTask::where('is_enable', 1)->get();
 
         return view('admin.jd-list.edit', compact('jadwal', 'jadwalTask'));
-    }
-
-    public function save(Request $request)
-    {
-        $request->validate([
-            'jadwal_title' => 'required|string|max:255',
-            'jadwal_task_id' => 'required|exists:jadwal_tasks,ids',
-        ]);
-
-        $jadwal = Jadwal::create([
-            'jadwal_title' => $request->jadwal_title,
-            'user_id' => Auth::id(),
-            'created_at' => now(),
-        ]);
-
-        JadwalWork::create([
-            'jadwal_id' => $jadwal->id,
-            'jadwal_task_id' => $request->jadwal_task_id,
-        ]);
-
-        return redirect()->route('jadwal.index')->with('success', 'New Jadwal and Work added successfully');
     }
 }
