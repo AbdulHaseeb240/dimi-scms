@@ -20,26 +20,17 @@
                             @endforeach
                         </select>
                     </li>
-                    <li class="header-language">
-                        <div class="flex-shrink-0 dropdown" id="lang_selector">
-                            <a aria-expanded="false" class="d-block head-icon ps-0" data-bs-toggle="dropdown" href="#">
-                                <div class="lang-flag lang-en ">
-                                    <span class="flag rounded-circle overflow-hidden">
-                                        <i class=""></i>
-                                    </span>
-                                </div>
-                            </a>
-                            <ul class="dropdown-menu language-dropdown header-card border-0">
-                                <li class="lang lang-en selected dropdown-item p-2" data-bs-placement="top"
-                                    data-bs-toggle="tooltip" title="US">
-                                    <span class="d-flex align-items-center">
-                                        <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
-                                        <span class="ps-2">English</span>
-                                    </span>
-                                </li>
-                            </ul>
-                        </div>
+                    <li class="nav-item dropdown">
+                        <form action="{{ route('switch-language') }}" method="POST" id="langForm">
+                            @csrf
+                            <select name="lang" class="form-control"
+                                onchange="document.getElementById('langForm').submit();" >
+                                <option value="en" {{ session('app_locale', config('app.locale')) === 'en' ? 'selected' : '' }}>English</option>
+                                <option value="ur" {{ session('app_locale', config('app.locale')) === 'ur' ? 'selected' : '' }}>Urdu</option>
+                            </select>
+                        </form>
                     </li>
+
 
 
                     <li class="header-dark">

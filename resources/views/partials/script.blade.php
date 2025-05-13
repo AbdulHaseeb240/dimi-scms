@@ -25,6 +25,9 @@
 <script src="{{ asset('assets/js/script.js') }}"></script>
 
 <!-- Customizer js-->
+<script>
+    const appLocale = "{{ session('app_locale') }}"; // session value pass kar rahe hain
+</script>
 <script src="{{ asset('assets/js/customizer.js') }}"></script>
 <script src="{{ asset('js/custom-script.js') }}"></script>
 
@@ -34,17 +37,15 @@
 <script src="{{ asset('assets/vendor/datatable/jquery.dataTables.min.js') }}" defer></script>
 
 
-@yield('script')
 
 <script>
-    $(document).ajaxStart(function() {
+    $(document).ajaxStart(function () {
         $('#loader').show(); // jab AJAX request start ho
     });
 
-    $(document).ajaxStop(function() {
+    $(document).ajaxStop(function () {
         $('#loader').hide(); // jab saari AJAX request complete ho jaye
     });
 </script>
-
 
 @yield('script')

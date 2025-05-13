@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Dashboard')
-@section('heading', 'Dashboard')
+@section('title', __('messages.dashboard'))
+@section('heading', __('messages.dashboard'))
 
 @section('css')
     <link href="{{ asset('assets/vendor/apexcharts/apexcharts.css') }}" rel="stylesheet" type="text/css">
