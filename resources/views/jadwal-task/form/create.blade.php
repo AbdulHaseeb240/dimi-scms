@@ -260,7 +260,6 @@
                                 <div class="mt-4">
                                     <label class="form-label">Question List</label>
                                     <select class="select-basic-multiple-four w-100 form-select" multiple="multiple" name="selected_question[]">
-                                        <option value="" disabled>Select the questions</option>
                                         @foreach ($question_list as $question)   
                                             <option value="{{ $question->id }}" {{ in_array($question->id, old('selected_question', [])) ? 'selected' : '' }}>{{ $question->question }}</option>
                                         @endforeach
@@ -268,7 +267,7 @@
                                 </div>
                             </div>
                             <div class="col-12 d-flex justify-content-center">
-                                <button class="btn btn-primary b-r-22" type="submit">Submit</button>
+                                <button class="btn btn-primary b-r-22" type="submit">Save</button>
                             </div>
                         </form>
                     </div>
