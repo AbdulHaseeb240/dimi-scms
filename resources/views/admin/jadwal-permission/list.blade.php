@@ -9,6 +9,7 @@
         height: 25px;
         margin-top: 0;
     }
+
 </style>
 @endsection
 @section('main-content')

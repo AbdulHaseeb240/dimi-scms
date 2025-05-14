@@ -28,9 +28,8 @@ class HierarchyController extends Controller
 
     public function getCountryClients(Request $request)
     {
-        // try {
+        try {
             $response = $this->kpisApiService->getOneCountry($request->countryId);
-            dd($response);
             if ($response['status'] === 'success') {
                 $clients = isset($response['data']['clients'])
                     ? array_column($response['data']['clients'], 'client_name', 'id')
@@ -38,9 +37,9 @@ class HierarchyController extends Controller
                 return response()->json(['success' => true, 'data' => $clients]);
             }
             return response()->json(['success' => false, 'message' => $response['message'] ?? 'Failed to fetch clients']);
-        // } catch (\Exception $e) {
-        //     return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
-        // }
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+        }
     }
 
     public function getClientDepartments(Request $request)

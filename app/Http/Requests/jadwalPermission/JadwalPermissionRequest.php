@@ -25,6 +25,7 @@ class JadwalPermissionRequest extends FormRequest
             'ad_year' => 'required|integer|digits:4',
             'jadwal_permission' => 'required|integer',
             'reason' => 'nullable|string|required_if:jadwal_permission,2',
+            'duplicate_id' => 'nullable|integer|exists:jadwal_permissions,id',
         ];
     }
 
@@ -44,6 +45,24 @@ class JadwalPermissionRequest extends FormRequest
             'ad_year.digits' => 'Year must be a 4-digit number.',
             'jadwal_permission.required' => 'Please select a valid permission.',
             'reason.required_if' => 'Reason is required.',
+            'duplicate_id.exists' => 'The original permission record does not exist.',
         ];
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array
+     */
+    public function withValidator($validator):void      
+    {
+        $validator->after(function ($validator) {
+            if ($this->filled('duplicate_id')) {
+                $originalPermission = \App\Models\JadwalPermission::find($this->duplicate_id);
+                if ($originalPermission && $originalPermission->ad_month == $this->ad_month) {
+                    $validator->errors()->add('ad_month', 'The selected month must be different from the original record\'s month.');
+                }
+            }
+        });
     }
 }
