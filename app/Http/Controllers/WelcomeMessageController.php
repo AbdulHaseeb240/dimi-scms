@@ -9,6 +9,14 @@ use Illuminate\Support\Facades\Storage;
 
 class WelcomeMessageController extends Controller
 {
+
+    public function __construct()
+    {
+
+        $this->middleware('permission:welcome-message-create', ['only' => ['create']]);
+        $this->middleware('permission:welcome-message-store', ['only' => ['store']]);
+
+    }
     public function create()
     {
         $welcomeMessage = WelcomeMessage::first();

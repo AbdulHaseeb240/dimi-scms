@@ -10,26 +10,11 @@ use Illuminate\Support\Facades\Auth;
 
 class QuestionController extends Controller
 {
-    public function create()
+    public function __construct()
     {
-        return view('jadwal-task.form.create-question');
-    }
-
-    public function store(Request $request)
-    {
-        $user_id = Auth::user()->id;
-        $validated = $request->validate([
-            'question' => 'required',
-        ]);
-
-        jadwalQuestion::create([
-            'question' => $validated['question'],
-            'is_enable' => true,
-            'created_by' => $user_id ?? null,
-            'updated_by' => $user_id ?? null,
-            'deleted_by' => $user_id ?? null,
-        ]);
-        return redirect()->route('question.index')->with('success', 'Question added successfully!');
+        $this->middleware('permission:question-list', ['only' => ['index']]);
+        $this->middleware('permission:question-create', ['only' => ['create']]);
+        $this->middleware('permission:question-store', ['only' => ['store']]);
     }
 
     public function index(Request $request)
@@ -55,6 +40,29 @@ class QuestionController extends Controller
         return view('jadwal-task.form.question-list');
     }
 
+    public function create()
+    {
+        return view('jadwal-task.form.create-question');
+    }
+
+    public function store(Request $request)
+    {
+        $user_id = Auth::user()->id;
+        $validated = $request->validate([
+            'question' => 'required',
+        ]);
+
+        jadwalQuestion::create([
+            'question' => $validated['question'],
+            'is_enable' => true,
+            'created_by' => $user_id ?? null,
+            'updated_by' => $user_id ?? null,
+            'deleted_by' => $user_id ?? null,
+        ]);
+        return redirect()->route('question.index')->with('success', 'Question added successfully!');
+    }
+
+   
     public function questionUpdateStatus(Request $request, $id)
     {
         try {

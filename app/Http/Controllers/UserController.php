@@ -182,7 +182,6 @@ class UserController extends Controller
         $is_fresh = $request->isFresh;
         $username = $request->username;
         $user_list = Cache::get('user_list');
-
         $token = $this->generate_keycloak_token();
         $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
 
@@ -208,7 +207,6 @@ class UserController extends Controller
 
         // Convert the JSON response to an array
         $user_list = json_decode($user_list, true);
-
         // Extract only 'username' and 'id' from the user list
         $filtered_user_list = [];
         foreach ($user_list as $user) {
@@ -223,6 +221,7 @@ class UserController extends Controller
                     ];
                 }
             }
+
         }
 
         if ($request->ajax()) {

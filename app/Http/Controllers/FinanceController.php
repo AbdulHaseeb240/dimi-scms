@@ -18,6 +18,8 @@ class FinanceController extends Controller
     public function __construct(KpisApiService $kpisApiService)
     {
         $this->kpisApiService = $kpisApiService;
+        $this->middleware('permission:finance-permission-create', ['only' => ['create']]);
+        $this->middleware('permission:finance-permission-store', ['only' => ['store']]);
     }
 
     public function create(Request $request)

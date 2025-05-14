@@ -49,12 +49,6 @@ Route::get('taqaruri', [HierarchyController::class, 'countryTaqaruri'])->middlew
 Route::post('/search-hierarchy', [HierarchyController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
 Route::post('/get-selected-jd', [JDController::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd');
 
-// JD Assign
-Route::resource('jd-assign', JDAssignController::class)->middleware('auth');
-
-//Jadwal
-Route::resource('jadwal', JDController::class);
-Route::get('/jadwal/{id}/view', [JDController::class, 'view'])->name('jadwal.view');
 
 
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
@@ -78,15 +72,14 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
 
-
     // TARBIYAT
     Route::resource('training', TrainingController::class);
     Route::post('training/update-status', [TrainingController::class, 'update_status'])->name('training.update_status');
     Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
 
     // Finance Permission
-    Route::get('/finance-permission', [FinanceController::class, 'create'])->name('finance.permission');
-    Route::post('/finance-permission', [FinanceController::class, 'store'])->name('finance.permission');
+  
+    Route::resource('finance-permission', FinanceController::class);
 
 
     // Welcome Message
@@ -100,7 +93,14 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('question', QuestionController::class);
     Route::post('question/update-status/{id}', [QuestionController::class, 'questionUpdateStatus'])->name('question.update.status');
 
+    // JD Assign
+    Route::resource('jd-assign', JDAssignController::class);
 
+    //Jadwal
+    Route::resource('jadwal', JDController::class);
+    Route::get('/jadwal/{id}/view', [JDController::class, 'view'])->name('jadwal.view');
 
+    // JD Check
     Route::get('jd/check-jd', [JDController::class, 'check_jd'])->name('jd.check_jd');
+
 });

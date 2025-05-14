@@ -14,13 +14,50 @@ use Yajra\DataTables\Facades\DataTables;
 use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail};
 
 
-class JDController  extends Controller
+class JDController extends Controller
 {
     protected $kpisApiService;
 
     public function __construct(KpisApiService $kpisApiService)
     {
         $this->kpisApiService = $kpisApiService;
+        $this->middleware('permission:jadwal-list', ['only' => ['index']]);
+        $this->middleware('permission:jadwal-create', ['only' => ['create']]);
+        $this->middleware('permission:jadwal-store', ['only' => ['store']]);
+        $this->middleware('permission:jadwal-view', ['only' => ['view']]);
+        $this->middleware('permission:jadwal-edit', ['only' => ['edit', 'store']]);
+        $this->middleware('permission:check-jd', ['only' => ['check_jd', 'searchSelectedJd']]);
+    }
+    public function index(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = Jadwal::select('id', 'jadwal_title', 'created_at', 'user_id')
+                ->with('user')
+                ->whereHas('works', function ($query) {
+                    $query->where('is_enable', 1);
+                })->orderBy('created_at', 'desc');
+
+
+            return DataTables::of($query)
+                ->addColumn('user_name', function ($jadwal) {
+                    return $jadwal->user ? ($jadwal->user->username ?? 'Unknown') : 'Unknown';
+                })
+                ->addColumn('created_at', function ($jadwal) {
+                    return $jadwal->created_at ? $jadwal->created_at->format('Y-m-d H:i:s') : 'N/A';
+                })
+                ->addColumn('action', function ($jadwal) {
+                    return '<button class="btn btn-light-info icon-btn b-r-4 mr-1 view-jadwal" data-id="' . $jadwal->id . '">
+                                <i class="ti ti-eye text-info"></i>
+                            </button>
+                            <a href="' . route('jadwal.edit', $jadwal->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                                <i class="ti ti-edit text-success"></i>
+                            </a>';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+
+        return view('admin.jd-list.list');
     }
 
     public function create()
@@ -39,7 +76,6 @@ class JDController  extends Controller
             'jadwal_title.required' => 'The jadwal title field is required.',
             'jadwal.required' => 'The jadwal field is required.',
             'jadwal.min' => 'At least one jadwal work must be selected.',
-
         ]);
 
         $jadwalOptions = JadwalTask::whereIn('id', $validatedData['jadwal'])->where('is_enable', 1)->get();
@@ -144,43 +180,14 @@ class JDController  extends Controller
         ]);
     }
 
-    public function index(Request $request)
-    {
-        if ($request->ajax()) {
-            $query = Jadwal::select('id', 'jadwal_title', 'created_at', 'user_id')
-                ->with('user')
-                ->whereHas('works', function ($query) {
-                    $query->where('is_enable', 1);
-                })->orderBy('created_at', 'desc');
-
-
-            return DataTables::of($query)
-                ->addColumn('user_name', function ($jadwal) {
-                    return $jadwal->user ? ($jadwal->user->username ?? 'Unknown') : 'Unknown';
-                })
-                ->addColumn('created_at', function ($jadwal) {
-                    return $jadwal->created_at ? $jadwal->created_at->format('Y-m-d H:i:s') : 'N/A';
-                })
-                ->addColumn('action', function ($jadwal) {
-                    return '<button class="btn btn-light-info icon-btn b-r-4 mr-1 view-jadwal" data-id="' . $jadwal->id . '">
-                                <i class="ti ti-eye text-info"></i>
-                            </button>
-                            <a href="' . route('jadwal.edit', $jadwal->id) . '" class="btn btn-light-success icon-btn b-r-4">
-                                <i class="ti ti-edit text-success"></i>
-                            </a>';
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        }
-
-        return view('admin.jd-list.list');
-    }
 
     public function view($id)
     {
-        $jadwal = Jadwal::with(['works' => function ($query) {
-            $query->where('is_enable', 1)->with('point');
-        }])->find($id);
+        $jadwal = Jadwal::with([
+            'works' => function ($query) {
+                $query->where('is_enable', 1)->with('point');
+            }
+        ])->find($id);
 
         if (!$jadwal) {
             return response()->json(['error' => 'Jadwal not found'], 404);

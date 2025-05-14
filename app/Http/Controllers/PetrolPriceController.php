@@ -16,17 +16,12 @@ class PetrolPriceController extends Controller
 
     public function __construct()
     {
-        // Permissions for 'petrol-price-list', 'petrol-price-create', 'petrol-price-edit', and 'petrol-price-delete'
-        $this->middleware('permission:petrol-price-list|petrol-price-create|petrol-price-edit|petrol-price-delete', ['only' => ['index', 'store']]);
+        // Permissions for 'petrol-price-create'
+        $this->middleware('permission:petrol-price-create', ['only' => ['create']]);
 
-        // Specific permission for 'petrol-price-create'
-        $this->middleware('permission:petrol-price-create', ['only' => ['create', 'store']]);
+        // Specific permission for 'petrol-price-store'
+        $this->middleware('permission:petrol-price-store', ['only' => ['store']]);
 
-        // Specific permission for 'petrol-price-edit'
-        $this->middleware('permission:petrol-price-edit', ['only' => ['edit', 'update']]);
-
-        // Specific permission for 'petrol-price-delete'
-        $this->middleware('permission:petrol-price-delete', ['only' => ['destroy']]);
     }
     public function index()
     {
@@ -35,6 +30,7 @@ class PetrolPriceController extends Controller
 
     public function create(Request $request)
     {
+
         $allowedMonths = \App\Helpers\Helper::getCurrentAndNextMonthOptions();
         $selectedMonth = $request->input('selected_month', array_key_first($allowedMonths));
         if (!array_key_exists($selectedMonth, $allowedMonths)) {
@@ -62,7 +58,7 @@ class PetrolPriceController extends Controller
                 'html' => $html
             ]);
         }
-        return view('petrol-price.create', [
+    return view('petrol-price.create', [
             'dates' => $dates,
             'petrol_prices' => $petrol_prices,
             'month_options' => $allowedMonths,
