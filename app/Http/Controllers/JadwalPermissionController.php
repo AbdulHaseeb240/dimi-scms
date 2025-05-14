@@ -19,6 +19,15 @@ class JadwalPermissionController extends Controller
     {
         $this->kpisApiService = $kpisApiService;
         $this->hierarchyController = $hierarchyController;
+
+        $this->middleware('permission:jadwal-permission-list', ['only' => ['index']]);
+        $this->middleware('permission:jadwal-permission-create', ['only' => ['create']]);
+        $this->middleware('permission:jadwal-permission-store', ['only' => ['store']]);
+        $this->middleware('permission:jadwal-permission-show', ['only' => ['show']]);
+        $this->middleware('permission:jadwal-permission-edit', ['only' => ['edit']]);
+        $this->middleware('permission:jadwal-permission-update', ['only' => ['update']]);
+        $this->middleware('permission:jadwal-permission-dublicate-entry', ['only' => ['dublicate_permission_entry']]);
+
     }
 
     public function index(Request $request)

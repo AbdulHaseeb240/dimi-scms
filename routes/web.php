@@ -18,7 +18,7 @@ use App\Http\Controllers\{
     JDAssignController,
     HierarchyController,
     JadwalPermissionController,
-    JDController, QuestionController};
+    JDController, QuestionController,LanguageController};
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
