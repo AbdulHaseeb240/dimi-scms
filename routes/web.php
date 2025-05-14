@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\{AuthController, ForgotPasswordController};
 use App\Http\Controllers\{DashboardController, UserController, RoleController, PermissionController, MenuController, PetrolPriceController, TrainingController, FinanceController,
      WelcomeMessageController, JadwalTaskController, JDAssignController,
     HierarchyController,
+    JadwalPermissionController,
     JDController, QuestionController};
 
 
@@ -92,7 +93,8 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('question', QuestionController::class);
     Route::post('question/update-status/{id}', [QuestionController::class, 'questionUpdateStatus'])->name('question.update.status');
     
-
+    // Jadwal Permission
+    Route::resource('jadwal-permission', JadwalPermissionController::class);
 
     Route::get('jd/check-jd', [JDController::class, 'check_jd'])->name('jd.check_jd');
 

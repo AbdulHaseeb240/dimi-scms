@@ -208,3 +208,9 @@
 #jadwal-table tr td {
     text-align: center;
 }
+body{
+    overflow-x: hidden !important;
+}
+.select2-dropdown{
+    overflow-x: hidden !important;
+}

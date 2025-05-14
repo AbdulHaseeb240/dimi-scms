@@ -156,4 +156,22 @@ return [
         '3' => 'Satisfactory',
         '4' => 'Weak',
     ],
+    'JADWAL_PERMISSION_OPTIONS' => [
+        '1' => 'Decided to Provide Schedule',
+        '2' => 'Not Decided to Provide Schedule',
+    ],
+    'AD_MONTHS' => [
+        '1'  =>  'January',
+        '2'  =>  'February',
+        '3'  =>  'March',
+        '4'  =>  'April',
+        '5'  =>  'May',
+        '6'  =>  'June',
+        '7'  =>  'July',
+        '8'  =>  'August',
+        '9'  =>  'September',
+        '10' => 'October',
+        '11' => 'November',
+        '12' => 'December'
+    ],
 ];
