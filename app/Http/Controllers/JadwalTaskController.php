@@ -7,7 +7,7 @@ use App\Services\KpisApiService;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
-use App\Models\{jadwalQuestion, JadwalTask,TaskDepartment,TaskPointSetting};
+use App\Models\{jadwalQuestion, JadwalTask, TaskDepartment, TaskPointSetting};
 use App\Http\Requests\JadwalTask\JadwalTasksRequest;
 
 
@@ -19,8 +19,63 @@ class jadwalTaskController extends Controller
     public function __construct(KpisApiService $kpisApiService)
     {
         $this->kpisApiService = $kpisApiService;
-    }
+        $this->middleware('permission:task-list', ['only' => ['index']]);
+        $this->middleware('permission:task-create', ['only' => ['create']]);
+        $this->middleware('permission:task-store', ['only' => ['store']]);
+        $this->middleware('permission:task-show', ['only' => ['show']]);
+        $this->middleware('permission:task-edit', ['only' => ['edit']]);
 
+    }
+    public function index(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = JadwalTask::with('enrollerUser')->select('id', 'heading', 'work_type', 'work_time', 'created_by', 'is_enable as status', 'created_at');
+
+            return DataTables::of($query)
+                ->editColumn('work_type', function ($task) {
+                    return config('constants.WORK_TYPE_OPTIONS.' . $task->work_type, '');
+                })
+                ->editColumn('work_time', function ($task) {
+                    return config('constants.WORK_TIME_OPTIONS.' . $task->work_time, '');
+                })
+                ->editColumn('created_by', function ($task) {
+                    return $task->enrollerUser->account_title ?? 'Unknown';
+                })
+                ->editColumn('created_at', function ($row) {
+                    return \Carbon\Carbon::parse($row->created_at)->format('d-m-Y h:i A');
+                })
+                ->addColumn('status', function ($task) {
+                    $checked = $task->status ? 'checked' : '';
+                    $id = 'check_' . $task->id;
+                    return '<div class="card-body main-switch main-switch-color">
+                            <div class="switch-warning swich-size2 my-3">
+                                <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $task->id . '"
+                                    type="checkbox">
+                                <label class="text-dark" for="' . $id . '"></label>
+                            </div>
+                        </div>';
+                })
+                ->addColumn('action', function ($task) {
+                    return '<button type="button" 
+                    class="btn btn-light-primary icon-btn b-r-4 view-btn" 
+                    data-id="' . $task->id . '" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#exampleModalFullscreenXxl">
+                    <i class="ti ti-eye text-primary"></i>
+                </button>
+                <a href="' . route('task.edit', $task->id) . '" 
+                            class="btn btn-light-success icon-btn b-r-4 edit-btn" 
+                            data-id="' . $task->id . '">
+                            <i class="ti ti-pencil text-success"></i>
+                        </a>';
+                })
+
+
+                ->rawColumns(['status', 'action'])
+                ->make(true);
+        }
+        return view('jadwal-task.form.list');
+    }
     public function create()
     {
         $params = [
@@ -58,7 +113,7 @@ class jadwalTaskController extends Controller
             'updated_by' => $user_id ?? null,
             'deleted_by' => $user_id ?? null,
         ]);
-        
+
         $departmentIds = $request->input('department_id');
         if ($request->meeting_type === '2') {
             $departmentIds = $request->input('department_id', []);
@@ -92,82 +147,8 @@ class jadwalTaskController extends Controller
         return redirect()->route('task.index')->with('success', 'Task created successfully!');
     }
 
-    public function index(Request $request)
-    {
-        if ($request->ajax()) {
-            $query = JadwalTask::with('enrollerUser')->select('id', 'heading', 'work_type', 'work_time', 'created_by', 'is_enable as status', 'created_at');
-
-            return DataTables::of($query)
-                ->editColumn('work_type', function ($task) {
-                    return config('constants.WORK_TYPE_OPTIONS.' . $task->work_type, '');
-                })
-                ->editColumn('work_time', function ($task) {
-                    return config('constants.WORK_TIME_OPTIONS.' . $task->work_time, '');
-                })
-                ->editColumn('created_by', function ($task) {
-                    return $task->enrollerUser->account_title ?? 'Unknown';
-                })
-                ->editColumn('created_at', function($row) {
-                    return \Carbon\Carbon::parse($row->created_at)->format('d-m-Y h:i A');
-                })
-                ->addColumn('status', function ($task) {
-                    $checked = $task->status ? 'checked' : '';
-                    $id = 'check_' . $task->id;
-                    return '<div class="card-body main-switch main-switch-color">
-                            <div class="switch-warning swich-size2 my-3">
-                                <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $task->id . '"
-                                    type="checkbox">
-                                <label class="text-dark" for="' . $id . '"></label>
-                            </div>
-                        </div>';
-                })
-                ->addColumn('action', function ($task) {
-                    return '<button type="button" 
-                    class="btn btn-light-primary icon-btn b-r-4 view-btn" 
-                    data-id="' . $task->id . '" 
-                    data-bs-toggle="modal" 
-                    data-bs-target="#exampleModalFullscreenXxl">
-                    <i class="ti ti-eye text-primary"></i>
-                </button>
-                <a href="' . route('task.edit', $task->id) . '" 
-                            class="btn btn-light-success icon-btn b-r-4 edit-btn" 
-                            data-id="' . $task->id . '">
-                            <i class="ti ti-pencil text-success"></i>
-                        </a>';
-                })
 
 
-                ->rawColumns(['status', 'action'])
-                ->make(true);
-        }
-        return view('jadwal-task.form.list');
-    }
-
-    public function taskUpdateStatus(Request $request, $id)
-    {
-        try {
-            $status = $request->input('status');
-
-            $task = jadwalTask::find($id);
-            if (!$task) {
-                Log::warning('Task not found', ['id' => $id]);
-                return response()->json(['message' => 'Task not found'], 404);
-            }
-
-            $task->is_enable = $status;
-            $task->save();
-
-            Log::info('Task status updated', ['id' => $id, 'status' => $status]);
-            return response()->json(['message' => 'Status updated successfully']);
-        } catch (\Exception $e) {
-            Log::error('Error updating task status', [
-                'id' => $id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            return response()->json(['message' => 'Error updating status'], 500);
-        }
-    }
     public function show($id)
     {
         try {
@@ -219,5 +200,32 @@ class jadwalTaskController extends Controller
         $task = JadwalTask::with('questions', 'departments', 'pointSettings')->findOrFail($id);
         $questions = JadwalQuestion::where('is_enable', true)->get();
         return view('jadwal-task.form.edit', compact('task', 'questions', 'countries'));
+    }
+
+
+    public function taskUpdateStatus(Request $request, $id)
+    {
+        try {
+            $status = $request->input('status');
+
+            $task = jadwalTask::find($id);
+            if (!$task) {
+                Log::warning('Task not found', ['id' => $id]);
+                return response()->json(['message' => 'Task not found'], 404);
+            }
+
+            $task->is_enable = $status;
+            $task->save();
+
+            Log::info('Task status updated', ['id' => $id, 'status' => $status]);
+            return response()->json(['message' => 'Status updated successfully']);
+        } catch (\Exception $e) {
+            Log::error('Error updating task status', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['message' => 'Error updating status'], 500);
+        }
     }
 }

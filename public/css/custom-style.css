@@ -110,15 +110,12 @@
 
 .select2-container .select2-selection--multiple {
     min-height: 50px !important;
-    max-height: 50px !important;
     padding: 5px !important;
 }
-
 
 .mystyle {
     height: 500px !important;
 }
-
 
 .form-group select {
     width: 100%;
@@ -166,11 +163,6 @@
     border-radius: 8px;
 }
 
-.modal-header {
-    background-color: #007bff;
-    color: white;
-}
-
 .modal-body table {
     width: 100%;
     border-collapse: collapse;
@@ -193,7 +185,7 @@
 }
 
 .modal-title {
-    color: white;
+    color: black;
 }
 
 .new-button {

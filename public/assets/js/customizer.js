@@ -1,37 +1,36 @@
-$(function() {
+$(function () {
   //  **------Load customizer**
-  $.get("../assets/customizer.txt", function(html_string)
-  {
+  $.get("../assets/customizer.txt", function (html_string) {
     let customizer = $("#customizer");
-    if (customizer.length >0){
+    if (customizer.length > 0) {
       customizer.html(html_string);
     }
-  },'html');
-  setTimeout(()=>{
+  }, 'html');
+  setTimeout(() => {
     loadConfiguration();
-  },1000);
+  }, 1000);
 });
 
-$(document).on("click",".sidebar-option > li", function () {
+$(document).on("click", ".sidebar-option > li", function () {
   let sidebarClassName = $(this).attr('class');
   $("nav").removeClass("horizontal-sidebar vertical-sidebar dark-sidebar").addClass(sidebarClassName);
   setLocalStorageItem("sidebar-option", sidebarClassName);
   setUpHorizontalHeader();
 });
 
-$(document).on("click",".layout-option > li", function () {
+$(document).on("click", ".layout-option > li", function () {
   let layoutClassName = $(this).attr('class');
   $("body").attr("class", layoutClassName);
   $("html").attr("dir", layoutClassName);
-  if(layoutClassName === "box-layout") {
+  if (layoutClassName === "box-layout") {
     $("html").removeAttr("dir");
   }
   setLocalStorageItem("layout-option", layoutClassName);
 });
 
-$(document).on("click",".color-hint > li", function () {
+$(document).on("click", ".color-hint > li", function () {
   let colorClassName = $(this).attr('class');
-  let colorOption = getLocalStorageItem("color-option","default");
+  let colorOption = getLocalStorageItem("color-option", "default");
   $(".app-wrapper").removeClass(colorOption).addClass(colorClassName)
   console.log(colorClassName);
   let primaryColorValues = $(`.${colorClassName}`).css('--primary').split(',');
@@ -48,14 +47,14 @@ $(document).on("click",".color-hint > li", function () {
   window.location.reload();
 });
 
-$(document).on("click",".text-size > li", function () {
+$(document).on("click", ".text-size > li", function () {
   let fontClassName = $(this).attr('class');
   $("body").attr("text", fontClassName);
   setLocalStorageItem("text-option", fontClassName)
 });
 
 /*Handle click for Sidebar option, layout option and Text size*/
-$(document).on("click",".offcanvas-body > ul > li",function() {
+$(document).on("click", ".offcanvas-body > ul > li", function () {
   $(this).parent().find("li").removeClass('selected')
   $(this).addClass('selected');
 });
@@ -64,18 +63,18 @@ $(document).on("click",".offcanvas-body > ul > li",function() {
 const themeName = "La-Theme";
 
 /* Set item in local store */
-function getLocalStorageItem(key,defaultValue=null){
-  return localStorage.getItem(`${themeName}-${key}`)??defaultValue;
+function getLocalStorageItem(key, defaultValue = null) {
+  return localStorage.getItem(`${themeName}-${key}`) ?? defaultValue;
 }
 /* Get item in local store */
-function setLocalStorageItem(key,value){
+function setLocalStorageItem(key, value) {
   localStorage.setItem(`${themeName}-${key}`, value);
 }
 
 function hexToRGB(hex, alpha) {
   var r = parseInt(hex.slice(1, 3), 16),
-      g = parseInt(hex.slice(3, 5), 16),
-      b = parseInt(hex.slice(5, 7), 16);
+    g = parseInt(hex.slice(3, 5), 16),
+    b = parseInt(hex.slice(5, 7), 16);
 
   if (alpha) {
     return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
@@ -83,27 +82,45 @@ function hexToRGB(hex, alpha) {
     return "rgb(" + r + ", " + g + ", " + b + ")";
   }
 }
+function loadConfiguration() {
+  $(".offcanvas-body > ul > li").removeClass("selected");
 
-function loadConfiguration(){
-  $(".offcanvas-body > ul > li").removeClass("selected")
-  let selectedSidebarOption = getLocalStorageItem("sidebar-option","vertical-sidebar");
+  // Get Sidebar Option from LocalStorage
+  let selectedSidebarOption = getLocalStorageItem("sidebar-option", "vertical-sidebar");
   $("nav").addClass(selectedSidebarOption);
-  $(".offcanvas-body > ul").find(`.${selectedSidebarOption}`).addClass("selected")
-  let textOption = getLocalStorageItem("text-option","medium-text");
+  $(".offcanvas-body > ul").find(`.${selectedSidebarOption}`).addClass("selected");
+
+  // Get Text Option from LocalStorage
+  let textOption = getLocalStorageItem("text-option", "medium-text");
   $("body").attr("text", textOption);
-  $(".offcanvas-body > ul").find(`.${textOption}`).addClass("selected")
-  let layoutOption = getLocalStorageItem("layout-option","ltr");
+  $(".offcanvas-body > ul").find(`.${textOption}`).addClass("selected");
+
+  // Check if layout is set in LocalStorage, otherwise default to session value
+  let layoutOption = getLocalStorageItem("layout-option", "ltr");
+  if (appLocale === "ur") {
+    // If locale is Urdu, force rtl layout
+    layoutOption = "rtl";
+    setLocalStorageItem("layout-option", "rtl");
+  }else{
+    layoutOption = "ltr";
+    setLocalStorageItem("layout-option", "ltr");
+  }
+
+  // Apply layout to body and html
   $("body").attr("class", layoutOption);
   $("html").attr("dir", layoutOption);
-  $(".offcanvas-body > ul").find(`.${layoutOption}`).addClass("selected")
-  let colorOption = getLocalStorageItem("color-option","default");
-  $(".offcanvas-body > ul").find(`.${colorOption}`).addClass("selected")
-  $(".app-wrapper").addClass(`${colorOption}`)
+  $(".offcanvas-body > ul").find(`.${layoutOption}`).addClass("selected");
 
+  // Get Color Option from LocalStorage
+  let colorOption = getLocalStorageItem("color-option", "default");
+  $(".offcanvas-body > ul").find(`.${colorOption}`).addClass("selected");
+  $(".app-wrapper").addClass(colorOption);
 
   setUpHorizontalHeader();
 }
-function setColor(){
+
+
+function setColor() {
   let primaryColor = $("#primary_color").val();
   let secondaryColor = $("#secondary_color").val();
   let root = document.querySelector(':root');
@@ -112,8 +129,8 @@ function setColor(){
 }
 
 //  **------ Reset Functionality **
-function resetCustomizer(){
-  let colorOption = getLocalStorageItem("color-option","default");
+function resetCustomizer() {
+  let colorOption = getLocalStorageItem("color-option", "default");
   $(".app-wrapper").removeClass(colorOption)
   localStorage.clear();
   window.location.reload();

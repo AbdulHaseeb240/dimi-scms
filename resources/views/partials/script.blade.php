@@ -11,6 +11,7 @@
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
     });
+    const _token ="{{ csrf_token() }}";
 </script>
 <!-- Simple bar js-->
 <script src="{{ asset('assets/vendor/simplebar/simplebar.js') }}"></script>
@@ -25,6 +26,9 @@
 <script src="{{ asset('assets/js/script.js') }}"></script>
 
 <!-- Customizer js-->
+<script>
+    const appLocale = "{{ session('app_locale') }}"; // session value pass kar rahe hain
+</script>
 <script src="{{ asset('assets/js/customizer.js') }}"></script>
 <script src="{{ asset('js/custom-script.js') }}"></script>
 
@@ -38,7 +42,6 @@
 
 @include('partials.messages')
 
-@yield('script')
 
 <script>
     $(document).ajaxStart(function () {

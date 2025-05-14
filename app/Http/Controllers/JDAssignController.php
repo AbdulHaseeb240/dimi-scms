@@ -20,9 +20,13 @@ class JDAssignController  extends Controller
     public function __construct(KpisApiService $kpisApiService)
     {
         $this->kpisApiService = $kpisApiService;
+
+        $this->middleware('permission:jd-assign-create', ['only' => ['create']]);
+        $this->middleware('permission:jd-assign-store', ['only' => ['store']]);
+
     }
 
-    public function index(Request $request)
+    public function create(Request $request)
     {
         $selections = ['Nigran', 'Shuba Zimadar'];
 

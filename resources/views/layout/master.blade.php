@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ session('app_locale') }}" dir="">
 
 <head>
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
@@ -7,10 +7,11 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Multipurpose, super flexible, powerful, clean modern responsive bootstrap 5 admin template"
         name="description">
-    <meta content="admin template, axelit admin template, dashboard template, flat admin template, responsive admin template, web app"
+    <meta
+        content="admin template, axelit admin template, dashboard template, flat admin template, responsive admin template, web app"
         name="keywords">
     <meta content="la-themes" name="author">
-    <meta name="csrf-token" content="{{ csrf_token() }}"> 
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="icon" type="image/x-icon">
     <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="shortcut icon" type="image/x-icon">
 

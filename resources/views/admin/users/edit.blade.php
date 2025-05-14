@@ -76,10 +76,10 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-                                </div>
+                                <div class="row g-3 second-row">
                                 <div class="col-md-3">
                                     <label for="pms_country_id" class="form-label">Country:</label>
-                                    <select name="pms_country_id" id="pms_country_id" class="form-select select2-icons"
+                                    <select name="pms_country_id" id="pms_country_id" class="form-select"
                                         required  onchange="loadClients()">
                                         <option value="">Select Country</option>
                                       
@@ -90,10 +90,9 @@
                                         @endif
                                     </select>
                                 </div>
-                                <div class="row g-3 second-row">
                                 <div class="col-md-3">
                                     <label for="client_id" class="form-label">Client:</label>
-                                    <select name="client_id" id="client_id" class="form-select select2-icons"
+                                    <select name="client_id" id="client_id" class="form-select"
                                         onchange="loadHierarchyLevels()">
                                         <option value="">Select Client</option>
                                     </select>
@@ -105,7 +104,7 @@
 
                                 <div class="col-md-3" id="department_container">
                                     <label for="department_id" class="form-label">Department:</label>
-                                    <select name="department_id" id="department_id" class="form-select select2-icons"
+                                    <select name="department_id" id="department_id" class="form-select"
                                         onchange="clearSearchResults()">
                                         <option value="">Select Department</option>
                                     </select>
@@ -117,7 +116,7 @@
 
                                 <div class="col-md-3" id="level_container">
                                     <label class="form-label" for="level">Level:</label>
-                                    <select name="hl_id" id="level" class="form-select select2-icons"
+                                    <select name="hl_id" id="level" class="form-select"
                                         onchange="loadDependentHierarchies()">
                                         <option value="">Select Level</option>
                                     </select>

@@ -34,7 +34,7 @@
                         </div>
                         <div class="app-datatable-default overflow-auto">
                             <table class="display app-data-table default-data-table" id="jadwal-table">
-                                <a href="{{ route('jd.create') }}" class="btn btn-success new-button">Add New</a>
+                                <a href="{{ route('jadwal.create') }}" class="btn btn-success new-button">Add New</a>
 
                                 <thead>
                                     <tr>
@@ -59,8 +59,8 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="jadwalModalLabel">Jadwal Work Details</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">x</span>
+                        <button type="button" class="close cross-button" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                     <div class="modal-body">
@@ -121,7 +121,7 @@
                 ]
             });
 
-            // View Button Click Handler
+            // View Button Click 
             $(document).on('click', '.view-jadwal', function() {
                 var jadwalId = $(this).data('id');
                 $.ajax({
@@ -142,36 +142,34 @@
                             response.jadwal.works.forEach(function(work, index) {
                                 var srNo = index + 1;
                                 var jadwalWork = work.heading ? work.heading : 'N/A';
-                                var number = work.point_settings && work.point_settings
-                                    .hasOwnProperty('number_obtain') && work
-                                    .point_settings.number_obtain !== null ?
-                                    parseInt(work.point_settings.number_obtain) :
-                                    'N/A';
+                                var number = work.point && work.point.length > 0 ?
+                                    Math.max(...work.point.map(point => parseInt(point
+                                        .number_obtain) || 0)) : 'N/A';
                                 var rowTotal = (typeof number === 'number' && !isNaN(
                                     number)) ? number : 0;
                                 totalNumber += rowTotal;
 
                                 worksList.append(`
-                                    <tr>
-                                        <td>${srNo}</td>
-                                        <td>${jadwalWork}</td>
-                                        <td>${number}</td>
-                                    </tr>
-                                `);
+                        <tr>
+                            <td>${srNo}</td>
+                            <td>${jadwalWork}</td>
+                            <td>${number}</td>
+                        </tr>
+                    `);
                             });
                             worksList.append(`
-                                <tr>
-                                    <td></td>
-                                    <td><strong>Total</strong></td>
-                                    <td><strong>${totalNumber}</strong></td>
-                                </tr>
-                            `);
+                    <tr>
+                        <td></td>
+                        <td><strong>Total</strong></td>
+                        <td><strong>${totalNumber}</strong></td>
+                    </tr>
+                `);
                         } else {
                             worksList.append(`
-                                <tr>
-                                    <td colspan="3">No jadwal works found.</td>
-                                </tr>
-                            `);
+                    <tr>
+                        <td colspan="3">No jadwal works found.</td>
+                    </tr>
+                `);
                         }
 
                         $('#jadwalModal').modal('show');
