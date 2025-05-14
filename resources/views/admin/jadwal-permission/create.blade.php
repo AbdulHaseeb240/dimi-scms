@@ -9,6 +9,11 @@
             @include('partials.breadcrumb')
             <div class="col-12">
                 <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-end">
+                            <a href="{{ route('jadwal-permission.index') }}" class="btn btn-primary btn-sm b-r-22">List View</a>
+                        </div>
+                    </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3 needs-validation" id="searchForm" method="POST" action="{{ route('jadwal-permission.store') }}" novalidate>
                             @csrf

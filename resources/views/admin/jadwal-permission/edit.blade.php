@@ -70,6 +70,7 @@
                             </div>
                             <div class="button-container">
                                 <button class="btn btn-primary me-4 px-5" type="submit" id="saveButton">Update</button>
+                                <a href="{{ route('jadwal-permission.index') }}" class="btn btn-primary b-r-22">Cancel</a>
                             </div>
                         </form>
                     </div>

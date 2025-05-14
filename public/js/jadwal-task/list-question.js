@@ -43,8 +43,24 @@ $(document).ready(function () {
                 status: status
             },
             success: function (response) {
-                alert(response.message || 'Status updated successfully');
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                });
+            
+                Toast.fire({
+                    icon: 'success',
+                    title: response.message || 'Status updated successfully'
+                });
             },
+            
             error: function (xhr) {
                 console.error('Error updating status:', xhr.responseText);
                 alert('Error updating status: ' + (xhr.responseJSON?.message || 'Unknown error'));

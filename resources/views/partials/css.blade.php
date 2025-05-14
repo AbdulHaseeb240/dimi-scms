@@ -38,5 +38,9 @@
 <link href="{{ asset('assets/css/responsive.css') }}" rel=" stylesheet" type="text/css">
 
 <link href="{{ asset('css/custom-style.css') }}" rel=" stylesheet" type="text/css">
-
+<style>
+    .swal2-toast {
+        max-width: 320px !important;
+    }
+</style>
 @yield('css')

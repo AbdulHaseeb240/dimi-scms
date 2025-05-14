@@ -16,15 +16,6 @@
 <main>
     <div class="container-fluid">
         @include('partials.breadcrumb')
-        @if(session('success'))
-            <div class="alert alert-light-border-success d-flex align-items-center justify-content-between" role="alert">
-                <p class="mb-0">
-                    <i class="ti ti-circle-check f-18 me-2"></i>{{ session('success') }}
-                </p>
-                <i class="ti ti-x" data-bs-dismiss="alert"></i>
-            </div>
-        @endif
-
         <div class="row m-1">
             <div class="col-12">
                 <div class="card">
