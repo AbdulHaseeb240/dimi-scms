@@ -1,11 +1,12 @@
-<!--font-awesome-css-->
-<link href="{{ asset('assets/vendor/fontawesome/css/all.css') }}" rel="stylesheet">
+    <!--font-awesome-css-->
+    <link href="{{ asset('assets/vendor/fontawesome/css/all.css') }}" rel="stylesheet">
 
-<!-- Fonts -->
-<link href="https://fonts.googleapis.com" rel="preconnect">
-<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
     rel="stylesheet">
+
     <!-- iconoir icon css  -->
     <link href="{{ asset('assets/vendor/ionio-icon/css/iconoir.css') }}" rel=" stylesheet">
     
@@ -36,9 +37,4 @@
     <link href="{{ asset('assets/css/responsive.css') }}" rel=" stylesheet" type="text/css">
 
     <link href="{{ asset('css/custom-style.css') }}" rel=" stylesheet" type="text/css">
-    <style>
-        .swal2-toast {
-            max-width: 320px !important;
-        }
-    </style>
     @yield('css')

@@ -206,3 +206,6 @@ body{
 .select2-dropdown{
     overflow-x: hidden !important;
 }
+.swal2-toast {
+    max-width: 320px !important;
+}
