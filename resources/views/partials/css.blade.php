@@ -28,11 +28,12 @@
 <!-- simplebar css-->
 <link href="{{ asset('assets/vendor/simplebar/simplebar.css') }}" rel=" stylesheet" type="text/css">
 
+<link href="{{ asset('assets/vendor/prism/prism.min.css') }}" rel="stylesheet">
+
 <!-- App css-->
 <link href="{{ asset('assets/css/style.css') }}" rel=" stylesheet" type="text/css">
 
 <link href="{{ asset('assets/vendor/datatable/jquery.dataTables.min.css') }}" rel="stylesheet" type="text/css">
-
 
 <!-- Responsive css-->
 <link href="{{ asset('assets/css/responsive.css') }}" rel=" stylesheet" type="text/css">

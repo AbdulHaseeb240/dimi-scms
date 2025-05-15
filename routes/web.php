@@ -18,7 +18,10 @@ use App\Http\Controllers\{
     JDAssignController,
     HierarchyController,
     JadwalPermissionController,
-    JDController, QuestionController,LanguageController};
+    JDController,
+    QuestionController,
+    LanguageController
+};
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
@@ -76,7 +79,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
 
     // Finance Permission
-  
+
     Route::resource('finance-permission', FinanceController::class);
 
 
@@ -90,10 +93,10 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     Route::resource('question', QuestionController::class);
     Route::post('question/update-status/{id}', [QuestionController::class, 'questionUpdateStatus'])->name('question.update.status');
-    
+
     // Jadwal Permission
     Route::resource('jadwal-permission', JadwalPermissionController::class);
-    Route::get('jadwal-permission/{id}/dublicate', [JadwalPermissionController::class,'dublicate_permission_entry'])->name('jadwal.permission.dublicate');
+    Route::get('jadwal-permission/{id}/dublicate', [JadwalPermissionController::class, 'dublicate_permission_entry'])->name('jadwal.permission.dublicate');
 
     //Jadwal
     Route::resource('jadwal', JDController::class);
@@ -102,4 +105,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // JD Check
     Route::get('jd/check-jd', [JDController::class, 'check_jd'])->name('jd.check_jd');
 
+    // JD Assign
+    Route::resource('jd-assign', JDAssignController::class);
 });

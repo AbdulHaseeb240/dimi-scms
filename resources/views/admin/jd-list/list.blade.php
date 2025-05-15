@@ -50,7 +50,6 @@
                 </div>
             </div>
         </div>
-        </div>
 
         <!-- Modal -->
         <div class="modal fade" id="jadwalModal" tabindex="-1" role="dialog" aria-labelledby="jadwalModalLabel"

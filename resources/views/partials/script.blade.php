@@ -5,6 +5,7 @@
 
 <!-- latest jquery-->
 <script src="{{ asset('assets/js/jquery-3.6.3.min.js') }}"></script>
+
 <script>
     $.ajaxSetup({
         headers: {
@@ -13,14 +14,19 @@
     });
     const _token ="{{ csrf_token() }}";
 </script>
+
+<!-- Bootstrap js-->
+<script src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+
+<!--Prism JS-->
+<script src="{{ asset('assets/vendor/prism/prism.min.js')}}"></script>
+
 <!-- Simple bar js-->
 <script src="{{ asset('assets/vendor/simplebar/simplebar.js') }}"></script>
 
 <!-- phosphor js -->
 <script src="{{ asset('assets/vendor/phosphor/phosphor.js') }}"></script>
 
-<!-- Bootstrap js-->
-<script src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 
 <!-- App js-->
 <script src="{{ asset('assets/js/script.js') }}"></script>
@@ -31,7 +37,6 @@
 </script>
 <script src="{{ asset('assets/js/customizer.js') }}"></script>
 <script src="{{ asset('js/custom-script.js') }}"></script>
-
 <!-- Select2 js-->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
