@@ -36,5 +36,7 @@
     <!-- Responsive css-->
     <link href="{{ asset('assets/css/responsive.css') }}" rel=" stylesheet" type="text/css">
 
+    <!-- custom css-->
     <link href="{{ asset('css/custom-style.css') }}" rel=" stylesheet" type="text/css">
+    
     @yield('css')

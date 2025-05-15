@@ -30,7 +30,6 @@
     const appLocale = "{{ session('app_locale') }}"; // session value pass kar rahe hain
 </script>
 <script src="{{ asset('assets/js/customizer.js') }}"></script>
-<script src="{{ asset('js/custom-script.js') }}"></script>
 
 <!-- Select2 js-->
 <script src="{{ asset('assets/vendor/select/select2.min.js') }}"></script>
@@ -40,9 +39,11 @@
 
 <script src="{{ asset('assets/vendor/datatable/jquery.dataTables.min.js') }}" defer></script>
 
-
 <!-- sweetalert js-->
 <script src="../assets/vendor/sweetalert/sweetalert.js"></script>
+
+<!-- custom js-->
+<script src="{{ asset('js/custom-script.js') }}"></script>
 
 @include('partials.messages')
 
