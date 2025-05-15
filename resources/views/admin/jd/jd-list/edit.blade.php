@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Add Jadwal')
-@section('heading', 'Add Jadwal')
+@section('title', 'Edit Jadwal')
+@section('heading', 'Edit Jadwal')
 @section('main-content')
     <main>
         <div class="container-fluid">
@@ -11,10 +11,10 @@
                 <div class="card mystyle">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="mb-0">Add Jadwal</h5>
+                            <h5 class="mb-0">Edit Jadwal</h5>
                             <a href="{{ route('jadwal.index') }}" class="btn btn-success">List View</a>
-                        </div>
 
+                        </div>
                         @if (session('success'))
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
                                 {{ session('success') }}
@@ -43,7 +43,7 @@
                                 <div class="col-md-4">
                                     <label class="form-label" for="jadwal_title">Jadwal Title</label>
                                     <input class="form-control" id="jadwal_title" name="jadwal_title" type="text"
-                                        placeholder="Jadwal Title" value="{{ old('jadwal_title') }}">
+                                        placeholder="Jadwal Title" value="{{ old('jadwal_title', $jadwal->jadwal_title) }}">
                                     <span class="text-danger error-message" id="jadwalTitleError"></span>
                                     @error('jadwal_title')
                                         <span class="text-danger">{{ $message }}</span>
@@ -55,6 +55,7 @@
                                         <label class="form-label">Jadwal Work</label>
                                         @php
                                             $oldJadwal = old('jadwal');
+                                            $selectedWorks = $oldJadwal ?: $jadwal->works->pluck('id')->toArray();
                                         @endphp
 
                                         <select class="select-basic-multiple-four w-100 select_primary" multiple
@@ -66,9 +67,8 @@
                                                             ->where('jadwal_task_id', $option->id)
                                                             ->max('number_obtain') ?? 0;
                                                 @endphp
-
                                                 <option value="{{ $option->id }}" data-value="{{ $max }}"
-                                                    {{ is_array($oldJadwal) && in_array((string) $option->id, array_map('strval', $oldJadwal)) ? 'selected' : '' }}>
+                                                    {{ in_array($option->id, $selectedWorks) ? 'selected' : '' }}>
                                                     {{ $option->heading }} ({{ $max }})
                                                 </option>
                                             @endforeach
@@ -82,11 +82,20 @@
                                 </div>
                             </div>
 
-                            <div class="total-count" id="totalCount" style="display: none;">Total Number: <span
-                                    id="selectedSum">0</span></div>
+                            <div class="total-count" id="totalCount"
+                                style="display: {{ $jadwal->total_number > 0 ? 'block' : 'none' }};">
+                                Total Number: <span id="selectedSum">{{ $jadwal->total_number ?? 0 }}</span>
+                            </div>
                             <div class="button-container custom-button">
-                                <button class="btn btn-primary text-center ps-5 pe-5" type="submit"
-                                    id="saveButton">Save</button>
+                                @if (isset($jadwal) && $jadwal->id)
+                                    <button class="btn btn-primary text-center ps-5 pe-5" type="submit" name="action"
+                                        value="update">Update</button>
+                                @else
+                                    <button class="btn btn-primary text-center ps-5 pe-5 me-2" type="submit" name="action"
+                                        value="save">Save</button>
+                                    <button class="btn btn-primary text-center ps-5 pe-5" type="submit" name="action"
+                                        value="update">Update</button>
+                                @endif
                             </div>
                         </form>
                     </div>
@@ -97,55 +106,5 @@
 @endsection
 
 @section('script')
-    <script>
-        $(document).ready(function() {
-            $('.select-basic-multiple-four').select2({
-                placeholder: "Select Jadwal Work",
-                allowClear: true
-            }).on('change', function() {
-                let sum = 0;
-
-                $(this).find('option:selected').each(function() {
-                    const dataValue = parseInt($(this).data('value')) || 0;
-                    sum += dataValue;
-                });
-
-                $('#selectedSum').text(sum);
-                if (sum > 0) {
-                    $('#totalCount').css('display', 'block');
-                } else {
-                    $('#totalCount').css('display', 'none');
-                }
-
-            });
-
-            $('#searchForm').on('submit', function(e) {
-                e.preventDefault();
-
-                $.ajax({
-                    url: $(this).attr('action'),
-                    type: 'POST',
-                    data: $(this).serialize(),
-                    success: function(response) {
-                        if (response.success) {
-                            alert(response.message);
-                            $('#searchForm')[0].reset();
-                            $('.select-basic-multiple-four').val(null).trigger('change');
-                            $('#totalCount').css('display', 'none');
-                        }
-                    },
-                    error: function(xhr) {
-                        if (xhr.status === 422) {
-                            const errors = xhr.responseJSON.errors;
-                            $('#jadwalTitleError').text(errors.jadwal_title ? errors
-                                .jadwal_title[0] : '');
-                            $('#jadwalWorkError').text(errors.jadwal ? errors.jadwal[0] : '');
-                        } else {
-                            alert('An error occurred: ' + xhr.responseJSON.message);
-                        }
-                    }
-                });
-            });
-        });
-    </script>
+    <script src="{{ asset('js/jd/edit.js') }}"></script>
 @endsection
