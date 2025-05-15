@@ -15,7 +15,7 @@
     <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="icon" type="image/x-icon">
     <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="shortcut icon" type="image/x-icon">
 
-    <title> @yield('title', 'Index') - شیڈول مینیجمنٹ سسٹم </title>
+    <title> @yield('title', 'Index') - {{__('SCMS')}} </title>
     @include('partials.css')
 </head>
 
@@ -61,9 +61,8 @@
     </div>
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     @include('partials.script')
-    
+
 </body>
 
 </html>
