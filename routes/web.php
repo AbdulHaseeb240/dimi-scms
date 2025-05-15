@@ -17,10 +17,8 @@ use App\Http\Controllers\{
     JadwalTaskController,
     JDAssignController,
     HierarchyController,
-    JDController,
-    QuestionController,
-    LanguageController
-};
+    JadwalPermissionController,
+    JDController, QuestionController,LanguageController};
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
@@ -92,9 +90,10 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     Route::resource('question', QuestionController::class);
     Route::post('question/update-status/{id}', [QuestionController::class, 'questionUpdateStatus'])->name('question.update.status');
-
-    // JD Assign
-    Route::resource('jd-assign', JDAssignController::class);
+    
+    // Jadwal Permission
+    Route::resource('jadwal-permission', JadwalPermissionController::class);
+    Route::get('jadwal-permission/{id}/dublicate', [JadwalPermissionController::class,'dublicate_permission_entry'])->name('jadwal.permission.dublicate');
 
     //Jadwal
     Route::resource('jadwal', JDController::class);

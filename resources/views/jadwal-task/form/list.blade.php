@@ -19,15 +19,6 @@
         <!-- Breadcrumb start -->
         @include('partials.breadcrumb')
         <!-- Breadcrumb end -->
-        @if(session('success'))
-            <div class="alert alert-light-border-success d-flex align-items-center justify-content-between" role="alert">
-                <p class="mb-0">
-                    <i class="ti ti-circle-check f-s-18 me-2"></i>{{ session('success') }}
-                </p>
-                <i class="ti ti-x" data-bs-dismiss="alert"></i>
-            </div>
-        @endif
-
         <!-- Data Table start -->
         <div class="row">
             <!-- Default Datatable start -->

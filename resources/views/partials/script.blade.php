@@ -37,6 +37,10 @@
 
 <script src="{{ asset('assets/vendor/datatable/jquery.dataTables.min.js') }}" defer></script>
 
+<!-- sweetalert js-->
+<script src="../assets/vendor/sweetalert/sweetalert.js"></script>
+
+@include('partials.messages')
 
 
 <script>
@@ -47,6 +51,41 @@
     $(document).ajaxStop(function () {
         $('#loader').hide(); // jab saari AJAX request complete ho jaye
     });
-</script>
 
+
+    $(document).ready(function () {
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer);
+                toast.addEventListener('mouseleave', Swal.resumeTimer);
+            }
+        });
+
+        if (window.successMessage) {
+            Toast.fire({
+                icon: 'success',
+                title: window.successMessage
+            });
+        }
+
+        if (window.errorMessage) {
+            Toast.fire({
+                icon: 'error',
+                title: window.errorMessage
+            });
+        }
+
+        if (window.warningMessage) {
+            Toast.fire({
+                icon: 'warning',
+                title: window.warningMessage
+            });
+        }
+    });
+</script>
 @yield('script')

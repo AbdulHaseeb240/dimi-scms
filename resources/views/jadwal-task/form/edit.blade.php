@@ -253,7 +253,7 @@
                                 </div>
                             </div>
                             <div class="col-12 d-flex justify-content-center">
-                                <button class="btn btn-primary b-r-22" type="submit">Submit</button>
+                                <button class="btn btn-primary b-r-22" type="submit">Save</button>
                             </div>
                         </form>
                     </div>

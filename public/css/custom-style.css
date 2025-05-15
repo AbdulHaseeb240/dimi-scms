@@ -200,17 +200,9 @@
 #jadwal-table tr td {
     text-align: center;
 }
-
-.cross-button {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    padding: 0;
-    margin: 0;
+body{
+    overflow-x: hidden !important;
 }
-.cross-button span {
-    font-size: 24px;
-    line-height: 1;
-    color: #000;
+.select2-dropdown{
+    overflow-x: hidden !important;
 }
