@@ -69,7 +69,6 @@
 @endsection
 
 @section('script')
-    <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const parentCheckboxes = document.querySelectorAll('.parent-checkbox');

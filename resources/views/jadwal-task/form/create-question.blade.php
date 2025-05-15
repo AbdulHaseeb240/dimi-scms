@@ -39,7 +39,3 @@
         </div>
     </main>
 @endsection
-
-@section('script')
-    <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
-@endsection

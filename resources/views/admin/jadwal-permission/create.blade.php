@@ -121,7 +121,6 @@
 @endsection
 
 @section('script')
-<script src="{{ asset('assets/js/formvalidation.js') }}"></script>
 <script src="{{ asset('js/jadwal-permission/create.js') }}"></script>
 <script>
     $(document).ready(function () {

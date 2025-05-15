@@ -121,7 +121,6 @@
 @endsection
 
 @section('script')
-<script src="{{ asset('assets/js/formvalidation.js') }}"></script>
 <script>
     $(document).ready(function () {
         // Initialize Select2 for dropdowns

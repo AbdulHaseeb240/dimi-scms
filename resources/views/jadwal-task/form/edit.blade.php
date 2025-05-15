@@ -3,7 +3,6 @@
 @section('title', 'Task Entry Form')
 @section('heading', 'Task Dublicate Entry Form')
 @section('css')
-    <link href="{{ asset('assets/vendor/select/select2.min.css') }}" rel="stylesheet" type="text/css">
     <style>
         .conditional-field {
             display: none !important;
@@ -264,9 +263,6 @@
 @endsection
 
 @section('script')
-    <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
-    <script src="{{ asset('assets/vendor/select/select2.min.js') }}"></script>
-    <script src="{{ asset('assets/js/select.js') }}"></script>
     <script src="{{ asset('js/jadwal-task/create.js') }}"></script>
     <script>
         // Pass task data to JS

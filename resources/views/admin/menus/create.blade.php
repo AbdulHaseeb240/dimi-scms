@@ -78,6 +78,5 @@
 @endsection
 
 @section('script')
-    <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
     <script src="{{asset('js/menus/create.js')}}"></script>
 @endsection

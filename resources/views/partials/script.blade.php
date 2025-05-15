@@ -33,9 +33,13 @@
 <script src="{{ asset('js/custom-script.js') }}"></script>
 
 <!-- Select2 js-->
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="{{ asset('assets/vendor/select/select2.min.js') }}"></script>
+<script src="{{ asset('assets/js/select.js') }}"></script>
+
+<script src="{{ asset('assets/js/formvalidation.js') }}"></script>
 
 <script src="{{ asset('assets/vendor/datatable/jquery.dataTables.min.js') }}" defer></script>
+
 
 <!-- sweetalert js-->
 <script src="../assets/vendor/sweetalert/sweetalert.js"></script>
