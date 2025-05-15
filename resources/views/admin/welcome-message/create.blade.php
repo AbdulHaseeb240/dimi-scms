@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('title', 'Add Welcome Message')
-@section('heading', 'Welcome Message Create')
+@section('heading', 'Create Welcome Message')
 
 @section('main-content')
     <main>
@@ -24,7 +24,7 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
-                        <h5>Add Welcome Message</h5>
+                        <h5>Create Welcome Message</h5>
                     </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" action="{{ route('welcome-message.store') }}"
