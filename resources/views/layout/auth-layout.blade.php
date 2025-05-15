@@ -37,6 +37,9 @@
     <!-- App css-->
     <link href="../assets/css/style.css" rel="stylesheet" type="text/css">
 
+    <!--animation-css-->
+    <link href="{{ asset('assets/vendor/animation/animate.min.css') }}" rel=" stylesheet">
+
     <!-- Responsive css-->
     <link href="../assets/css/responsive.css" rel="stylesheet" type="text/css">
     @yield('css')

@@ -12,7 +12,7 @@
                     <div class="card-header d-flex flex-column gap-2 mt-5">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0">Add Jadwal</h5>
-                            <a href="{{ route('jadwal.index') }}" class="btn btn-success">List View</a>
+                            <a href="{{ route('jadwal.index') }}" class="btn btn-outline-primary btn-sm b-r-22">List View</a>
                         </div>
 
                         @if (session('success'))
@@ -85,8 +85,8 @@
                             <div class="total-count" id="totalCount" style="display: none;">Total Number: <span
                                     id="selectedSum">0</span></div>
                             <div class="button-container custom-button">
-                                <button class="btn btn-primary text-center ps-5 pe-5" type="submit"
-                                    id="saveButton">Save</button>
+                                <button class="btn btn-light-primary text-center ps-5 pe-5" type="submit"
+                                    id="saveButton">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                             </div>
                         </form>
                     </div>

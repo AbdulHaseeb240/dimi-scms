@@ -155,7 +155,7 @@
                                     </div>
                                 </div>
                                 <div class="button-container">
-                                    <button class="btn btn-success px-5" type="submit">Search</button>
+                                    <button class="btn btn-light-primary px-5" type="submit">Search <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 </div>
                             </div>
                         </form>

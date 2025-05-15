@@ -168,10 +168,10 @@
                                 </div>
 
                                 <div class="button-container">
-                                    <button class="btn btn-primary me-4 px-5" type="submit"
-                                        id="saveButton">Save</button>
-                                    <button class="btn btn-success px-5" type="button"
-                                        onclick="search()">Search</button>
+                                    <button class="btn btn-light-primary me-3 px-5" type="submit"
+                                        id="saveButton">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-light-success px-5" type="button"
+                                        onclick="search()">Search <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 </div>
                                 <div style="margin-top:40px">
                                     <div id="searchResults" class="search-results-container">
