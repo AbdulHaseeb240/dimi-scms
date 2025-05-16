@@ -97,7 +97,6 @@
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="row g-3">
                                 <div class="col-md-3">
                                     <label class="form-label" for="finance_user">User List:</label>
@@ -124,14 +123,14 @@
                                         All</label>
                                 </div>
                             </div>
-
                             <div class="button-container">
-
                                 @can('finance-permission-store')
-                                    <button class="btn btn-primary me-4 px-5" type="submit" id="saveButton">Save</button>
+                                    <button class="btn btn-light-primary b-r-22 me-3 px-5" type="submit"
+                                        id="saveButton">Save <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 @endcan
-
-                                <button class="btn btn-success px-5" type="button" onclick="search()">Search</button>
+                                <button class="btn btn-light-success px-5" type="button" onclick="search()">Search<i
+                                        class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                             </div>
                             <div style="margin-top:40px">
                                 <div id="searchResults" class="search-results-container">
@@ -157,7 +156,6 @@
         </div>
     </main>
 @endsection
-
 @section('script')
     <script>
         window.AppRoutes = {
@@ -169,7 +167,6 @@
         };
         window.CSRF_TOKEN = "{{ csrf_token() }}";
     </script>
-
     <script src="{{ asset('js/finance-permission/create.js') }}"></script>
 
 @endsection

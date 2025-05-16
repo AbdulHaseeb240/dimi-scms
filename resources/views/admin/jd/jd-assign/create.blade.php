@@ -12,7 +12,6 @@
                 <div class="card">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
                         <h5>JD Assign </h5>
-
                         <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
                             <span id="validationErrorMessage"></span>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -142,8 +141,6 @@
                                     <!-- Dynamic hierarchy dropdowns will be added here -->
                                 </div>
 
-
-
                                 <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
                                     <div class="switch-info switch-unchecked-info switch-border-info my-3">
                                         <input class="toggle m-3" id="selectAllSwitch" type="checkbox" name="select_all"
@@ -152,12 +149,13 @@
                                             All</label>
                                     </div>
                                 </div>
-
                                 <div class="button-container">
-                                    <button class="btn btn-primary me-4 px-5" type="submit"
-                                        id="saveButton">Save</button>
-                                    <button class="btn btn-success px-5" type="button"
-                                        onclick="search()">Search</button>
+                                    <button class="btn btn-light-primary me-3 px-5" type="submit" id="saveButton">Save
+                                        <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-light-success px-5" type="button" onclick="search()">Search
+                                        <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 </div>
                                 <div style="margin-top:40px">
                                     <div id="searchResults" class="search-results-container">

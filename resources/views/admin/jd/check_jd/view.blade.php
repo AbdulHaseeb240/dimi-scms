@@ -43,7 +43,6 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-
                                 <div class="col-md-3">
                                     <label class="form-label" for="role_selection">Selection:</label>
                                     <select name="role_selection" id="role_selection" class="form-select"
@@ -118,8 +117,6 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-
-
                                 <div class="row g-3" id="hierarchyRow">
                                     <!-- Dynamic hierarchy dropdowns will be added here -->
                                 </div>
@@ -140,10 +137,13 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="button-container">
-                                        <button class="btn btn-success px-5" type="submit">Search</button>
-                                    </div>
                                 </div>
+
+                                <div class="button-container">
+                                    <button class="btn btn-light-primary px-5" type="submit">Search <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                </div>
+                            </div>
                         </form>
 
                     </div>

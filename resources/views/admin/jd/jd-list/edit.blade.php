@@ -12,8 +12,7 @@
                     <div class="card-header d-flex flex-column gap-2 mt-5">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0">JD Edit</h5>
-                            <a href="{{ route('jadwal.index') }}" class="btn btn-success">JD List</a>
-
+                            <a href="{{ route('jadwal.index') }}" class="btn btn-outline-primary btn-sm b-r-22">JD List</a>
                         </div>
                         <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
                             role="alert">
@@ -67,20 +66,22 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="total-count" id="totalCount"
                                 style="display: {{ $jadwal->total_number > 0 ? 'block' : 'none' }};">
                                 Total Number: <span id="selectedSum">{{ $jadwal->total_number ?? 0 }}</span>
                             </div>
                             <div class="button-container custom-button">
                                 @if (isset($jadwal) && $jadwal->id)
-                                    <button class="btn btn-primary text-center ps-5 pe-5" type="submit" name="action"
-                                        value="update">Update</button>
+                                    <button class="btn btn-light-primary text-center ps-5 pe-5" type="submit"
+                                        name="action" value="update">Update <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 @else
-                                    <button class="btn btn-primary text-center ps-5 pe-5 me-2" type="submit" name="action"
-                                        value="save">Save</button>
-                                    <button class="btn btn-primary text-center ps-5 pe-5" type="submit" name="action"
-                                        value="update">Update</button>
+                                    <button class="btn btn-light-primary text-center ps-5 pe-5 me-2" type="submit"
+                                        name="action" value="save">Save <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-light-primary text-center ps-5 pe-5" type="submit"
+                                        name="action" value="update">Update <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 @endif
                             </div>
                         </form>
@@ -90,7 +91,6 @@
         </div>
     </main>
 @endsection
-
 @section('script')
     <script src="{{ asset('js/jd/edit.js') }}"></script>
 @endsection

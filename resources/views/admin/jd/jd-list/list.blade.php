@@ -68,7 +68,6 @@
         </div>
     </main>
 @endsection
-
 @section('script')
     <script>
         window.AppRoutes = {

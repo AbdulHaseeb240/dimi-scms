@@ -28,7 +28,6 @@
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="row mb-3">
                                 <div class="col-sm-8 col-lg-8">
                                     <label for="image" class="form-label">Image Upload</label>
@@ -45,7 +44,6 @@
                                     @endif
                                 </div>
                             </div>
-
                             <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
                                 <div class="switch-info switch-unchecked-info switch-border-info my-3">
                                     <input type="hidden" name="is_enable" value="0">
@@ -57,9 +55,9 @@
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="d-flex justify-content-center mb-3">
-                                <button type="submit" class="btn btn-primary px-5">Save</button>
+                                <button type="submit" class="btn btn-light-primary b-r-22 px-5">Save <i
+                                        class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                             </div>
                         </form>
                     </div>
