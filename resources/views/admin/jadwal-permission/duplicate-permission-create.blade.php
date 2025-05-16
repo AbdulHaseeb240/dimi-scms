@@ -10,7 +10,7 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-body">
-                        <form class="app-form rounded-control row g-3 needs-validation" id="dublicateForm" method="POST" action="{{ route('jadwal-permission.store') }}" novalidate>
+                        <form class="app-form rounded-control row g-3 needs-validation" id="duplicateForm" method="POST" action="{{ route('jadwal-permission.store') }}" novalidate>
                             @csrf
                             <!-- Hidden field for duplicate_id -->
                             <input type="hidden" name="duplicate_id" value="{{ $permission->id }}">
@@ -109,7 +109,7 @@
                                 <div class="invalid-feedback">Please provide a valid reason.</div>
                             </div>
                             <div class="button-container">
-                                <button class="btn btn-light-primary me-3 px-5" type="submit" id="saveButton">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                <button class="btn btn-light-primary me-3 px-4" type="submit" id="saveButton">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 <a href="{{ route('jadwal-permission.index') }}" class="btn btn-light-primary b-r-22">Cancel</a>
                             </div>
                         </form>
@@ -143,7 +143,7 @@
         });
 
         // Form submission
-        $("#dublicateForm").on("submit", function (e) {
+        $("#duplicateForm").on("submit", function (e) {
             e.preventDefault();
             if (validateSaveForm()) this.submit();
         });

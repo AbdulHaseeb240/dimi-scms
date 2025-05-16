@@ -56,7 +56,7 @@
                                 </div>
                             </div>
                             <div class="d-flex justify-content-center mb-3">
-                                <button type="submit" class="btn btn-light-primary b-r-22 px-5">Save <i
+                                <button type="submit" class="btn btn-light-primary b-r-22 px-4">Save <i
                                         class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                             </div>
                         </form>

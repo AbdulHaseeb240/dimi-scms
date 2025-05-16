@@ -140,7 +140,7 @@
                                 </div>
 
                                 <div class="button-container">
-                                    <button class="btn btn-light-primary px-5" type="submit">Search <i
+                                    <button class="btn btn-light-primary px-4" type="submit">Search <i
                                             class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 </div>
                             </div>
