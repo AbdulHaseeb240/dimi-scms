@@ -10,7 +10,7 @@
 
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header d-flex flex-column gap-2 mt-5">
+                    <div class="card-header mb-3 d-flex justify-content-between align-items-center">
                         <h5>JD Assign </h5>
                         <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
                             <span id="validationErrorMessage"></span>
@@ -150,7 +150,7 @@
                                     </div>
                                 </div>
                                 <div class="button-container">
-                                    <button class="btn btn-light-primary me-3 px-5" type="submit" id="saveButton">Save
+                                    <button class="btn btn-light-primary  me-3 px-5" type="submit" id="saveButton">Save
                                         <i
                                             class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                     <button class="btn btn-light-success px-5" type="button" onclick="search()">Search

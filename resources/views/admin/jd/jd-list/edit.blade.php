@@ -9,13 +9,11 @@
 
             <div class="col-12">
                 <div class="card mystyle">
-                    <div class="card-header d-flex flex-column gap-2 mt-5">
+                    <div class="card-header mb-3 d-flex justify-content-between align-items-center">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0">JD Edit</h5>
-                            <a href="{{ route('jadwal.index') }}" class="btn btn-outline-primary btn-sm b-r-22">JD List</a>
                         </div>
-                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
-                            role="alert">
+                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
                             <span id="validationErrorMessage"></span>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -72,15 +70,18 @@
                             </div>
                             <div class="button-container custom-button">
                                 @if (isset($jadwal) && $jadwal->id)
-                                    <button class="btn btn-light-primary text-center ps-5 pe-5" type="submit"
-                                        name="action" value="update">Update <i
+                                    <button class="btn btn-light-primary b-r-22 me-3 px-5" type="submit" name="action"
+                                        value="update">Update <i
                                             class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+
+                                    <a href="{{ route('jadwal.index') }}" class="btn btn-light-success px-5">Cancel<i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></a>
                                 @else
-                                    <button class="btn btn-light-primary text-center ps-5 pe-5 me-2" type="submit"
-                                        name="action" value="save">Save <i
+                                    <button class="btn btn-light-primary text-center  me-2" type="submit" name="action"
+                                        value="save">Save <i
                                             class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
-                                    <button class="btn btn-light-primary text-center ps-5 pe-5" type="submit"
-                                        name="action" value="update">Update <i
+                                    <button class="btn btn-light-primary text-center " type="submit" name="action"
+                                        value="update">Update <i
                                             class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 @endif
                             </div>
