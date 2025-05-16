@@ -10,7 +10,7 @@
 
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header d-flex flex-column gap-2 mt-5">
+                    <div class="card-header mb-3 d-flex justify-content-between align-items-center">
                         <h5> Welcome Message Create</h5>
                     </div>
                     <div class="card-body">
