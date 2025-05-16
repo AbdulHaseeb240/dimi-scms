@@ -45,8 +45,8 @@ class TrainingController extends Controller
                 ->addColumn('status', function ($training) {
                     $checked = $training->status ? 'checked' : '';
                     $id = 'check_' . $training->id;
-                    return '<div class="card-body main-switch main-switch-color">
-                                <div class="switch-warning swich-size2 my-3">
+                    return '<div class="card-body main-switch main-switch-color switch-unchecked switch_border">
+                                <div class="switch-primary switch-unchecked-primary switch-border-primary swich-size2 my-3">
                                         <input class="toggle    " id="' . $id . '" ' . $checked . ' data-id="' . $training->id . '"
                                             type="checkbox">
                                     <label class="text-dark" for="' . $id . '"></label>

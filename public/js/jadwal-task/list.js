@@ -72,7 +72,12 @@ $(document).ready(function () {
             },
             error: function (xhr) {
                 console.error('Error updating status:', xhr.responseText);
-                alert('Error updating status: ' + (xhr.responseJSON?.message || 'Unknown error'));
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Error updating status: ' + (xhr.responseJSON?.message || 'Unknown error'),
+                    confirmButtonText: 'OK'
+                });
                 $toggle.prop('checked', !status);
             }
         });

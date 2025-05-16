@@ -60,7 +60,7 @@
                             </div>
 
                             <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
-                                <div class="switch-info switch-unchecked-info switch-border-info my-3">
+                                <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
                                     <input type="hidden" name="is_enable" value="0">
                                     <input class="toggle m-3" id="is_enable" type="checkbox" name="is_enable" value="1"
                                         {{ old('is_enable', $welcomeMessage->is_enable ?? 1) == 1 ? 'checked' : '' }}>

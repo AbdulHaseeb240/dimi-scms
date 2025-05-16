@@ -6,13 +6,10 @@
                     <i class="iconoir-view-grid"></i>
                 </span>
             </div>
-
             <div class="col-6 col-sm-8 d-flex align-items-center justify-content-end header-right p-0">
-
-
                 <ul class="d-flex align-items-center">
                     <li class="nav-item dropdown">
-                        <select name="role_id" id="changeRole" class="form-control ">
+                        <select name="role_id" id="changeRole" class="form-control role_dropdown">
                             @foreach(auth()->user()->roles as $role)
                                 <option value="{{ $role->id }}" {{ session('active_role_id') == $role->id ? 'selected' : '' }}>
                                     {{ $role->name }}
@@ -20,19 +17,43 @@
                             @endforeach
                         </select>
                     </li>
-                    <li class="nav-item dropdown">
-                        <form action="{{ route('switch-language') }}" method="POST" id="langForm">
-                            @csrf
-                            <select name="lang" class="form-control"
-                                onchange="document.getElementById('langForm').submit();" >
-                                <option value="en" {{ session('app_locale', config('app.locale')) === 'en' ? 'selected' : '' }}>English</option>
-                                <option value="ur" {{ session('app_locale', config('app.locale')) === 'ur' ? 'selected' : '' }}>Urdu</option>
-                            </select>
-                        </form>
+                    <li class="header-language">
+                        <div class="flex-shrink-0 dropdown" id="lang_selector">
+                            <a class="d-block head-icon ps-0" data-bs-toggle="dropdown" href="#" aria-expanded="false">
+                                <div class="lang-flag">
+                                    <span class="flag rounded-circle overflow-hidden">
+                                        @if(session('app_locale', config('app.locale')) === 'ur')
+                                            <i class="flag-icon flag-icon-pakistan flag-icon-squared b-r-10 f-s-22"></i>
+                                        @else
+                                            <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
+                                        @endif
+                                    </span>
+                                </div>
+                            </a>
+                            <ul class="dropdown-menu language-dropdown header-card border-0">
+                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'en' ? 'selected' : '' }}">
+                                    <form action="{{ route('switch-language') }}" method="POST" id="langForm-en">
+                                        @csrf
+                                        <input type="hidden" name="lang" value="en">
+                                        <button type="submit" class="btn text-start w-100 d-flex align-items-center p-0 border-0 bg-transparent" data-bs-placement="top" data-bs-toggle="tooltip" title="US">
+                                            <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
+                                            <span class="ps-2">English</span>
+                                        </button>
+                                    </form>
+                                </li>
+                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'ur' ? 'selected' : '' }}">
+                                    <form action="{{ route('switch-language') }}" method="POST" id="langForm-ur">
+                                        @csrf
+                                        <input type="hidden" name="lang" value="ur">
+                                        <button type="submit" class="btn text-start w-100 d-flex align-items-center p-0 border-0 bg-transparent" data-bs-placement="top" data-bs-toggle="tooltip" title="PK">
+                                            <i class="flag-icon flag-icon-pak flag-icon-squared b-r-10 f-s-22"></i>
+                                            <span class="ps-2">اردو</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
                     </li>
-
-
-
                     <li class="header-dark">
                         <div class="sun-logo head-icon">
                             <i class="iconoir-sun-light"></i>

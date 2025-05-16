@@ -130,9 +130,8 @@
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
-                                <div class="switch-info switch-unchecked-info switch-border-info my-3">
+                                <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
                                     <input checked class="toggle m-3" id="selectAllSwitch" type="checkbox"
                                         name="select_all" onchange="toggleSelectAll()">
                                     <label for="selectAllSwitch" style="font-size: 15px;font-weight:bold">Select

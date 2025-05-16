@@ -32,8 +32,8 @@
                                     </div>
                                     <div class="col-sm-6 col-xxl-4">
                                         <div class="card equal-card">
-                                            <div class="card-body main-switch main-switch-color">
-                                                <div class="switch-primary my-3">
+                                            <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
+                                                <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
                                                     <input class="toggle" id="status" name="status" type="checkbox">
                                                     <label class="text-dark" for="status">Status</label>
                                                 </div>
