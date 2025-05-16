@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'CHECK JD')
-@section('heading', 'CHECK JD')
+@section('title', 'JD Check')
+@section('heading', 'JD Check')
 
 @section('main-content')
     <main>
@@ -11,29 +11,15 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
-                        <h5>CHECK JD</h5>
-
-                        @if (session('success'))
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                {{ session('success') }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        @endif
-                        @if (session('error') || isset($error))
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                {{ session('error') ?? $error }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
-                        @endif
-                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
-                            role="alert">
+                        <h5>JD Check</h5>
+                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
                             <span id="validationErrorMessage"></span>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     </div>
                     <div class="card-body">
-                        <form class="app-form rounded-control row g-3" id="searchForms" method="POST" action="{{ route('search.selected_jd') }}">
+                        <form class="app-form rounded-control row g-3" id="searchForms" method="POST"
+                            action="{{ route('search.selected_jd') }}">
                             @csrf
                             <div class="row g-3 first-row">
                                 <div class="col-md-3">
@@ -57,7 +43,6 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-
                                 <div class="col-md-3">
                                     <label class="form-label" for="role_selection">Selection:</label>
                                     <select name="role_selection" id="role_selection" class="form-select"
@@ -132,8 +117,6 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-
-
                                 <div class="row g-3" id="hierarchyRow">
                                     <!-- Dynamic hierarchy dropdowns will be added here -->
                                 </div>
@@ -150,16 +133,19 @@
                                                     <!-- Dynamic rows will be added here -->
                                                 </tbody>
                                             </table>
-                                        <div id="searchResults" class="search-results-container">
+                                            <div id="searchResults" class="search-results-container">
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+
                                 <div class="button-container">
-                                    <button class="btn btn-light-primary px-5" type="submit">Search <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-light-primary px-5" type="submit">Search <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 </div>
                             </div>
                         </form>
-                           
+
                     </div>
                 </div>
             </div>
@@ -167,9 +153,9 @@
     </main>
 @endsection
 @section('script')
-<script>
-    window.years = JSON.parse('{!! json_encode($years) !!}');
-    window.monthNames = JSON.parse('{!! json_encode($months) !!}');
-</script>
-  <script src="{{asset('js/jd/view.js') }}"></script>
+    <script>
+        window.years = JSON.parse('{!! json_encode($years) !!}');
+        window.monthNames = JSON.parse('{!! json_encode($months) !!}');
+    </script>
+    <script src="{{ asset('js/jd/view.js') }}"></script>
 @endsection

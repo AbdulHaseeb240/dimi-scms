@@ -1,30 +1,17 @@
 @extends('layout.master')
 
-@section('title', 'Add Welcome Message')
-@section('heading', 'Create Welcome Message')
+@section('title', 'Welcome Message Create')
+@section('heading', 'Welcome Message Create ')
 
 @section('main-content')
     <main>
         <div class="container-fluid">
             @include('partials.breadcrumb')
-            @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
 
             <div class="col-12">
                 <div class="card">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
-                        <h5>Create Welcome Message</h5>
+                        <h5> Welcome Message Create</h5>
                     </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" action="{{ route('welcome-message.store') }}"
@@ -41,7 +28,6 @@
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="row mb-3">
                                 <div class="col-sm-8 col-lg-8">
                                     <label for="image" class="form-label">Image Upload</label>
@@ -58,7 +44,6 @@
                                     @endif
                                 </div>
                             </div>
-
                             <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
                                 <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
                                     <input type="hidden" name="is_enable" value="0">
@@ -70,9 +55,9 @@
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="d-flex justify-content-center mb-3">
-                                <button type="submit" class="btn btn-light-primary b-r-22 px-5">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                <button type="submit" class="btn btn-light-primary b-r-22 px-5">Save <i
+                                        class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                             </div>
                         </form>
                     </div>
@@ -80,5 +65,5 @@
             </div>
         </div>
     </main>
-    
+
 @endsection

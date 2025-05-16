@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Jadwal Assign')
-@section('heading', 'Jadwal Assign')
+@section('title', 'JD Assign')
+@section('heading', 'JD Assign')
 
 @section('main-content')
     <main>
@@ -11,23 +11,8 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
-                        <h5>Jadwal Assign </h5>
-
-                        @if (session('success'))
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                {{ session('success') }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        @endif
-                        @if (session('error') || isset($error))
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                {{ session('error') ?? $error }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
-                        @endif
-                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
-                            role="alert">
+                        <h5>JD Assign </h5>
+                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
                             <span id="validationErrorMessage"></span>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -156,8 +141,6 @@
                                     <!-- Dynamic hierarchy dropdowns will be added here -->
                                 </div>
 
-
-
                                 <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
                                     <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
                                         <input class="toggle m-3" id="selectAllSwitch" type="checkbox" name="select_all"
@@ -166,12 +149,13 @@
                                             All</label>
                                     </div>
                                 </div>
-
                                 <div class="button-container">
-                                    <button class="btn btn-light-primary me-3 px-5" type="submit"
-                                        id="saveButton">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
-                                    <button class="btn btn-light-success px-5" type="button"
-                                        onclick="search()">Search <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-light-primary me-3 px-5" type="submit" id="saveButton">Save
+                                        <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-light-success px-5" type="button" onclick="search()">Search
+                                        <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 </div>
                                 <div style="margin-top:40px">
                                     <div id="searchResults" class="search-results-container">
@@ -199,6 +183,7 @@
 @endsection
 @section('script')
     <script>
+        // Pass Laravel variables to JavaScript
         window.years = @json($years);
         window.months = @json($months);
         window.csrfToken = '{{ csrf_token() }}';
