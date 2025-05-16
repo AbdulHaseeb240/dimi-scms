@@ -88,7 +88,7 @@ class FinanceController extends Controller
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'Data save successfully');
+            return redirect()->back()->with('success', 'Finance user assigned successfully');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Error: ' . $e->getMessage());

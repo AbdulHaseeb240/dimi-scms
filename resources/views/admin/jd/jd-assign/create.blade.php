@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Jadwal Assign')
-@section('heading', 'Jadwal Assign')
+@section('title', 'JD Assign')
+@section('heading', 'JD Assign')
 
 @section('main-content')
     <main>
@@ -11,23 +11,9 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
-                        <h5>Jadwal Assign </h5>
+                        <h5>JD Assign </h5>
 
-                        @if (session('success'))
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                {{ session('success') }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        @endif
-                        @if (session('error') || isset($error))
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                {{ session('error') ?? $error }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
-                        @endif
-                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
-                            role="alert">
+                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
                             <span id="validationErrorMessage"></span>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -199,6 +185,7 @@
 @endsection
 @section('script')
     <script>
+        // Pass Laravel variables to JavaScript
         window.years = @json($years);
         window.months = @json($months);
         window.csrfToken = '{{ csrf_token() }}';

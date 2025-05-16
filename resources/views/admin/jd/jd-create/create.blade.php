@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Add Jadwal')
-@section('heading', 'Add Jadwal')
+@section('title', 'JD Create')
+@section('heading', 'JD Create')
 @section('main-content')
     <main>
         <div class="container-fluid">
@@ -11,24 +11,10 @@
                 <div class="card mystyle">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="mb-0">Add Jadwal</h5>
-                            <a href="{{ route('jadwal.index') }}" class="btn btn-success">List View</a>
+                            <h5 class="mb-0">JD Create</h5>
+                            <a href="{{ route('jadwal.index') }}" class="btn btn-success">JD List</a>
                         </div>
 
-                        @if (session('success'))
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                {{ session('success') }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
-                        @endif
-                        @if (session('error') || isset($error))
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                {{ session('error') ?? $error }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
-                        @endif
                         <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
                             role="alert">
                             <span id="validationErrorMessage"></span>

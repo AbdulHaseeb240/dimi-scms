@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Jadwal List')
-@section('heading', 'Jadwal List')
+@section('title', 'JD List')
+@section('heading', 'JD List')
 
 @section('main-content')
     <main>
@@ -11,25 +11,10 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-body p-0">
-                            @if (session('success'))
-                                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                    {{ session('success') }}
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                        aria-label="Close"></button>
-                                </div>
-                            @endif
-                            @if (session('error') || isset($error))
-                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                    {{ session('error') ?? $error }}
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                        aria-label="Close"></button>
-                                </div>
-                            @endif
                             <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
                                 role="alert">
                                 <span id="validationErrorMessage"></span>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                         </div>
                         <div class="app-datatable-default overflow-auto">
