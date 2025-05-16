@@ -11,7 +11,7 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="d-flex justify-content-end">
-                            <a href="{{ route('jadwal-permission.index') }}" class="btn btn-outline-primary btn-sm b-r-22">List View</a>
+                            <a href="{{ route('jadwal-permission.index') }}" class="btn btn-outline-primary btn-md b-r-22">List View</a>
                         </div>
                     </div>
                     <div class="card-body">

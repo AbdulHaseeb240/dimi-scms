@@ -12,7 +12,7 @@
                     <div class="card-header d-flex flex-column gap-2 mt-5">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0">JD Create</h5>
-                            <a href="{{ route('jadwal.index') }}" class="btn btn-outline-primary btn-sm b-r-22">JD List</a>
+                            <a href="{{ route('jadwal.index') }}" class="btn btn-outline-primary btn-md b-r-22">JD List</a>
                         </div>
                         <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
                             role="alert">
