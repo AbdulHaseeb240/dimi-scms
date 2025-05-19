@@ -28,26 +28,20 @@
 <!-- simplebar css-->
 <link href="{{ asset('assets/vendor/simplebar/simplebar.css') }}" rel=" stylesheet" type="text/css">
 
+<link href="{{ asset('assets/vendor/prism/prism.min.css') }}" rel="stylesheet">
+
 <!-- App css-->
 <link href="{{ asset('assets/css/style.css') }}" rel=" stylesheet" type="text/css">
 
-<!-- Toastr CSS -->
-<link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
-
 <link href="{{ asset('assets/vendor/datatable/jquery.dataTables.min.css') }}" rel="stylesheet" type="text/css">
-
-
-<style>
-    #toast-container.toast-top-right {
-        top: 70px;
-        margin-right: 20px;
-    }
-</style>
-
 
 <!-- Responsive css-->
 <link href="{{ asset('assets/css/responsive.css') }}" rel=" stylesheet" type="text/css">
 
 <link href="{{ asset('css/custom-style.css') }}" rel=" stylesheet" type="text/css">
-
+<style>
+    .swal2-toast {
+        max-width: 320px !important;
+    }
+</style>
 @yield('css')

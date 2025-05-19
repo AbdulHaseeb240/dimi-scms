@@ -34,7 +34,7 @@
                     </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" id="searchForm" method="POST"
-                            action="{{ route('finance.permission') }}">
+                            action="{{ route('finance-permission.store') }}">
                             @csrf
                             <div class="row g-3 first-row">
                                 <div class="col-md-3">
@@ -141,7 +141,11 @@
                             </div>
 
                             <div class="button-container">
-                                <button class="btn btn-primary me-4 px-5" type="submit" id="saveButton">Save</button>
+
+                                @can('finance-permission-store')
+                                    <button class="btn btn-primary me-4 px-5" type="submit" id="saveButton">Save</button>
+                                @endcan
+
                                 <button class="btn btn-success px-5" type="button" onclick="search()">Search</button>
                             </div>
                             <div style="margin-top:40px">

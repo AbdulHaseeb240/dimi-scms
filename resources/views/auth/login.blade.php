@@ -6,17 +6,16 @@
 @section('login-section')
     <div class="row sign-in-content-bg">
         <div class="col-lg-6 image-contentbox d-none d-lg-block">
-            <div class="form-container ">
-                <div class="signup-content mt-4">
+            <div class="signup-bg-img">
+                <img alt="" class="img-fluid" src="../assets/images/06.jpg">
+            </div>
+            {{-- <div class="form-container "> --}}
+                {{-- <div class="signup-content mt-4">
                     <span>
                         <img alt="" class="img-fluid " src="../assets/images/logo/1.png">
                     </span>
-                </div>
-
-                <div class="signup-bg-img">
-                    <img alt="" class="img-fluid" src="../assets/images/login/01.png">
-                </div>
-            </div>
+                </div> --}}
+            {{-- </div> --}}
 
         </div>
         <div class="col-lg-6 form-contentbox">
@@ -25,8 +24,8 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="mb-5 text-center text-lg-start">
-                                <h2 class="text-primary-dark f-w-600">Welcome To axelit! </h2>
-                                <p>Sign in with your data that you enterd during your registration</p>
+                                <h2 class="text-primary-dark f-w-600 text-uppercase">Schedule management system</h2>
+                                {{-- <p>Sign in with your data that you enterd during your registration</p> --}}
                             </div>
                         </div>
 

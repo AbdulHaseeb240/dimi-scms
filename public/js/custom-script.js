@@ -5,7 +5,8 @@ $(document).ready(function () {
             url: '/switch-role',
             method: 'POST',
             data: {
-                role_id: roleId
+                "role_id": roleId,
+                "_token" :_token
             },
             success: function (response) {
                 location.href = '/dashboard';
