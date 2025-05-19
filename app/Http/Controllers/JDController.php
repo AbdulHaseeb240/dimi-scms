@@ -57,13 +57,13 @@ class JDController extends Controller
                 ->make(true);
         }
 
-        return view('admin.jd-list.list');
+        return view('admin.jd.jd-list.list');
     }
 
     public function create()
     {
         $jadwalTask = JadwalTask::where('is_enable', 1)->get();
-        return view('admin.jd-create.create', compact('jadwalTask'));
+        return view('admin.jd.jd-create.create', compact('jadwalTask'));
     }
 
     public function store(Request $request)
@@ -204,6 +204,6 @@ class JDController extends Controller
         $jadwal = Jadwal::with('works')->findOrFail($id);
         $jadwalTask = JadwalTask::where('is_enable', 1)->get();
 
-        return view('admin.jd-list.edit', compact('jadwal', 'jadwalTask'));
+        return view('admin.jd.jd-list.edit', compact('jadwal', 'jadwalTask'));
     }
 }

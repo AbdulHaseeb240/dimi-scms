@@ -78,7 +78,7 @@
 
                                 @can('role-update')
                                     <div class="card-footer text-center mt-3">
-                                        <button class="btn btn-primary" type="submit">Update Form</button>
+                                        <button class="btn btn-light-primary b-r-22" type="submit">Update <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                     </div>
                                 @endcan
                             </form>
@@ -90,10 +90,4 @@
         </div>
     </main>
 
-@endsection
-
-
-
-@section('script')
-    <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
 @endsection

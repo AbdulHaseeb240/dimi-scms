@@ -29,7 +29,6 @@ $(document).ready(function() {
         if (levelTask === '1') {
             $('#meetingTypeField, #countryField, #clientField, #levelField').removeClass('conditional-field').show();
             $('#validationCustom03, #pms_country_id, #client_id, #level').prop('required', true);
-
             toggleDepartmentFields();
         }
 
@@ -69,16 +68,12 @@ $(document).ready(function() {
     // Dynamic Point Setting Fields
     let fieldIndex = $('.dynamic-field-set').length || 1;
 
-    $('.add-point-setting').off('click').on('click', function () {
+    $('.add-point-setting').on('click', function () {
         addNewFieldSet(fieldIndex);
         fieldIndex++;
     });
 
-    $(document).off('click', '.remove-point-setting').on('click', '.remove-point-setting', function () {
-        $(this).closest('.dynamic-field-set').remove();
-    });
-
-    $('.remove-point-setting').on('click', function() {
+    $(document).on('click', '.remove-point-setting', function () {
         $(this).closest('.dynamic-field-set').remove();
     });
 
@@ -100,10 +95,7 @@ $(document).ready(function() {
                 <div class="col-md-3">
                     <select class="form-select" id="status${index}" name="point_settings[${index}][status]" required>
                         <option disabled selected value="">select the option</option>
-                        <option value="1">Excellent</option>
-                        <option value="2">Better</option>
-                        <option value="3">Satisfactory</option>
-                        <option value="4">Weak</option>
+                        ${Object.entries(window.taskData.pointSettingStatusOptions).map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
                     </select>
                     <div class="invalid-feedback">Please select a valid status.</div>
                     <div class="dynamic-field-actions">
@@ -113,6 +105,29 @@ $(document).ready(function() {
             </div>`;
         $('#pointSettingFields').append(newFieldSet);
     }
+
+    // Form validation
+    $('.app-form').on('submit', function (e) {
+        const $multiDepartField = $('#multi_department_id');
+        if ($multiDepartField.prop('required') && $multiDepartField.val() === null) {
+            e.preventDefault();
+            e.stopPropagation();
+            $multiDepartField[0].setCustomValidity('Please select at least one department.');
+        } else {
+            $multiDepartField[0].setCustomValidity('');
+        }
+        if (!this.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        $(this).addClass('was-validated');
+    });
+
+    $('#multi_department_id').on('change', function () {
+        if ($(this).val() !== null) {
+            $(this)[0].setCustomValidity('');
+        }
+    });
 
     // Event listeners
     $('#level_task').on('change', function() {
@@ -127,6 +142,132 @@ $(document).ready(function() {
         toggleTargetField();
     });
 
+    $('#pms_country_id').on('change', loadClients);
+    $('#client_id').on('change', loadHierarchyLevels);
+    $('#department_id').on('change', clearSearchResults);
+    $('#level').on('change', loadDependentHierarchies);
+
     // Initialize on load
     initializeFormState();
 });
+
+// AJAX functions
+function clearSearchResults() {
+    $('#searchResults').empty();
+}
+
+function loadClients() {
+    const countryId = $('#pms_country_id').val();
+    const $clientDropdown = $('#client_id');
+    const $deptDropdown = $('#department_id');
+    const $multiDeptDropdown = $('#multi_department_id');
+    const $levelDropdown = $('#level');
+
+    $clientDropdown.empty().append('<option value="">Select Client</option>').prop('disabled', true).trigger('change.select2');
+    $deptDropdown.empty().append('<option value="">Select Department</option>').prop('disabled', true).trigger('change.select2');
+    $multiDeptDropdown.empty().append('<option value="" disabled>Select the departments</option>').prop('disabled', true).trigger('change.select2');
+    $levelDropdown.empty().append('<option value="">Select Level</option>').prop('disabled', true).trigger('change.select2');
+
+    if (!countryId) return;
+
+    $.ajax({
+        url: window.AppRoutes.clients,
+        type: 'GET',
+        data: { countryId },
+        beforeSend: () => $clientDropdown.prop('disabled', true),
+        success: function(response) {
+            $clientDropdown.empty().append('<option value="">Select Client</option>');
+            if (response.success && response.data) {
+                $.each(response.data, (key, client) => {
+                    $clientDropdown.append(`<option value="${key}">${client}</option>`);
+                });
+                $clientDropdown.prop('disabled', false).trigger('change.select2');
+            }
+        },
+        complete: () => $clientDropdown.prop('disabled', false)
+    });
+}
+
+function loadHierarchyLevels() {
+    const clientId = $('#client_id').val();
+    const $deptDropdown = $('#department_id');
+    const $multiDeptDropdown = $('#multi_department_id');
+    const $levelDropdown = $('#level');
+
+    $deptDropdown.empty().append('<option value="">Select Department</option>').prop('disabled', true).trigger('change.select2');
+    $multiDeptDropdown.empty().append('<option value="" disabled>Select the departments</option>').prop('disabled', true).trigger('change.select2');
+    $levelDropdown.empty().append('<option value="">Select Level</option>').prop('disabled', true).trigger('change.select2');
+
+    if (!clientId) return;
+
+    $.ajax({
+        url: window.AppRoutes.clientDepartments,
+        type: 'GET',
+        data: { clientId },
+        beforeSend: () => {
+            $deptDropdown.prop('disabled', true);
+            $multiDeptDropdown.prop('disabled', true);
+        },
+        success: function(response) {
+            $deptDropdown.empty().append('<option value="">Select Department</option>');
+            $multiDeptDropdown.empty().append('<option value="" disabled>Select the departments</option>');
+            if (response.success && response.data) {
+                $.each(response.data, (key, dept) => {
+                    $deptDropdown.append(`<option value="${key}">${dept}</option>`);
+                    $multiDeptDropdown.append(`<option value="${key}">${dept}</option>`);
+                });
+                $deptDropdown.prop('disabled', false).trigger('change.select2');
+                $multiDeptDropdown.prop('disabled', false).trigger('change.select2');
+            }
+        },
+        complete: () => {
+            $deptDropdown.prop('disabled', false);
+            $multiDeptDropdown.prop('disabled', false);
+        }
+    });
+
+    $.ajax({
+        url: window.AppRoutes.hierarchyLevels,
+        type: 'GET',
+        data: { clientId },
+        beforeSend: () => $levelDropdown.prop('disabled', true),
+        success: function(response) {
+            $levelDropdown.empty().append('<option value="">Select Level</option>');
+            if (response.success && response.data?.length > 0) {
+                $.each(response.data, (key, level) => {
+                    $levelDropdown.append(
+                        `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}">${level.hl_name}</option>`
+                    );
+                });
+                $levelDropdown.prop('disabled', false).trigger('change.select2');
+            }
+        },
+        complete: () => $levelDropdown.prop('disabled', false)
+    });
+
+    clearSearchResults();
+}
+
+function loadDependentHierarchies() {
+    const selectedOption = $('#level').find('option:selected');
+    const hlId = parseInt(selectedOption.data('hl-id'));
+    const clientId = $('#client_id').val();
+    const countryId = $('#pms_country_id').val();
+
+    $('#hierarchyRow').find('.hierarchy-dropdown').remove();
+    if (!hlId || !clientId || !countryId) return;
+
+    const levels = [];
+    $('#level option').each(function() {
+        const hlId = parseInt($(this).data('hl-id'));
+        if (!isNaN(hlId)) {
+            levels.push({
+                id: hlId,
+                name: $(this).data('hl-name')
+            });
+        }
+    });
+    levels.sort((a, b) => a.id - b.id);
+
+    clearSearchResults();
+}

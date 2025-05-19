@@ -118,6 +118,5 @@
 @endsection
 
 @section('script')
-<script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/jadwal-task/list.js')}}"></script>
 @endsection

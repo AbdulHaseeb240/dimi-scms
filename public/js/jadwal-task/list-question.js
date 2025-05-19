@@ -63,7 +63,12 @@ $(document).ready(function () {
             
             error: function (xhr) {
                 console.error('Error updating status:', xhr.responseText);
-                alert('Error updating status: ' + (xhr.responseJSON?.message || 'Unknown error'));
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Error updating status: ' + (xhr.responseJSON?.message || 'Unknown error'),
+                    confirmButtonText: 'OK'
+                });
                 // Revert the toggle if error occurs
                 $toggle.prop('checked', !status);
             }

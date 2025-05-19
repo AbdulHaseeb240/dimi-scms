@@ -96,7 +96,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Jadwal Permission
     Route::resource('jadwal-permission', JadwalPermissionController::class);
-    Route::get('jadwal-permission/{id}/dublicate', [JadwalPermissionController::class, 'dublicate_permission_entry'])->name('jadwal.permission.dublicate');
+    Route::get('jadwal-permission/{id}/duplicate', [JadwalPermissionController::class, 'duplicate_permission_entry'])->name('jadwal.permission.duplicate');
 
     //Jadwal
     Route::resource('jadwal', JDController::class);

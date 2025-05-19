@@ -1,7 +1,7 @@
 <nav>
     <div class="app-logo">
         <a class="logo d-inline-block" href="#">
-            <img alt="logo" src="{{ asset('assets/images/logo/1.png') }}">
+            <img alt="logo" src="{{ asset('assets/images/logo/scms.png') }}">
         </a>
         <span class="bg-light-primary toggle-semi-nav">
             <i class="ti ti-chevrons-right f-s-20"></i>
