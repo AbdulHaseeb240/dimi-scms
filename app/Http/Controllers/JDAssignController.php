@@ -45,14 +45,14 @@ class JDAssignController  extends Controller
             $countries = $response['status'] === 'success' ? $response['data'] : [];
             Log::info('Countries fetched', ['countries' => $countries]);
 
-            return view('admin.jd-assign.create', compact('years', 'months', 'countries', 'selections', 'users', 'jadwal_list'));
+            return view('admin.jd.jd-assign.create', compact('years', 'months', 'countries', 'selections', 'users', 'jadwal_list'));
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
             $countries = [];
-            return view('admin.finance', compact('countries', 'selections'))
+            return view('admin.jd.jd-assign.create', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }

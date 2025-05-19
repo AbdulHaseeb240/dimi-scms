@@ -26,7 +26,7 @@
                                 data-view-url="{{ route('jadwal-permission.show', ':id') }}">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
+                                        {{-- <th>#</th> --}}
                                         <th>Department</th>
                                         <th>Country</th>
                                         <th>Client</th>
@@ -34,7 +34,7 @@
                                         <th>AD Month</th>
                                         <th>AD Year</th>
                                         <th>Permission</th>
-                                        <th>Action</th>
+                                        <th style="width: 100px;">Action</th>
                                         <th>Created At</th>
                                     </tr>
                                 </thead>

@@ -32,7 +32,7 @@
                                 data-view-url="{{ route('task.show', ':id') }}">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
+                                        {{-- <th>#</th> --}}
                                         <th>Heading</th>
                                         <th>Type of Work</th>
                                         <th>Time of work</th>
@@ -118,6 +118,5 @@
 @endsection
 
 @section('script')
-<script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/jadwal-task/list.js')}}"></script>
 @endsection

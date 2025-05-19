@@ -1,14 +1,17 @@
 $(document).ready(function () {
+
+    // Role Change AJAX Request
     $('#changeRole').on('change', function () {
-        var roleId = $(this).val();
+        const roleId = $(this).val();
+
         $.ajax({
             url: '/switch-role',
             method: 'POST',
             data: {
-                "role_id": roleId,
-                "_token" :_token
+                role_id: roleId,
+                _token: _token
             },
-            success: function (response) {
+            success: function () {
                 location.href = '/dashboard';
             },
             error: function () {
@@ -17,4 +20,38 @@ $(document).ready(function () {
         });
     });
 
+    // SweetAlert Toast Notifications
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer);
+            toast.addEventListener('mouseleave', Swal.resumeTimer);
+        }
+    });
+
+    // Show toast if any message is available
+    if (window.successMessage) {
+        Toast.fire({ icon: 'success', title: window.successMessage });
+    }
+
+    if (window.errorMessage) {
+        Toast.fire({ icon: 'error', title: window.errorMessage });
+    }
+
+    if (window.warningMessage) {
+        Toast.fire({ icon: 'warning', title: window.warningMessage });
+    }
+});
+
+// Global AJAX loader visibility
+$(document).ajaxStart(function () {
+    $('#loader').show(); // Show loader on any AJAX start
+});
+
+$(document).ajaxStop(function () {
+    $('#loader').hide(); // Hide loader when all AJAX complete
 });

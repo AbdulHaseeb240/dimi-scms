@@ -47,8 +47,8 @@ class jadwalTaskController extends Controller
                 ->addColumn('status', function ($task) {
                     $checked = $task->status ? 'checked' : '';
                     $id = 'check_' . $task->id;
-                    return '<div class="card-body main-switch main-switch-color">
-                            <div class="switch-warning swich-size2 my-3">
+                    return '<div class="card-body main-switch main-switch-color switch-unchecked switch_border">
+                            <div class="switch-primary switch-unchecked-primary switch-border-primary swich-size2 my-3">
                                 <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $task->id . '"
                                     type="checkbox">
                                 <label class="text-dark" for="' . $id . '"></label>
@@ -66,7 +66,7 @@ class jadwalTaskController extends Controller
                 <a href="' . route('task.edit', $task->id) . '" 
                             class="btn btn-light-success icon-btn b-r-4 edit-btn" 
                             data-id="' . $task->id . '">
-                            <i class="ti ti-pencil text-success"></i>
+                            <i class="ti ti-edit text-success"></i>
                         </a>';
                 })
 

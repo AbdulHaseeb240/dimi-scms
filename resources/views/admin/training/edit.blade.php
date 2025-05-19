@@ -36,8 +36,8 @@
                                     </div>
                                     <div class="col-sm-6 col-xxl-4">
                                         <div class="card equal-card">
-                                            <div class="card-body main-switch main-switch-color">
-                                                <div class="switch-primary my-3">
+                                            <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
+                                                <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
                                                     <input class="toggle" id="status" name="status"
                                                         value="{{ $training->status }}" {{ $training->status == 1 ? 'checked' : '' }} type="checkbox">
                                                     <label class="text-dark" for="status">Status</label>
@@ -46,7 +46,7 @@
                                         </div>
                                     </div>
                                     <div class="card-footer text-center mt-3">
-                                        <button class="btn btn-primary" type="submit">Update form</button>
+                                        <button class="btn btn-light-primary b-r-22" type="submit">Update <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                     </div>
                             </form>
 

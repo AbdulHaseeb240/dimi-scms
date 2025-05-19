@@ -31,7 +31,7 @@
                                 data-update-url="{{ route('question.update.status', ':id') }}">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
+                                        {{-- <th>#</th> --}}
                                         <th>Question</th>
                                         <th>Status</th>
                                     </tr>
@@ -49,6 +49,5 @@
 @endsection
 
 @section('script')
-<script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/jadwal-task/list-question.js')}}"></script>
 @endsection
