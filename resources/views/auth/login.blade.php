@@ -15,7 +15,6 @@
                         <img alt="" class="img-fluid " src="../assets/images/logo/1.png">
                     </span>
                 </div> --}}
-
             {{-- </div> --}}
 
         </div>
