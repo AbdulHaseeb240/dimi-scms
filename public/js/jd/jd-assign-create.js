@@ -11,7 +11,7 @@ $(document).ready(function () {
     dropdowns.forEach(d => {
         $(`#${d.id}`).select2({
             placeholder: d.placeholder,
-            allowClear: false
+            allowClear: true
         });
     });
 
@@ -106,6 +106,7 @@ function validateSaveForm() {
     let isValid = true;
 
     const fields = [
+        { id: 'month', message: 'This field is required' },
         { id: 'role_selection', message: 'This field is required' },
         { id: 'pms_country_id', message: 'This field is required' },
         { id: 'client_id', message: 'This field is required' },
@@ -138,6 +139,7 @@ function validateSearchForm() {
     let isValid = true;
 
     const fields = [
+        { id: 'month', message: 'This field is required' },
         { id: 'role_selection', message: 'This field is required' },
         { id: 'pms_country_id', message: 'This field is required' },
         { id: 'client_id', message: 'This field is required' },
@@ -380,7 +382,7 @@ function loadDependentHierarchies() {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: false
+            allowClear: true
         }).trigger('change.select2');
 
         if (index === 0 || prevDropdownValue) {
