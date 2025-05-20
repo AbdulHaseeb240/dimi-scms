@@ -18,11 +18,6 @@ class User extends Authenticatable
         'updated_at',
     ];
 
-    // protected $fillable = [
-    //     'username', // Ya jo bhi column hai (e.g., 'name')
-    //     'email',
-    //     'password',
-    // ];
 
     protected $hidden = [
         'password',
@@ -32,4 +27,5 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
 }

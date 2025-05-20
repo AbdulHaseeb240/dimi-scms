@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\City;
-use App\Models\User;
 use App\Rules\AlphaSpaceUnicode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -17,6 +15,7 @@ use Spatie\Permission\Models\Role;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Cache;
 use App\Services\KpisApiService;
+use App\Models\{UserRoleLevelDetail, AuthUserPerms, User};
 
 class UserController extends Controller
 {
@@ -110,40 +109,89 @@ class UserController extends Controller
         return view('admin.users.edit', compact('data'));
     }
 
+    // public function update(Request $request, $id)
+    // {
+
+    //     dd($request->all());
+    //     $request->validate([
+    //         'account_title' => 'required',
+    //         'role' => 'required',
+    //     ]);
+
+    //     // Fetch the post data
+    //     $post_data = Arr::except($request->toArray(), ['role']);
+    //     $post_data['country_id'] = COUNTRY_ID;
+    //     $post_data['country_title'] = COUNTRY_TITLE;
+    //     $post_data['updated_by'] = Auth::id();
+
+    //     // Find the user
+    //     $user = User::find($id);
+
+    //     if ($user) {
+    //         // Update user info
+    //         $user->update($post_data);
+
+    //         // Get role IDs from request
+    //         $roleIds = $request->input('role');
+
+    //         // Get role names from IDs
+    //         $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
+    //         // Sync roles (removes old roles and assigns new ones)
+    //         $user->syncRoles($roleNames);
+    //         Session::flash('success', 'آپ کا ڈیٹا تبدیل ہوگیا ہے!');
+    //         return redirect('users');
+    //     } else {
+    //         return response()->json(['error' => 'User not found.'], 404);
+    //     }
+    // }
+
+
     public function update(Request $request, $id)
     {
+        DB::beginTransaction();
 
-        $request->validate([
-            'account_title' => 'required',
-            'role' => 'required',
-        ]);
+        try {
+            $userId = $id;
 
-        // Fetch the post data
-        $post_data = Arr::except($request->toArray(), ['role']);
-        $post_data['country_id'] = COUNTRY_ID;
-        $post_data['country_title'] = COUNTRY_TITLE;
-        $post_data['updated_by'] = Auth::id();
+            // Step 1: Update or Create based on user_id + role_id
+            $userRoleLevel = AuthUserPerms::updateOrCreate(
+                [
+                    'user_id' => $userId,
+                    'role_id' => $request->role
+                ],
+                [
+                    'client_id' => $request->client_id,
+                    'user_dept_id' => $request->department_id,
+                    'user_type' => $request->role_selection,
+                    'org_hier_level_id' => $request->hl_id,
+                ]
+            );
 
-        // Find the user
-        $user = User::find($id);
+            // Step 2: Save last hierarchy level
+            $hierarchyLevels = $request->input('hierarchy_levels');
+            $lastHierId = end($hierarchyLevels);
 
-        if ($user) {
-            // Update user info
-            $user->update($post_data);
+            UserRoleLevelDetail::updateOrCreate(
+                [
+                    'user_role_level_id' => $userRoleLevel->id,
+                    'org_hier_level_id' => $request->hl_id,
+                ],
+                [
+                    'org_hier_id' => $lastHierId,
+                ]
+            );
 
-            // Get role IDs from request
-            $roleIds = $request->input('role');
+            DB::commit();
+            return back()->with('success', 'User role and hierarchy saved successfully.');
 
-            // Get role names from IDs
-            $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
-            // Sync roles (removes old roles and assigns new ones)
-            $user->syncRoles($roleNames);
-            Session::flash('success', 'آپ کا ڈیٹا تبدیل ہوگیا ہے!');
-            return redirect('users');
-        } else {
-            return response()->json(['error' => 'User not found.'], 404);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Something went wrong: ' . $e->getMessage());
         }
+
     }
+
+
 
 
     public function generate_keycloak_token()

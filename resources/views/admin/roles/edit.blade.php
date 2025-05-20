@@ -21,11 +21,36 @@
                         <form id="form" method="POST" action="{{ route('roles.update', $role->id) }}" class="needs-validation">
                                 @csrf
                                 @method('PATCH')
-
                                 <div class="row g-3">
-                                    <div class="col-md-12">
-                                        <label class="form-label" for="role_name">Role Name:</label>
-                                        <input type="text" class="form-control" readonly value="{{ $role->name }}">
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="role_name">Role Name</label>
+                                        <input class="form-control" id="role_name" name="role_name" type="text"
+                                            placeholder="Role Name" required readonly value="{{ $role->name }}">
+                                        <div class="valid-feedback">Looks good!</div>
+                                        <div class="invalid-feedback">Please enter a role name.</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="client_id" class="form-label">Client:</label>
+                                        <select name="client_id" disabled id="client_id" class="form-select"
+                                            onchange="loadHierarchyLevels()">
+                                            <option value="">Select Client</option>
+                                        </select>
+                                        <span class="text-danger error-message" id="client_id_error"></span>
+                                        @error('client_id')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-md-4" id="department_container">
+                                        <label for="department_id" class="form-label">Department:</label>
+                                        <select name="department_id" disabled id="department_id" class="form-select"
+                                            onchange="clearSearchResults()">
+                                            <option value="">Select Department</option>
+                                        </select>
+                                        <span class="text-danger error-message" id="department_id_error"></span>
+                                        @error('department_id')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
                                     </div>
                                 </div>
 
@@ -89,5 +114,17 @@
             </div>
         </div>
     </main>
+
+@endsection
+
+@section('script')
+    <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
+   <script>
+    window.AppRoutes = {
+        client_id: <?php echo json_encode($role['client_id']); ?>,
+        department_id: <?php echo json_encode($role['department_id']); ?>
+    };
+</script>
+    <script src="{{ asset('js/roles/edit.js') }}"></script>
 
 @endsection

@@ -21,15 +21,37 @@
                             @csrf
 
                             <div class="row g-3">
-                                <div class="col-md-12">
+                                <div class="col-md-4">
                                     <label class="form-label" for="role_name">Role Name</label>
                                     <input class="form-control" id="role_name" name="role_name" type="text"
                                         placeholder="Role Name" required>
                                     <div class="valid-feedback">Looks good!</div>
                                     <div class="invalid-feedback">Please enter a role name.</div>
                                 </div>
-                            </div>
+                                <div class="col-md-4">
+                                    <label for="client_id" class="form-label">Client:</label>
+                                    <select name="client_id" id="client_id" class="form-select"
+                                        onchange="loadHierarchyLevels()">
+                                        <option value="">Select Client</option>
+                                    </select>
+                                    <span class="text-danger error-message" id="client_id_error"></span>
+                                    @error('client_id')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
+                                </div>
 
+                                <div class="col-md-4" id="department_container">
+                                    <label for="department_id" class="form-label">Department:</label>
+                                    <select name="department_id" id="department_id" class="form-select"
+                                        onchange="clearSearchResults()">
+                                        <option value="">Select Department</option>
+                                    </select>
+                                    <span class="text-danger error-message" id="department_id_error"></span>
+                                    @error('department_id')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
                             <div class="accordion app-accordion accordion-secondary mt-3" id="permissionAccordion">
                                 @foreach($permission as $parent)
                                     <div class="accordion-item mb-2">
@@ -52,6 +74,7 @@
                                             @endif
                                         </div>
 
+
                                         @if($parent->children->count())
                                             <div id="collapse{{ $parent->id }}" class="accordion-collapse collapse"
                                                 data-bs-parent="#permissionAccordion">
@@ -73,7 +96,8 @@
                             </div>
                             @can('role-store')
                                 <div class="card-footer text-center mt-3">
-                                    <button class="btn btn-light-primary b-r-22" type="submit">Submit <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-light-primary b-r-22" type="submit">Submit <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 </div>
                             @endcan
                         </form>
@@ -89,4 +113,5 @@
 @section('script')
     <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
     <script src="{{ asset('js/roles/create.js') }}"></script>
+
 @endsection

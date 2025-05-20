@@ -11,7 +11,7 @@ use App\Http\Requests\Roles\{StoreRolesRules, UpdateRoleRequest};
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
-use Illuminate\Support\Facades\{Auth, Session};
+use Illuminate\Support\Facades\{Auth, Session, Gate};
 
 class RoleController extends Controller
 {
@@ -51,7 +51,7 @@ class RoleController extends Controller
             // Return DataTable response for AJAX requests
             return DataTables::of($query)
                 ->addColumn('action', function ($role) {
-                    if (Auth::user()->can('role-edit')) {
+                    if (Gate::allows('role-edit')) {
                         return '<a href="' . route('roles.edit', $role->id) . '" class="btn btn-light-success icon-btn b-r-4">
                                     <i class="ti ti-edit text-success"></i></a>';
                     }
@@ -86,6 +86,8 @@ class RoleController extends Controller
         try {
             $role = Role::create([
                 'name' => $request->input('role_name'),
+                'client_id' => $request->input('client_id'),
+                'department_id' => $request->input('department_id'),
                 'guard_name' => 'web'
             ]);
 
@@ -117,6 +119,7 @@ class RoleController extends Controller
         $rolePermissions = DB::table("role_has_permissions")->where("role_has_permissions.role_id", $id)
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
+            
 
         return view('admin.roles.edit', compact('role', 'permission', 'rolePermissions'));
     }
