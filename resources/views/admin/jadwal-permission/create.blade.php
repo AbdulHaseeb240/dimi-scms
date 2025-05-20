@@ -69,6 +69,18 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
+                                <label class="form-label" for="ad_year">AD Year</label>
+                                <select name="ad_year" id="ad_year" class="form-select" required data-current-year="{{ date('Y') }}" data-current-month="{{ date('n') }}">
+                                    <option value="" disabled selected>Select Year</option>
+                                    @foreach (\App\Helpers\Helper::getCurrentAndNextYears() as $label)
+                                        <option value="{{ $label }}" {{ old('ad_year') == $label ? 'selected' : '' }}>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>   
+                                <div class="invalid-feedback">Please select a valid year.</div>
+                            </div>
+                            <div class="col-md-3">
                                 <label class="form-label" for="ad_month">AD Month</label>
                                 <select name="ad_month" id="ad_month" class="form-select" required>
                                     <option value="" disabled selected>Select Month</option>
@@ -79,18 +91,6 @@
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid month.</div>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label" for="ad_year">AD Year</label>
-                                <select name="ad_year" id="ad_year" class="form-select" required>
-                                    <option value="" disabled selected>Select Year</option>
-                                    @foreach (\App\Helpers\Helper::getCurrentAndPreviousYears() as $label)
-                                        <option value="{{ $label }}" {{ old('ad_year') == $label ? 'selected' : '' }}>
-                                            {{ $label }}
-                                        </option>
-                                    @endforeach
-                                </select>   
-                                <div class="invalid-feedback">Please select a valid year.</div>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="jadwal_permission">Permission</label>

@@ -15,7 +15,13 @@ $(document).ready(function () {
             }
         },
         columns: [
-            // { data: 'id', name: 'id' },
+            {
+                data: 'id',
+                name: 'id',
+                render: function (data, type, row, meta) {
+                  return meta.row + 1 + meta.settings._iDisplayStart;
+                }
+                }, 
             { data: 'heading', name: 'heading' },
             { data: 'work_type', name: 'work_type' },
             { data: 'work_time', name: 'work_time' },

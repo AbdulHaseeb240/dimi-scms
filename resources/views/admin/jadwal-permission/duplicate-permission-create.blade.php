@@ -68,6 +68,18 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
+                                <label class="form-label" for="ad_year">AD Year</label>
+                                <select name="ad_year" id="ad_year" class="form-select" required data-current-year="{{ date('Y') }}" data-selected-month="{{ $permission->ad_month }}" data-selected-year="{{ $permission->ad_year }}">
+                                    <option value="" disabled>Select Year</option>
+                                    @foreach (\App\Helpers\Helper::getCurrentAndNextYears() as $label)
+                                        <option value="{{ $label }}" {{ $permission->ad_year == $label ? 'selected' : '' }}>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>   
+                                <div class="invalid-feedback">Please select a valid year.</div>
+                            </div>
+                            <div class="col-md-3">
                                 <label class="form-label" for="ad_month">AD Month</label>
                                 <select name="ad_month" id="ad_month" class="form-select" required>
                                     <option value="" disabled>Select Month</option>
@@ -78,18 +90,6 @@
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid month.</div>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label" for="ad_year">AD Year</label>
-                                <select name="ad_year" id="ad_year" class="form-select" required>
-                                    <option value="" disabled>Select Year</option>
-                                    @foreach (\App\Helpers\Helper::getCurrentAndPreviousYears() as $label)
-                                        <option value="{{ $label }}" {{ $permission->ad_year == $label ? 'selected' : '' }}>
-                                            {{ $label }}
-                                        </option>
-                                    @endforeach
-                                </select>   
-                                <div class="invalid-feedback">Please select a valid year.</div>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="jadwal_permission">Permission</label>
@@ -121,7 +121,40 @@
 @endsection
 
 @section('script')
-<script>
+    <script>
+        $(document).ready(function() {
+        const $year = $('#ad_year');
+        const $month = $('#ad_month');
+        const currentYear = parseInt($year.data('current-year'));
+        const selectedMonth = parseInt($year.data('selected-month'));
+        const selectedYear = parseInt($year.data('selected-year'));
+
+        const months = $month.find('option[value!=""]').map((_, opt) => ({
+            value: opt.value,
+            text: opt.text,
+            selected: opt.selected
+        })).get();
+
+        function updateMonths() {
+            const currentSelectedYear = parseInt($year.val()) || selectedYear;
+            $month.html('<option value="" disabled>Select Month</option>');
+
+            const availableMonths = currentSelectedYear === currentYear
+                ? months.filter(m => parseInt(m.value) >= selectedMonth)
+                : months;
+
+            availableMonths.forEach(m => {
+                const $option = $('<option>', { value: m.value, text: m.text });
+                if (m.selected && (currentSelectedYear !== currentYear || parseInt(m.value) >= selectedMonth)) {
+                    $option.prop('selected', true);
+                }
+                $month.append($option);
+            });
+        }
+
+        updateMonths();
+        $year.on('change', updateMonths);
+    });
     $(document).ready(function () {
         // Initialize Select2 for dropdowns
         const dropdowns = [

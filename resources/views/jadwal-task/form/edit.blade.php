@@ -54,7 +54,7 @@
                             @csrf
                             <div class="col-md-4">
                                 <label class="form-label">Heading of Work</label>
-                                <input class="form-control" id="validationCustom01" name="heading" required type="text" value="{{$task->heading}}" placeholder="Heading of Work">
+                                <input class="form-control" id="validationCustom01" name="heading" required type="text" value="" placeholder="Heading of Work">
                                 <div class="invalid-feedback">Please select a valid heading.</div>
                             </div>
                             <div class="col-md-4">

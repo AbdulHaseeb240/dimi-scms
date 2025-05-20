@@ -335,7 +335,7 @@ class Helper
     }
 
     public static function getCurrentAndPreviousYears() {
-        $currentYear = date('Y'); // Get current year, e.g., 2025
+        $currentYear = date('Y');
         $years = [];
 
         // Add current year and previous 5 years
@@ -345,6 +345,18 @@ class Helper
 
         return $years;
     }
+    public static function getCurrentAndNextYears() {
+        $currentYear = date('Y');
+        $years = [];
+    
+        // Add current year and next year
+        for ($i = 0; $i <= 1; $i++) {
+            $years[] = $currentYear + $i;
+        }
+    
+        return $years;
+    }
+    
     public static function getMonths()
     {
         return [
