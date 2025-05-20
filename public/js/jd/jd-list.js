@@ -13,6 +13,14 @@ $(document).ready(function () {
         ajax: window.AppRoutes.jadwalIndex,
         columns: [
             {
+                data: null,
+                searchable: false,
+                orderable: false,
+                render: function (data, type, row, meta) {
+                    return meta.row + 1 + meta.settings._iDisplayStart;
+                }
+            },
+            {
                 data: 'jadwal_title',
                 name: 'jadwal_title',
                 width: '15%'
@@ -40,7 +48,7 @@ $(document).ready(function () {
     // View Button Click
     $(document).on('click', '.view-jadwal', function () {
         var jadwalId = $(this).data('id');
-        console.log('View button clicked, jadwalId:', jadwalId); // Debug: Check jadwalId
+        console.log('View button clicked, jadwalId:', jadwalId);
 
         if (!jadwalId || isNaN(jadwalId)) {
             console.error('Invalid or missing jadwalId:', jadwalId);

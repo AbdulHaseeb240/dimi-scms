@@ -107,4 +107,5 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // JD Assign
     Route::resource('jd-assign', JDAssignController::class);
+    Route::get('/jadwal-task-search', [JDController::class, 'searchJadwalTask'])->name('jadwal.task.search');
 });

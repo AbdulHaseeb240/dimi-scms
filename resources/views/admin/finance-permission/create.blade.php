@@ -12,22 +12,7 @@
                 <div class="card">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
                         <h5>Finance User Permission</h5>
-
-                        @if (session('success'))
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                {{ session('success') }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        @endif
-                        @if (session('error') || isset($error))
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                {{ session('error') ?? $error }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
-                        @endif
-                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
-                            role="alert">
+                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
                             <span id="validationErrorMessage"></span>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -132,8 +117,8 @@
                             </div>
                             <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
                                 <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
-                                    <input checked class="toggle m-3" id="selectAllSwitch" type="checkbox"
-                                        name="select_all" onchange="toggleSelectAll()">
+                                    <input class="toggle m-3" id="selectAllSwitch" type="checkbox" name="select_all"
+                                        onchange="toggleSelectAll()">
                                     <label for="selectAllSwitch" style="font-size: 15px;font-weight:bold">Select
                                         All</label>
                                 </div>
@@ -142,10 +127,13 @@
                             <div class="button-container">
 
                                 @can('finance-permission-store')
-                                    <button class="btn btn-light-primary b-r-22 me-3 px-5" type="submit" id="saveButton">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-light-primary b-r-22 me-3 px-5" type="submit"
+                                        id="saveButton">Save <i
+                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                                 @endcan
 
-                                <button class="btn btn-light-success px-5" type="button" onclick="search()">Search<i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                <button class="btn btn-light-success px-5" type="button" onclick="search()">Search<i
+                                        class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
                             </div>
                             <div style="margin-top:40px">
                                 <div id="searchResults" class="search-results-container">
@@ -173,17 +161,17 @@
 @endsection
 
 @section('script')
-<script>
-    window.AppRoutes = {
-        searchHierarchy: "{{ route('search.hierarchy') }}",
-        clients: "{{ route('clients') }}",
-        clientDepartments: "{{ route('client.departments') }}",
-        hierLevels: "{{ route('hier.levels') }}",
-        orgHierDetail: "{{ route('org.hier.detail') }}"
-    };
-    window.CSRF_TOKEN = "{{ csrf_token() }}";
-</script>
+    <script>
+        window.AppRoutes = {
+            searchHierarchy: "{{ route('search.hierarchy') }}",
+            clients: "{{ route('clients') }}",
+            clientDepartments: "{{ route('client.departments') }}",
+            hierLevels: "{{ route('hier.levels') }}",
+            orgHierDetail: "{{ route('org.hier.detail') }}"
+        };
+        window.CSRF_TOKEN = "{{ csrf_token() }}";
+    </script>
 
-<script src="{{asset('js/finance-permission/create.js')}}"></script>
-   
+    <script src="{{ asset('js/finance-permission/create.js') }}"></script>
+
 @endsection

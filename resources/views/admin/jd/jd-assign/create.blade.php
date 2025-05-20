@@ -7,7 +7,6 @@
     <main>
         <div class="container-fluid">
             @include('partials.breadcrumb')
-
             <div class="col-12">
                 <div class="card">
                     <div class="card-header d-flex flex-column gap-2 mt-5">
@@ -183,16 +182,15 @@
 @endsection
 @section('script')
     <script>
-        // Pass Laravel variables to JavaScript
         window.years = @json($years);
         window.months = @json($months);
-        window.csrfToken = '{{ csrf_token() }}';
-        window.routes = {
-            searchHierarchy: '{{ route('search.hierarchy') }}',
-            clients: '{{ route('clients') }}',
-            clientDepartments: '{{ route('client.departments') }}',
-            hierarchyLevels: '{{ route('hier.levels') }}',
-            orgHierDetail: '{{ route('org.hier.detail') }}'
+        window.CSRF_TOKEN = "{{ csrf_token() }}";
+        window.AppRoutes = {
+            searchHierarchy: "{{ route('search.hierarchy') }}",
+            clients: "{{ route('clients') }}",
+            clientDepartments: "{{ route('client.departments') }}",
+            hierLevels: "{{ route('hier.levels') }}",
+            orgHierDetail: "{{ route('org.hier.detail') }}"
         };
     </script>
     <script src="{{ asset('js/jd/jd-assign-create.js') }}"></script>

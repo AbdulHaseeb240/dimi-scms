@@ -15,8 +15,7 @@ $(document).ready(function () {
         });
     });
 
-    // Populate Year Dropdown
-    const years = window.years || []; // Blade se pass kiya gaya
+    const years = window.years || [];
     const currentYear = new Date().getFullYear();
     const yearDropdown = $('#year');
     yearDropdown.empty().append('<option value="" disabled>Select Year</option>');
@@ -28,7 +27,7 @@ $(document).ready(function () {
     function populateMonths(selectedYear) {
         const currentMonth = new Date().getMonth() + 1;
         const currentYear = new Date().getFullYear();
-        const monthNames = window.months || []; // Blade se pass kiya gaya
+        const monthNames = window.months || [];
         const monthDropdown = $('#month');
         monthDropdown.empty().append('<option value="" disabled>Select Month</option>');
 
@@ -59,7 +58,6 @@ $(document).ready(function () {
     });
     $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
 
-    // Clear errors on change
     $('select').on('change', function () {
         $(`#${this.id}_error`).text('');
         $('#validationError').addClass('d-none');
@@ -172,14 +170,16 @@ function search() {
         return value ? { value: value, name: $this.find('option:selected').data('hierarchy-name') } : null;
     }).get().filter(Boolean);
 
+    const isOnlyCountrySelected = hierarchyDropdowns.length === 1 && $('#hierarchyRow .hierarchy-dropdown select').first().val();
+
     $.ajax({
-        url: window.routes.searchHierarchy, // Blade se pass kiya gaya
+        url: window.AppRoutes.searchHierarchy,
         type: 'POST',
         data: {
-            _token: window.csrfToken, // Blade se pass kiya gaya
+            _token: window.csrfToken,
             client_id: clientId,
             hl_id: hlId,
-            hierarchy_levels: hierarchyDropdowns.map(h => h.value),
+            hierarchy_levels: isOnlyCountrySelected ? [] : hierarchyDropdowns.map(h => h.value),
             jadwal_id: jadwalId
         },
         success: function (response) {
@@ -200,7 +200,7 @@ function search() {
                         `;
                     });
                 } else {
-                    const displayText = (hierarchyDropdowns.length > 0 ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : level) +
+                    const displayText = (isOnlyCountrySelected ? level : (hierarchyDropdowns.length > 0 ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : level)) +
                         ` - ${role || 'Not Selected'}`;
                     const isChecked = assignedHierarchyIds.includes(parseInt(hlId)) ? 'checked' : '';
                     resultHtml = `
@@ -229,6 +229,7 @@ function search() {
     });
 }
 
+
 function loadClients() {
     const countryId = $('#pms_country_id').val();
     const $clientDropdown = $('#client_id');
@@ -243,7 +244,7 @@ function loadClients() {
     if (!countryId) return;
 
     $.ajax({
-        url: window.routes.clients, // Blade se pass kiya gaya
+        url: window.AppRoutes.clients,
         type: 'GET',
         data: { countryId },
         beforeSend: () => $clientDropdown.prop('disabled', true),
@@ -282,7 +283,7 @@ function loadHierarchyLevels() {
 
     if (role !== 'Nigran') {
         $.ajax({
-            url: window.routes.clientDepartments, // Blade se pass kiya gaya
+            url: window.AppRoutes.clientDepartments,
             type: 'GET',
             data: { clientId },
             beforeSend: () => $deptDropdown.prop('disabled', true),
@@ -310,7 +311,7 @@ function loadHierarchyLevels() {
     }
 
     $.ajax({
-        url: window.routes.hierarchyLevels, // Blade se pass kiya gaya
+        url: window.AppRoutes.hierLevels,
         type: 'GET',
         data: { clientId },
         beforeSend: () => $levelDropdown.prop('disabled', true),
@@ -349,39 +350,19 @@ function loadDependentHierarchies() {
     $('#hierarchyRow').find('.hierarchy-dropdown').remove();
     if (!hlId || !clientId || !countryId) return;
 
-    const hierarchyOrder = [
-        { id: 34, name: "ملک" },
-        { id: 35, name: "صوبہ / سٹی" },
-        { id: 36, name: "ڈویژن" },
-        { id: 37, name: "ڈسٹرکٹ/میٹرو پولیٹن" },
-        { id: 45, name: "تحصیل/ٹاؤن/زون" },
-        { id: 193, name: "سب تحصیل/سب ٹاؤن/ایریا" },
-        { id: 46, name: "UC/سیکٹر" },
-        { id: 47, name: "وارڈ/سب سیکٹر/ موضع" },
-        { id: 48, name: "ذیلی حلقہ" }
-    ];
-
     const levels = [];
     $('#level option').each(function () {
-        const hlId = parseInt($(this).data('hl-id'));
-        if (!isNaN(hlId)) {
+        const $option = $(this);
+        if ($option.val()) {
             levels.push({
-                id: hlId,
-                name: $(this).data('hl-name')
+                id: parseInt($option.data('hl-id')),
+                name: $option.data('hl-name'),
+                value: $option.val()
             });
         }
     });
 
-    levels.sort((a, b) => {
-        const aIndex = hierarchyOrder.findIndex(item => item.id === a.id);
-        const bIndex = hierarchyOrder.findIndex(item => item.id === b.id);
-        return aIndex - bIndex;
-    });
-
-    console.log("Sorted Levels:", levels);
-
-    const selectedIndex = levels.findIndex(level => level.id === hlId);
-    if (selectedIndex < 0) return;
+    const selectedIndex = $('#level option').index(selectedOption) - 1;
 
     const loadHierarchyDropdown = (hlId, parentHdId, levelName, index, prevDropdownValue = null) => {
         const dropdownId = `hierarchy_dropdown_${index}`;
@@ -404,14 +385,9 @@ function loadDependentHierarchies() {
 
         if (index === 0 || prevDropdownValue) {
             $.ajax({
-                url: window.routes.orgHierDetail, // Blade se pass kiya gaya
+                url: window.AppRoutes.orgHierDetail,
                 type: 'GET',
-                data: {
-                    hl_id: hlId,
-                    parent_hd_id: parentHdId,
-                    clientId,
-                    countryId
-                },
+                data: { hl_id: hlId, parent_hd_id: parentHdId, clientId, countryId },
                 success: function (response) {
                     if (response.success && response.hlDetails) {
                         $dropdown.empty().append(`<option value="">Select ${levelName}</option>`);
@@ -422,8 +398,7 @@ function loadDependentHierarchies() {
                         });
                         $dropdown.trigger('change.select2');
                     } else {
-                        $('#validationErrorMessage').text(response.message ||
-                            `No data found for ${levelName}. Please try a different selection.`);
+                        $('#validationErrorMessage').text(response.message || `No data found for ${levelName}. Please try a different selection.`);
                         $('#validationError').removeClass('d-none');
                     }
                 },
@@ -439,22 +414,23 @@ function loadDependentHierarchies() {
             const currentIndex = parseInt($(this).closest('.hierarchy-dropdown').data('index'));
 
             if (currentIndex < selectedIndex && selectedValue) {
+                const nextHlId = levels[currentIndex + 1].id;
+                const nextLevelName = levels[currentIndex + 1].name;
                 const nextDropdown = $(`#hierarchy_dropdown_${currentIndex + 1}`);
+
                 if (nextDropdown.length) {
                     $.ajax({
-                        url: window.routes.orgHierDetail, // Blade se pass kiya gaya
+                        url: window.AppRoutes.orgHierDetail,
                         type: 'GET',
                         data: {
-                            hl_id: levels[currentIndex + 1].id,
+                            hl_id: nextHlId,
                             parent_hd_id: selectedValue,
                             clientId,
                             countryId
                         },
                         success: function (response) {
                             if (response.success && response.hlDetails) {
-                                nextDropdown.empty().append(
-                                    `<option value="">Select ${levels[currentIndex + 1].name}</option>`
-                                );
+                                nextDropdown.empty().append(`<option value="">Select ${nextLevelName}</option>`);
                                 $.each(response.hlDetails, (key, value) => {
                                     nextDropdown.append(
                                         `<option value="${key}" data-hierarchy-name="${value}">${value}</option>`
@@ -462,24 +438,16 @@ function loadDependentHierarchies() {
                                 });
                                 nextDropdown.trigger('change.select2');
                             } else {
-                                nextDropdown.empty().append(
-                                    `<option value="">Select ${levels[currentIndex + 1].name}</option>`
-                                );
+                                nextDropdown.empty().append(`<option value="">Select ${nextLevelName}</option>`);
                                 nextDropdown.trigger('change.select2');
-                                $('#validationErrorMessage').text(response.message ||
-                                    `No data found for ${levels[currentIndex + 1].name}.`
-                                );
+                                $('#validationErrorMessage').text(response.message || `No data found for ${nextLevelName}.`);
                                 $('#validationError').removeClass('d-none');
                             }
                         },
                         error: () => {
-                            nextDropdown.empty().append(
-                                `<option value="">Select ${levels[currentIndex + 1].name}</option>`
-                            );
+                            nextDropdown.empty().append(`<option value="">Select ${nextLevelName}</option>`);
                             nextDropdown.trigger('change.select2');
-                            $('#validationErrorMessage').text(
-                                `Failed to fetch data for ${levels[currentIndex + 1].name}.`
-                            );
+                            $('#validationErrorMessage').text(`Failed to fetch data for ${nextLevelName}.`);
                             $('#validationError').removeClass('d-none');
                         }
                     });
@@ -489,8 +457,7 @@ function loadDependentHierarchies() {
             for (let i = currentIndex + 2; i <= selectedIndex; i++) {
                 const subsequentDropdown = $(`#hierarchy_dropdown_${i}`);
                 if (subsequentDropdown.length) {
-                    subsequentDropdown.empty().append(
-                        `<option value="">Select ${levels[i].name}</option>`);
+                    subsequentDropdown.empty().append(`<option value="">Select ${levels[i].name}</option>`);
                     subsequentDropdown.trigger('change.select2');
                 }
             }
@@ -500,12 +467,12 @@ function loadDependentHierarchies() {
     };
 
     for (let i = 0; i <= selectedIndex; i++) {
-        loadHierarchyDropdown(levels[i].id, null, levels[i].name, i, i > 0 ? $(`#hierarchy_dropdown_${i - 1}`).val() : null);
+        const parentValue = i > 0 ? $(`#hierarchy_dropdown_${i - 1}`).val() : null;
+        loadHierarchyDropdown(levels[i].id, null, levels[i].name, i, parentValue);
     }
 
     clearSearchResults();
 }
-
 function toggleSelectAll() {
     const isChecked = $('#selectAllSwitch').is(':checked');
     const checkboxes = $('#searchResults .result-checkbox');
