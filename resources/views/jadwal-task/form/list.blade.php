@@ -32,7 +32,7 @@
                                 data-view-url="{{ route('task.show', ':id') }}">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
+                                        {{-- <th>#</th> --}}
                                         <th>Heading</th>
                                         <th>Type of Work</th>
                                         <th>Time of work</th>

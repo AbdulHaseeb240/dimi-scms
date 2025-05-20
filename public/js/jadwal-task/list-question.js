@@ -15,7 +15,7 @@ $(document).ready(function () {
             }
         },
         columns: [
-            { data: 'id', name: 'id' },
+            // { data: 'id', name: 'id' },
             { data: 'question', name: 'question' },
             {
                 data: 'status',

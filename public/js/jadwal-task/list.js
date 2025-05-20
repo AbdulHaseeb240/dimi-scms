@@ -15,7 +15,7 @@ $(document).ready(function () {
             }
         },
         columns: [
-            { data: 'id', name: 'id' },
+            // { data: 'id', name: 'id' },
             { data: 'heading', name: 'heading' },
             { data: 'work_type', name: 'work_type' },
             { data: 'work_time', name: 'work_time' },
