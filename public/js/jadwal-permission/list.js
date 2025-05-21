@@ -15,7 +15,13 @@ $(document).ready(function () {
             }
         },
         columns: [
-            // { data: 'id', name: 'id' },
+            {
+                data: 'id',
+                name: 'id',
+                render: function (data, type, row, meta) {
+                  return meta.row + 1 + meta.settings._iDisplayStart;
+                }
+              }, 
             { data: 'department_id', name: 'department_id' },
             { data: 'pms_country_id', name: 'pms_country_id' },
             { data: 'client_id', name: 'client_id' },
