@@ -14,7 +14,7 @@ class AuthUserPerms extends Model
 
     protected $table = 'user_role_levels';
 
-    public $timestamps  = false;
+    public $timestamps = false;
 
 
     protected $fillable = [
@@ -24,17 +24,18 @@ class AuthUserPerms extends Model
         'user_dept_id',
         'user_type',
         'role_id',
-        'org_hier_level_id'
+        'org_hier_level_id',
+        'country_id'
     ];
 
     protected $tableColumnList = [
         'id' => 'id',
         'user_id' => 'user_id',
-        'client_id' =>'client_id',
-        'user_dept_id'=>'user_dept_id',
-        'user_type' =>'user_type',
+        'client_id' => 'client_id',
+        'user_dept_id' => 'user_dept_id',
+        'user_type' => 'user_type',
         'role_id' => 'role_id',
-        'org_hier_level_id'=> 'org_hier_level_id'
+        'org_hier_level_id' => 'org_hier_level_id'
     ];
 
     protected $otherColumnList = [];
@@ -46,7 +47,7 @@ class AuthUserPerms extends Model
      */
     protected $hidden = [];
 
- 
+
     public function rules($request, $method = null)
     {
         if ($method == null) {
@@ -98,7 +99,7 @@ class AuthUserPerms extends Model
                 "code" => 10062,
                 "message" => "User id must be an integer."
             ],
-            
+
             'perms.required' => [
                 "code" => 10063,
                 "message" => "Please provide user permission."

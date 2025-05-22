@@ -93,6 +93,22 @@ class UserController extends Controller
         return view('admin.users.index', $data);
     }
 
+    public function editFormHtml()
+    {
+        $data['selections'] = ['Nigran', 'Shuba Zimadar'];
+        $id = Auth::id();
+        $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
+        $data['user'] = User::find($id);
+        $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
+        $params = [
+            'activate' => 1,
+            'order_by' => 'id',
+            'order_type' => 'asc',
+        ];
+        $data['countries']['data'] = $this->kpisApiService->getCountries($params);
+        return view('admin.users.edit-form-html', compact('data'));
+    }
+
     public function edit($id)
     {
         $data['selections'] = ['Nigran', 'Shuba Zimadar'];
@@ -148,41 +164,63 @@ class UserController extends Controller
 
     public function update(Request $request, $id)
     {
+        dd($request->all());
         DB::beginTransaction();
 
         try {
             $userId = $id;
 
-            // Step 1: Update or Create based on user_id + role_id
-            $userRoleLevel = AuthUserPerms::updateOrCreate(
-                [
-                    'user_id' => $userId,
-                    'role_id' => $request->role
-                ],
-                [
-                    'client_id' => $request->client_id,
-                    'user_dept_id' => $request->department_id,
-                    'user_type' => $request->role_selection,
-                    'org_hier_level_id' => $request->hl_id,
-                ]
-            );
+            // Loop through each role index
+            foreach ($request->role as $index => $roleId) {
+                // Get related inputs for this index
+                $roleSelection = $request->role_selection[$index] ?? null;
+                $countryId = $request->pms_country_id[$index] ?? null;
+                $clientId = $request->client_id[$index] ?? null;
+                $departmentId = $request->department_id[$index] ?? null;
+                $hlId = $request->hl_id[$index] ?? null;
 
-            // Step 2: Save last hierarchy level
-            $hierarchyLevels = $request->input('hierarchy_levels');
-            $lastHierId = end($hierarchyLevels);
+                // Sanity check (optional)
+                if (!$roleId || !$hlId) {
+                    // skip if required fields are missing
+                    continue;
+                }
 
-            UserRoleLevelDetail::updateOrCreate(
-                [
-                    'user_role_level_id' => $userRoleLevel->id,
-                    'org_hier_level_id' => $request->hl_id,
-                ],
-                [
-                    'org_hier_id' => $lastHierId,
-                ]
-            );
+                // Step 1: Update or Create AuthUserPerms record
+                $userRoleLevel = AuthUserPerms::updateOrCreate(
+                    [
+                        'user_id' => $userId,
+                        'role_id' => $roleId
+                    ],
+                    [
+                        'user_type' => $roleSelection,
+                        'country_id' => $countryId,
+                        'client_id' => $clientId,
+                        'user_dept_id' => $departmentId,
+                        'org_hier_level_id' => $hlId,
+                    ]
+                );
+
+                // Step 2: Save last hierarchy level detail
+                $hierarchyLevels = $request->input('hierarchy_levels.' . $hlId);
+
+                if (is_array($hierarchyLevels) && count($hierarchyLevels) > 0) {
+                    $lastHierId = end($hierarchyLevels);
+
+                    UserRoleLevelDetail::updateOrCreate(
+                        [
+                            'user_role_level_id' => $userRoleLevel->id,
+                            'org_hier_level_id' => $hlId,
+                        ],
+                        [
+                            'org_hier_id' => $lastHierId,
+                        ]
+                    );
+                }
+            }
 
             DB::commit();
-            return back()->with('success', 'User role and hierarchy saved successfully.');
+
+            return back()->with('success', 'User roles and hierarchy saved successfully.');
 
         } catch (\Exception $e) {
             DB::rollBack();

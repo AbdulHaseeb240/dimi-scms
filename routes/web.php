@@ -67,6 +67,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Users
     Route::resource('users', UserController::class);
+    Route::post('/users/{id}/edit-form-html', [UserController::class, 'editFormHtml'])->name('users.edit_form_html');
     Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
     Route::post('/keycloak-users-list/update', [UserController::class, 'keycloak_users_list_update'])->name('users.keycloak_users_list_update');
 
