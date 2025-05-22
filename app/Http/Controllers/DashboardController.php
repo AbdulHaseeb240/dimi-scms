@@ -21,7 +21,8 @@ class DashboardController extends Controller
             Log::info('Role selected flag not found in session');
         }
 
-        $welcomeModal = WelcomeMessage::where('is_enable', 1)->first();
+        $welcomeModal = WelcomeMessage::where('language', session()->get('app_locale'))->where('is_enable', 1)->first();
+
 
         if ($welcomeModal) {
             Log::info('Login message data fetched:', $welcomeModal->toArray());

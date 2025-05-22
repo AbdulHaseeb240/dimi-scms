@@ -55,6 +55,8 @@ Route::post('/get-selected-jd', [JDController::class, 'searchSelectedJd'])->midd
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
     // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
 
     // Roles
     Route::resource('roles', RoleController::class);
@@ -101,11 +103,11 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     //Jadwal
     Route::resource('jadwal', JDController::class);
     Route::get('/jadwal/{id}/view', [JDController::class, 'view'])->name('jadwal.view');
+    Route::get('/jadwal-task-search', [JDController::class, 'searchJadwalTask'])->name('jadwal.task.search');
 
     // JD Check
     Route::get('jd/check-jd', [JDController::class, 'check_jd'])->name('jd.check_jd');
 
     // JD Assign
     Route::resource('jd-assign', JDAssignController::class);
-    Route::get('/jadwal-task-search', [JDController::class, 'searchJadwalTask'])->name('jadwal.task.search');
 });

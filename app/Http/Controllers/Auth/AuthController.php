@@ -95,7 +95,10 @@ class AuthController extends Controller
         // Log the user in
         Auth::login($existingUser);
         $roles = $existingUser->roles;
+        if ($existingUser->language) {
 
+            session(['app_locale' => $existingUser->language]);
+        }
         if ($roles->count() > 1) {
             // Redirect to role selection view with roles
             return redirect()->route('select.role');
@@ -103,6 +106,9 @@ class AuthController extends Controller
         if ($roles->count() == 1) {
             session(['active_role_id' => $roles->first()->id]);
         }
+        // Add language in user session
+
+
         // Redirect to the dashboard
         return redirect()->route('dashboard');
     }

@@ -15,24 +15,27 @@ class WelcomeMessageController extends Controller
 
         $this->middleware('permission:welcome-message-create', ['only' => ['create']]);
         $this->middleware('permission:welcome-message-store', ['only' => ['store']]);
-
     }
     public function create()
     {
-        $welcomeMessage = WelcomeMessage::first();
+        $welcomeMessage = WelcomeMessage::get();
         return view('admin.welcome-message.create', compact('welcomeMessage'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'message' => 'required|string|max:200',
+            'messages' => 'required|array|min:1',
+            'messages.*.language' => 'required|in:en,ur',
+            'messages.*.message' => 'required|string|max:200',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'is_enable' => 'required|in:0,1',
         ]);
 
-        $welcomeMessage = WelcomeMessage::first();
-        $imagePath = $welcomeMessage?->image_path;
+        $imagePath = null;
+
+        $existingMessage = WelcomeMessage::first();
+        $imagePath = $existingMessage?->image_path;
 
         if ($request->hasFile('image')) {
             if ($imagePath && File::exists(public_path($imagePath))) {
@@ -44,14 +47,17 @@ class WelcomeMessageController extends Controller
             $imagePath = 'welcome_images/' . $imageName;
         }
 
-        WelcomeMessage::updateOrCreate(
-            ['id' => $welcomeMessage?->id],
-            [
-                'message' => $validated['message'],
-                'image_path' => $imagePath,
-                'is_enable' => $validated['is_enable'],
-            ]
-        );
-        return redirect()->back()->with('success', 'Welcome message saved successfully!');
+        foreach ($validated['messages'] as $messageData) {
+            WelcomeMessage::updateOrCreate(
+                ['language' => $messageData['language']],
+                [
+                    'message' => $messageData['message'],
+                    'image_path' => $imagePath,
+                    'is_enable' => $validated['is_enable'],
+                ]
+            );
+        }
+
+        return redirect()->back()->with('success', 'Welcome messages saved successfully!');
     }
 }
