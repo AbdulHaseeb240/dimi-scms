@@ -18,7 +18,7 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-body">
-                            <form id="form" method="POST" action="{{ route('users.update', $data['user']->id) }}"
+                            <form id="userEditForm" method="POST" action="{{ route('users.update', $data['user']->id) }}"
                                 class="app-form rounded-control row g-3 needs-validation" enctype="multipart/form-data"
                                 novalidate>
                                 @csrf
@@ -49,32 +49,26 @@
                                 </div>
                                 <div id="clonedData"></div>
 
-
                                 @can('user-update')
                                     <div class="col-12">
                                         <button class="btn btn-light-primary b-r-22" type="submit">Update <i
-                                                class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                                class="ti ti-chevrons-right animate__animated animate__fadeOutRight animate__infinite animate__fast"></i></button>
                                     </div>
                                 @endcan
                             </form>
-
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </main>
-
 @endsection
 
 @section('script')
     <!-- select2 -->
     <script src="{{asset('assets/vendor/select/select2.min.js')}}"></script>
     <script src="{{asset('assets/js/select.js')}}"></script>
-
-    <!--js-->
+    <!-- js -->
     <script src="{{asset('assets/js/formvalidation.js')}}"></script>
     <script src="{{asset('js/users/edit.js')}}"></script>
-
-
 @endsection

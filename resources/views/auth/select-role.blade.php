@@ -4,10 +4,13 @@
 
 @section('css')
     <style>
-        .blur-background {
-            filter: blur(5px);
-            pointer-events: none;
-            user-select: none;
+        body {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(200, 200, 200, 0.2));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
         }
 
         .modal-backdrop {
@@ -18,35 +21,89 @@
             z-index: 1050;
         }
 
-        .img-fluid {
-            height: 565px;
+        .modal-dialog {
+            max-width: 450px; /* Smaller modal for sleek look */
+            margin: 1.75rem auto;
         }
 
-        .modal-dialog {
-            max-width: 700px;
-            /* ya 80%, jo chahiye */
+        .modal-content {
+            background: rgba(255, 255, 255, 0.15); /* Semi-transparent background */
+            backdrop-filter: blur(12px); /* Frosted glass effect */
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .modal-content:hover {
+            transform: scale(1.02); /* Subtle hover effect */
+        }
+
+        .modal-header {
+            background: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center; /* Center the heading */
+        }
+
+        .modal-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            position: relative; /* For icon positioning */
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #444;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: #333;
+            transition: border-color 0.3s ease;
+            padding-left: 2.5rem; /* Space for icon */
+        }
+
+        .form-control:focus {
+            border-color: #241185;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.2);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .user-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #444;
+            font-size: 1.2rem;
+        }
+
+        .modal-footer {
+            border-top: none;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: center; /* Center the button */
         }
     </style>
-
 @endsection
 
 @section('login-section')
-    {{-- Original Login Section (blurred background) --}}
-    <div class="row sign-in-content-bg blur-background">
-        <div class="col-lg-12 image-contentbox d-none d-lg-block">
-            <div class="form-container ">
-                <div class="signup-bg-img">
-                    <img alt="" class="img-fluid" src="{{ asset('images/01.jpg') }}">
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    {{-- Role Selection Modal --}}
     <div class="modal fade show d-block" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-modal="true"
-        role="dialog" style="background-color: rgba(255,255,255,0.3);">
-        <div class="modal-dialog modal-dialog-centered modal-lg"> <!-- 👈 Added modal-lg here -->
+        role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
             <form method="POST" action="{{ route('store.role') }}" class="modal-content">
                 @csrf
                 <div class="modal-header">
@@ -55,11 +112,14 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <label for="role_id">Choose Role:</label>
-                        <select name="role_id" id="role_id" class="form-control mt-2">
-                            @foreach($roles as $role)
-                                <option value="{{ $role->id }}">{{ $role->name }}</option>
-                            @endforeach
-                        </select>
+                        <div style="position: relative;">
+                            <i class="ti ti-user user-icon"></i>
+                            <select name="role_id" id="role_id" class="form-control mt-2">
+                                @foreach($roles as $role)
+                                    <option value="{{ $role->id }}">{{ $role->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -68,5 +128,4 @@
             </form>
         </div>
     </div>
-
 @endsection
