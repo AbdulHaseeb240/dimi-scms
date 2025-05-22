@@ -1,3 +1,42 @@
+$(document).ready(function() {
+    // Cache elements and data
+    const $year = $('#ad_year');
+    const $month = $('#ad_month');
+    const currentYear = parseInt($year.data('current-year'));
+    const currentMonth = parseInt($year.data('current-month'));
+
+    const months = $month.find('option[value!=""]').map((_, opt) => ({
+        value: opt.value,
+        text: opt.text,
+        selected: opt.selected
+    })).get();
+
+    function updateMonths() {
+        const selectedYear = parseInt($year.val());
+        $month.html('<option value="" disabled selected>Select Month</option>');
+        
+        const availableMonths = selectedYear === currentYear
+            ? months.filter(m => parseInt(m.value) >= currentMonth)
+            : months;
+
+        availableMonths.forEach(m => {
+            const $option = $('<option>', { value: m.value, text: m.text });
+            if (selectedYear === currentYear && m.value == currentMonth || m.selected && parseInt(m.value) >= currentMonth) {
+                $option.prop('selected', true);
+            }
+            $month.append($option);
+        });
+
+        if (selectedYear !== currentYear && !$month.find('option[selected][value!=""]').length) {
+            $month.val('');
+        }
+    }
+
+    // Initialize and bind change event
+    updateMonths();
+    $year.on('change', updateMonths);
+});
+
 function toggleRemarks() {
     if ($("#jadwal_permission").val() === "2") {
         $("#reasonContainer").show();
@@ -18,7 +57,6 @@ $("#jadwal_permission").change(function () {
     toggleRemarks();
 });
 
-
 $(document).ready(function () {
     // Initialize Select2 for dropdowns
     const dropdowns = [
@@ -37,8 +75,11 @@ $(document).ready(function () {
 
     // Clear errors and red border on change
     $(document).on("change", "select, textarea", function () {
-        $(this).removeClass("is-invalid");
-        $(this).closest(".col-md-3, .col-md-6").find(".invalid-feedback").text("");
+        const $element = $(this);
+        if ($element.val()) {
+            $element.removeClass("is-invalid");
+            $element.closest(".col-md-3, .col-md-6").find(".invalid-feedback").text("");
+        }
         $('#validationError').addClass("d-none");
     });
 
@@ -93,9 +134,10 @@ function validateSaveForm() {
     // Validate dynamic hierarchy dropdowns
     $("#hierarchyRow .hierarchy-dropdown select").each(function () {
         const $dropdown = $(this);
+        const levelName = $dropdown.closest(".hierarchy-dropdown").find(".form-label").text().replace(":", "");
         if (!$dropdown.val()) {
             $dropdown.addClass("is-invalid");
-            $dropdown.closest(".hierarchy-dropdown").find(".invalid-feedback").text("Please select a valid hierarchy level.");
+            $dropdown.closest(".hierarchy-dropdown").find(".invalid-feedback").text(`Please select a valid ${levelName}.`);
             isValid = false;
         }
     });
@@ -270,68 +312,59 @@ function loadHierarchyLevels() {
 }
 
 function loadDependentHierarchies() {
-    const selectedOption = $("#level").find("option:selected");
-    const hlId = parseInt(selectedOption.data("hl-id"));
-    const clientId = $("#client_id").val();
-    const countryId = $("#pms_country_id").val();
+    const selectedOption = $('#level').find('option:selected');
+    const hlId = parseInt(selectedOption.data('hl-id'));
+    const clientId = $('#client_id').val();
+    const countryId = $('#pms_country_id').val();
 
-    // Clear existing hierarchy dropdowns
-    $("#hierarchyRow").find(".hierarchy-dropdown").remove();
+    $('#hierarchyRow').find('.hierarchy-dropdown').remove();
     if (!hlId || !clientId || !countryId) return;
 
-    // Define hierarchy order
-    const hierarchyOrder = [
-        { id: 34, name: "ملک" },
-        { id: 35, name: "صوبہ / سٹی" },
-        { id: 36, name: "ڈویژن" },
-        { id: 37, name: "ڈسٹرکٹ/میٹرو پولیٹن" },
-        { id: 45, name: "تحصیل/ٹاؤن/زون" },
-        { id: 193, name: "سب تحصیل/سب ٹاؤن/ایریا" },
-        { id: 46, name: "UC/سیکٹر" },
-        { id: 47, name: "وارڈ/سب سیکٹر/ موضع" },
-        { id: 48, name: "ذیلی حلقہ" },
-    ];
-
     const levels = [];
-    $("#level option").each(function () {
-        const hlId = parseInt($(this).data("hl-id"));
-        if (!isNaN(hlId)) {
-            levels.push({ id: hlId, name: $(this).data("hl-name") });
+    $('#level option').each(function () {
+        const $option = $(this);
+        if ($option.val()) {
+            levels.push({
+                id: parseInt($option.data('hl-id')),
+                name: $option.data('hl-name'),
+                value: $option.val()
+            });
         }
     });
 
-    levels.sort((a, b) => {
-        const aIndex = hierarchyOrder.findIndex((item) => item.id === a.id);
-        const bIndex = hierarchyOrder.findIndex((item) => item.id === b.id);
-        return aIndex - bIndex;
-    });
-
-    const selectedIndex = levels.findIndex((level) => level.id === hlId);
-    if (selectedIndex < 0) return;
+    const selectedIndex = $('#level option').index(selectedOption) - 1;
 
     const loadHierarchyDropdown = (hlId, parentHdId, levelName, index, prevDropdownValue = null) => {
         const dropdownId = `hierarchy_dropdown_${index}`;
         const dropdownHtml = `
             <div class="col-md-3 hierarchy-dropdown" data-index="${index}" data-hl-id="${hlId}">
                 <label class="form-label" for="${dropdownId}">${levelName}:</label>
-                <select name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level" required>
+                <select name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
                     <option value="" disabled selected>Select ${levelName}</option>
                 </select>
-                <div class="invalid-feedback">Please select a valid ${levelName}.</div>
+                <div class="invalid-feedback"></div>
             </div>
         `;
 
-        $("#hierarchyRow").append(dropdownHtml);
+        $('#hierarchyRow').append(dropdownHtml);
         const $dropdown = $(`#${dropdownId}`);
 
-        // Initialize Select2
-        $dropdown.select2({ placeholder: `Select ${levelName}`, allowClear: false }).trigger("change.select2");
+        $dropdown.select2({
+            placeholder: `Select ${levelName}`,
+            allowClear: true
+        }).trigger('change.select2');
 
-        // Load data for the dropdown
+        // Close dropdown after selection
+        $dropdown.on('select2:select', function () {
+            setTimeout(() => {
+                $(this).select2('close');
+            }, 0);
+        });
+
         if (index === 0 || prevDropdownValue) {
             $.ajax({
                 url: window.AppRoutes.orgHierarchyDetail,
-                type: "GET",
+                type: 'GET',
                 data: { hl_id: hlId, parent_hd_id: parentHdId, clientId, countryId },
                 success: function (response) {
                     if (response.success && response.hlDetails) {
@@ -341,64 +374,60 @@ function loadDependentHierarchies() {
                                 `<option value="${key}" data-hierarchy-name="${value}">${value}</option>`
                             );
                         });
-                        $dropdown.trigger("change.select2");
+                        $dropdown.trigger('change.select2');
                     } else {
-                        $("#validationErrorMessage").text(
-                            response.message || `No data found for ${levelName}. Please try a different selection.`
-                        );
-                        $("#validationError").removeClass("d-none");
+                        $('#validationErrorMessage').text(response.message || `No data found for ${levelName}. Please try a different selection.`);
+                        $('#validationError').removeClass('d-none');
                     }
                 },
                 error: () => {
-                    $("#validationErrorMessage").text(`Failed to fetch data for ${levelName}. Please try again.`);
-                    $("#validationError").removeClass("d-none");
-                },
+                    $('#validationErrorMessage').text(`Failed to fetch data for ${levelName}. Please try again.`);
+                    $('#validationError').removeClass('d-none');
+                }
             });
         }
 
-        $dropdown.on("change", function () {
+        $dropdown.on('change', function () {
             const selectedValue = $(this).val();
-            const currentIndex = parseInt($(this).closest(".hierarchy-dropdown").data("index"));
+            const currentIndex = parseInt($(this).closest('.hierarchy-dropdown').data('index'));
 
             if (currentIndex < selectedIndex && selectedValue) {
+                const nextHlId = levels[currentIndex + 1].id;
+                const nextLevelName = levels[currentIndex + 1].name;
                 const nextDropdown = $(`#hierarchy_dropdown_${currentIndex + 1}`);
+
                 if (nextDropdown.length) {
                     $.ajax({
                         url: window.AppRoutes.orgHierarchyDetail,
-                        type: "GET",
-                        data: { hl_id: levels[currentIndex + 1].id, parent_hd_id: selectedValue, clientId, countryId },
+                        type: 'GET',
+                        data: {
+                            hl_id: nextHlId,
+                            parent_hd_id: selectedValue,
+                            clientId,
+                            countryId
+                        },
                         success: function (response) {
                             if (response.success && response.hlDetails) {
-                                nextDropdown
-                                    .empty()
-                                    .append(`<option value="" disabled selected>Select ${levels[currentIndex + 1].name}</option>`);
+                                nextDropdown.empty().append(`<option value="" disabled selected>Select ${nextLevelName}</option>`);
                                 $.each(response.hlDetails, (key, value) => {
                                     nextDropdown.append(
                                         `<option value="${key}" data-hierarchy-name="${value}">${value}</option>`
                                     );
                                 });
-                                nextDropdown.trigger("change.select2");
+                                nextDropdown.trigger('change.select2');
                             } else {
-                                nextDropdown
-                                    .empty()
-                                    .append(`<option value="" disabled selected>Select ${levels[currentIndex + 1].name}</option>`);
-                                nextDropdown.trigger("change.select2");
-                                $("#validationErrorMessage").text(
-                                    response.message || `No data found for ${levels[currentIndex + 1].name}.`
-                                );
-                                $("#validationError").removeClass("d-none");
+                                nextDropdown.empty().append(`<option value="" disabled selected>Select ${nextLevelName}</option>`);
+                                nextDropdown.trigger('change.select2');
+                                $('#validationErrorMessage').text(response.message || `No data found for ${nextLevelName}.`);
+                                $('#validationError').removeClass('d-none');
                             }
                         },
                         error: () => {
-                            nextDropdown
-                                .empty()
-                                .append(`<option value="" disabled selected>Select ${levels[currentIndex + 1].name}</option>`);
-                            nextDropdown.trigger("change.select2");
-                            $("#validationErrorMessage").text(
-                                `Failed to fetch data for ${levels[currentIndex + 1].name}.`
-                            );
-                            $("#validationError").removeClass("d-none");
-                        },
+                            nextDropdown.empty().append(`<option value="" disabled selected>Select ${nextLevelName}</option>`);
+                            nextDropdown.trigger('change.select2');
+                            $('#validationErrorMessage').text(`No data found for ${nextLevelName}.`);
+                            $('#validationError').removeClass('d-none');
+                        }
                     });
                 }
             }
@@ -406,16 +435,15 @@ function loadDependentHierarchies() {
             for (let i = currentIndex + 2; i <= selectedIndex; i++) {
                 const subsequentDropdown = $(`#hierarchy_dropdown_${i}`);
                 if (subsequentDropdown.length) {
-                    subsequentDropdown
-                        .empty()
-                        .append(`<option value="" disabled selected>Select ${levels[i].name}</option>`)
-                        .trigger("change.select2");
+                    subsequentDropdown.empty().append(`<option value="" disabled selected>Select ${levels[i].name}</option>`);
+                    subsequentDropdown.trigger('change.select2');
                 }
             }
         });
     };
 
     for (let i = 0; i <= selectedIndex; i++) {
-        loadHierarchyDropdown(levels[i].id, null, levels[i].name, i, i > 0 ? $(`#hierarchy_dropdown_${i-1}`).val() : null);
+        const parentValue = i > 0 ? $(`#hierarchy_dropdown_${i - 1}`).val() : null;
+        loadHierarchyDropdown(levels[i].id, null, levels[i].name, i, parentValue);
     }
 }

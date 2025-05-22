@@ -23,14 +23,16 @@ class StorePetrolPriceRequest extends FormRequest
     {
         return [
             'price' => 'required|array',
-            'price.*' => ['nullable', 'numeric', 'regex:/^\d{1,3}$/'],
+            'price.*' => ['nullable', 'numeric', 'min:0', 'max:999'],
         ];
     }
 
     public function messages()
     {
         return [
-            'price.*.regex' => 'Price max 3 digits only.'
+            'price.*.numeric' => 'Price must be a valid number.',
+            'price.*.min' => 'Negative values are not allowed.',
+            'price.*.max' => 'Price must be a maximum of 3 digits.',
         ];
     }
 }

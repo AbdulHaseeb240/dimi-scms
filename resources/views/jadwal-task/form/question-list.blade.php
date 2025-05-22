@@ -31,7 +31,7 @@
                                 data-update-url="{{ route('question.update.status', ':id') }}">
                                 <thead>
                                     <tr>
-                                        {{-- <th>#</th> --}}
+                                        <th>#</th>
                                         <th>Question</th>
                                         <th>Status</th>
                                     </tr>

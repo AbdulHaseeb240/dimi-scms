@@ -3,6 +3,7 @@
 namespace App\Http\Requests\jadwalPermission;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Models\JadwalPermission;
 
 class JadwalPermissionRequest extends FormRequest
 {
@@ -41,27 +42,50 @@ class JadwalPermissionRequest extends FormRequest
             'hierarchy_levels.*.integer' => 'Invalid hierarchy level ID.',
             'ad_month.required' => 'Please select a valid month.',
             'ad_month.between' => 'Month must be between 1 and 12.',
+            'ad_month.valid_month' => 'Select the valid month.',
+            'ad_month.valid_month_next' => 'Select the valid month.',
             'ad_year.required' => 'Please select a valid year.',
             'ad_year.digits' => 'Year must be a 4-digit number.',
             'jadwal_permission.required' => 'Please select a valid permission.',
             'reason.required_if' => 'Reason is required.',
             'duplicate_id.exists' => 'The original permission record does not exist.',
+            'ad_month.different' => 'The selected month must be different from the original record\'s month.',
         ];
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function withValidator($validator):void      
+    public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            if ($this->filled('duplicate_id')) {
-                $originalPermission = \App\Models\JadwalPermission::find($this->duplicate_id);
-                if ($originalPermission && $originalPermission->ad_month == $this->ad_month) {
-                    $validator->errors()->add('ad_month', 'The selected month must be different from the original record\'s month.');
+            $currentYear = now()->year; // e.g., 2025
+            $currentMonth = now()->month; // e.g., 5 (May)
+            $adYear = $this->input('ad_year');
+            $adMonth = $this->input('ad_month');
+            $duplicateId = $this->input('duplicate_id');
+
+            // Default minimum month for create form
+            $minMonth = $currentMonth;
+
+            // If duplicate_id exists, use original record's month
+            if ($duplicateId) {
+                $originalPermission = JadwalPermission::find($duplicateId);
+                if ($originalPermission) {
+                    $minMonth = $originalPermission->ad_month;
+
+                    // Ensure duplicated month is different
+                    if ($originalPermission->ad_month == $adMonth) {
+                        $validator->errors()->add('ad_month', 'The selected month must be different from the original record\'s month.');
+                    }
+
+                    // Block months before original month for next year
+                    if ($adYear != $currentYear && $adMonth < $originalPermission->ad_month) {
+                        $validator->errors()->add('ad_month', 'Select the valid month.');
+                    }
                 }
+            }
+
+            // Validate month for current year
+            if ($adYear == $currentYear && $adMonth < $minMonth) {
+                $validator->errors()->add('ad_month', 'Select the valid month.');
             }
         });
     }
