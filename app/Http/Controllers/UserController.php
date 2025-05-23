@@ -111,18 +111,22 @@ class UserController extends Controller
 
     public function edit($id)
     {
-        $data['selections'] = ['Nigran', 'Shuba Zimadar'];
+        $selections = ['Nigran', 'Shuba Zimadar'];
+        $countries = [];
 
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
         $data['user'] = User::find($id);
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
-        $params = [
-            'activate' => 1,
-            'order_by' => 'id',
+        $response = $this->kpisApiService->getCountries([
+            'activate'   => 1,
+            'order_by'   => 'id',
             'order_type' => 'asc',
-        ];
-        $data['countries']['data'] = $this->kpisApiService->getCountries($params);
-        return view('admin.users.edit', compact('data'));
+        ]);
+
+        if ($response['status'] === 'success') {
+            $countries = $response['data'];
+        }
+        return view('admin.users.edit', compact('data','countries','selections'));
     }
 
     // public function update(Request $request, $id)
