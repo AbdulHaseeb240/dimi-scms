@@ -162,72 +162,68 @@ class UserController extends Controller
     // }
 
 
-    public function update(Request $request, $id)
-    {
-        dd($request->all());
-        DB::beginTransaction();
+public function update(Request $request, $id)
+{
+    DB::beginTransaction();
 
-        try {
-            $userId = $id;
+    try {
+        $userId = $id;
 
-            // Loop through each role index
-            foreach ($request->role as $index => $roleId) {
-                // Get related inputs for this index
-                $roleSelection = $request->role_selection[$index] ?? null;
-                $countryId = $request->pms_country_id[$index] ?? null;
-                $clientId = $request->client_id[$index] ?? null;
-                $departmentId = $request->department_id[$index] ?? null;
-                $hlId = $request->hl_id[$index] ?? null;
+        // Loop through each permission block
+        foreach ($request->permissions as $permission) {
+            $roleId         = $permission['role_id'] ?? null;
+            $roleSelection  = $permission['role_selection'] ?? null;
+            $countryId      = $permission['pms_country_id'] ?? null;
+            $clientId       = $permission['client_id'] ?? null;
+            $departmentId   = $permission['department_id'] ?? null;
+            $hlId           = $permission['hl_id'] ?? null;
+            $hierarchyLevels = $permission['hierarchy_levels'] ?? [];
 
-                // Sanity check (optional)
-                if (!$roleId || !$hlId) {
-                    // skip if required fields are missing
-                    continue;
-                }
-
-                // Step 1: Update or Create AuthUserPerms record
-                $userRoleLevel = AuthUserPerms::updateOrCreate(
-                    [
-                        'user_id' => $userId,
-                        'role_id' => $roleId
-                    ],
-                    [
-                        'user_type' => $roleSelection,
-                        'country_id' => $countryId,
-                        'client_id' => $clientId,
-                        'user_dept_id' => $departmentId,
-                        'org_hier_level_id' => $hlId,
-                    ]
-                );
-
-                // Step 2: Save last hierarchy level detail
-                $hierarchyLevels = $request->input('hierarchy_levels.' . $hlId);
-
-                if (is_array($hierarchyLevels) && count($hierarchyLevels) > 0) {
-                    $lastHierId = end($hierarchyLevels);
-
-                    UserRoleLevelDetail::updateOrCreate(
-                        [
-                            'user_role_level_id' => $userRoleLevel->id,
-                            'org_hier_level_id' => $hlId,
-                        ],
-                        [
-                            'org_hier_id' => $lastHierId,
-                        ]
-                    );
-                }
+            // Required fields check
+            if (!$roleId || !$hlId) {
+                continue;
             }
 
-            DB::commit();
+            // Step 1: Save to AuthUserPerms
+            $userRoleLevel = AuthUserPerms::updateOrCreate(
+                [
+                    'user_id' => $userId,
+                    'role_id' => $roleId
+                ],
+                [
+                    'client_id'       => $clientId,
+                    'user_dept_id'    => $departmentId,
+                    'user_type'       => $roleSelection,
+                    'country_id'      => $countryId,
+                    'org_hier_level_id' => $hlId,
+                ]
+            );
 
-            return back()->with('success', 'User roles and hierarchy saved successfully.');
+            // Step 2: Save the last hierarchy level to UserRoleLevelDetail
+            if (is_array($hierarchyLevels) && count($hierarchyLevels) > 0) {
+                $lastHierId = end($hierarchyLevels); // last selected level
 
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Something went wrong: ' . $e->getMessage());
+                UserRoleLevelDetail::updateOrCreate(
+                    [
+                        'user_role_level_id' => $userRoleLevel->id,
+                        'org_hier_level_id'  => $hlId,
+                    ],
+                    [
+                        'org_hier_id' => $lastHierId,
+                    ]
+                );
+            }
         }
 
+        DB::commit();
+
+        return back()->with('success', 'User roles and hierarchy saved successfully.');
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return back()->with('error', 'Something went wrong: ' . $e->getMessage());
     }
+}
 
 
 

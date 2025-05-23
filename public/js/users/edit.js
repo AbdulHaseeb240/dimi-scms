@@ -328,7 +328,7 @@ $(document).on('change', '.level', function () {
         const dropdownId = `hierarchy_dropdown_${index}_${levelDataId}`;
         const dropdownHtml = `<div class="col-md-3 hierarchy-dropdown" data-index="${index}" data-hl-id="${hlId}">
             <label class="form-label" for="${dropdownId}">${levelName}:</label>
-            <select name="permissions[${levelDataId}][hierarchy_levels][${hlId}][]" id="${dropdownId}" class="form-select select2-icons hierarchy-level hierarchy_dropdown_${index}">
+            <select name="permissions[${levelDataId}][hierarchy_levels][]" id="${dropdownId}" class="form-select select2-icons hierarchy-level hierarchy_dropdown_${index}">
                 <option value="">Select ${levelName}</option>
             </select>
         </div>`;
@@ -372,13 +372,13 @@ $(document).on('change', '.level', function () {
             if (!hierarchyLevelsMap[blockId]) {
                 hierarchyLevelsMap[blockId] = {};
             }
-
             const levelId = levels[currentIndex]?.id;
-            if (selectedValue && levelId && blockId !== undefined) {
+            if (selectedValue && blockId !== undefined) {
                 hierarchyLevelsMap[blockId][levelId] = selectedValue;
-            } else if (levelId && blockId !== undefined) {
+            } else if (blockId !== undefined) {
                 delete hierarchyLevelsMap[blockId][levelId];
             }
+
 
             if (currentIndex < selectedIndex && selectedValue) {
                 const nextDropdown = $(`.hierarchy_dropdown_${currentIndex + 1}`);
