@@ -11,7 +11,45 @@ $(document).ready(function () {
         allowClear: true
     });
 
+    // Function to handle visibility of conditional fields based on level_task
+    function handleLevelTaskChange() {
+        const levelTask = $('#level_task').val();
+        const $meetingTypeField = $('#meetingTypeField');
+        const $countryField = $('#countryField');
+        const $clientField = $('#clientField');
+        const $levelField = $('#levelField');
+        const $departField = $('#departField');
+        const $multiDepartField = $('#multiDepartField');
+
+        if (levelTask === '2') { // Assuming "Other" has value 2
+            $meetingTypeField.addClass('conditional-field');
+            $countryField.addClass('conditional-field');
+            $clientField.addClass('conditional-field');
+            $levelField.addClass('conditional-field');
+            $departField.addClass('conditional-field');
+            $multiDepartField.addClass('conditional-field');
+
+            $('#validationCustom03').val('').prop('required', false).trigger('change');
+            $('#pms_country_id').val('').prop('required', false).trigger('change');
+            $('#client_id').val('').prop('required', false).trigger('change');
+            $('#department_id').val('').prop('required', false).trigger('change');
+            $('#multi_department_id').val('').prop('required', false).trigger('change.select2');
+            $('#level').val('').prop('required', false).trigger('change');
+        } else {
+            $meetingTypeField.removeClass('conditional-field');
+            $countryField.removeClass('conditional-field');
+            $clientField.removeClass('conditional-field');
+            $levelField.removeClass('conditional-field');
+            $('#validationCustom03').prop('required', true);
+            $('#pms_country_id').prop('required', true);
+            $('#client_id').prop('required', true);
+            $('#level').prop('required', true);
+            $('#validationCustom03').trigger('change');
+        }
+    }
+
     // Bind change events
+    $('#level_task').on('change', handleLevelTaskChange);
     $('#pms_country_id').on('change', loadClients);
     $('#client_id').on('change', loadHierarchyLevels);
     $('#department_id').on('change', clearSearchResults);
@@ -20,37 +58,40 @@ $(document).ready(function () {
     // Handle meeting type change
     $('#validationCustom03').on('change', function () {
         const meetingType = $(this).val();
-        $('#countryField, #clientField, #levelField').removeClass('conditional-field');
-        if (meetingType === '2') {
-            $('#multiDepartField').removeClass('conditional-field');
-            $('#departField').addClass('conditional-field');
-            $('#department_id').prop('disabled', true).val('').trigger('change');
-            $('#multi_department_id').prop('disabled', false).prop('required', true);
-        } else {
-            $('#departField').removeClass('conditional-field');
-            $('#multiDepartField').addClass('conditional-field');
-            $('#multi_department_id').prop('disabled', true).prop('required', false).val('').trigger('change.select2');
-            $('#department_id').prop('disabled', false);
+        const $departField = $('#departField');
+        const $multiDepartField = $('#multiDepartField');
+        const $departmentDropdown = $('#department_id');
+        const $multiDepartmentDropdown = $('#multi_department_id');
+
+        if ($('#level_task').val() !== '2') {
+            if (meetingType === '2') { // Assuming "With Everyone" has value 2
+                $multiDepartField.removeClass('conditional-field');
+                $departField.addClass('conditional-field');
+                $departmentDropdown.prop('disabled', true).val('').trigger('change');
+                $multiDepartmentDropdown.prop('disabled', false).prop('required', true);
+            } else {
+                $departField.removeClass('conditional-field');
+                $multiDepartField.addClass('conditional-field');
+                $multiDepartmentDropdown.prop('disabled', true).prop('required', false).val('').trigger('change.select2');
+                $departmentDropdown.prop('disabled', false).prop('required', true);
+            }
         }
     });
 
-    // Handle reply option change
-    $('#replyOption').on('change', function () {
-        const replyOption = $(this).val();
-        const $targetField = $('#targetField');
-        const $targetInput = $('#validationCustom09');
-        if (replyOption === 'comparison') {
-            $targetField.addClass('conditional-field');
-            $targetInput.prop('required', false).val('');
+    function toggleTargetField() {
+        const replyOption = $('#replyOption').val();
+        if (replyOption === '3') {
+            $('#targetField').addClass('conditional-field').hide();
+            $('#validationCustom09').prop('required', false).val('');
         } else {
-            $targetField.removeClass('conditional-field');
-            $targetInput.prop('required', true);
+            $('#targetField').removeClass('conditional-field').show();
+            $('#validationCustom09').prop('required', true);
         }
-    });
+    }
 
     // Initialize form with task data
     if (window.taskData.meeting_type) {
-        $('#meetingTypeField').removeClass('conditional-field');
+        handleLevelTaskChange();
         if (window.taskData.meeting_type === '2' || window.taskData.department_id.length > 1) {
             $('#multiDepartField').removeClass('conditional-field');
             $('#departField').addClass('conditional-field');
@@ -62,20 +103,12 @@ $(document).ready(function () {
             $('#multi_department_id').prop('disabled', true).prop('required', false);
             $('#department_id').prop('disabled', false);
         }
-        $('#countryField, #clientField, #levelField').removeClass('conditional-field');
-    }
-
-    // Initialize target field based on reply_option
-    if (window.taskData.reply_option === 'comparison') {
-        $('#targetField').addClass('conditional-field');
-        $('#validationCustom09').prop('required', false).val('');
     } else {
-        $('#targetField').removeClass('conditional-field');
-        $('#validationCustom09').prop('required', true);
+        handleLevelTaskChange();
     }
 
-    // Trigger AJAX to load clients, departments, levels
-    if (window.taskData.pms_country_id) {
+
+    if (window.taskData.pms_country_id && $('#level_task').val() !== '2') {
         $('#pms_country_id').val(window.taskData.pms_country_id).trigger('change');
     }
 
@@ -132,6 +165,11 @@ $(document).ready(function () {
         }
         $(this).addClass('was-validated');
     });
+    
+    $('#replyOption').on('change', function() {
+        toggleTargetField();
+    });
+
 
     // Clear multi-department validation on change
     $('#multi_department_id').on('change', function () {
