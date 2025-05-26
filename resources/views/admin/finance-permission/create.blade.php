@@ -142,10 +142,10 @@
                             <div class="button-container">
 
                                 @can('finance-permission-store')
-                                    <button class="btn btn-light-primary b-r-22 me-3 px-5" type="submit" id="saveButton">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-outline-primary btn-md b-r-22" type="submit" id="saveButton">Save</button>
                                 @endcan
 
-                                <button class="btn btn-light-success px-5" type="button" onclick="search()">Search<i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                <button class="btn btn-outline-success px-5" type="button" onclick="search()">Search</button>
                             </div>
                             <div style="margin-top:40px">
                                 <div id="searchResults" class="search-results-container">

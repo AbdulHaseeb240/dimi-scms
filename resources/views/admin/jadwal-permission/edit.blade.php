@@ -69,8 +69,8 @@
                                 </div>
                             </div>
                             <div class="button-container">
-                                <button class="btn btn-light-primary me-3 px-4" type="submit" id="saveButton">Update <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
-                                <a href="{{ route('jadwal-permission.index') }}" class="btn btn-light-primary b-r-22">Cancel</a>
+                                <button class="btn btn-outline-primary me-3 px-4" type="submit" id="saveButton">Update</button>
+                                <a href="{{ route('jadwal-permission.index') }}" class="btn btn-outline-primary b-r-22">Cancel</a>
                             </div>
                         </form>
                     </div>

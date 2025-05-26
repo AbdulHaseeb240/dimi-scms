@@ -246,7 +246,7 @@
                                 @endforelse
                             </div>
                             <div class="col-12">
-                                <button type="button" class="btn btn-light-primary btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
                             </div>
                             <div class="app-divider-v dotted"></div>
                             <div class="col-md-4">
@@ -262,8 +262,8 @@
                                 </div>
                             </div>
                             <div class="button-container">
-                                <button class="btn btn-light-primary b-r-22 me-3 px-4" type="submit">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight animate__infinite animate__fast"></i></button>
-                                <a href="{{ route('task.index') }}" class="btn btn-light-primary b-r-22">Cancel</a>
+                                <button class="btn btn-outline-primary b-r-22 me-3 px-4" type="submit">Save</button>
+                                <a href="{{ route('task.index') }}" class="btn btn-outline-primary b-r-22">Cancel</a>
                             </div>
                         </form>
                     </div>
