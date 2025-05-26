@@ -142,7 +142,7 @@
                             <div class="button-container">
 
                                 @can('finance-permission-store')
-                                    <button class="btn btn-outline-primary btn-md b-r-22" type="submit" id="saveButton">Save</button>
+                                    <button class="btn btn-outline-primary me-3 px-5" type="submit" id="saveButton">Save</button>
                                 @endcan
 
                                 <button class="btn btn-outline-success px-5" type="button" onclick="search()">Search</button>
