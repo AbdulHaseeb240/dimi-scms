@@ -56,7 +56,7 @@
                                 </div>
                             </div>
                             <div class="d-flex justify-content-center mb-3">
-                                <button type="submit" class="btn btn-outline-primary b-r-22 px-4">Save</button>
+                                <button type="submit" class="btn btn-outline-primary px-5">Save</button>
                             </div>
                         </form>
                     </div>
