@@ -113,6 +113,7 @@ class UserController extends Controller
     {
         $selections = ['Nigran', 'Shuba Zimadar'];
         $countries = [];
+        $authId = Auth::id();
 
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
         $data['user'] = User::find($id);
@@ -126,6 +127,25 @@ class UserController extends Controller
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
+
+        $authUserPerms = AuthUserPerms::where('user_id', $authId)->get();
+
+        $rawData = DB::table('user_role_level_detail as urld')
+            ->join('user_role_levels as url', 'urld.user_role_level_id', '=', 'url.id')
+            ->where('url.user_id', $authId)
+            ->select('urld.org_hier_level_id', 'urld.org_hier_id')
+            ->get();
+
+        $userRoleLevelDetail = $rawData->groupBy('org_hier_level_id')->map(function ($items) {
+            return $items->pluck('org_hier_id')->all();
+        });
+
+
+
+
+        $data['authUserPerms'] = $authUserPerms;
+        $data['userRoleLevelDetail'] = $userRoleLevelDetail;
+        // dd($data['userRoleLevelDetail']);
         return view('admin.users.edit', compact('data', 'countries', 'selections'));
     }
 
@@ -171,22 +191,22 @@ class UserController extends Controller
         DB::beginTransaction();
         try {
             $userId = $id;
-            // Loop through each permission block
+            $roleIds = []; // To collect all role IDs for sync
+
             foreach ($request->permissions as $permission) {
                 $roleId = $permission['role'] ?? null;
                 $roleSelection = $permission['role_selection'] ?? null;
                 $countryId = $permission['pms_country_id'] ?? null;
                 $clientId = $permission['client_id'] ?? null;
                 $departmentId = $permission['department_id'] ?? null;
-                $hlId = $permission['level'] ?? null;
+                $hlId = $permission['level'] ?? null; // This is org_hier_level_id
                 $hierarchyLevels = $permission['hierarchy_levels'] ?? [];
 
-                // Required fields check
                 if (!$roleId || !$hlId) {
-                    continue;
+                    continue; // Skip invalid records
                 }
 
-                // Step 1: Save to AuthUserPerms
+                // 1. Create or update AuthUserPerms
                 $userRoleLevel = AuthUserPerms::updateOrCreate(
                     [
                         'user_id' => $userId,
@@ -201,20 +221,28 @@ class UserController extends Controller
                     ]
                 );
 
-                // Step 2: Save the last hierarchy level to UserRoleLevelDetail
+                // 2. Insert or update UserRoleLevelDetail
                 if (is_array($hierarchyLevels) && count($hierarchyLevels) > 0) {
-                    $lastHierId = end($hierarchyLevels); // last selected level
-
-                    UserRoleLevelDetail::updateOrCreate(
-                        [
-                            'user_role_level_id' => $userRoleLevel->id,
-                            'org_hier_level_id' => $hlId,
-                        ],
-                        [
-                            'org_hier_id' => $lastHierId,
-                        ]
-                    );
+                    foreach ($hierarchyLevels as $hierarchyId) {
+                        UserRoleLevelDetail::updateOrCreate(
+                            [
+                                'user_role_level_id' => $userRoleLevel->id,
+                                'org_hier_level_id' => $hlId,
+                                'org_hier_id' => $hierarchyId
+                            ],
+                            []
+                        );
+                    }
                 }
+
+                // 3. Collect role ID for sync later
+                $roleIds[] = $roleId;
+            }
+
+            // Sync roles in pivot table
+            $user = User::find($userId);
+            if ($user && count($roleIds) > 0) {
+                $user->roles()->sync($roleIds);
             }
 
             DB::commit();

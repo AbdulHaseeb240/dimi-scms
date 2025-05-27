@@ -1,4 +1,4 @@
-@extends('layout.master')
+        @extends('layout.master')
 
 @section('title', 'Users List')
 @section('heading', 'User Edit')
@@ -55,13 +55,15 @@
                                             <div class="col-md-3">
                                                 <label class="form-label" for="role_selection_{{ $index }}">Selection:</label>
                                                 <select name="permissions[{{ $index }}][role_selection]" id="role_selection_{{ $index }}"
-                                                    class="form-select" onchange="toggleDropdowns({{ $index }})" required>
+                                                    class="form-select" onchange="toggleDropdowns({{$index}})" required>
                                                     <option value="" disabled selected>Select Role</option>
                                                     @if (isset($selections) && is_array($selections))
                                                         @foreach ($selections as $selection)
-                                                            <option value="{{ $selection }}" {{ old('permissions.' . $index . '.role_selection', $role->pivot->role_selection ?? '') == $selection ? 'selected' : '' }}>
+                                                            <option value="{{ $selection }}"
+                                                                {{ old("permissions.$index.role_selection", $data['authUserPerms'][$index]['user_type'] ?? '') == $selection ? 'selected' : '' }}>
                                                                 {{ $selection }}
                                                             </option>
+
                                                         @endforeach
                                                     @endif
                                                 </select>
@@ -70,12 +72,12 @@
                                             <div class="col-md-3">
                                                 <label for="pms_country_id_{{ $index }}" class="form-label">Country:</label>
                                                 <select name="permissions[{{ $index }}][pms_country_id]" id="pms_country_id_{{ $index }}"
-                                                    class="form-select select2-icons" onchange="loadClients({{ $index }})" required>
+                                                    class="form-select select2-icons" onchange="loadClients({{$index}})" required>
                                                     <option value="" disabled selected>Select Country</option>
                                                     @if (isset($countries) && is_array($countries))
                                                         @foreach ($countries as $country)
                                                             <option value="{{ $country['id'] }}"
-                                                                {{ old('permissions.' . $index . '.pms_country_id', $role->pivot->pms_country_id ?? '') == $country['id'] ? 'selected' : '' }}>
+                                                                {{ old("permissions.$index.pms_country_id", $data['authUserPerms'][$index]['country_id'] ?? '') == $country['id'] ? 'selected' : '' }}>
                                                                 {{ $country['name'] }}
                                                             </option>
                                                         @endforeach
@@ -85,15 +87,15 @@
                                             </div>
                                             <div class="col-md-3">
                                                 <label for="client_id_{{ $index }}" class="form-label">Client:</label>
-                                                <select name="permissions[{{ $index }}][client_id]" id="client_id_{{ $index }}"
-                                                    class="form-select select2-icons" onchange="loadHierarchyLevels({{ $index }})" required>
+                                                <select name="permissions[{{ $index }}][client_id]" data-selected_id="{{  @$data['authUserPerms'][$index]['client_id'] }}" id="client_id_{{ $index }}"
+                                                    class="form-select select2-icons" onchange="loadHierarchyLevels({{$index}})" required>
                                                     <option value="" disabled selected>Select Client</option>
                                                 </select>
                                                 <div class="invalid-feedback">Please select a valid client.</div>
                                             </div>
                                             <div class="col-md-3" id="department_container_{{ $index }}">
                                                 <label for="department_id_{{ $index }}" class="form-label">Department:</label>
-                                                <select name="permissions[{{ $index }}][department_id]" id="department_id_{{ $index }}"
+                                                <select name="permissions[{{ $index }}][department_id]"  data-selected_id="{{  @$data['authUserPerms'][$index]['user_dept_id'] }}" id="department_id_{{ $index }}"
                                                     class="form-select select2-icons">
                                                     <option value="" disabled selected>Select Department</option>
                                                 </select>
@@ -103,7 +105,7 @@
                                                 <div class="col-md-3" id="level_container_{{ $index }}">
                                                     <label class="form-label" for="level_{{ $index }}">Level:</label>
                                                     <select name="permissions[{{ $index }}][level]" id="level_{{ $index }}"
-                                                        class="form-select select2-icons" onchange="loadDependentHierarchies({{ $index }})" required>
+                                                        class="form-select select2-icons"  data-selected_id="{{  @$data['authUserPerms'][$index]['org_hier_level_id'] }}" onchange="loadDependentHierarchies({{$index}})" required>
                                                         <option value="" disabled selected>Select Level</option>
                                                     </select>
                                                     <div class="invalid-feedback">Please select a valid level.</div>
@@ -146,5 +148,6 @@
         window.AppRoles = @json($data['roles']);
         window.AppSelections = @json($selections);
         window.AppCountries = @json($countries);
+        window.Selectedhierarchy = @json($data['userRoleLevelDetail']);
     </script>
 @endsection

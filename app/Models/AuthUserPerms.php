@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class AuthUserPerms extends Model
 {
-    // use HasFactory;
 
     protected $table = 'user_role_levels';
 
