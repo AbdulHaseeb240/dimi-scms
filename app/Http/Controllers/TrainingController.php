@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\{Request};
 use Illuminate\View\View;
-
 use App\Models\{Training};
-use App\Http\Requests\Training\{UpdateTrainingRules, StoreTrainingRules};
-use Illuminate\Support\Facades\Auth;
+
+use Illuminate\Http\{Request};
 use Yajra\DataTables\DataTables;
 use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\Training\{UpdateTrainingRules, StoreTrainingRules};
 
 class TrainingController extends Controller
 {
@@ -25,14 +26,17 @@ class TrainingController extends Controller
         // Specific permission for 'training-create'
         $this->middleware('permission:training-create', ['only' => ['create', 'store']]);
 
+        $this->middleware('permission:training-store', ['only' => ['store']]);
+
         // Specific permission for 'training-edit'
         $this->middleware('permission:training-edit', ['only' => ['edit', 'update']]);
 
         $this->middleware('permission:training-show', ['only' => ['show']]);
 
+        $this->middleware('permission:update-status', ['only' => ['show']]);
+
         // Specific permission for 'training-delete'
         $this->middleware('permission:training-delete', ['only' => ['destroy']]);
-
     }
     public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
@@ -87,16 +91,29 @@ class TrainingController extends Controller
         return view('admin.training.create');
     }
 
-    public function store(StoreTrainingRules $request)
+    public function store(Request $request)
     {
-        $status = $request->status ? 1 : 0;
-        $training = new Training;
-        $training->title = $request->title;
-        $training->link = $request->link;
-        $training->is_enable = $status;
-        $training->created_date = now();
-        $training->created_by = Auth::id();
-        $training->save();
+
+        $request->validate([
+            'messages' => 'required|array',
+            'messages.*.language' => 'required|string|in:en,ur',
+            'messages.*.title' => 'required|string|max:255',
+            'messages.*.link' => 'required|url|max:255',
+            'is_enable' => 'required|in:0,1',
+        ]);
+
+
+        foreach ($request->messages as $messageData) {
+            $message = new Training();
+            $message->language = $messageData['language'];
+            $message->title = $messageData['title'];
+            $message->link = $messageData['link'];
+            $message->is_enable = $request->input('is_enable', 0);
+            $message->created_date = now();
+            $message->created_by = Auth::id();
+            $message->save();
+        }
+
         return redirect()->route('training.index')->with('success', 'Training created successfully.');
     }
 
@@ -109,32 +126,37 @@ class TrainingController extends Controller
         return view('admin.training.show', compact('training'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        $training = Training::select('id', 'title', 'link', 'is_enable as status', 'created_date', 'created_by', 'modify_date', 'modify_by')
-            ->find($id);
-        return view('admin.training.edit', compact('training'));
-
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateTrainingRules $request, string $id)
-    {
         $training = Training::find($id);
-        $training->title = $request->title;
-        $training->link = $request->link;
-        $training->is_enable = $request->status;
-        $training->modify_date = now();
-        $training->modify_by = Auth::id();
-        $training->update();
-        return redirect()->route('training.index')->with('success', 'Training updated successfully.');
+        if (!$training) {
+            return redirect()->route('training.index')->with('error', 'Training record not found.');
+        }
+        return view('admin.training.edit', compact('training'));
     }
 
+    public function update(Request $request, string $id)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'link' => 'required|url|max:255',
+            'is_enable' => 'required|in:0,1',
+        ]);
+
+        $training = Training::find($id);
+
+        if ($training) {
+            $training->language = $request->input('language');
+            $training->title = $request->input('title');
+            $training->link = $request->input('link');
+            $training->is_enable = $request->input('is_enable', 0);
+            $training->modify_date = now();
+            $training->modify_by = Auth::id();
+            $training->save();
+
+            return redirect()->route('training.index')->with('success', 'Training updated successfully.');
+        }
+    }
 
     /**
      * Remove the specified resource from storage.
@@ -143,5 +165,4 @@ class TrainingController extends Controller
     {
         //
     }
-
 }

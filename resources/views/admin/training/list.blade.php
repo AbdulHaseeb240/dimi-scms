@@ -4,7 +4,7 @@
 @section('heading', 'Training List')
 @section('css')
     <!-- Data Table css-->
-    <link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">
+    <link href="{{ asset('assets/vendor/datatable/jquery.dataTables.min.css') }}" rel="stylesheet" type="text/css">
     <style>
         .form-check-size .form-check-inline .check-size {
             width: 50px;
@@ -56,7 +56,7 @@
 @section('script')
 
     <!-- latest jquery-->
-    <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
+    <script src="{{ asset('assets/vendor/datatable/jquery.dataTables.min.js') }}"></script>
 
-    <script src="{{asset('js/training/list.js')}}"></script>
+    <script src="{{ asset('js/training/list.js') }}"></script>
 @endsection
