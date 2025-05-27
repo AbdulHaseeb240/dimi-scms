@@ -45,7 +45,7 @@
 <script src="{{ asset('assets/vendor/datatable/jquery.dataTables.min.js') }}" defer></script>
 
 <!-- sweetalert js-->
-<script src="../assets/vendor/sweetalert/sweetalert.js"></script>
+<script src="{{ asset('assets/vendor/sweetalert/sweetalert.js') }}"></script>
 
 <!-- custom js-->
 <script src="{{ asset('js/custom-script.js') }}"></script>

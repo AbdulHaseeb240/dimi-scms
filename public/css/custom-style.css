@@ -14,15 +14,16 @@
 }
 
 .loader-text {
-    font-size: 24px;
+    font-size: 20px;
     color: #333;
     background-color: #fff;
-    padding: 10px 20px;
+    padding: 8px 16px;
     border-radius: 5px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     direction: rtl;
     font-family: 'Amiri', serif;
 }
+
 
 .jelly-box {
     margin-top: 20px;

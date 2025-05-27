@@ -58,9 +58,8 @@
                             <div class="total-count" id="totalCount" style="display: none;">Total Number: <span
                                     id="selectedSum">0</span></div>
                             <div class="button-container custom-button">
-                                <button class="btn btn-light-primary text-center ps-5 pe-5" type="submit"
-                                    id="saveButton">Save <i
-                                        class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                <button class="btn btn-outline-primary text-center ps-5 pe-5" type="submit"
+                                    id="saveButton">Save</button>
                             </div>
                         </form>
                     </div>

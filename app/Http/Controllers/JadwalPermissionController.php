@@ -124,17 +124,18 @@ class JadwalPermissionController extends Controller
                 ->addColumn('action', function ($permission) {
                     return '<button type="button" 
                             class="btn btn-light-primary  icon-btn b-r-4 view-btn" 
-                            data-id="' . $permission->id . '" 
+                            data-id="' . $permission->id . '"
+                            style="margin:2px;"
                             data-bs-toggle="modal" 
                             data-bs-target="#showPermissionDetail">
                             <i class="ti ti-eye text-primary"></i>
                         </button>
                         <a href="' . route('jadwal-permission.edit', $permission->id) . '" 
-                            class="btn btn-light-success icon-btn b-r-4 edit-btn">
+                            class="btn btn-light-success icon-btn b-r-4 edit-btn" style="margin:2px;"> 
                             <i class="ti ti-edit text-success"></i>
                         </a>
                         <a href="' . route('jadwal.permission.duplicate', $permission->id) . '" 
-                            class="btn btn-light-secondary icon-btn b-r-4 duplicate-btn">
+                            class="btn btn-light-secondary icon-btn b-r-4 duplicate-btn" style="margin:2px;">
                             <i class="ti ti-copy text-secondary"></i>
                         </a>';
                 })

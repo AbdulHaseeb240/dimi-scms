@@ -110,7 +110,7 @@
                                 <div class="invalid-feedback">Please provide a valid reason.</div>
                             </div>
                             <div class="button-container">
-                                <button class="btn btn-light-primary me-3 px-4" type="submit" id="saveButton">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                <button class="btn btn-outline-primary btn-md" type="submit" id="saveButton">Save </button>
                             </div>
                         </form>
                     </div>

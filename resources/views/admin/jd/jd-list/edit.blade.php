@@ -70,19 +70,15 @@
                             </div>
                             <div class="button-container custom-button">
                                 @if (isset($jadwal) && $jadwal->id)
-                                    <button class="btn btn-light-primary b-r-22 me-3 px-5" type="submit" name="action"
-                                        value="update">Update <i
-                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-outline-primary b-r-22 me-3 px-5" type="submit" name="action"
+                                        value="update">Update</button>
 
-                                    <a href="{{ route('jadwal.index') }}" class="btn btn-light-success px-5">Cancel<i
-                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></a>
+                                    <a href="{{ route('jadwal.index') }}" class="btn btn-outline-success px-5">Cancel</a>
                                 @else
-                                    <button class="btn btn-light-primary text-center  me-2" type="submit" name="action"
-                                        value="save">Save <i
-                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
-                                    <button class="btn btn-light-primary text-center " type="submit" name="action"
-                                        value="update">Update <i
-                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                    <button class="btn btn-outline-primary text-center  me-2" type="submit" name="action"
+                                        value="save">Save</button>
+                                    <button class="btn btn-outline-primary text-center " type="submit" name="action"
+                                        value="update">Update</button>
                                 @endif
                             </div>
                         </form>

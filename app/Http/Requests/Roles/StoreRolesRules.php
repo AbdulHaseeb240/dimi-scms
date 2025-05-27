@@ -16,6 +16,8 @@ class StoreRolesRules extends FormRequest
     {
         return [
             'role_name' => ['required', 'max:100', 'unique:roles,name'],
+            'client_id' => ['required'],
+            'department_id' => ['required'],
             'permission' => ['required', 'array'],
         ];
     }
@@ -28,6 +30,8 @@ class StoreRolesRules extends FormRequest
             'role_name.unique' => 'Role Name Already Addes',
             'permission.required' => 'Minimum One permission Required.',
             'permission.array' => 'Permission  format Not Set.',
+            'client_id.required' => 'Client name dena zaroori hai.',
+            'department_id.required' => 'Department name dena zaroori hai.',
         ];
     }
 }

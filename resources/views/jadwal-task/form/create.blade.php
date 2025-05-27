@@ -263,7 +263,7 @@
                                 @endif
                             </div>
                             <div class="col-12">
-                                <button type="button" class="btn btn-light-primary btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
                             </div>
                             <div class="app-divider-v dotted"></div>
                             <div class="col-md-4">
@@ -277,7 +277,7 @@
                                 </div>
                             </div>
                             <div class="col-12 d-flex justify-content-center">
-                                <button class="btn btn-light-primary b-r-22" type="submit">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight animate__infinite animate__fast"></i></button>
+                                <button class="btn btn-outline-primary b-r-22" type="submit">Save</button>
                             </div>
                         </form>
                     </div>
