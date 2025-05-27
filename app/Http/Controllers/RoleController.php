@@ -119,7 +119,7 @@ class RoleController extends Controller
         $rolePermissions = DB::table("role_has_permissions")->where("role_has_permissions.role_id", $id)
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
-            
+
 
         return view('admin.roles.edit', compact('role', 'permission', 'rolePermissions'));
     }
@@ -133,31 +133,31 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, $id): RedirectResponse
     {
-            $role = Role::find($id);
-            if ($role) {
-                $permissionIds = array_map('intval', $request->input('permission', []));
+        $role = Role::find($id);
+        if ($role) {
+            $permissionIds = array_map('intval', $request->input('permission', []));
 
-                // Valid permission names only
-                $permissionNames = Permission::whereIn('id', $permissionIds)
-                    ->where('guard_name', 'web')
-                    ->pluck('name')
-                    ->toArray();
+            // Valid permission names only
+            $permissionNames = Permission::whereIn('id', $permissionIds)
+                ->where('guard_name', 'web')
+                ->pluck('name')
+                ->toArray();
 
-                // Optional: Debug here
+            // Optional: Debug here
 
-                // Ensure all names exist
-                $validNames = Permission::whereIn('name', $permissionNames)
-                    ->where('guard_name', 'web')
-                    ->pluck('name')
-                    ->toArray();
+            // Ensure all names exist
+            $validNames = Permission::whereIn('name', $permissionNames)
+                ->where('guard_name', 'web')
+                ->pluck('name')
+                ->toArray();
 
 
-                $role->syncPermissions($validNames);
-            }
+            $role->syncPermissions($validNames);
+        }
 
-            return redirect()->route('roles.index')
-                ->with('success', 'Role updated successfully');
-        
+        return redirect()->route('roles.index')
+            ->with('success', 'Role updated successfully');
+
     }
 
 
@@ -211,7 +211,7 @@ class RoleController extends Controller
         ]);
 
         // Set session flag for welcome modal
-    Session::put('role_selected', true);
+        Session::put('role_selected', true);
 
         return redirect()->route('dashboard');
     }
@@ -242,6 +242,16 @@ class RoleController extends Controller
             'role' => $role->name,
         ]);
     }
+    public function clients_roles(Request $request)
+    {
+        $role = Role::select('id','name','client_id','department_id')->with('permissions')->where('client_id', $request->clientId)->get();
+        return response()->json([
+            'message' => 'Role switched successfully',
+            'data' => $role,
+        ]);
+    }
 
-    
+
+
+
 }

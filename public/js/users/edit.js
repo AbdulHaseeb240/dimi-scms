@@ -36,8 +36,25 @@ $(document).ready(function () {
 
     // Remove Permission button handler
     $(document).on('click', '.remove-permission', function () {
-        let index = $(this).data('index');
-        $(`.permission-set[data-index="${index}"]`).remove();
+        let button = $(this);
+        let index = button.data('index'); // HTML index
+        let id = button.data('id'); // HTML index
+        let role_id = button.data('role_id'); // HTML index
+
+        if (confirm('Are you sure you want to delete this permission?')) {
+            $.ajax({
+                url: window.AppRoutes.users_remove_permissions, // Replace with actual API URL
+                method: 'POST',              // or 'DELETE' based on backend
+                data: { id: id ,role_id:role_id },
+                success: function (response) {
+                    alert('Deleted successfully!');
+                    $(`.permission-set[data-index="${index}"]`).remove();
+                },
+                error: function (xhr) {
+                    alert('Something went wrong while deleting.');
+                }
+            });
+        }
     });
 
     // Clear error on dropdown or textarea change
@@ -73,7 +90,7 @@ function initializeSelect2(index) {
     });
 
     // Disable dropdowns initially
-    $(`#pms_country_id_${index}, #client_id_${index}, #department_id_${index}, #level_${index}`).prop("disabled", true);
+    $(`#client_id_${index}, #department_id_${index}, #level_${index}`).prop("disabled", true);
 }
 
 // Add new permission set
@@ -94,23 +111,6 @@ function addPermissionSet(index) {
         <div class="permission-set row g-3 mt-3" data-index="${index}">
             <input type="hidden" name="permissions[${index}][hierarchy_details]" class="hierarchy-details" value="[]">
             <div class="col-md-3">
-                <label class="form-label" for="role_${index}">Role</label>
-                <select name="permissions[${index}][role]" id="role_${index}" class="form-select role">
-                    <option value="" disabled selected>Select Role</option>
-                    ${rolesOptions}
-                </select>
-                <div class="valid-feedback">Looks good!</div>
-                <div class="invalid-feedback">Please select a valid role.</div>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label" for="role_selection_${index}">Selection:</label>
-                <select name="permissions[${index}][role_selection]" id="role_selection_${index}" class="form-select" onchange="toggleDropdowns(${index})" required>
-                    <option value="" disabled selected>Select Role</option>
-                    ${selectionsOptions}
-                </select>
-                <div class="invalid-feedback">Please select a valid role.</div>
-            </div>
-            <div class="col-md-3">
                 <label for="pms_country_id_${index}" class="form-label">Country:</label>
                 <select name="permissions[${index}][pms_country_id]" id="pms_country_id_${index}" class="form-select select2-icons" onchange="loadClients(${index})" required>
                     <option value="" disabled selected>Select Country</option>
@@ -125,6 +125,24 @@ function addPermissionSet(index) {
                 </select>
                 <div class="invalid-feedback">Please select a valid client.</div>
             </div>
+            <div class="col-md-3">
+                <label class="form-label" for="role_${index}">Role</label>
+                <select name="permissions[${index}][role]" id="role_${index}" class="form-select role">
+                    <option value="" disabled selected>Select Role</option>
+                </select>
+                <div class="valid-feedback">Looks good!</div>
+                <div class="invalid-feedback">Please select a valid role.</div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="role_selection_${index}">Selection:</label>
+                <select name="permissions[${index}][role_selection]" id="role_selection_${index}" class="form-select" onchange="toggleDropdowns(${index})" required>
+                    <option value="" disabled selected>Select Role</option>
+                    ${selectionsOptions}
+                </select>
+                <div class="invalid-feedback">Please select a valid role.</div>
+            </div>
+          
+          
             <div class="col-md-3" id="department_container_${index}">
                 <label for="department_id_${index}" class="form-label">Department:</label>
                 <select name="permissions[${index}][department_id]" id="department_id_${index}" class="form-select select2-icons">
@@ -149,6 +167,7 @@ function addPermissionSet(index) {
     $('#permissionsContainer').append(permissionHtml);
     initializeSelect2(index);
 }
+
 
 // Form validation
 function validateSaveForm() {
@@ -206,12 +225,7 @@ function toggleDropdowns(index) {
     let $deptContainer = $(`#department_container_${index}`);
     let $deptDropdown = $(`#department_id_${index}`);
     let $pms_country_id = $(`#pms_country_id_${index}`);
-    let $clientDropdown = $(`#client_id_${index}`);
-    let $levelDropdown = $(`#level_${index}`);
 
-    $clientDropdown.prop("disabled", true).empty().append('<option value="" disabled selected>Select Client</option>').trigger("change.select2");
-    $deptDropdown.prop("disabled", true).empty().append('<option value="" disabled selected>Select Department</option>').trigger("change.select2");
-    $levelDropdown.prop("disabled", true).empty().append('<option value="" disabled selected>Select Level</option>').trigger("change.select2");
     $(`#hierarchyRow_${index}`).find(".hierarchy-dropdown").remove();
 
     $pms_country_id.prop("disabled", true);
@@ -224,7 +238,6 @@ function toggleDropdowns(index) {
             $deptDropdown.prop("disabled", true).val("");
         } else {
             $deptContainer.show();
-            $deptDropdown.prop("disabled", true);
         }
     }
 }
@@ -287,11 +300,13 @@ function loadClients(index) {
             },
             complete: () => $clientDropdown.prop("disabled", false),
         });
+
     });
 }
 
 // Load hierarchy levels (returns a promise for chaining)
 function loadHierarchyLevels(index) {
+
     return new Promise((resolve, reject) => {
         let clientId = $(`#client_id_${index}`).val();
         let role = $(`#role_selection_${index}`).val();
@@ -301,6 +316,15 @@ function loadHierarchyLevels(index) {
         let selectedLevelId = $(`#level_${index}`).data('selected_id');
         let $levelDropdown = $(`#level_${index}`);
 
+        let $roleDropdown = $(`#role_${index}`);
+        let selectedRoleId = $(`#role_${index}`).data('selected_id');
+
+
+        $roleDropdown
+            .empty()
+            .append('<option value="" disabled selected>Select Role</option>')
+            .prop("disabled", true)
+            .trigger("change");
         $deptDropdown
             .empty()
             .append('<option value="" disabled selected>Select Department</option>')
@@ -337,6 +361,19 @@ function loadHierarchyLevels(index) {
                         $("#validationErrorMessage").text("No departments found! Please select a different client.");
                         $("#validationError").removeClass("d-none");
                     }
+                    $.ajax({
+                        url: window.AppRoutes.clients_roles,
+                        type: "POST",
+                        data: { clientId },
+                        success: function (response) {
+                            $roleDropdown.empty();
+                            $.each(response.data, (key, role) => {
+                                const isSelected = role.id == selectedRoleId ? 'selected' : '';
+                                $roleDropdown.append(`<option value="${role.id}" ${isSelected}>${role.name}</option>`);
+                            });
+                            $roleDropdown.prop("disabled", false).trigger("change.select2");
+                        }
+                    });
                 },
                 error: () => {
                     $("#validationErrorMessage").text("Failed to fetch departments! Please try again.");

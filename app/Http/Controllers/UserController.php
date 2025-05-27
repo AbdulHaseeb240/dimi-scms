@@ -310,6 +310,29 @@ class UserController extends Controller
             'message' => 'User added successfully.'
         ], 200);
     }
+    public function users_remove_permissions(Request $request)
+    {
+        // 1. Delete the specific permission record
+        AuthUserPerms::where('id', $request->id)
+            ->where('role_id', $request->role_id)
+            ->delete();
 
+        // 2. Get remaining role_ids for the user
+        $remainingRoles = AuthUserPerms::where('user_id', Auth::id())
+            ->pluck('role_id')
+            ->unique()
+            ->toArray();
+
+        // 3. Sync remaining roles
+        $user = User::find(Auth::id());
+        if ($user) {
+            $user->roles()->sync($remainingRoles);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Permission removed and roles synced successfully.'
+        ]);
+    }
 
 }
