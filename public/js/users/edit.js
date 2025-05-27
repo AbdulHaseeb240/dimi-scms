@@ -458,9 +458,6 @@ function loadDependentHierarchies(index) {
 
                         $dropdown.trigger('change');
                     }
-
-
-                    // alert("ASD")
                 },
                 error: () => {
                     $('#validationErrorMessage').text(`Failed to fetch data for ${levelName}. Please try again.`);
