@@ -126,6 +126,66 @@ class UserController extends Controller
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
+<<<<<<< HEAD
+=======
+
+        $authUserPerms = AuthUserPerms::where('user_id', $authId)->get();
+
+        $rawData = DB::table('user_role_level_detail as urld')
+            ->join('user_role_levels as url', 'urld.user_role_level_id', '=', 'url.id')
+            ->where('url.user_id', $authId)
+            ->select('urld.org_hier_level_id', 'urld.org_hier_id')
+            ->get();
+
+        $userRoleLevelDetail = $rawData->groupBy('org_hier_level_id')->map(function ($items) {
+            return $items->pluck('org_hier_id')->all();
+        });
+
+
+
+
+        $data['authUserPerms'] = $authUserPerms;
+        $data['userRoleLevelDetail'] = $userRoleLevelDetail;
+        // dd($data['userRoleLevelDetail']);
+        return view('admin.users.edit', compact('data', 'countries', 'selections'));
+    }
+
+    // public function update(Request $request, $id)
+    // {
+
+    //     dd($request->all());
+    //     $request->validate([
+    //         'account_title' => 'required',
+    //         'role' => 'required',
+    //     ]);
+
+    //     // Fetch the post data
+    //     $post_data = Arr::except($request->toArray(), ['role']);
+    //     $post_data['country_id'] = COUNTRY_ID;
+    //     $post_data['country_title'] = COUNTRY_TITLE;
+    //     $post_data['updated_by'] = Auth::id();
+
+    //     // Find the user
+    //     $user = User::find($id);
+
+    //     if ($user) {
+    //         // Update user info
+    //         $user->update($post_data);
+
+    //         // Get role IDs from request
+    //         $roleIds = $request->input('role');
+
+    //         // Get role names from IDs
+    //         $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
+    //         // Sync roles (removes old roles and assigns new ones)
+    //         $user->syncRoles($roleNames);
+    //         Session::flash('success', 'آپ کا ڈیٹا تبدیل ہوگیا ہے!');
+    //         return redirect('users');
+    //     } else {
+    //         return response()->json(['error' => 'User not found.'], 404);
+    //     }
+    // }
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
 
         // Fetch the latest permissions, ensuring no caching issues
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
@@ -139,7 +199,11 @@ class UserController extends Controller
         DB::beginTransaction();
         try {
             $userId = $id;
+<<<<<<< HEAD
             $roleIds = [];
+=======
+            $roleIds = []; // To collect all role IDs for sync
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
 
             foreach ($request->permissions as $permission) {
                 $roleId = $permission['role'] ?? null;
@@ -147,13 +211,22 @@ class UserController extends Controller
                 $countryId = $permission['pms_country_id'] ?? null;
                 $clientId = $permission['client_id'] ?? null;
                 $departmentId = $permission['department_id'] ?? null;
+<<<<<<< HEAD
                 $hlId = $permission['level'] ?? null;
                 $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
+=======
+                $hlId = $permission['level'] ?? null; // This is org_hier_level_id
+                $hierarchyLevels = $permission['hierarchy_levels'] ?? [];
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
 
                 if (!$roleId || !$hlId) {
-                    continue;
+                    continue; // Skip invalid records
                 }
 
+<<<<<<< HEAD
+=======
+                // 1. Create or update AuthUserPerms
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
                 $userRoleLevel = AuthUserPerms::updateOrCreate(
                     [
                         'user_id' => $userId,
@@ -169,7 +242,32 @@ class UserController extends Controller
                     ]
                 );
 
+<<<<<<< HEAD
                 $roleIds[] = $roleId;
+=======
+                // 2. Insert or update UserRoleLevelDetail
+                if (is_array($hierarchyLevels) && count($hierarchyLevels) > 0) {
+                    foreach ($hierarchyLevels as $hierarchyId) {
+                        UserRoleLevelDetail::updateOrCreate(
+                            [
+                                'user_role_level_id' => $userRoleLevel->id,
+                                'org_hier_level_id' => $hlId,
+                                'org_hier_id' => $hierarchyId
+                            ],
+                            []
+                        );
+                    }
+                }
+
+                // 3. Collect role ID for sync later
+                $roleIds[] = $roleId;
+            }
+
+            // Sync roles in pivot table
+            $user = User::find($userId);
+            if ($user && count($roleIds) > 0) {
+                $user->roles()->sync($roleIds);
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
             }
 
             $user = User::find($userId);

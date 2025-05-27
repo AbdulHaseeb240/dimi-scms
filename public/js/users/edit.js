@@ -1,5 +1,11 @@
 $(document).ready(function () {
+<<<<<<< HEAD
     // Initialize Select2 and prefill all dropdowns
+=======
+
+
+    // Sab existing permission sets ke liye Select2 initialize karo
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
     $('.permission-set').each(function () {
         let index = $(this).data('index');
         initializeSelect2(index);
@@ -57,7 +63,12 @@ $(document).ready(function () {
         }
     });
 
+<<<<<<< HEAD
     // Clear error on dropdown or textarea change
+=======
+
+    // Dropdown ya textarea change hone par error clear karo
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
     $(document).on("change", "select, textarea", function () {
         let $element = $(this);
         if ($element.val()) {
@@ -95,6 +106,10 @@ function initializeSelect2(index) {
 
 // Add new permission set
 function addPermissionSet(index) {
+<<<<<<< HEAD
+=======
+    // Roles, selections, aur countries ko window variables se lo
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
     let rolesOptions = window.AppRoles ? Object.entries(window.AppRoles).map(([key, val]) =>
         `<option value="${key}">${val}</option>`
     ).join('') : '';
@@ -225,14 +240,37 @@ function toggleDropdowns(index) {
     let $deptContainer = $(`#department_container_${index}`);
     let $deptDropdown = $(`#department_id_${index}`);
     let $pms_country_id = $(`#pms_country_id_${index}`);
+<<<<<<< HEAD
 
     $(`#hierarchyRow_${index}`).find(".hierarchy-dropdown").remove();
 
     $pms_country_id.prop("disabled", true);
+=======
+    let $clientDropdown = $(`#client_id_${index}`);
+    let $levelDropdown = $(`#level_${index}`);
+
+    // Clear & disable all dropdowns
+    $clientDropdown.prop("disabled", true).empty().append('<option value="" disabled selected>Select Client</option>').trigger("change.select2");
+    $deptDropdown.prop("disabled", true).empty().append('<option value="" disabled selected>Select Department</option>').trigger("change.select2");
+    $levelDropdown.prop("disabled", true).empty().append('<option value="" disabled selected>Select Level</option>').trigger("change.select2");
+    $(`#hierarchyRow_${index}`).find(".hierarchy-dropdown").remove();
+
+    // DO NOT clear pms_country_id value here
+    $pms_country_id.prop("disabled", true); // just disable it
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
 
     if (role) {
         $pms_country_id.prop("disabled", false);
 
+<<<<<<< HEAD
+=======
+        // ✅ Restore selected value from data-selected attribute
+        const selectedCountry = $pms_country_id.data("selected");
+        if (selectedCountry) {
+            $pms_country_id.val(selectedCountry).trigger("change.select2");
+        }
+
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
         if (role === "Nigran") {
             $deptContainer.hide();
             $deptDropdown.prop("disabled", true).val("");
@@ -242,6 +280,7 @@ function toggleDropdowns(index) {
     }
 }
 
+<<<<<<< HEAD
 // Load clients (returns a promise for chaining)
 function loadClients(index) {
     return new Promise((resolve, reject) => {
@@ -301,11 +340,91 @@ function loadClients(index) {
             complete: () => $clientDropdown.prop("disabled", false),
         });
 
+=======
+
+// Clients load karne ka function
+function loadClients(index) {
+    let countryId = $(`#pms_country_id_${index}`).val();
+    let selectedClientId = $(`#client_id_${index}`).data('selected_id');
+    let $clientDropdown = $(`#client_id_${index}`);
+    let $deptDropdown = $(`#department_id_${index}`);
+    let $levelDropdown = $(`#level_${index}`);
+
+    $clientDropdown
+        .empty()
+        .append('<option value="" disabled selected>Select Client</option>')
+        .prop("disabled", true)
+        .trigger("change");
+    $deptDropdown
+        .empty()
+        .append('<option value="" disabled selected>Select Department</option>')
+        .prop("disabled", true)
+        .trigger("change");
+    $levelDropdown
+        .empty()
+        .append('<option value="" disabled selected>Select Level</option>')
+        .prop("disabled", true)
+        .trigger("change");
+    $(`#hierarchyRow_${index}`).find(".hierarchy-dropdown").remove();
+
+    if (!countryId) return;
+
+    $.ajax({
+        url: window.AppRoutes.clients,
+        type: "GET",
+        data: { countryId },
+        beforeSend: () => $clientDropdown.prop("disabled", true),
+        success: function (response) {
+            $clientDropdown.empty().append('<option value="" disabled selected>Select Client</option>');
+            if (response.success && response.data) {
+                $.each(response.data, (key, client) => {
+                    const isSelected = key == selectedClientId ? 'selected' : '';
+                    $clientDropdown.append(`<option value="${key}" ${isSelected}>${client}</option>`);
+                });
+                $clientDropdown.prop("disabled", false).trigger("change.select2");
+            } else {
+                $("#validationErrorMessage").text("No clients found! Please select a different country.");
+                $("#validationError").removeClass("d-none");
+            }
+
+        },
+        error: () => {
+            $("#validationErrorMessage").text("Failed to fetch clients! Please try again.");
+            $("#validationError").removeClass("d-none");
+        },
+        complete: () => $clientDropdown.prop("disabled", false),
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
     });
 }
 
 // Load hierarchy levels (returns a promise for chaining)
 function loadHierarchyLevels(index) {
+<<<<<<< HEAD
+=======
+    let clientId = $(`#client_id_${index}`).val();
+    let role = $(`#role_selection_${index}`).val();
+    let selectedDeptId = $(`#department_id_${index}`).data('selected_id');
+
+    let $deptDropdown = $(`#department_id_${index}`);
+    let $deptContainer = $(`#department_container_${index}`);
+    let selectedLevelId = $(`#level_${index}`).data('selected_id');
+
+    let $levelDropdown = $(`#level_${index}`);
+
+    $deptDropdown
+        .empty()
+        .append('<option value="" disabled selected>Select Department</option>')
+        .prop("disabled", true)
+        .trigger("change");
+    $levelDropdown
+        .empty()
+        .append('<option value="" disabled selected>Select Level</option>')
+        .prop("disabled", true)
+        .trigger("change");
+
+
+    $(`#hierarchyRow_${index}`).find(".hierarchy-dropdown").remove();
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
 
     return new Promise((resolve, reject) => {
         let clientId = $(`#client_id_${index}`).val();
@@ -393,6 +512,7 @@ function loadHierarchyLevels(index) {
             data: { clientId },
             beforeSend: () => $levelDropdown.prop("disabled", true),
             success: function (response) {
+<<<<<<< HEAD
                 $levelDropdown.empty().append('<option value="" disabled selected>Select Level</option>');
                 if (response.success && response.data?.length > 0) {
                     $.each(response.data, (key, level) => {
@@ -402,6 +522,14 @@ function loadHierarchyLevels(index) {
                                 `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}" ${isSelected}>${level.hl_name}</option>`
                             );
                         }
+=======
+                $deptDropdown.empty().append('<option value="" disabled selected>Select Department</option>');
+                if (response.success && response.data) {
+                    $.each(response.data, (key, dept) => {
+                        const isSelected = key == selectedDeptId ? 'selected' : '';
+                        $deptDropdown.append(`<option value="${key}" ${isSelected}>${dept}</option>`);
+
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
                     });
                     $levelDropdown.prop("disabled", false).trigger("change.select2");
                     resolve();
@@ -418,11 +546,50 @@ function loadHierarchyLevels(index) {
             },
             complete: () => $levelDropdown.prop("disabled", false),
         });
+<<<<<<< HEAD
+=======
+    } else {
+        $deptContainer.hide();
+        $deptDropdown.prop("disabled", true).val("");
+    }
+
+    $.ajax({
+        url: window.AppRoutes.hierarchyLevels,
+        type: "GET",
+        data: { clientId },
+        beforeSend: () => $levelDropdown.prop("disabled", true),
+        success: function (response) {
+            $levelDropdown.empty().append('<option value="" disabled selected>Select Level</option>');
+            if (response.success && response.data?.length > 0) {
+                $.each(response.data, (key, level) => {
+
+                    if (level.id !== 48) {
+                        const isSelected = level.id == selectedLevelId ? 'selected' : '';
+                        $levelDropdown.append(
+                            `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}" ${isSelected}>${level.hl_name}</option>`
+                        );
+                    }
+                });
+                $levelDropdown.prop("disabled", false).trigger("change.select2");
+            } else {
+                $("#validationErrorMessage").text(response.message || "No hierarchy levels found!");
+                $("#validationError").removeClass("d-none");
+            }
+        },
+        error: () => {
+            $("#validationErrorMessage").text("Failed to fetch hierarchy levels! Please try again.");
+            $("#validationError").removeClass("d-none");
+        },
+        complete: () => $levelDropdown.prop("disabled", false),
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
     });
 }
 
 // Load dependent hierarchies
 function loadDependentHierarchies(index) {
+    let Selectedhierarchy = window.Selectedhierarchy;
+    console.log(Selectedhierarchy);
+
     let selectedOption = $(`#level_${index}`).find('option:selected');
     let hlId = parseInt(selectedOption.data('hl-id'));
     let clientId = $(`#client_id_${index}`).val();
@@ -448,11 +615,14 @@ function loadDependentHierarchies(index) {
     let selectedIndex = $(`#level_${index} option`).index(selectedOption) - 1;
 
     const loadHierarchyDropdown = (hlId, parentHdId, levelName, dropdownIndex, prevDropdownValue = null) => {
+
+
         let dropdownId = `hierarchy_dropdown_${index}_${dropdownIndex}`;
+
         let dropdownHtml = `
             <div class="col-md-3 hierarchy-dropdown" data-index="${dropdownIndex}" data-hl-id="${hlId}">
                 <label class="form-label" for="${dropdownId}">${levelName}:</label>
-                <select name="permissions[${index}][hierarchy_levels][]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
+                <select  name="permissions[${index}][hierarchy_levels][]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
                     <option value="" disabled selected>Select ${levelName}</option>
                 </select>
                 <div class="invalid-feedback"></div>
@@ -473,6 +643,49 @@ function loadDependentHierarchies(index) {
             }, 0);
         });
 
+<<<<<<< HEAD
+=======
+        if (dropdownIndex === 0 || prevDropdownValue) {
+            $.ajax({
+                url: window.AppRoutes.orgHierarchyDetail,
+                type: 'GET',
+                data: { hl_id: hlId, parent_hd_id: parentHdId, clientId, countryId },
+                success: function (response) {
+                    console.log('response', response);
+
+                    if (response.success && response.hlDetails) {
+                        $dropdown.empty().append(`<option value="" disabled ${!prevDropdownValue ? 'selected' : ''}>Select ${levelName}</option>`);
+
+                        let isValueSelected = false;
+
+                        $.each(response.hlDetails, (key, value) => {
+                            let selectedAttr = '';
+                            $dropdown.append(
+                                `<option value="${key}" data-hierarchy-name="${value}" ${selectedAttr}>${value}</option>`
+                            );
+                        });
+
+                        // Agar koi value set nahi hui to pehla option select karo
+                        if (!isValueSelected) {
+                            let firstOption = Object.keys(response.hlDetails)[0];
+                            $dropdown.val(firstOption);
+                        }
+
+                        $dropdown.trigger('change');
+                    }
+
+
+                    // alert("ASD")
+                },
+                error: () => {
+                    $('#validationErrorMessage').text(`Failed to fetch data for ${levelName}. Please try again.`);
+                    $('#validationError').removeClass('d-none');
+                }
+            });
+        }
+
+
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
         $dropdown.on('change', function () {
             let selectedValue = $(this).val();
             updateHierarchyDetails(index); // Update JSON on change
@@ -551,12 +764,13 @@ function loadDependentHierarchies(index) {
             });
         }
     };
-
+    console.log(selectedIndex)
     for (let i = 0; i <= selectedIndex; i++) {
         let parentValue = i > 0 ? $(`#hierarchy_dropdown_${index}_${i - 1}`).val() : null;
         loadHierarchyDropdown(levels[i].id, null, levels[i].name, i, parentValue);
     }
 }
+<<<<<<< HEAD
 
 // Prefill hierarchy dropdowns from JSON
 function loadPrefilledHierarchy(index) {
@@ -668,3 +882,5 @@ function updateHierarchyDetails(index) {
     // Fixed typo: .horsepower-details to .hierarchy-details
     $(`.permission-set[data-index="${index}"] .hierarchy-details`).val(JSON.stringify(hierarchyDetails));
 }
+=======
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)

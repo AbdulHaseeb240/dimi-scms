@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class AuthUserPerms extends Model
 {
+<<<<<<< HEAD
+=======
+
+>>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
     protected $table = 'user_role_levels';
 
     public $timestamps = false;
