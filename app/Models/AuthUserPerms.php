@@ -10,11 +10,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class AuthUserPerms extends Model
 {
-
     protected $table = 'user_role_levels';
 
     public $timestamps = false;
-
 
     protected $fillable = [
         'id',
@@ -24,7 +22,12 @@ class AuthUserPerms extends Model
         'user_type',
         'role_id',
         'org_hier_level_id',
+        'hierarchy_details',
         'country_id'
+    ];
+
+    protected $casts = [
+        'hierarchy_details' => 'array',
     ];
 
     protected $tableColumnList = [
@@ -34,7 +37,9 @@ class AuthUserPerms extends Model
         'user_dept_id' => 'user_dept_id',
         'user_type' => 'user_type',
         'role_id' => 'role_id',
-        'org_hier_level_id' => 'org_hier_level_id'
+        'org_hier_level_id' => 'org_hier_level_id',
+        'hierarchy_details' => 'hierarchy_details',
+        'country_id' => 'country_id',
     ];
 
     protected $otherColumnList = [];
@@ -45,7 +50,6 @@ class AuthUserPerms extends Model
      * @var array
      */
     protected $hidden = [];
-
 
     public function rules($request, $method = null)
     {
@@ -58,19 +62,19 @@ class AuthUserPerms extends Model
         $rules = match ($method) {
             'POST' => [
                 'user_id' => 'required|integer',
-                'perms' => 'required|array',
-                'perms.*.role' => 'required|integer',
-                'perms.*.level' => 'required|array',
-                'perms.*.level.*' => 'required|integer',
-                'perms.*.level.*.*' => 'required|integer',
+                'permissions' => 'required|array',
+                'permissions.*.role' => 'required|integer',
+                'permissions.*.role_selection' => 'required|string|in:Nigran,Shuba Zimadar',
+                'permissions.*.pms_country_id' => 'required|integer',
+                'permissions.*.client_id' => 'required|integer',
+                'permissions.*.department_id' => 'nullable|integer',
+                'permissions.*.level' => 'required|integer',
+                'permissions.*.hierarchy_details' => 'nullable|json',
             ],
             'GET_ONE' => [
                 'id' => 'required|integer'
-                // 'fields' => ''
             ],
-            'GET_ALL' => [
-                // 'fields' => ''
-            ]
+            'GET_ALL' => [],
         };
 
         return $rules;
@@ -98,68 +102,71 @@ class AuthUserPerms extends Model
                 "code" => 10062,
                 "message" => "User id must be an integer."
             ],
-
-            'perms.required' => [
+            'permissions.required' => [
                 "code" => 10063,
-                "message" => "Please provide user permission."
+                "message" => "Please provide user permissions."
             ],
-            'perms.array' => [
+            'permissions.array' => [
                 "code" => 10064,
-                "message" => "The user permission must be in array."
+                "message" => "The user permissions must be an array."
             ],
-            'perms.*.role.required' => [
+            'permissions.*.role.required' => [
                 "code" => 10065,
                 "message" => "Please provide user role permission."
             ],
-            'perms.*.role.integer' => [
+            'permissions.*.role.integer' => [
                 "code" => 10066,
                 "message" => "The user role permission must be an integer."
             ],
-            'perms.*.role.distinct' => [
+            'permissions.*.role_selection.required' => [
                 "code" => 10067,
-                "message" => "The user role permission has a duplicate value."
+                "message" => "Please provide role selection."
             ],
-            'perms.*.level.required' => [
+            'permissions.*.role_selection.in' => [
                 "code" => 10068,
-                "message" => "Please provide user data permission."
+                "message" => "Role selection must be either Nigran or Shuba Zimadar."
             ],
-            'perms.*.level.array' => [
+            'permissions.*.pms_country_id.required' => [
                 "code" => 10069,
-                "message" => "The data must be in array."
+                "message" => "Please provide country ID."
             ],
-            'perms.*.level.*.required' => [
+            'permissions.*.pms_country_id.integer' => [
                 "code" => 10070,
-                "message" => "Please provide user data id permission level."
+                "message" => "Country ID must be an integer."
             ],
-            'perms.*.level.*.integer' => [
+            'permissions.*.client_id.required' => [
                 "code" => 10071,
-                "message" => "The user data permission level id must be an integer."
+                "message" => "Please provide client ID."
             ],
-            'perms.*.level.*.distinct' => [
+            'permissions.*.client_id.integer' => [
                 "code" => 10072,
-                "message" => "The user data permission level id has a duplicate value."
+                "message" => "Client ID must be an integer."
             ],
-            'perms.*.level.*.*.required' => [
+            'permissions.*.department_id.integer' => [
                 "code" => 10073,
-                "message" => "Please provide user data detail id."
+                "message" => "Department ID must be an integer."
             ],
-            'perms.*.level.*.*.integer' => [
+            'permissions.*.level.required' => [
                 "code" => 10074,
-                "message" => "The user data detail id must be an integer."
+                "message" => "Please provide hierarchy level ID."
             ],
-            'perms.*.level.*.*.distinct' => [
+            'permissions.*.level.integer' => [
                 "code" => 10075,
-                "message" => "The user data detail id has a duplicate value."
-            ]
+                "message" => "Hierarchy level ID must be an integer."
+            ],
+            'permissions.*.hierarchy_details.json' => [
+                "code" => 10076,
+                "message" => "Hierarchy details must be valid JSON."
+            ],
         ];
 
         $idMessages = [
             'id.required' => [
-                "code" => 10076,
+                "code" => 10077,
                 "message" => "Please provide user id."
             ],
             'id.integer' => [
-                "code" => 10077,
+                "code" => 10078,
                 "message" => "Id must be an integer."
             ]
         ];
@@ -167,7 +174,7 @@ class AuthUserPerms extends Model
         $messages = match ($method) {
             'POST' => $commonMessages,
             'GET_ONE' => $idMessages,
-            'GET_ALL' => $messages = []
+            'GET_ALL' => [],
         };
 
         return $messages;
