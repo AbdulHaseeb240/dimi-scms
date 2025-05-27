@@ -56,7 +56,7 @@ $(document).ready(function () {
                         toast.addEventListener('mouseleave', Swal.resumeTimer);
                     }
                 });
-            
+
                 Toast.fire({
                     icon: 'success',
                     title: response.message || 'Status updated successfully'
