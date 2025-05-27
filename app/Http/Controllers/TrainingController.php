@@ -68,7 +68,7 @@ class TrainingController extends Controller
         }
         return view('admin.training.list');
     }
-
+   
     public function update_status(Request $request)
     {
         $id = $request->input('id');
@@ -122,7 +122,7 @@ class TrainingController extends Controller
      */
     public function show()
     {
-        $training = Training::where('is_enable', 1)->get();
+        $training = Training::where('language', session()->get('app_locale'))->where('is_enable', 1)->get();
         return view('admin.training.show', compact('training'));
     }
 
