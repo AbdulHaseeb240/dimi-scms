@@ -39,7 +39,7 @@
                                     </div>
                                     @can('petrol-price-store')
                                         <div class="d-flex justify-content-center">
-                                            <button class="btn btn-light-primary b-r-22" type="submit">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                                            <button class="btn btn-outline-primary b-r-22" type="submit">Save</button>
                                         </div>
                                     @endcan
                                 </form>

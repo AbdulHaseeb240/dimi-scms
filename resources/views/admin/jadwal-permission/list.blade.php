@@ -34,7 +34,7 @@
                                         <th>AD Month</th>
                                         <th>AD Year</th>
                                         <th>Permission</th>
-                                        <th style="width: 100px;">Action</th>
+                                        <th>Action</th>
                                         <th>Created At</th>
                                     </tr>
                                 </thead>

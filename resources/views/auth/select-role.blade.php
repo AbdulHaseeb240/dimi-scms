@@ -123,7 +123,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-light-primary b-r-22">Continue <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight  animate__infinite animate__fast"></i></button>
+                    <button type="submit" class="btn btn-outline-primary b-r-22">Continue</button>
                 </div>
             </form>
         </div>

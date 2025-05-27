@@ -44,11 +44,6 @@
             @include('partials.breadcrumb')
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header">
-                        <div class="d-flex justify-content-end">
-                            <a href="{{ route('task.index') }}" class="btn btn-outline-primary btn-md b-r-22">List View</a>
-                        </div>
-                    </div>
                     <div class="card-body">
                         <form method="POST" action="{{ route('task.store') }}" class="app-form rounded-control row g-3 needs-validation" novalidate>
                             @csrf
@@ -77,7 +72,7 @@
                                 </select>
                                 <div class="invalid-feedback">Please select a valid Level.</div>
                             </div>
-                            <div class="col-md-4 conditional-field" id="meetingTypeField">
+                            <div class="col-md-4 {{ $task->level_task == '2' ? 'conditional-field' : '' }}" id="meetingTypeField">
                                 <label class="form-label">Type of Meeting</label>
                                 <select class="form-select" id="validationCustom03" name="meeting_type">
                                     <option disabled value="">select the option</option>
@@ -87,7 +82,7 @@
                                 </select>
                                 <div class="invalid-feedback">Please select a valid type.</div>
                             </div>
-                            <div class="col-md-4 conditional-field" id="countryField">
+                            <div class="col-md-4 {{ $task->level_task == '2' ? 'conditional-field' : '' }}" id="countryField">
                                 <label class="form-label">Countries</label>
                                 <select name="pms_country_id" id="pms_country_id" class="form-select">
                                     <option value="">Select Country</option>
@@ -99,7 +94,7 @@
                                 </select>
                                 <div class="invalid-feedback">Please select a valid Countries.</div>
                             </div>
-                            <div class="col-md-4 conditional-field" id="clientField">
+                            <div class="col-md-4 {{ $task->level_task == '2' ? 'conditional-field' : '' }}" id="clientField">
                                 <label class="form-label">Client</label>
                                 <select name="client_id" id="client_id" class="form-select">
                                     <option value="">Select Client</option>
@@ -107,7 +102,7 @@
                                 </select>
                                 <div class="invalid-feedback">Please select a valid client.</div>
                             </div>
-                            <div class="col-md-4 {{ $task->meeting_type === '2' || $task->departments->count() > 1 ? 'conditional-field' : '' }}" id="departField">
+                            <div class="col-md-4 {{ $task->level_task == '2' || $task->meeting_type === '2' || $task->departments->count() > 1 ? 'conditional-field' : '' }}" id="departField">
                                 <label class="form-label">Department</label>
                                 <select name="department_id" id="department_id" class="form-select" {{ $task->meeting_type === '2' ? 'disabled' : '' }}>
                                     <option value="">Select Department</option>
@@ -115,14 +110,14 @@
                                 </select>
                                 <div class="invalid-feedback">Please select a valid department.</div>
                             </div>
-                            <div class="col-md-4 {{ $task->meeting_type !== '2' && $task->departments->count() <= 1 ? 'conditional-field' : '' }}" id="multiDepartField">
+                            <div class="col-md-4 {{ $task->level_task == '2' || $task->meeting_type !== '2' && $task->departments->count() <= 1 ? 'conditional-field' : '' }}" id="multiDepartField">
                                 <label class="form-label">Departments</label>
-                                <select class="select-basic-multiple-four form-select" id="multi_department_id" multiple="multiple" name="department_id[]" {{ $task->meeting_type === '2' || $task->departments->count() > 1 ? 'required' : '' }}>
+                                <select class="select-basic-multiple-four form-select" id="multi_department_id" multiple="multiple" name="department_id[]">
                                     <!-- Departments will be loaded via AJAX -->
                                 </select>
                                 <div class="invalid-feedback">Please select at least one department.</div>
                             </div>
-                            <div class="col-md-4 conditional-field" id="levelField">
+                            <div class="col-md-4 {{ $task->level_task == '2' ? 'conditional-field' : '' }}" id="levelField">
                                 <label class="form-label">Level</label>
                                 <select name="level" id="level" class="form-select">
                                     <option value="">Select Level</option>
@@ -143,16 +138,16 @@
                             <div class="col-md-4">
                                 <label class="form-label">Reply Option</label>
                                 <select class="form-select" id="replyOption" name="reply_option" required>
-                                    <option disabled value="">select the option</option>
+                                    <option disabled selected value="">select the option</option>
                                     @foreach (config('constants.REPLY_OPTION_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ $task->reply_option == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{ old('reply_option') == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid reply option.</div>
                             </div>
-                            <div class="col-md-4 {{ $task->reply_option === 'comparison' ? 'conditional-field' : '' }}" id="targetField">
+                            <div class="col-md-4 conditional-target" id="targetField">
                                 <label class="form-label">Target</label>
-                                <input class="form-control" id="validationCustom09" name="target" type="number" value="{{ $task->target }}" placeholder="Target" {{ $task->reply_option !== 'comparison' ? 'required' : '' }}>
+                                <input class="form-control" id="validationCustom09" name="target" type="number" value="{{ old('target') }}" placeholder="Target">
                                 <div class="invalid-feedback">Please provide a valid target.</div>
                             </div>
                             <div class="col-md-4">
@@ -221,15 +216,15 @@
                                     <div class="dynamic-field-set row g-3" data-index="0">
                                         <div class="col-md-3">
                                             <input class="form-control" id="start0" name="point_settings[0][start]" required type="number" placeholder="Start">
-                                            <div class="invalid_feedback">Please provide a valid start.</div>
+                                            <div class="invalid-feedback">Please provide a valid start.</div>
                                         </div>
                                         <div class="col-md-3">
                                             <input class="form-control" id="end0" name="point_settings[0][end]" required type="number" placeholder="End">
-                                            <div class="invalid_feedback">Please provide a valid end.</div>
+                                            <div class="invalid-feedback">Please provide a valid end.</div>
                                         </div>
                                         <div class="col-md-3">
                                             <input class="form-control" id="number_obtain0" name="point_settings[0][number_obtain]" required type="number" placeholder="Number Obtained">
-                                            <div class="invalid_feedback">Please provide a valid number obtained.</div>
+                                            <div class="invalid-feedback">Please provide a valid number obtained.</div>
                                         </div>
                                         <div class="col-md-3">
                                             <select class="form-select" id="status0" name="point_settings[0][status]" required>
@@ -238,7 +233,7 @@
                                                     <option value="{{ $value }}">{{ $label }}</option>
                                                 @endforeach
                                             </select>
-                                            <div class="invalid_feedback">Please select a valid status.</div>
+                                            <div class="invalid-feedback">Please select a valid status.</div>
                                             <div class="dynamic-field-actions">
                                             </div>
                                         </div>
@@ -246,7 +241,7 @@
                                 @endforelse
                             </div>
                             <div class="col-12">
-                                <button type="button" class="btn btn-light-primary btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
                             </div>
                             <div class="app-divider-v dotted"></div>
                             <div class="col-md-4">
@@ -262,8 +257,8 @@
                                 </div>
                             </div>
                             <div class="button-container">
-                                <button class="btn btn-light-primary b-r-22 me-3 px-4" type="submit">Save <i class="ti ti-chevrons-right animate__animated animate__fadeOutRight animate__infinite animate__fast"></i></button>
-                                <a href="{{ route('task.index') }}" class="btn btn-light-primary b-r-22">Cancel</a>
+                                <button class="btn btn-outline-primary b-r-22 me-3 px-4" type="submit">Save</button>
+                                <a href="{{ route('task.index') }}" class="btn btn-outline-primary b-r-22">Cancel</a>
                             </div>
                         </form>
                     </div>

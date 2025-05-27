@@ -81,8 +81,7 @@ class FinanceController extends Controller
                     'finance_user_id' => $request->finance_user,
                     'hierarchy_detail_id' => $hierarchyId,
                     'admin_id' => $adminId,
-                    'created_at' => now(),
-                    'updated_at' => now(),
+
                 ]);
             }
 

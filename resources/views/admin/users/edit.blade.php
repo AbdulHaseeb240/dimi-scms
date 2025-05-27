@@ -34,7 +34,7 @@
                                         <div class="invalid-feedback">Please Enter a Title.</div>
                                     </div>
                                     <div class="col-md-4">
-                                        <button type="button" class="btn btn-primary mt-4" id="addPermission">Add Permission</button>
+                                        <button type="button" class="btn btn-outline-primary mt-4" id="addPermission">Add Permission</button>
                                     </div>
                                 </div>
                                 <div id="permissionsContainer">
@@ -112,16 +112,14 @@
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
-                                                <button type="button" class="btn btn-danger remove-permission" data-index="{{ $index }}">Remove</button>
+                                                <button type="button" class="btn btn-outline-danger remove-permission" data-index="{{ $index }}">Remove</button>
                                             </div>
                                         </div>
                                     @endforeach
                                 </div>
                                 @can('user-update')
                                     <div class="col-12 text-center">
-                                        <button class="btn btn-light-primary b-r-22" type="submit">Update <i
-                                            class="ti ti-chevrons-right animate__animated animate__fadeOutRight animate__infinite animate__fast"></i>
-                                        </button>
+                                        <button class="btn btn-outline-primary b-r-22" type="submit">Update</button>
                                     </div>
                                 @endcan
                             </form>
