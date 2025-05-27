@@ -12,8 +12,9 @@
                     <div class="card-header d-flex flex-column gap-2 mt-5">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0">JD Create</h5>
-                            <a href="{{ route('jadwal.index') }}" class="btn btn-outline-primary btn-md b-r-22">JD List</a>
+                            <a href="{{ route('jadwal.index') }}" class="btn btn-outline-primary btn-sm b-r-22">JD List</a>
                         </div>
+
                         <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none"
                             role="alert">
                             <span id="validationErrorMessage"></span>
@@ -43,20 +44,7 @@
                                         @endphp
 
                                         <select class="select-basic-multiple-four w-100 select_primary" multiple
-                                            name="jadwal[]">
-                                            @foreach ($jadwalTask as $option)
-                                                @php
-                                                    $max =
-                                                        DB::table('task_point_settings')
-                                                            ->where('jadwal_task_id', $option->id)
-                                                            ->max('number_obtain') ?? 0;
-                                                @endphp
-
-                                                <option value="{{ $option->id }}" data-value="{{ $max }}"
-                                                    {{ is_array($oldJadwal) && in_array((string) $option->id, array_map('strval', $oldJadwal)) ? 'selected' : '' }}>
-                                                    {{ $option->heading }} ({{ $max }})
-                                                </option>
-                                            @endforeach
+                                            name="jadwal[]"></select>
                                         </select>
 
                                         <span class="text-danger error-message" id="jadwalWorkError"></span>
@@ -66,6 +54,7 @@
                                     </div>
                                 </div>
                             </div>
+
                             <div class="total-count" id="totalCount" style="display: none;">Total Number: <span
                                     id="selectedSum">0</span></div>
                             <div class="button-container custom-button">
@@ -79,6 +68,7 @@
         </div>
     </main>
 @endsection
+
 @section('script')
     <script src="{{ asset('js/jd/create.js') }}"></script>
 @endsection

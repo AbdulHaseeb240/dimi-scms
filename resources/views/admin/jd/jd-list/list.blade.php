@@ -2,6 +2,33 @@
 
 @section('title', 'JD List')
 @section('heading', 'JD List')
+@section('css')
+    <style>
+        table.dataTable thead>tr>th.sorting_asc:before,
+        table.dataTable thead>tr>th.sorting_desc:after,
+        table.dataTable thead>tr>td.sorting_asc:before,
+        table.dataTable thead>tr>td.sorting_desc:after {
+            display: none !important;
+            background-image: none !important;
+            pointer-events: none !important;
+        }
+
+        table.dataTable thead>tr>th.sorting:after,
+        table.dataTable thead>tr>th.sorting_asc:after,
+        table.dataTable thead>tr>th.sorting_desc:after,
+        table.dataTable thead>tr>th.sorting_asc_disabled:after,
+        table.dataTable thead>tr>th.sorting_desc_disabled:after,
+        table.dataTable thead>tr>td.sorting:after,
+        table.dataTable thead>tr>td.sorting_asc:after,
+        table.dataTable thead>tr>td.sorting_desc:after,
+        table.dataTable thead>tr>td.sorting_asc_disabled:after,
+        table.dataTable thead>tr>td.sorting_desc_disabled:after {
+            display: none !important;
+            background-image: none !important;
+            pointer-events: none !important;
+        }
+    </style>
+@endsection
 
 @section('main-content')
     <main>
@@ -23,6 +50,7 @@
 
                                 <thead>
                                     <tr>
+                                        <th style="width: 5%;">Sr No</th>
                                         <th style="width: 15%;">Jadwal Title</th>
                                         <th style="width: 10%;">User Name</th>
                                         <th style="width: 15%;">Entry Date</th>

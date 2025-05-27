@@ -11,13 +11,9 @@
 @section('main-content')
     <main>
         <div class="container-fluid">
-            <!-- Breadcrumb start -->
             @include('partials.breadcrumb')
-            <!-- Breadcrumb end -->
 
-            <!-- Blank start -->
             <div class="row">
-                <!-- Default Card start -->
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
@@ -50,10 +46,11 @@
                     <div class="modal-dialog modal-fullscreen-lg-down">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="welcomeCardLabel">Important Message!</h5>
+                                <h5 class="modal-title" id="welcomeCardLabel">{{ __('messages.important_message') }}</h5>
                                 <button aria-label="Close" class="btn-close m-0 fs-5" data-bs-dismiss="modal"
                                     type="button"></button>
                             </div>
+
                             <div class="modal-body">
                                 @if ($welcomeModal && !empty($welcomeModal->message))
                                     <p class="text-secondary fw-600">
@@ -80,8 +77,7 @@
 @section('script')
     @if (isset($showWelcomeModal))
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                // Use a variable to store the Blade output
+            document.addEventListener('DOMContentLoaded', function() {
                 var showWelcomeModal = "{{ json_encode($showWelcomeModal) }}" === "true";
 
                 if (showWelcomeModal === true) {
@@ -95,7 +91,7 @@
                             welcomeModal.show();
                             console.log('Welcome modal shown successfully');
 
-                            modalElement.addEventListener('hidden.bs.modal', function () {
+                            modalElement.addEventListener('hidden.bs.modal', function() {
                                 document.querySelector('.modal-backdrop')?.remove();
                                 document.body.classList.remove('modal-open');
                                 document.body.style.overflow = 'auto';

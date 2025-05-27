@@ -23,7 +23,6 @@ class JDAssignController  extends Controller
 
         $this->middleware('permission:jd-assign-create', ['only' => ['create']]);
         $this->middleware('permission:jd-assign-store', ['only' => ['store']]);
-
     }
 
     public function create(Request $request)
@@ -59,7 +58,6 @@ class JDAssignController  extends Controller
 
     public function store(Request $request)
     {
-
         $validated = $request->validate([
             'year' => 'required|integer',
             'month' => 'required|integer|between:1,12',
@@ -69,7 +67,6 @@ class JDAssignController  extends Controller
             'department_id' => 'nullable|integer',
             'level' => 'required|integer',
             'jadwal_id' => 'required|integer',
-          
         ]);
 
         try {
@@ -77,34 +74,50 @@ class JDAssignController  extends Controller
 
             $adminId = Auth::id();
             $hierarchyIds = $request->input('hierarchy_ids', []);
-
-            $jadwalAssign = JadwalAssign::create([
+            $existingAssign = JadwalAssign::where([
                 'year' => $request->year,
                 'month' => $request->month,
                 'role_selection' => $request->role_selection,
                 'pms_country_id' => $request->pms_country_id,
                 'client_id' => $request->client_id,
-                'department_id' => $request->input('department_id', null),
+                'department_id' => $request->department_id,
                 'level' => $request->level,
                 'jadwal_id' => $request->jadwal_id,
-                'admin_id' => $adminId,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            ])->first();
+
+            if ($existingAssign) {
+                $jadwalAssign = $existingAssign;
+
+                JadwalAssignHierarchyDetail::where('jadwal_assign_id', $jadwalAssign->id)
+                    ->update(['status' => 0]);
+            } else {
+                $jadwalAssign = JadwalAssign::create([
+                    'year' => $request->year,
+                    'month' => $request->month,
+                    'role_selection' => $request->role_selection,
+                    'pms_country_id' => $request->pms_country_id,
+                    'client_id' => $request->client_id,
+                    'department_id' => $request->input('department_id', null),
+                    'level' => $request->level,
+                    'jadwal_id' => $request->jadwal_id,
+                    'admin_id' => Auth::id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
             $id = $jadwalAssign->id;
-            JadwalAssignHierarchyDetail::where('jadwal_assign_id', $id)->delete();
 
             foreach ($hierarchyIds as $hierarchyId) {
-
                 JadwalAssignHierarchyDetail::create([
                     'jadwal_assign_id' => $id,
                     'hierarchy_detail_id' => $hierarchyId,
+                    'status' => 1,
                     'created_at' => now(),
                 ]);
             }
 
             DB::commit();
-
             return redirect()->back()->with('success', 'Jadwal assign successfully');
         } catch (\Exception $e) {
             DB::rollBack();

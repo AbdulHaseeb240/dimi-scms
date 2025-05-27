@@ -4,14 +4,15 @@ namespace App\Http\Controllers;
 
 
 use App\Helpers\Helper;
+use App\Http\Controllers\Controller;
 use App\Models\JadwalWork;
-use Illuminate\Http\Request;
+use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail};
 use App\Services\KpisApiService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
-use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail};
 
 
 class JDController extends Controller
@@ -27,6 +28,7 @@ class JDController extends Controller
         $this->middleware('permission:jadwal-view', ['only' => ['view']]);
         $this->middleware('permission:jadwal-edit', ['only' => ['edit', 'store']]);
         $this->middleware('permission:check-jd', ['only' => ['check_jd', 'searchSelectedJd']]);
+        $this->middleware('permission:jadwal-task-search', ['only' => ['searchJadwalTask']]);
     }
     public function index(Request $request)
     {
@@ -35,7 +37,7 @@ class JDController extends Controller
                 ->with('user')
                 ->whereHas('works', function ($query) {
                     $query->where('is_enable', 1);
-                })->orderBy('created_at', 'desc');
+                })->orderBy('created_at', 'asc');
 
 
             return DataTables::of($query)
@@ -66,8 +68,36 @@ class JDController extends Controller
         return view('admin.jd.jd-create.create', compact('jadwalTask'));
     }
 
+
+    public function searchJadwalTask(Request $request)
+    {
+        $search = $request->q;
+
+        $query = JadwalTask::withMax('point as number_obtain', 'number_obtain');
+
+        if ($search) {
+            $query->where('heading', 'like', '%' . $search . '%');
+        }
+
+        $tasks = $query->limit(10)->get();
+
+        return response()->json($tasks->map(function ($task) {
+            return [
+                'id' => $task->id,
+                'heading' => $task->heading,
+                'number_obtain' => $task->number_obtain ?? 0,
+            ];
+        }));
+    }
+
     public function store(Request $request)
     {
+        $exists = Jadwal::where('jadwal_title', $request->jadwal_title)->exists();
+
+        if ($exists) {
+            return redirect()->back()->withErrors(['jadwal_title' => 'Jadwal title already exist.'])->withInput();
+        }
+
         $validatedData = $request->validate([
             'jadwal_title' => 'required|string|max:255',
             'jadwal' => 'required|array|min:1',
@@ -79,14 +109,12 @@ class JDController extends Controller
         ]);
 
         $jadwalOptions = JadwalTask::whereIn('id', $validatedData['jadwal'])->where('is_enable', 1)->get();
-
         $maxNumbers = $jadwalOptions->map(function ($task) {
             $pointSetting = $task->point;
             return $pointSetting->max('number_obtain') ?? 0;
         });
 
         $overallMax = $maxNumbers->sum();
-
         $jadwal = Jadwal::create([
             'jadwal_title' => $validatedData['jadwal_title'],
             'total_number' => $overallMax,
@@ -101,6 +129,7 @@ class JDController extends Controller
 
         return redirect()->back()->with('success', 'Jadwal saved successfully');
     }
+
 
     public function check_jd()
     {

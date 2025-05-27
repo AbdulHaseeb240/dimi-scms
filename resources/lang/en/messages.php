@@ -1,5 +1,8 @@
 <?php
 
 return [
-    'dashboard' => 'Dashboard'
+    'dashboard' => 'Dashboard',
+    'important_message' => 'Important Message',
+    '
+'
 ];
