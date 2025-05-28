@@ -45,7 +45,7 @@
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label" for="role_selection">Selection:</label>
-                                    <select name="role_selection" id="role_selection" class="form-select"
+                                    <select name="role_selection" id="role_selection" class="form-select "
                                         onchange="toggleDropdowns()">
                                         <option value="">Select Role</option>
                                         @if (isset($selections) && is_array($selections))
@@ -93,7 +93,6 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-
                                 <div class="col-md-3" id="department_container">
                                     <label for="department_id" class="form-label">Department:</label>
                                     <select name="department_id" id="department_id" class="form-select select2-icons"
@@ -105,21 +104,20 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-
-                                <div class="col-md-3" id="level_container">
-                                    <label class="form-label" for="level">Level:</label>
-                                    <select name="hl_id" id="level" class="form-select select2-icons"
-                                        onchange="loadDependentHierarchies()">
-                                        <option value="">Select Level</option>
-                                    </select>
-                                    <span class="text-danger error-message" id="level_error"></span>
-                                    @error('level')
-                                        <span class="text-danger">{{ $message }}</span>
-                                    @enderror
-                                </div>
                                 <div class="row g-3" id="hierarchyRow">
-                                    <!-- Dynamic hierarchy dropdowns will be added here -->
+                                    <div class="col-md-3" id="level_container">
+                                        <label class="form-label" for="level">Level:</label>
+                                        <select name="level" id="level" class="form-select select2-icons"
+                                            onchange="loadDependentHierarchies()">
+                                            <option value="">Select Level</option>
+                                        </select>
+                                        <span class="text-danger error-message" id="level_error"></span>
+                                        @error('level')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
                                 </div>
+                             
                                 <div class="row g-3 second-row ">
                                     <div style="margin-top:40px jdTableBody">
                                         <div class="table-responsive">
@@ -155,6 +153,16 @@
     <script>
         window.years = JSON.parse('{!! json_encode($years) !!}');
         window.monthNames = JSON.parse('{!! json_encode($months) !!}');
+
+         window.AppRoutes = {
+            searchHierarchy: "{{ route('search.hierarchy') }}",
+            clients: "{{ route('clients') }}",
+            clientDepartments: "{{ route('client.departments') }}",
+            hierLevels: "{{ route('hier.levels') }}",
+            orgHierDetail: "{{ route('org.hier.detail') }}"
+        };
+        window.CSRF_TOKEN = "{{ csrf_token() }}";
+       
     </script>
     <script src="{{ asset('js/jd/view.js') }}"></script>
 @endsection

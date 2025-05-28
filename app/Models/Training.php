@@ -8,7 +8,9 @@ class Training extends Model
 {
 
     protected $table = 'training_content';
+    protected $fillable = ['id', 'language', 'title', 'link', 'is_enable', 'created_date', 'created_by', 'modify_date', 'modify_by'];
+
     public $timestamps = false; // Disable automatic timestamps
 
-    protected $guarded = ['id'];
+    // protected $guarded = ['id', 'language'];
 }

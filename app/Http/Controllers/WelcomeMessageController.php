@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\WelcomeMessage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
@@ -33,6 +34,8 @@ class WelcomeMessageController extends Controller
         ]);
 
         $imagePath = null;
+        $userId = Auth::id();
+
 
         $existingMessage = WelcomeMessage::first();
         $imagePath = $existingMessage?->image_path;
@@ -54,6 +57,8 @@ class WelcomeMessageController extends Controller
                     'message' => $messageData['message'],
                     'image_path' => $imagePath,
                     'is_enable' => $validated['is_enable'],
+                    'created_by' =>  $userId,
+
                 ]
             );
         }

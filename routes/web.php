@@ -60,6 +60,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Roles
     Route::resource('roles', RoleController::class);
+    Route::post('/clients-roles', [RoleController::class, 'clients_roles'])->name('roles.clients_roles');
 
     // Permissions
     Route::resource('permissions', PermissionController::class);
@@ -69,6 +70,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Users
     Route::resource('users', UserController::class);
+    Route::post('/users/remove-permissions', [UserController::class, 'users_remove_permissions'])->name('users.users_remove_permissions');
     Route::post('/users/{id}/edit-form-html', [UserController::class, 'editFormHtml'])->name('users.edit_form_html');
     Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
     Route::post('/keycloak-users-list/update', [UserController::class, 'keycloak_users_list_update'])->name('users.keycloak_users_list_update');

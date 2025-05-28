@@ -108,7 +108,6 @@ class UserController extends Controller
         $data['countries']['data'] = $this->kpisApiService->getCountries($params);
         return view('admin.users.edit-form-html', compact('data'));
     }
-
     public function edit($id)
     {
         $selections = ['Nigran', 'Shuba Zimadar'];
@@ -128,70 +127,19 @@ class UserController extends Controller
             $countries = $response['data'];
         }
 
-        $authUserPerms = AuthUserPerms::where('user_id', $authId)->get();
-
-        $rawData = DB::table('user_role_level_detail as urld')
-            ->join('user_role_levels as url', 'urld.user_role_level_id', '=', 'url.id')
-            ->where('url.user_id', $authId)
-            ->select('urld.org_hier_level_id', 'urld.org_hier_id')
+        // Fetch the latest permissions, ensuring no caching issues
+        $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
+            ->latest('id') // Ensure the latest records are fetched
             ->get();
 
-        $userRoleLevelDetail = $rawData->groupBy('org_hier_level_id')->map(function ($items) {
-            return $items->pluck('org_hier_id')->all();
-        });
-
-
-
-
-        $data['authUserPerms'] = $authUserPerms;
-        $data['userRoleLevelDetail'] = $userRoleLevelDetail;
-        // dd($data['userRoleLevelDetail']);
         return view('admin.users.edit', compact('data', 'countries', 'selections'));
     }
-
-    // public function update(Request $request, $id)
-    // {
-
-    //     dd($request->all());
-    //     $request->validate([
-    //         'account_title' => 'required',
-    //         'role' => 'required',
-    //     ]);
-
-    //     // Fetch the post data
-    //     $post_data = Arr::except($request->toArray(), ['role']);
-    //     $post_data['country_id'] = COUNTRY_ID;
-    //     $post_data['country_title'] = COUNTRY_TITLE;
-    //     $post_data['updated_by'] = Auth::id();
-
-    //     // Find the user
-    //     $user = User::find($id);
-
-    //     if ($user) {
-    //         // Update user info
-    //         $user->update($post_data);
-
-    //         // Get role IDs from request
-    //         $roleIds = $request->input('role');
-
-    //         // Get role names from IDs
-    //         $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
-    //         // Sync roles (removes old roles and assigns new ones)
-    //         $user->syncRoles($roleNames);
-    //         Session::flash('success', 'آپ کا ڈیٹا تبدیل ہوگیا ہے!');
-    //         return redirect('users');
-    //     } else {
-    //         return response()->json(['error' => 'User not found.'], 404);
-    //     }
-    // }
-
-
     public function update(Request $request, $id)
     {
         DB::beginTransaction();
         try {
             $userId = $id;
-            $roleIds = []; // To collect all role IDs for sync
+            $roleIds = [];
 
             foreach ($request->permissions as $permission) {
                 $roleId = $permission['role'] ?? null;
@@ -199,14 +147,13 @@ class UserController extends Controller
                 $countryId = $permission['pms_country_id'] ?? null;
                 $clientId = $permission['client_id'] ?? null;
                 $departmentId = $permission['department_id'] ?? null;
-                $hlId = $permission['level'] ?? null; // This is org_hier_level_id
-                $hierarchyLevels = $permission['hierarchy_levels'] ?? [];
+                $hlId = $permission['level'] ?? null;
+                $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
 
                 if (!$roleId || !$hlId) {
-                    continue; // Skip invalid records
+                    continue;
                 }
 
-                // 1. Create or update AuthUserPerms
                 $userRoleLevel = AuthUserPerms::updateOrCreate(
                     [
                         'user_id' => $userId,
@@ -218,28 +165,13 @@ class UserController extends Controller
                         'user_type' => $roleSelection,
                         'country_id' => $countryId,
                         'org_hier_level_id' => $hlId,
+                        'hierarchy_details' => $hierarchyDetails
                     ]
                 );
 
-                // 2. Insert or update UserRoleLevelDetail
-                if (is_array($hierarchyLevels) && count($hierarchyLevels) > 0) {
-                    foreach ($hierarchyLevels as $hierarchyId) {
-                        UserRoleLevelDetail::updateOrCreate(
-                            [
-                                'user_role_level_id' => $userRoleLevel->id,
-                                'org_hier_level_id' => $hlId,
-                                'org_hier_id' => $hierarchyId
-                            ],
-                            []
-                        );
-                    }
-                }
-
-                // 3. Collect role ID for sync later
                 $roleIds[] = $roleId;
             }
 
-            // Sync roles in pivot table
             $user = User::find($userId);
             if ($user && count($roleIds) > 0) {
                 $user->roles()->sync($roleIds);
@@ -247,16 +179,13 @@ class UserController extends Controller
 
             DB::commit();
 
-            return back()->with('success', 'User roles and hierarchy saved successfully.');
-
+            // Redirect to edit page to trigger prefilling
+            return redirect()->route('users.edit', $id)->with('success', 'User roles and hierarchy saved successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Something went wrong: ' . $e->getMessage());
         }
     }
-
-
-
 
     public function generate_keycloak_token()
     {
@@ -381,6 +310,29 @@ class UserController extends Controller
             'message' => 'User added successfully.'
         ], 200);
     }
+    public function users_remove_permissions(Request $request)
+    {
+        // 1. Delete the specific permission record
+        AuthUserPerms::where('id', $request->id)
+            ->where('role_id', $request->role_id)
+            ->delete();
 
+        // 2. Get remaining role_ids for the user
+        $remainingRoles = AuthUserPerms::where('user_id', Auth::id())
+            ->pluck('role_id')
+            ->unique()
+            ->toArray();
+
+        // 3. Sync remaining roles
+        $user = User::find(Auth::id());
+        if ($user) {
+            $user->roles()->sync($remainingRoles);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Permission removed and roles synced successfully.'
+        ]);
+    }
 
 }

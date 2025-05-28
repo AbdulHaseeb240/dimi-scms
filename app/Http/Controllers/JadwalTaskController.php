@@ -109,9 +109,9 @@ class jadwalTaskController extends Controller
             'numbering_formula' => $validated['numbering_formula'],
             'duration' => $validated['duration'],
             'is_enable' => true,
-            'created_by' => $user_id ?? null,
-            'updated_by' => $user_id ?? null,
-            'deleted_by' => $user_id ?? null,
+            'created_by' => $user_id,
+            'updated_by' => null,
+            'deleted_by' => null,
         ]);
 
         $departmentIds = $request->input('department_id');
