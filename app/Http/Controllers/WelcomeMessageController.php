@@ -26,7 +26,6 @@ class WelcomeMessageController extends Controller
 
     public function store(Request $request)
     {
-
         $validated = $request->validate([
             'messages' => 'required|array|min:1',
             'messages.*.language' => 'required|in:en,ur',
@@ -45,15 +44,18 @@ class WelcomeMessageController extends Controller
             $imagePath = 'welcome_images/' . $imageName;
         }
 
+        $msg = WelcomeMessage::firstOrNew(['created_by' => $userId]);
 
-        $msg = new WelcomeMessage();
-        $msg->truncate();
         $msg->is_enable = $validated['is_enable'];
         $msg->created_by = $userId;
-        $msg->image_path = $imagePath ?? '';
+
+        if ($imagePath) {
+            $msg->image_path = $imagePath;
+        }
+
         $msg->save();
 
-        WelcomeMessageDetail::truncate();
+        WelcomeMessageDetail::where('welcome_message_id', $msg->id)->delete();
         foreach ($request->messages as $messageData) {
             WelcomeMessageDetail::create([
                 'welcome_message_id' => $msg->id,
