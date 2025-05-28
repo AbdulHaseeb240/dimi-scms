@@ -38,12 +38,6 @@
                                         <th>Account Title</th>
                                         <th>Username</th>
                                         <th>Role</th>
-                                        <th>Province</th>
-                                        <th>Division</th>
-                                        <th>District</th>
-                                        <th>Tehsil</th>
-                                        <th>City</th>
-                                        <th>Status</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>

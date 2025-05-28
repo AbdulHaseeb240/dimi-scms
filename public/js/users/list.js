@@ -9,12 +9,6 @@ $(document).ready(function () {
             { data: 'account_title', name: 'users.account_title' },
             { data: 'username', name: 'users.username' },
             { data: 'role_name', name: 'roles.name' },
-            { data: 'province_title', name: 'users.province_title' },
-            { data: 'division_title', name: 'users.division_title' },
-            { data: 'district_title', name: 'users.district_title' },
-            { data: 'tehsil_title', name: 'users.tehsil_title' },
-            { data: 'city_title', name: 'users.city_title' },
-            { data: 'is_enable', name: 'users.is_enable' },
             {
                 data: 'action',
                 name: 'action',
