@@ -12,7 +12,7 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $showWelcomeModal = false;
-        $welcomeModal = null; 
+        $welcomeModal = null;
 
         $locale = session()->get('app_locale', 'en');
 
@@ -38,7 +38,6 @@ class DashboardController extends Controller
                 ]);
 
                 $showWelcomeModal = $roleSelected && $welcomeMessage->is_enable === 1;
-                // 👇 Yeh object banaya jaye so it's easy to access in Blade
                 $welcomeModal = (object) [
                     'message' => $welcomeDetail->message,
                     'image_path' => $welcomeMessage->image_path,
@@ -52,6 +51,6 @@ class DashboardController extends Controller
 
         Log::info('showWelcomeModal final value:', ['showWelcomeModal' => $showWelcomeModal]);
 
-        return view('dashboard.index', compact('showWelcomeModal', 'welcomeModal')); // 👈 Pass both variables
+        return view('dashboard.index', compact('showWelcomeModal', 'welcomeModal'));
     }
 }
