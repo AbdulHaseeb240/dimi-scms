@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\WelcomeMessage;
+use App\Models\WelcomeMessageDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -19,12 +20,13 @@ class WelcomeMessageController extends Controller
     }
     public function create()
     {
-        $welcomeMessage = WelcomeMessage::get();
-        return view('admin.welcome-message.create', compact('welcomeMessage'));
+        $welcomeMessages = WelcomeMessage::with('welcome_message_details')->get();
+        return view('admin.welcome-message.create', compact('welcomeMessages'));
     }
 
     public function store(Request $request)
     {
+
         $validated = $request->validate([
             'messages' => 'required|array|min:1',
             'messages.*.language' => 'required|in:en,ur',
@@ -36,33 +38,30 @@ class WelcomeMessageController extends Controller
         $imagePath = null;
         $userId = Auth::id();
 
-
-        $existingMessage = WelcomeMessage::first();
-        $imagePath = $existingMessage?->image_path;
-
         if ($request->hasFile('image')) {
-            if ($imagePath && File::exists(public_path($imagePath))) {
-                File::delete(public_path($imagePath));
-            }
             $image = $request->file('image');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
             $image->move(public_path('welcome_images'), $imageName);
             $imagePath = 'welcome_images/' . $imageName;
         }
 
-        foreach ($validated['messages'] as $messageData) {
-            WelcomeMessage::updateOrCreate(
-                ['language' => $messageData['language']],
-                [
-                    'message' => $messageData['message'],
-                    'image_path' => $imagePath,
-                    'is_enable' => $validated['is_enable'],
-                    'created_by' =>  $userId,
 
-                ]
-            );
+        $msg = new WelcomeMessage();
+        $msg->truncate();
+        $msg->is_enable = $validated['is_enable'];
+        $msg->created_by = $userId;
+        $msg->image_path = $imagePath ?? '';
+        $msg->save();
+
+        WelcomeMessageDetail::truncate();
+        foreach ($request->messages as $messageData) {
+            WelcomeMessageDetail::create([
+                'welcome_message_id' => $msg->id,
+                'language' => $messageData['language'],
+                'message' => $messageData['message'],
+            ]);
         }
 
-        return redirect()->back()->with('success', 'Welcome messages saved successfully!');
+        return redirect()->back()->with('success', 'Welcome message saved successfully!');
     }
 }

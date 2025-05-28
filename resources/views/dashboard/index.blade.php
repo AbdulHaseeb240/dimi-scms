@@ -50,7 +50,6 @@
                                 <button aria-label="Close" class="btn-close m-0 fs-5" data-bs-dismiss="modal"
                                     type="button"></button>
                             </div>
-
                             <div class="modal-body">
                                 @if ($welcomeModal && !empty($welcomeModal->message))
                                     <p class="text-secondary fw-600">
@@ -63,6 +62,7 @@
                                         <img alt="img" class="img-fluid" src="{{ asset($welcomeModal->image_path) }}">
                                     </p>
                                 @endif
+
                             </div>
                             <div class="modal-footer">
                                 <button class="btn btn-light-secondary btn-sm" data-bs-dismiss="modal"
@@ -75,11 +75,12 @@
     </main>
 @endsection
 @section('script')
-    @if (isset($showWelcomeModal))
+      @if (isset($showWelcomeModal))
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 var showWelcomeModal = "{{ json_encode($showWelcomeModal) }}" === "true";
-
+                    console.log(showWelcomeModal);
+                    
                 if (showWelcomeModal === true) {
                     try {
                         var modalElement = document.getElementById('welcomeCardLg');
@@ -108,5 +109,7 @@
             });
         </script>
     @endif
+
+
 
 @endsection
