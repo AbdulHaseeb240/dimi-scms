@@ -133,16 +133,14 @@ class UserController extends Controller
             'order_by' => 'id',
             'order_type' => 'asc',
         ]);
-
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
-
         // Fetch the latest permissions, ensuring no caching issues
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
             ->latest('id') // Ensure the latest records are fetched
             ->get();
-
+        
         return view('admin.users.edit', compact('data', 'countries', 'selections'));
     }
     public function update(Request $request, $id)
@@ -162,7 +160,7 @@ class UserController extends Controller
                 $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
 
                 if (!$roleId || !$hlId) {
-                    continue;
+                    continue; // Skip invalid records
                 }
 
                 $userRoleLevel = AuthUserPerms::updateOrCreate(
