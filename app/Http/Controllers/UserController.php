@@ -46,7 +46,7 @@ class UserController extends Controller
                     'users.keycloak_id as keycloak_id',
                     'users.account_title as account_title',
                     'users.username as username',
-                    'roles.name as role_name',
+                    DB::raw('GROUP_CONCAT(roles.name SEPARATOR ", ") as role_name'),
                     'users.province_title as province_title',
                     'users.division_title as division_title',
                     'users.district_title as district_title',
@@ -54,8 +54,19 @@ class UserController extends Controller
                     'users.city_title as city_title',
                     'users.is_enable as is_enable'
                 )
-                ->whereNotIn('users.id', [0]);
-
+                ->whereNotIn('users.id', [0])
+                ->groupBy(
+                    'users.id',
+                    'users.keycloak_id',
+                    'users.account_title',
+                    'users.username',
+                    'users.province_title',
+                    'users.division_title',
+                    'users.district_title',
+                    'users.tehsil_title',
+                    'users.city_title',
+                    'users.is_enable'
+                );
             // Filters
             if ($request->filled('account_title')) {
                 $query->where('users.account_title', 'like', '%' . $request->account_title . '%');
