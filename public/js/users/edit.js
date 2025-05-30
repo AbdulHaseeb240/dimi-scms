@@ -1,11 +1,5 @@
 $(document).ready(function () {
-<<<<<<< HEAD
     // Initialize Select2 and prefill all dropdowns
-=======
-
-
-    // Sab existing permission sets ke liye Select2 initialize karo
->>>>>>> 7e49159 (set user hierarchy and role  hierarchy)
     $('.permission-set').each(function () {
         let index = $(this).data('index');
         initializeSelect2(index);
