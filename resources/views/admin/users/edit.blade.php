@@ -1,4 +1,4 @@
-@extends('layout.master')
+    @extends('layout.master')
 
 @section('title', 'Users List')
 @section('heading', 'User Edit')
@@ -146,6 +146,5 @@
         window.AppRoles = @json($data['roles']);
         window.AppSelections = @json($selections);
         window.AppCountries = @json($countries);
-        window.Selectedhierarchy = @json($data['userRoleLevelDetail']);
     </script>
 @endsection

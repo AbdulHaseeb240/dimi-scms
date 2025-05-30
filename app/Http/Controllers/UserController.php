@@ -122,75 +122,16 @@ class UserController extends Controller
             'order_by' => 'id',
             'order_type' => 'asc',
         ]);
-
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
-
-        $authUserPerms = AuthUserPerms::where('user_id', $authId)->get();
-
-        $rawData = DB::table('user_role_level_detail as urld')
-            ->join('user_role_levels as url', 'urld.user_role_level_id', '=', 'url.id')
-            ->where('url.user_id', $authId)
-            ->select('urld.org_hier_level_id', 'urld.org_hier_id')
+        // Fetch the latest permissions, ensuring no caching issues
+        $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
+            ->latest('id') // Ensure the latest records are fetched
             ->get();
-
-        $userRoleLevelDetail = $rawData->groupBy('org_hier_level_id')->map(function ($items) {
-            return $items->pluck('org_hier_id')->all();
-        });
-
-
-
-
-        $data['authUserPerms'] = $authUserPerms;
-        $data['userRoleLevelDetail'] = $userRoleLevelDetail;
-        // dd($data['userRoleLevelDetail']);
+        
         return view('admin.users.edit', compact('data', 'countries', 'selections'));
     }
-
-    // public function update(Request $request, $id)
-    // {
-
-    //     dd($request->all());
-    //     $request->validate([
-    //         'account_title' => 'required',
-    //         'role' => 'required',
-    //     ]);
-
-    //     // Fetch the post data
-    //     $post_data = Arr::except($request->toArray(), ['role']);
-    //     $post_data['country_id'] = COUNTRY_ID;
-    //     $post_data['country_title'] = COUNTRY_TITLE;
-    //     $post_data['updated_by'] = Auth::id();
-
-    //     // Find the user
-    //     $user = User::find($id);
-
-    //     if ($user) {
-    //         // Update user info
-    //         $user->update($post_data);
-
-    //         // Get role IDs from request
-    //         $roleIds = $request->input('role');
-
-    //         // Get role names from IDs
-    //         $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
-    //         // Sync roles (removes old roles and assigns new ones)
-    //         $user->syncRoles($roleNames);
-    //         Session::flash('success', 'آپ کا ڈیٹا تبدیل ہوگیا ہے!');
-    //         return redirect('users');
-    //     } else {
-    //         return response()->json(['error' => 'User not found.'], 404);
-    //     }
-    // }
-
-        // Fetch the latest permissions, ensuring no caching issues
-    //     $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
-    //         ->latest('id') // Ensure the latest records are fetched
-    //         ->get();
-
-    //     return view('admin.users.edit', compact('data', 'countries', 'selections'));
-    // }
     public function update(Request $request, $id)
     {
         DB::beginTransaction();

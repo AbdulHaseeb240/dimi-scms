@@ -68,7 +68,6 @@ class KpisApiService
     {
         try {
             $response = Http::get($this->baseUrl . 'country', $params);
-
             if ($response->successful()) {
                 return $this->formatResponse('success', 'Countries fetched successfully', $response->json()['data']['countries'] ?? []);
             }
