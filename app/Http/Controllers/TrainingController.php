@@ -41,31 +41,32 @@ class TrainingController extends Controller
     public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
         if ($request->ajax()) {
-            // Query to fetch the roles excluding role ID 1
-            $query = Training::select('id', 'title', 'link', 'is_enable as status', 'created_date', 'created_by', 'modify_date', 'modify_by');
+            // Load creator relation with Training model
+            $query = Training::with('creator')->select('id', 'title', 'link', 'is_enable as status', 'created_date', 'created_by', 'modify_date', 'modify_by');
 
-            // Return DataTable response for AJAX requests
             return DataTables::of($query)
+                ->addColumn('created_by', function ($training) {
+                    return $training->creator ? $training->creator->username : 'N/A';
+                })
                 ->addColumn('status', function ($training) {
                     $checked = $training->status ? 'checked' : '';
                     $id = 'check_' . $training->id;
                     return '<div class="card-body main-switch main-switch-color switch-unchecked switch_border">
                                 <div class="switch-primary switch-unchecked-primary switch-border-primary swich-size2 my-3">
-                                        <input class="toggle    " id="' . $id . '" ' . $checked . ' data-id="' . $training->id . '"
-                                            type="checkbox">
+                                        <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $training->id . '" type="checkbox">
                                     <label class="text-dark" for="' . $id . '"></label>
                                 </div>
-                            </div>
-                                ';
+                            </div>';
                 })
                 ->addColumn('action', function ($training) {
-                    return '<a href="' . route('training.edit', $training->id) . '" 
-                class="btn btn-light-success icon-btn b-r-4">
-                <i class="ti ti-edit text-success"></i></a>';
+                    return '<a href="' . route('training.edit', $training->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                                <i class="ti ti-edit text-success"></i>
+                            </a>';
                 })
-                ->rawColumns(['status', 'action']) // Important for rendering HTML
+                ->rawColumns(['status', 'action'])
                 ->make(true);
         }
+
         return view('admin.training.list');
     }
 
@@ -122,7 +123,7 @@ class TrainingController extends Controller
      */
     public function show()
     {
-        $training = Training::where('is_enable', 1)->get();
+        $training = Training::where('language', session()->get('app_locale'))->where('is_enable', 1)->get();
         return view('admin.training.show', compact('training'));
     }
 

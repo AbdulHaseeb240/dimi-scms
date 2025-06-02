@@ -133,7 +133,7 @@ class JDController extends Controller
 
     public function check_jd()
     {
-        $selections = ['Nigran', 'Shuba Zimadar'];
+        $selections = config('constants.ROLE_SELECTIONS');
         $years = Helper::getYears();
         $months = Helper::getMonths();
         $users = User::all();

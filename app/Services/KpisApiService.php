@@ -4,15 +4,25 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Services\KeycloakService;
 
 class KpisApiService
 {
     protected $baseUrl;
+    protected $KeycloakService;
+    protected $token;
 
-    public function __construct()
+    public function __construct(KeycloakService $KeycloakService)
     {
+        $this->KeycloakService = $KeycloakService;
+        $tokenResponse = $this->KeycloakService->generate_keycloak_token();
+        $this->token = $tokenResponse ?? null;
+        if (!$this->token) {
+            Log::error('Access token not found in Keycloak response', ['response' => $tokenResponse]);
+        }
         $this->baseUrl = config('services.kpis.base_url');
     }
+
 
     private function formatResponse(string $status, string $message, array $data = []): array
     {
@@ -67,8 +77,7 @@ class KpisApiService
     public function getCountries(array $params = [])
     {
         try {
-            $response = Http::get($this->baseUrl . 'country', $params);
-
+            $response = Http::with($this->token)->get($this->baseUrl . 'country', $params);
             if ($response->successful()) {
                 return $this->formatResponse('success', 'Countries fetched successfully', $response->json()['data']['countries'] ?? []);
             }
