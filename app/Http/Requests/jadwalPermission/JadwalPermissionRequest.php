@@ -54,39 +54,34 @@ class JadwalPermissionRequest extends FormRequest
     }
 
     public function withValidator($validator): void
-    {
-        $validator->after(function ($validator) {
-            $currentYear = now()->year; // e.g., 2025
-            $currentMonth = now()->month; // e.g., 5 (May)
-            $adYear = $this->input('ad_year');
-            $adMonth = $this->input('ad_month');
-            $duplicateId = $this->input('duplicate_id');
+{
+    $validator->after(function ($validator) {
+        $currentYear = now()->year;
+        $currentMonth = now()->month;
+        $adYear = $this->input('ad_year');
+        $adMonth = $this->input('ad_month');
+        $duplicateId = $this->input('duplicate_id');
 
-            // Default minimum month for create form
-            $minMonth = $currentMonth;
+        $minMonth = $currentMonth;
 
-            // If duplicate_id exists, use original record's month
-            if ($duplicateId) {
-                $originalPermission = JadwalPermission::find($duplicateId);
-                if ($originalPermission) {
-                    $minMonth = $originalPermission->ad_month;
+        if ($duplicateId) {
+            $originalPermission = JadwalPermission::find($duplicateId);
+            if ($originalPermission) {
+                $minMonth = $originalPermission->ad_month;
 
-                    // Ensure duplicated month is different
-                    if ($originalPermission->ad_month == $adMonth) {
-                        $validator->errors()->add('ad_month', 'The selected month must be different from the original record\'s month.');
-                    }
+                if ($adYear == $originalPermission->ad_year && $originalPermission->ad_month == $adMonth) {
+                    $validator->errors()->add('ad_month', 'The selected month must be different from the original record\'s month.');
+                }
 
-                    // Block months before original month for next year
-                    if ($adYear != $currentYear && $adMonth < $originalPermission->ad_month) {
-                        $validator->errors()->add('ad_month', 'Select the valid month.');
-                    }
+                // Block months before original month for next year
+                if ($adYear != $currentYear && $adMonth < $originalPermission->ad_month) {
+                    $validator->errors()->add('ad_month', 'Select a valid month.');
                 }
             }
-
-            // Validate month for current year
-            if ($adYear == $currentYear && $adMonth < $minMonth) {
-                $validator->errors()->add('ad_month', 'Select the valid month.');
-            }
-        });
-    }
+        }
+        if ($adYear == $currentYear && $adMonth < $minMonth) {
+            $validator->errors()->add('ad_month', 'Select a valid month.');
+        }
+    });
+}
 }

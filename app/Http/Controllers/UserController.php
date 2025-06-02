@@ -103,22 +103,6 @@ class UserController extends Controller
 
         return view('admin.users.index', $data);
     }
-
-    public function editFormHtml()
-    {
-        $data['selections'] = ['Nigran', 'Shuba Zimadar'];
-        $id = Auth::id();
-        $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
-        $data['user'] = User::find($id);
-        $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
-        $params = [
-            'activate' => 1,
-            'order_by' => 'id',
-            'order_type' => 'asc',
-        ];
-        $data['countries']['data'] = $this->kpisApiService->getCountries($params);
-        return view('admin.users.edit-form-html', compact('data'));
-    }
     public function edit($id)
     {
         $selections = ['Nigran', 'Shuba Zimadar'];

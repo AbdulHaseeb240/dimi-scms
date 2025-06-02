@@ -27,7 +27,7 @@ class JDAssignController  extends Controller
 
     public function create(Request $request)
     {
-        $selections = ['Nigran', 'Shuba Zimadar'];
+        $selections = config('constants.ROLE_SELECTIONS');
 
         $years = Helper::getYears();
         $months = Helper::getMonths();

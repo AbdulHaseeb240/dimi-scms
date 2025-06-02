@@ -147,7 +147,7 @@ class JadwalPermissionController extends Controller
 
     public function create()
     {
-        $selections = ['Nigran', 'Shuba Zimadar'];
+        $selections = config('constants.ROLE_SELECTIONS');
         $countries = [];
 
         try {
@@ -248,7 +248,7 @@ class JadwalPermissionController extends Controller
      */
     public function edit($id)
     {
-        $selections = ['Nigran', 'Shuba Zimadar'];
+        $selections = config('constants.ROLE_SELECTIONS');
         $permission = JadwalPermission::findOrFail($id);
 
         $countryName = Cache::remember("country_name_{$permission->pms_country_id}", now()->addHours(24), function () use ($permission) {
@@ -389,7 +389,7 @@ class JadwalPermissionController extends Controller
 
     public function duplicate_permission_entry($id)
     {
-        $selections = ['Nigran', 'Shuba Zimadar'];
+        $selections = config('constants.ROLE_SELECTIONS');
         $params = [
             'activate' => 1,
             'order_by' => 'id',
