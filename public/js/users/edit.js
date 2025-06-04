@@ -343,7 +343,7 @@ function loadHierarchyLevels(index) {
             return;
         }
 
-        if (role !== "Nigran") {
+      
             $.ajax({
                 url: window.AppRoutes.clientDepartments,
                 type: "GET",
@@ -382,11 +382,7 @@ function loadHierarchyLevels(index) {
                 },
                 complete: () => $deptDropdown.prop("disabled", false),
             });
-        } else {
-            $deptContainer.hide();
-            $deptDropdown.prop("disabled", true).val("");
-        }
-
+       
         $.ajax({
             url: window.AppRoutes.hierarchyLevels,
             type: "GET",
