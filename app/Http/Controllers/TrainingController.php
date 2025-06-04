@@ -33,7 +33,7 @@ class TrainingController extends Controller
 
         $this->middleware('permission:training-show', ['only' => ['show']]);
 
-        $this->middleware('permission:update-status', ['only' => ['show']]);
+        $this->middleware('permission:update-status', ['only' => ['update']]);
 
         // Specific permission for 'training-delete'
         $this->middleware('permission:training-delete', ['only' => ['destroy']]);

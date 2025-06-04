@@ -121,7 +121,7 @@
                                 <div class="col-md-3">
                                     <label class="form-label" for="jadwal_id">Jadwal List:</label>
                                     <select name="jadwal_id" id="jadwal_id" class="form-select select2-icons">
-                                        <option value="">Select Dadwal</option>
+                                        <option value="">Select Jadwal</option>
                                         @if (isset($jadwal_list) && $jadwal_list->isNotEmpty())
 
                                             @foreach ($jadwal_list as $jadwal)

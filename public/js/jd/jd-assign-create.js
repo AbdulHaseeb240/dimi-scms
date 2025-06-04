@@ -5,7 +5,7 @@ $(document).ready(function () {
         { id: 'client_id', placeholder: 'Select Client' },
         { id: 'department_id', placeholder: 'Select Department' },
         { id: 'level', placeholder: 'Select Level' },
-        { id: 'jadwal_list', placeholder: 'Select Dadwal' },
+        { id: 'jadwal_list', placeholder: 'Select Jadwal' },
         { id: 'month', placeholder: 'Select Month' },
     ];
     dropdowns.forEach(d => {

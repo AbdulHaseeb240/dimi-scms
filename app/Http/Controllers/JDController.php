@@ -144,18 +144,19 @@ class JDController extends Controller
                 'order_type' => 'asc',
             ];
             $response = $this->kpisApiService->getCountries($params);
+           
             $countries = $response['status'] === 'success' ? $response['data'] : [];
             Log::info('Countries fetched', ['countries' => $countries]);
 
             return view('admin.jd.check_jd.view', compact('years', 'months', 'countries', 'selections', 'users'));
-        } catch (\Exception $e) {
+      } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            $countries = [];
+               'message' => $e->getMessage(),
+             'trace' => $e->getTraceAsString()
+           ]);
+         $countries = [];
             return view('admin.finance', compact('countries', 'selections'))
-                ->with('error', 'Failed to fetch data: ' . $e->getMessage());
+              ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }
     public function searchSelectedJd(Request $request)
@@ -168,7 +169,7 @@ class JDController extends Controller
             ['role_selection', '=', $request->role_selection],
             ['pms_country_id', '=', $request->pms_country_id],
             ['client_id', '=', $request->client_id],
-            ['level', '=', $request->hl_id],
+            ['level', '=', $request->level],
         ])->first();
         if (!$master) {
             return response()->json(['message' => 'No master record found.'], 404);
@@ -186,7 +187,7 @@ class JDController extends Controller
                 ->where('ja.role_selection', $request->input('role_selection'))
                 ->where('ja.pms_country_id', $request->input('pms_country_id'))
                 ->where('ja.client_id', $request->input('client_id'))
-                ->where('ja.level', $request->input('hl_id'))
+                ->where('ja.level', $request->input('level'))
                 ->when(!empty($hierarchyLevels), function ($query) use ($hierarchyLevels) {
                     $query->whereExists(function ($subquery) use ($hierarchyLevels) {
                         $subquery->select(DB::raw(1))

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use App\Models\User;
+use Illuminate\Support\Facades\Session;
 
 class AuthController extends Controller
 {
@@ -107,6 +108,7 @@ class AuthController extends Controller
             session(['active_role_id' => $roles->first()->id]);
         }
         // Add language in user session
+        Session::put('role_selected', true);
 
 
         // Redirect to the dashboard
