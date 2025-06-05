@@ -54,15 +54,6 @@
                             </ul>
                         </div>
                     </li>
-                    <li class="header-dark">
-                        <div class="sun-logo head-icon">
-                            <i class="iconoir-sun-light"></i>
-                        </div>
-                        <div class="moon-logo head-icon">
-                            <i class="iconoir-half-moon"></i>
-                        </div>
-                    </li>
-
                     <li class="header-notification">
                         <a aria-controls="notificationcanvasRight" class="d-block head-icon position-relative"
                             data-bs-target="#notificationcanvasRight" data-bs-toggle="offcanvas" href="#" role="button">
