@@ -18,4 +18,10 @@ class Training extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+    public function translations()
+    {
+        return $this->hasMany(TrainingContentTranslation::class, 'training_content_id');
+    }
+
+
 }

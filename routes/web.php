@@ -82,6 +82,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('training', TrainingController::class);
     Route::post('training/update-status', [TrainingController::class, 'update_status'])->name('training.update_status');
     Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
+    Route::post('/training-language-remove', [TrainingController::class, 'deleteTranslation'])->name('training.language.destroy');
 
     // Finance Permission
 

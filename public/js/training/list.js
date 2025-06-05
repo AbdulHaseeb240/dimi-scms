@@ -1,14 +1,13 @@
 $(document).ready(function () {
-
     var table = $('#training-table').DataTable({
-        processing: true,
         processing: true,
         serverSide: true,
         bDestroy: true,
         ajax: '/training',
         columns: [
             { data: 'id', name: 'id' },
-            { data: 'title', name: 'title' },
+            { data: 'title_en', name: 'title_en', title: 'Title (EN)' },
+            { data: 'title_ur', name: 'title_ur', title: 'Title (UR)' },
             { data: 'link', name: 'link' },
             { data: 'created_date', name: 'created_date' },
             { data: 'created_by', name: 'created_by' },
@@ -30,6 +29,7 @@ $(document).ready(function () {
             className: 'align-middle' // For vertical alignment
         }]
     });
+
 
     // Handle toggle switch changes
     $('#training-table').on('change', '.toggle', function () {

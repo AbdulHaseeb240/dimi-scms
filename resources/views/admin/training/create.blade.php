@@ -9,8 +9,18 @@
             @include('partials.breadcrumb')
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header mb-3 d-flex justify-content-between align-items-center">
-                        <h5>Training Create</h5>
+                    <div class="card-header mt-10">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h5>Training Create</h5>
+                            </div>
+                            @can('training-list')
+                                <div class="col-md-8 text-end">
+                                    <a href="{{ route('training.index') }}" class="btn btn-primary">List</a>
+
+                                </div>
+                            @endcan
+                        </div>
                     </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" action="{{ route('training.store') }}" method="POST"
@@ -23,7 +33,7 @@
                                 <div class="language-message-row row mt-5" data-index="0">
                                     <div class="col-md-3">
                                         <label class="form-label" for="language_selection_0">Language:</label>
-                                        <select name="messages[0][language]" id="language_selection_0"
+                                        <select name="language[]" id="language_selection_0"
                                             class="form-select language-selection">
                                             <option value="">Select Language</option>
                                             <option value="en">English</option>
@@ -38,14 +48,13 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <label for="title_0" class="form-label">Title</label>
-                                                <input type="text" class="form-control" id="title_0"
-                                                    name="messages[0][title]" placeholder="Enter Title...">
+                                                <input type="text" class="form-control" id="title_0" name="title[]"
+                                                    placeholder="Enter Title...">
                                                 <span class="text-danger error-message" id="title_error_0"></span>
                                             </div>
                                             <div class="col-md-6">
                                                 <label for="link_0" class="form-label">Link</label>
-                                                <input type="text" class="form-control" id="link_0"
-                                                    name="messages[0][link]"
+                                                <input type="text" class="form-control" id="link_0" name="link"
                                                     placeholder="Enter Link (e.g., YouTube URL)...">
                                                 <span class="text-danger error-message" id="link_error_0"></span>
                                             </div>
