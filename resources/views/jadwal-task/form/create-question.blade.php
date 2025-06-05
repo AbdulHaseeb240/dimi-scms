@@ -34,7 +34,13 @@
                             <div class="col-md-12">
                                 <label class="form-label">Question</label>
                                 <input class="form-control" id="validationCustom01" name="question" required type="text" value="{{ old('question') }}" placeholder="Question">
-                                <div class="invalid-feedback">Please enter the question.</div>
+                                @error('question')
+                                    <div class="invalid-feedback d-block">
+                                        <span>{{ $message }}</span>
+                                    </div>
+                                @enderror
+                                <div class="invalid-feedback client-error">Please enter the question.</div>
+                                <div class="invalid-feedback server-error d-block"></div>
                             </div>
                             <div class="col-12 d-flex justify-content-center">
                                 <button class="btn btn-outline-primary b-r-22" type="submit">Save</button>

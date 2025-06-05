@@ -4,7 +4,7 @@ $(document).ready(function () {
     var updateUrlTemplate = $('#question-table').data('update-url');
 
     var table = $('#question-table').DataTable({
-        processing: true,
+        processing: false,
         serverSide: true,
         bDestroy: true,
         ajax: {
