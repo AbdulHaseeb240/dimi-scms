@@ -4,7 +4,7 @@ $(document).ready(function () {
     var viewUrlTemplate = $('#task-table').data('view-url');
 
     var table = $('#task-table').DataTable({
-        processing: true,
+        processing: false,
         serverSide: true,
         bDestroy: true,
         ajax: {
