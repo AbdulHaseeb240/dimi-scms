@@ -232,9 +232,7 @@ class JDController extends Controller
     {
         $jadwal = Jadwal::with('works')->findOrFail($id);
 
-        $jadwalTasks = JadwalTask::where('is_enable', 1)
-            ->limit(10)
-            ->get();
+        $jadwalTasks = JadwalTask::where('is_enable', 1)->get();
 
         foreach ($jadwalTasks as $task) {
             $maxNumberObtain = DB::table('task_point_settings')
