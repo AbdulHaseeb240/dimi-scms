@@ -19,7 +19,7 @@ $(document).ready(function () {
 
 // Load clients
 function loadClients() {
-    const countryId = 160;
+    const countryId = $('#pms_country_id').val();
     const $clientDropdown = $('#client_id');
     const $deptDropdown = $('#department_id');
     const $levelDropdown = $('#level');

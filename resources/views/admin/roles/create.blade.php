@@ -21,16 +21,34 @@
                             @csrf
 
                             <div class="row g-3">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <label class="form-label" for="role_name">Role Name</label>
                                     <input class="form-control" id="role_name" name="role_name" type="text"
                                         placeholder="Role Name" required>
                                     <div class="valid-feedback">Looks good!</div>
                                     <div class="invalid-feedback">Please enter a role name.</div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
+                                    <label for="pms_country_id" class="form-label">Country:</label>
+                                    <select name="pms_country_id" id="pms_country_id" class="form-select select2-icons"
+                                        onchange="loadClients()">
+                                        <option value="">Select Country</option>
+                                        @if (isset($countries) && is_array($countries))
+                                            @foreach ($countries as $country)
+                                                <option value="{{ $country['id'] }}">
+                                                    {{ $country['name'] }}
+                                                </option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                    <span class="text-danger error-message" id="pms_country_id_error"></span>
+                                    @error('pms_country_id')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                                <div class="col-md-3">
                                     <label for="client_id" class="form-label">Client:</label>
-                                    <select name="client_id" id="client_id" class="form-select"
+                                    <select name="client_id" id="client_id" class="form-select select2-icons"
                                         onchange="loadHierarchyLevels()">
                                         <option value="">Select Client</option>
                                     </select>
@@ -40,9 +58,9 @@
                                     @enderror
                                 </div>
 
-                                <div class="col-md-4" id="department_container">
+                                <div class="col-md-3" id="department_container">
                                     <label for="department_id" class="form-label">Department:</label>
-                                    <select name="department_id" id="department_id" class="form-select"
+                                    <select name="department_id" id="department_id" class="form-select select2-icons"
                                         onchange="clearSearchResults()">
                                         <option value="">Select Department</option>
                                     </select>
@@ -66,7 +84,7 @@
                                             </div>
 
                                             @if($parent->children->count())
-                                                <button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse"
+                                                <button class="btn btn-outline-primary b-r-22" type="button" data-bs-toggle="collapse"
                                                     data-bs-target="#collapse{{ $parent->id }}" aria-expanded="false"
                                                     aria-controls="collapse{{ $parent->id }}">
                                                     <i class="fa-solid fa-angle-down fa-fw"></i>

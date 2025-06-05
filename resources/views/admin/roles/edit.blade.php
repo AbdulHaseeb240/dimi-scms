@@ -22,14 +22,33 @@
                                 @csrf
                                 @method('PATCH')
                                 <div class="row g-3">
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <label class="form-label" for="role_name">Role Name</label>
                                         <input class="form-control" id="role_name" name="role_name" type="text"
                                             placeholder="Role Name" required readonly value="{{ $role->name }}">
                                         <div class="valid-feedback">Looks good!</div>
                                         <div class="invalid-feedback">Please enter a role name.</div>
                                     </div>
-                                    <div class="col-md-4">
+                                     <div class="col-md-3">
+                                        <label for="pms_country_id" class="form-label">Country:</label>
+                                        <select name="pms_country_id" id="pms_country_id" class="form-select"
+                                            onchange="loadClients()">
+                                            <option value="">Select Country</option>
+                                            @if (isset($countries) && is_array($countries))
+                                                @foreach ($countries as $country)
+                                                    <option value="{{ $country['id'] }}"
+                                                        {{ $role->country_id == $country['id'] ? 'selected' : '' }}>
+                                                        {{ $country['name'] }}
+                                                    </option>
+                                                @endforeach
+                                            @endif
+                                        </select>
+                                        <span class="text-danger error-message" id="pms_country_id_error"></span>
+                                        @error('pms_country_id')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-3">
                                         <label for="client_id" class="form-label">Client:</label>
                                         <select name="client_id" disabled id="client_id" class="form-select"
                                             onchange="loadHierarchyLevels()">
@@ -41,7 +60,7 @@
                                         @enderror
                                     </div>
 
-                                    <div class="col-md-4" id="department_container">
+                                    <div class="col-md-3" id="department_container">
                                         <label for="department_id" class="form-label">Department:</label>
                                         <select name="department_id" disabled id="department_id" class="form-select"
                                             onchange="clearSearchResults()">
@@ -69,7 +88,7 @@
                                                 </div>
 
                                                 @if($parent->children->count())
-                                                    <button class="btn btn-sm btn-light" type="button"
+                                                    <button class="btn btn-outline-primary b-r-22" type="button"
                                                         data-bs-toggle="collapse"
                                                         data-bs-target="#collapse{{ $parent->id }}"
                                                         aria-expanded="false"
