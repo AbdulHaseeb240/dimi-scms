@@ -164,7 +164,7 @@ function addPermissionSet(index) {
             </div>
         </div>
     `;
-    $('#permissionsContainer').append(permissionHtml);
+    $('#permissionsContainer').prepend(permissionHtml);
     initializeSelect2(index);
 }
 
