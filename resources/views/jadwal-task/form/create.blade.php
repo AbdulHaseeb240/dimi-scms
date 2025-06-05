@@ -28,12 +28,18 @@
         }
         .select2-selection__clear {
             font-size: 1rem;
-            color: #6c757d; /* Bootstrap secondary */
+            color: #6c757d;
             margin-right: 8px;
             cursor: pointer;
         }
         .select2-selection__clear:hover {
-            color: #007bff; /* Bootstrap primary */
+            color: #007bff;
+        }
+        /* Responsive adjustments for breadcrumb and button */
+        @media (max-width: 767.98px) {
+            .breadcrumb-button-row .col-12:not(:last-child) {
+                margin-bottom: 0.5rem;
+            }
         }
     </style>
 @endsection
@@ -41,16 +47,19 @@
 @section('main-content')
     <main>
         <div class="container-fluid">
-            @include('partials.breadcrumb')
+            <!-- Breadcrumb and Button Row -->
+            <div class="row align-items-center mb-3 breadcrumb-button-row">
+                <div class="col-12 col-md-auto">
+                    @include('partials.breadcrumb')
+                </div>
+                <div class="col-12 col-md text-md-end">
+                    <a href="{{ route('task.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
+                </div>
+            </div>
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header">
-                        <div class="d-flex justify-content-end">
-                            <a href="{{ route('task.index') }}" class="btn btn-outline-primary btn-md b-r-22">List View</a>
-                        </div>
-                    </div>
                     <div class="card-body">
-                        <form method="POST" action="{{ route('task.store') }}" class="app-form rounded-control row g-3 needs-validation" novalidate>
+                        <form method="POST" action="{{ route('task.store') }}" id="myForm" class="app-form rounded-control row g-3 needs-validation" novalidate>
                             @csrf
                             <div class="col-md-4">
                                 <label class="form-label">Heading of Work</label>
