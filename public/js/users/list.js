@@ -5,7 +5,15 @@ $(document).ready(function () {
         bDestroy: true,
         ajax: "/users", // Your route to fetch users
         columns: [
-            { data: "id", name: "users.id" },
+            {
+                data: null,
+                name: "serial",
+                orderable: false,
+                searchable: false,
+                render: function (data, type, row, meta) {
+                    return meta.row + meta.settings._iDisplayStart + 1;
+                },
+            },
             { data: "account_title", name: "users.account_title" },
             { data: "kc_username", name: "kc_username" },
             { data: "role_name", name: "roles.name" },
@@ -16,6 +24,22 @@ $(document).ready(function () {
                 searchable: false,
             },
         ],
+        initComplete: function () {
+            var searchBox = $("#users-table_filter input");
+
+            $("#users-table_filter").append(
+                `<button id="searchBtn" class="btn btn-outline-primary b-r-22" style="margin-left: 8px;">Search</button>`
+            );
+
+            searchBox.off();
+
+            $("#searchBtn").on("click", function () {
+                $("#users-table")
+                    .DataTable()
+                    .search(searchBox.val())
+                    .draw();
+            });
+        },
     });
     var keycloakTable = $("#keycloak-users-table").DataTable({
         processing: true,
