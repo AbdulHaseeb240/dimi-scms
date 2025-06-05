@@ -65,7 +65,7 @@
 
                             </div>
                             <div class="modal-footer">
-                                <button class="btn btn-light-secondary btn-sm" data-bs-dismiss="modal"
+                                <button class="btn btn-primary btn-sm" data-bs-dismiss="modal"
                                     type="button">Close</button>
                             </div>
                         </div>
@@ -75,12 +75,12 @@
     </main>
 @endsection
 @section('script')
-      @if (isset($showWelcomeModal))
+    @if (isset($showWelcomeModal))
         <script>
-            document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('DOMContentLoaded', function () {
                 var showWelcomeModal = "{{ json_encode($showWelcomeModal) }}" === "true";
-                    console.log(showWelcomeModal);
-                    
+                console.log(showWelcomeModal);
+
                 if (showWelcomeModal === true) {
                     try {
                         var modalElement = document.getElementById('welcomeCardLg');
@@ -92,7 +92,7 @@
                             welcomeModal.show();
                             console.log('Welcome modal shown successfully');
 
-                            modalElement.addEventListener('hidden.bs.modal', function() {
+                            modalElement.addEventListener('hidden.bs.modal', function () {
                                 document.querySelector('.modal-backdrop')?.remove();
                                 document.body.classList.remove('modal-open');
                                 document.body.style.overflow = 'auto';
