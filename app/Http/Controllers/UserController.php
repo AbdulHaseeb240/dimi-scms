@@ -120,7 +120,6 @@ class UserController extends Controller
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
-        dd($countries);
         // Fetch the latest permissions, ensuring no caching issues
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
             ->latest('id') // Ensure the latest records are fetched
