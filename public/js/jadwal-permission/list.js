@@ -7,6 +7,7 @@ $(document).ready(function () {
         serverSide: true,
         bDestroy: true,
         stateSave: true,
+        searching: false,
         ajax: {
             url: listUrl,
             error: function (xhr, error, thrown) {

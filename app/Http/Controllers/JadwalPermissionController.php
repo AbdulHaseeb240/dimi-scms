@@ -45,7 +45,7 @@ class JadwalPermissionController extends Controller
                 'reason',
                 'hierarchy_levels',
                 'created_at'
-            );
+            )->orderBy('created_at', 'desc');
 
             return DataTables::of($query)
                 ->editColumn('department_id', function ($permission) {

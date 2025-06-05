@@ -3,6 +3,8 @@
 namespace App\Http\Requests\PetrolPrice;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StorePetrolPriceRequest extends FormRequest
 {
@@ -23,16 +25,25 @@ class StorePetrolPriceRequest extends FormRequest
     {
         return [
             'price' => 'required|array',
-            'price.*' => ['nullable', 'numeric', 'min:0', 'max:999'],
+            'price.*' => ['nullable', 'numeric', 'regex:/^[0-9]{3}$/', 'min:0'],
+            'selected_month' => 'required|string',
         ];
     }
 
     public function messages()
     {
         return [
-            'price.*.numeric' => 'Price must be a valid number.',
-            'price.*.min' => 'Negative values are not allowed.',
-            'price.*.max' => 'Price must be a maximum of 3 digits.',
+            'price.*.regex' => 'Price must be exactly three digits.',
+            'price.*.min' => 'Price cannot be negative.',
+            'selected_month.required' => 'Selected month is required.',
         ];
+    }
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(
+            redirect()->route('petrol-price.create', [
+                'selected_month' => $this->input('selected_month')
+            ])->withErrors($validator)->withInput()
+        );
     }
 }
