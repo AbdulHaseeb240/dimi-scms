@@ -41,7 +41,7 @@
                                     </div>
                                     <div class="col-md-5">
                                         <label for="title_{{ $index }}" class="form-label">Title</label>
-                                        <input type="text" class="form-control" id="title_{{ $index }}" readonly  name="title[]"
+                                        <input type="text" class="form-control" id="title_{{ $index }}"   name="title[]"
                                             placeholder="Enter Title..."
                                             value="{{ old('translations.' . $index . '.title', $translation->title) }}">
                                         @error('translations.' . $index . '.title')
