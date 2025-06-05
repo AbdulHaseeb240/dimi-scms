@@ -25,14 +25,24 @@
                 <!-- Default Datatable start -->
                 <div class="col-12">
                     <div class="card">
+                        @can('training-create')
+                            <div class="card-body mt-10">
+                                <div class="row">
+                                    <div class="col-md-12 text-end">
+                                        <a href="{{ route('training.create') }}" class="btn btn-primary">Create</a>
+                                    </div>
+                                </div>
+                        @endcan
 
+                        </div>
                         <div class="card-body p-0">
                             <div class="app-datatable-default overflow-auto">
                                 <table class="display app-data-table default-data-table" id="training-table">
                                     <thead>
                                         <tr>
-                                            <th>#</th>
-                                            <th>Title</th>
+                                            <th>ID</th>
+                                            <th>Title (EN)</th>
+                                            <th>Title (UR)</th>
                                             <th>Link</th>
                                             <th>Created Date</th>
                                             <th>Created By</th>

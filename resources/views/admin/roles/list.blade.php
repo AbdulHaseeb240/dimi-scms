@@ -25,7 +25,6 @@
             <!-- Default Datatable start -->
             <div class="col-12">
                 <div class="card">
-
                     <div class="card-body p-0">
                         <div class="app-datatable-default overflow-auto">
                             <table class="display app-data-table default-data-table" id="role-table">

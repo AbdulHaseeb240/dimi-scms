@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\View\View;
-use App\Models\{Training};
+use App\Models\{Training, TrainingContentTranslation};
 
 use Illuminate\Http\{Request};
 use Yajra\DataTables\DataTables;
@@ -41,10 +41,18 @@ class TrainingController extends Controller
     public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
         if ($request->ajax()) {
-            // Load creator relation with Training model
-            $query = Training::with('creator')->select('id', 'title', 'link', 'is_enable as status', 'created_date', 'created_by', 'modify_date', 'modify_by');
+            $query = Training::with('creator', 'translations')
+                ->select('id', 'link', 'is_enable as status', 'created_date', 'created_by', 'modify_date', 'modify_by');
 
             return DataTables::of($query)
+                ->addColumn('title_en', function ($training) {
+                    $enTranslation = $training->translations->firstWhere('language', 'en');
+                    return $enTranslation ? $enTranslation->title : '-';
+                })
+                ->addColumn('title_ur', function ($training) {
+                    $urTranslation = $training->translations->firstWhere('language', 'ur');
+                    return $urTranslation ? $urTranslation->title : '-';
+                })
                 ->addColumn('created_by', function ($training) {
                     return $training->creator ? $training->creator->username : 'N/A';
                 })
@@ -52,20 +60,22 @@ class TrainingController extends Controller
                     $checked = $training->status ? 'checked' : '';
                     $id = 'check_' . $training->id;
                     return '<div class="card-body main-switch main-switch-color switch-unchecked switch_border">
-                                <div class="switch-primary switch-unchecked-primary switch-border-primary swich-size2 my-3">
-                                        <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $training->id . '" type="checkbox">
-                                    <label class="text-dark" for="' . $id . '"></label>
-                                </div>
-                            </div>';
+                        <div class="switch-primary switch-unchecked-primary switch-border-primary swich-size2 my-3">
+                            <input class="toggle" id="' . $id . '" ' . $checked . ' data-id="' . $training->id . '" type="checkbox">
+                            <label class="text-dark" for="' . $id . '"></label>
+                        </div>
+                    </div>';
                 })
                 ->addColumn('action', function ($training) {
                     return '<a href="' . route('training.edit', $training->id) . '" class="btn btn-light-success icon-btn b-r-4">
-                                <i class="ti ti-edit text-success"></i>
-                            </a>';
+                        <i class="ti ti-edit text-success"></i>
+                    </a>';
                 })
                 ->rawColumns(['status', 'action'])
                 ->make(true);
         }
+
+
 
         return view('admin.training.list');
     }
@@ -94,76 +104,133 @@ class TrainingController extends Controller
 
     public function store(Request $request)
     {
+        // First create the parent record (link, status, etc)
+        $training = new Training();
+        $training->link = $request->link;
+        $training->is_enable = $request->input('is_enable', 0);
+        $training->created_date = now();
+        $training->created_by = Auth::id();
+        $training->save();
 
-        $request->validate([
-            'messages' => 'required|array',
-            'messages.*.language' => 'required|string|in:en,ur',
-            'messages.*.title' => 'required|string|max:255',
-            'messages.*.link' => 'required|url|max:255',
-            'is_enable' => 'required|in:0,1',
-        ]);
-
-
-        foreach ($request->messages as $messageData) {
-            $message = new Training();
-            $message->language = $messageData['language'];
-            $message->title = $messageData['title'];
-            $message->link = $messageData['link'];
-            $message->is_enable = $request->input('is_enable', 0);
-            $message->created_date = now();
-            $message->created_by = Auth::id();
-            $message->save();
+        // Then insert translations in child table
+        foreach ($request->language as $k => $language) {
+            TrainingContentTranslation::create([
+                'training_content_id' => $training->id,
+                'language' => $language,
+                'title' => $request->title[$k],
+            ]);
         }
 
         return redirect()->route('training.index')->with('success', 'Training created successfully.');
     }
+
 
     /**
      * Display the specified resource.
      */
     public function show()
     {
-        $training = Training::where('language', session()->get('app_locale'))->where('is_enable', 1)->get();
-        return view('admin.training.show', compact('training'));
+        $locale = session()->get('app_locale'); // ex: 'ur' or 'en'
+
+        $trainings = Training::with([
+            'translations' => function ($query) use ($locale) {
+                $query->where('language', $locale);
+            }
+        ])->where('is_enable', 1)->get();
+        return view('admin.training.show', compact('trainings'));
     }
 
-    public function edit(string $id)
+    public function edit(string $id, Request $request)
     {
-        $training = Training::find($id);
+        $training = Training::with('translations')->find($id);
         if (!$training) {
             return redirect()->route('training.index')->with('error', 'Training record not found.');
         }
-        return view('admin.training.edit', compact('training'));
+
+        // Get language from query param, or fallback to 'en'
+        $language = $request->query('lang', 'en');
+
+        // Find translation for requested language
+        $translation = $training->translations->firstWhere('language', $language);
+
+        if (!$translation) {
+            return redirect()->route('training.index')->with('error', "No translation found for language: $language");
+        }
+
+        // Pass translation and training to view
+        return view('admin.training.edit', [
+            'training' => $training,
+            'translation' => $translation,
+            'language' => $language,
+        ]);
     }
 
-    public function update(Request $request, string $id)
+
+
+    public function update(Request $request, $id)
     {
+        // 1️⃣ Validation – same flat structure jis tarah form bhej raha hai
         $request->validate([
-            'title' => 'required|string|max:255',
-            'link' => 'required|url|max:255',
+            'language' => 'required|array',
+            'language.*' => 'required|string',
+            'title' => 'required|array',
+            'title.*' => 'required|string|max:255',
+            'link' => 'nullable|url|max:255',
             'is_enable' => 'required|in:0,1',
         ]);
 
-        $training = Training::find($id);
+        // 2️⃣ Parent record update
+        $training = Training::with('translations')->findOrFail($id);
+        $training->link = $request->link;               // single link for all
+        $training->is_enable = $request->is_enable;
+        $training->modify_date = now();
+        $training->modify_by = auth()->id();
+        $training->save();
 
-        if ($training) {
-            $training->language = $request->input('language');
-            $training->title = $request->input('title');
-            $training->link = $request->input('link');
-            $training->is_enable = $request->input('is_enable', 0);
-            $training->modify_date = now();
-            $training->modify_by = Auth::id();
-            $training->save();
+        // 3️⃣ Loop through language/title arrays
+        $languages = $request->language;   // ['en', 'ur', ...]
+        $titles = $request->title;      // ['English title', 'Urdu title', ...]
 
-            return redirect()->route('training.index')->with('success', 'Training updated successfully.');
+        foreach ($languages as $idx => $lang) {
+            $titleText = $titles[$idx] ?? null;
+            if (!$titleText) {
+                continue; // skip if title missing
+            }
+
+            // Try to find existing translation, otherwise create new
+            $translation = $training->translations
+                ->firstWhere('language', $lang) ?? new TrainingContentTranslation([
+                    'training_content_id' => $training->id,
+                    'language' => $lang,
+                ]);
+
+            $translation->title = $titleText;
+            $translation->save();
         }
+
+        // 4️⃣ (Optional) Remove translations that user deleted in the form
+        $training->translations()
+            ->whereNotIn('language', $languages)
+            ->delete();
+
+        return redirect()
+            ->route('training.index')
+            ->with('success', 'Training updated successfully.');
     }
+
+
+
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function deleteTranslation(Request $request)
     {
-        //
+        $translation = TrainingContentTranslation::findOrFail($request->id);
+
+        $translation->delete();
+
+        return response()->json(['success' => true, 'message' => 'Translation removed.']);
     }
+
 }
