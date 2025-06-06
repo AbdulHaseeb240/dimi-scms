@@ -219,7 +219,14 @@ class TrainingController extends Controller
     }
 
 
-
+    public function destroy($id)
+    {
+        $training = Training::findOrFail($id);
+        $training->translations()->delete(); // ab ye sahi column use karega
+        $training->delete();
+       
+        return redirect()->back()->with('success', 'Translation removed.');
+    }
 
     /**
      * Remove the specified resource from storage.
