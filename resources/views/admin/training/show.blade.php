@@ -26,7 +26,7 @@
                             <div class="card">
                                 <div class="card-header">
                                     @php
-                                        $maxLength = 25; // jitni length tak text dikhana hai
+                                        $maxLength = 22; // jitni length tak text dikhana hai
                                         $title = $translation->title;
                                         $shortTitle = \Illuminate\Support\Str::limit($title, $maxLength);
                                         $isTruncated = strlen($title) > $maxLength;
@@ -35,9 +35,9 @@
                                     <h5>
                                         {{ $shortTitle }}
                                         @if ($isTruncated)
-                                            <button type="button" class="btn btn-primary p-0" data-bs-toggle="modal"
+                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
                                                 data-bs-target="#viewTitleModal{{ $translation->id }}">
-                                                {{__('View All')}}
+                                               <i class="fa fa-eye"></i>
                                             </button>
                                         @endif
                                     </h5>
