@@ -64,16 +64,21 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   setTimeout(() => {
-    document.querySelectorAll('li[data-index]').forEach(li => {
-      if (li.classList.contains('main-active-class')) {
-        return; 
-      }
-      const index = li.getAttribute('data-index');
-      const ul = document.querySelector(`ul[data-index="${index}"]`);
-      if (ul && ul.classList.contains('collapse') && ul.classList.contains('show')) {
-        ul.classList.remove('show');
-      }
-    });
+      document.querySelectorAll('li[data-index]').forEach(li => {
+        if (li.classList.contains('main-active-class')) {
+          return; 
+        }
+        const index = li.getAttribute('data-index');
+        const ul = document.querySelector(`ul[data-index="${index}"]`);
+        if (ul && ul.classList.contains('collapse') && ul.classList.contains('show')) {
+          ul.classList.remove('show');
+
+          // ul ke andar jitne bhi li.active hai, unse active class hatao
+          ul.querySelectorAll('li.active').forEach(innerLi => {
+            innerLi.classList.remove('active');
+          });
+        }
+      });
   }, 500);
 });
 
