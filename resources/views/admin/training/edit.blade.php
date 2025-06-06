@@ -1,3 +1,4 @@
+```blade
 @extends('layout.master')
 
 @section('title', 'Training Form')
@@ -40,62 +41,38 @@
                             <div class="language-message-row row" data-index="{{ $index }}" data-translation-id="{{ $translation->id }}">
                                 <div class="col-md-3">
                                     <label class="form-label" for="language_{{ $index }}">Language:</label>
-                                    <select name="language[]" id="language_{{ $index }}" class="form-select language-selection" readonly>
+                                    <select name="language[]" id="language_{{ $index }}" class="form-select language-selection" {{ $loop->first ? 'disabled' : '' }}>
                                         <option value="">Select Language</option>
                                         <option value="en" {{ $translation->language == 'en' ? 'selected' : '' }}>English</option>
                                         <option value="ur" {{ $translation->language == 'ur' ? 'selected' : '' }}>Urdu</option>
                                     </select>
                                     @error('language.' . $index)
                                         <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                    <div class="col-md-5">
-                                        <label for="title_{{ $index }}" class="form-label">Title</label>
-                                        <input type="text" class="form-control" id="title_{{ $index }}"   name="title[]"
-                                            placeholder="Enter Title..."
-                                            value="{{ old('translations.' . $index . '.title', $translation->title) }}">
-                                        @error('translations.' . $index . '.title')
+                                    @enderror
+                                </div>
+                                <div class="col-md-5">
+                                    <label for="title_{{ $index }}" class="form-label">Title</label>
+                                    <input type="text" class="form-control" id="title_{{ $index }}" name="title[]" placeholder="Enter Title..." value="{{ old('title.' . $index, $translation->title) }}">
+                                    @error('title.' . $index)
                                         <span class="text-danger">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                                @if ($loop->first)
+                                    <div class="col-md-3">
+                                        <label for="link_{{ $index }}" class="form-label">Link</label>
+                                        <input type="text" class="form-control" id="link_{{ $index }}" name="link" placeholder="Enter Link..." value="{{ old('link', $training->link) }}">
+                                        @error('link')
+                                            <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
-                                    @if ($loop->first)
-                                        <div class="col-md-3">
-                                            <label for="link_{{ $index }}" class="form-label">Link</label>
-                                            <input type="text" class="form-control" id="link_{{ $index }}"   name="link"
-                                            placeholder="Enter Link..." value="{{ old('translations.' . $index . '.link', $training->link) }}">
-                                            @error('translations.' . $index . '.link')
-                                            <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    @endif
-                                    @if (!$loop->first)
-                                        <div class="col-md-1 align-self-end">
-                                            <span class="btn btn-sm btn-danger remove-row" data-id="{{ $translation->id }}"
-                                                style="display: none;">
-                                                <i class="ti ti-trash"></i>
-                                            </span>
-                                        </div>
-                                    @endif
-                                </div>
-                                <div class="col-md-8 message-inputs" style="display: {{ $translation->language ? 'block' : 'none' }};">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <label for="title_{{ $index }}" class="form-label">Title</label>
-                                            <input type="text" class="form-control" id="title_{{ $index }}" name="title[]" placeholder="Enter Title..." value="{{ old('title.' . $index, $translation->title) }}" readonly>
-                                            <span class="text-danger error-message" id="title_error_{{ $index }}"></span>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label for="link_{{ $index }}" class="form-label">Link</label>
-                                            <input type="text" class="form-control" id="link_{{ $index }}" name="link[]" placeholder="Enter Link (e.g., YouTube URL)..." value="{{ old('link.' . $index, $translation->link ?? $training->link) }}" readonly>
-                                            <span class="text-danger error-message" id="link_error_{{ $index }}"></span>
-                                        </div>
+                                @endif
+                                @if (!$loop->first)
+                                    <div class="col-md-1 align-self-end">
+                                        <span class="btn btn-sm btn-outline-danger remove-row" data-id="{{ $translation->id }}">
+                                            <i class="ti ti-trash"></i>
+                                        </span>
                                     </div>
-                                </div>
-                                <div class="col-md-1 align-self-end">
-                                    <span class="btn btn-sm btn-outline-danger remove-row" data-id="{{ $translation->id }}">
-                                        <i class="ti ti-trash"></i>
-                                    </span>
-                                </div>
+                                @endif
                             </div>
                             @php $index++; @endphp
                             @endforeach
@@ -118,7 +95,7 @@
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-center mb-3">
+                        <div class="d-flex justify-content-center">
                             <button type="submit" class="btn btn-outline-primary">Update</button>
                         </div>
                     </form>
@@ -135,3 +112,4 @@
 @section('script')
 <script src="{{ asset('js/training/edit.js') }}"></script>
 @endsection
+```

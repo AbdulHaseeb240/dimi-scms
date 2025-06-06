@@ -68,12 +68,12 @@ class TrainingController extends Controller
                     </div>';
                 })
                 ->addColumn('action', function ($training) {
-                    return '<a href="' . route('training.edit', $training->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                    return '<a href="' . route('training.edit', $training->id) . '" class="btn btn-light-success icon-btn b-r-4" style="margin:2px;">
                                 <i class="ti ti-edit text-success"></i>
                             </a>
                             <form action="' . route('training.destroy', $training->id) . '" method="POST" style="display:inline-block;" onsubmit="return confirm(\'Are you sure you want to delete this training?\');">
                                 ' . csrf_field() . method_field('DELETE') . '
-                                <button type="submit" class="btn btn-light-danger icon-btn b-r-4">
+                                <button type="submit" class="btn btn-light-danger icon-btn b-r-4" style="margin:2px;">
                                     <i class="ti ti-trash text-danger"></i>
                                 </button>
                             </form>';
