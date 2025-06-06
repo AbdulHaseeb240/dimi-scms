@@ -3,22 +3,33 @@
 @section('title', 'Roles List')
 @section('heading', 'Role List')
 @section('css')
-<!-- Data Table css-->
-<link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">
 <style>
     .form-check-size .form-check-inline .check-size {
         width: 50px;
         height: 25px;
         margin-top: 0;
     }
+    /* Responsive adjustments for breadcrumb and button */
+    @media (max-width: 767.98px) {
+        .breadcrumb-button-row .col-12:not(:last-child) {
+            margin-bottom: 0.5rem;
+        }
+    }
+    
 </style>
 @endsection
 @section('main-content')
 <main>
     <div class="container-fluid">
-        <!-- Breadcrumb start -->
-        @include('partials.breadcrumb')
-        <!-- Breadcrumb end -->
+         <!-- Breadcrumb and Button Row -->
+         <div class="row align-items-center mb-3 breadcrumb-button-row">
+            <div class="col-12 col-md-auto">
+                @include('partials.breadcrumb')
+            </div>
+            <div class="col-12 col-md text-md-end">
+                <a href="{{ route('roles.create') }}" class="btn btn-outline-primary b-r-22">Add New</a>
+            </div>
+        </div>
 
         <!-- Data Table start -->
         <div class="row">
@@ -47,11 +58,6 @@
 </main>
 
 @endsection
-
 @section('script')
-
-<!-- latest jquery-->
-<script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
-
 <script src="{{asset('js/roles/list.js')}}"></script>
 @endsection

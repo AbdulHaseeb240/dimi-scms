@@ -1,6 +1,5 @@
 $(document).on("change", ".language-selection", function () {
     const selectedLang = $(this).val(); // Get selected language
-    alert(selectedLang);
     const row = $(this).closest(".language-message-row"); // Find parent row
     const titleInput = row.find("input[name='title[]']"); // Find title input in the same row
     if (selectedLang === "ur") {
@@ -68,7 +67,7 @@ $(document).ready(function () {
                     </div>
                 </div>
                 <div class="col-md-1 align-self-end">
-                    <span class="btn btn-sm btn-danger remove-row" style="display: none;">
+                    <span class="btn btn-sm btn-outline-danger remove-row" style="display: none;">
                         <i class="ti ti-trash"></i>
                     </span>
                 </div>

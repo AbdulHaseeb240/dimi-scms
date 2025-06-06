@@ -58,7 +58,7 @@
                                             </div>
                                             @if ($key > 0)
                                                 <div class="col-md-1 align-self-end">
-                                                    <span class="btn btn-sm btn-danger remove-row"
+                                                    <span class="btn btn-sm btn-outline-danger remove-row"
                                                         style="{{ old('messages.' . $key . '.language', $detail->language) ? '' : 'display: none;' }}">
                                                         <i class="ti ti-trash"></i>
                                                     </span>
@@ -102,7 +102,7 @@
                             </div>
                             <div class="row mt-3">
                                 <div class="col-md-12">
-                                    <button type="button" class="btn btn-primary add-more">Add More <i
+                                    <button type="button" class="btn btn-outline-primary add-more">Add More <i
                                             class="ti ti-plus"></i></button>
                                 </div>
                             </div>
@@ -134,7 +134,7 @@
                                 </div>
                             </div>
                             <div class="d-flex justify-content-center mb-3">
-                                <button type="submit" class="btn btn-outline-primary px-5">Save</button>
+                                <button type="submit" class="btn btn-outline-primary">Save</button>
                             </div>
                         </form>
                     </div>

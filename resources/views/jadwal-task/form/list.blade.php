@@ -3,8 +3,6 @@
 @section('title', 'Task List')
 @section('heading', 'Task List')
 @section('css')
-<!-- Data Table css-->
-<link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">
 <style>
     .form-check-size .form-check-inline .check-size {
         width: 50px;

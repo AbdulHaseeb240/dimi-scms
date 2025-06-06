@@ -1,5 +1,4 @@
 $(document).ready(function () {
-   
     var listUrl = $('#question-table').data('list-url');
     var updateUrlTemplate = $('#question-table').data('update-url');
 
@@ -19,9 +18,9 @@ $(document).ready(function () {
                 data: 'id',
                 name: 'id',
                 render: function (data, type, row, meta) {
-                  return meta.row + 1 + meta.settings._iDisplayStart;
+                    return meta.row + 1 + meta.settings._iDisplayStart;
                 }
-              },              
+            },              
             { data: 'question', name: 'question' },
             {
                 data: 'status',
@@ -33,7 +32,50 @@ $(document).ready(function () {
         columnDefs: [{
             targets: ['_all'],
             className: 'align-middle'
-        }]
+        }],
+        dom: "lfrtip",
+        initComplete: function () {
+            var searchBox = $("#question-table_filter input");
+
+            // Remove default search label
+            $("#question-table_filter label").remove();
+
+            $("#question-table_filter").html(`
+                <div class="input-group" style="max-width: 300px;">
+                    <input type="search" class="form-control" placeholder="Search questions..." 
+                           style="border-radius: 25px 0 0 25px;">
+                    <button id="searchBtn" class="btn btn-outline-primary" 
+                            style="border-radius: 0 25px 25px 0;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            `);
+
+            searchBox = $("#question-table_filter input");
+            searchBox.off();
+
+            $("#searchBtn").on("click", function () {
+                table.search(searchBox.val()).draw();
+            });
+
+            searchBox.on("keypress", function (e) {
+                if (e.which === 13) {
+                    table.search($(this).val()).draw();
+                }
+            });
+
+            searchBox.on("search", function () {
+                if ($(this).val() === "") {
+                    table.search("").draw();
+                }
+            });
+
+            searchBox.on("focus", function () {
+                $(this).css("box-shadow", "0 0 10px rgba(255, 255, 255, 0.3)");
+            }).on("blur", function () {
+                $(this).css("box-shadow", "none");
+            });
+        }
     });
 
     // Handle toggle switch changes

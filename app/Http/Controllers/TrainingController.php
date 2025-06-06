@@ -165,8 +165,6 @@ class TrainingController extends Controller
         ]);
     }
 
-
-
     public function update(Request $request, $id)
     {
         // 1️⃣ Validation – same flat structure jis tarah form bhej raha hai
@@ -217,9 +215,6 @@ class TrainingController extends Controller
             ->route('training.index')
             ->with('success', 'Training updated successfully.');
     }
-
-
-
 
     /**
      * Remove the specified resource from storage.

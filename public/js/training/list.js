@@ -1,6 +1,6 @@
 $(document).ready(function () {
     var table = $("#training-table").DataTable({
-        processing: true,
+        processing: false,
         serverSide: true,
         bDestroy: true,
         ajax: "/training",
@@ -32,23 +32,52 @@ $(document).ready(function () {
                 searchable: false,
             },
         ],
+        dom: "lfrtip",
         initComplete: function () {
             var searchBox = $("#training-table_filter input");
 
-            $("#training-table_filter").append(
-                `<button id="searchBtn" class="btn btn-outline-primary b-r-22" style="margin-left: 8px;">Search</button>`
-            );
+            // Remove default search label
+            $("#training-table_filter label").remove();
 
+            $("#training-table_filter").html(`
+                <div class="input-group" style="max-width: 300px;">
+                    <input type="search" class="form-control" placeholder="Search trainings..." 
+                           style="border-radius: 25px 0 0 25px;">
+                    <button id="searchBtn" class="btn btn-outline-primary" 
+                            style="border-radius: 0 25px 25px 0;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            `);
+
+            searchBox = $("#training-table_filter input");
             searchBox.off();
 
             $("#searchBtn").on("click", function () {
-                $("#training-table").DataTable().search(searchBox.val()).draw();
+                table.search(searchBox.val()).draw();
+            });
+
+            searchBox.on("keypress", function (e) {
+                if (e.which === 13) {
+                    table.search($(this).val()).draw();
+                }
+            });
+
+            searchBox.on("search", function () {
+                if ($(this).val() === "") {
+                    table.search("").draw();
+                }
+            });
+            searchBox.on("focus", function () {
+                $(this).css("box-shadow", "0 0 10px rgba(255, 255, 255, 0.3)");
+            }).on("blur", function () {
+                $(this).css("box-shadow", "none");
             });
         },
         columnDefs: [
             {
-                targets: ["_all"], // Apply to all columns
-                className: "align-middle", // For vertical alignment
+                targets: ["_all"],
+                className: "align-middle",
             },
         ],
     });
@@ -65,7 +94,6 @@ $(document).ready(function () {
                 id: id,
                 status: status,
             },
-
             success: function (response) {
                 const Toast = Swal.mixin({
                     toast: true,
