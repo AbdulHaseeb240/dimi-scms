@@ -64,8 +64,11 @@ class JDController extends Controller
 
     public function create()
     {
-        $jadwalTask = JadwalTask::where('is_enable', 1)->get();
-        return view('admin.jd.jd-create.create', compact('jadwalTask'));
+        $jadwalTasks = JadwalTask::where('is_enable', 1)
+            ->withMax('point', 'number_obtain')
+            ->get();
+
+        return view('admin.jd.jd-create.create', compact('jadwalTasks'));
     }
 
     public function searchJadwalTask(Request $request)
@@ -73,7 +76,7 @@ class JDController extends Controller
         $search = $request->q;
 
         $query = JadwalTask::where('is_enable', 1)
-            ->withMax('point as number_obtain', 'number_obtain');
+            ->with('point');
 
         if ($search) {
             $query->where('heading', 'like', '%' . $search . '%');
@@ -82,10 +85,20 @@ class JDController extends Controller
         $tasks = $query->limit(10)->get();
 
         return response()->json($tasks->map(function ($task) {
+
+            $points = $task->point;
+            $maxNumber = 0;
+
+            if ($points && $points->isNotEmpty()) {
+                $maxNumber = $points->pluck('number_obtain')->map(function ($value) {
+                    return intval($value) ?: 0;
+                })->max() ?: 0;
+            }
+
             return [
                 'id' => $task->id,
                 'heading' => $task->heading,
-                'number_obtain' => $task->number_obtain ?? 0,
+                'number_obtain' => $maxNumber,
             ];
         }));
     }
@@ -232,15 +245,21 @@ class JDController extends Controller
     {
         $jadwal = Jadwal::with('works')->findOrFail($id);
 
-        $jadwalTasks = JadwalTask::where('is_enable', 1)->get();
+        $jadwalTasks = JadwalTask::where('is_enable', 1)
+            ->with('point')
+            ->get();
 
         foreach ($jadwalTasks as $task) {
-            $maxNumberObtain = DB::table('task_point_settings')
-                ->where('jadwal_task_id', $task->id)
-                ->where('status', 1)
-                ->max('number_obtain');
+            $points = $task->point;
+            $maxNumber = 0;
 
-            $task->max_number_obtain = $maxNumberObtain ?? 0;
+            if ($points && $points->isNotEmpty()) {
+                $maxNumber = $points->pluck('number_obtain')->map(function ($value) {
+                    return intval($value) ?: 0;
+                })->max() ?: 0;
+            }
+
+            $task->max_number_obtain = $maxNumber;
         }
 
         $selectedWorks = $jadwal->works->pluck('id')->toArray();

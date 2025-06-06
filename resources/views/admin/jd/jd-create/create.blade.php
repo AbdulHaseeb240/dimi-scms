@@ -35,7 +35,6 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>
-
                                 <div class="col-md-4">
                                     <div class="select_info">
                                         <label class="form-label">Jadwal Work</label>
@@ -43,9 +42,9 @@
                                             $oldJadwal = old('jadwal');
                                         @endphp
 
-                                        <select class="select-basic-multiple-four form-select" multiple
-                                            name="jadwal[]"></select>
+                                        <select class="select-basic-multiple-four form-select" multiple name="jadwal[]">
                                         </select>
+
 
                                         <span class="text-danger error-message" id="jadwalWorkError"></span>
                                         @error('jadwal')
