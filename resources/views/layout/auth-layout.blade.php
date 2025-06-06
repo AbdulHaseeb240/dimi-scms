@@ -45,7 +45,7 @@
     @yield('css')
 </head>
 
-<body class="sign-in-bg">
+<body class="sign-in-bg" style="background-image: url('{{ asset('assets/images/background/06.jpg') }}'); background-size: cover; background-position: center; min-height: 100vh;">
     <div class="app-wrapper d-block">
         <div class="main-container">
             <!-- Body main section starts -->
