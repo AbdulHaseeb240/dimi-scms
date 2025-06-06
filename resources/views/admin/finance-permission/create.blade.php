@@ -127,10 +127,10 @@
                             <div class="button-container">
 
                                 @can('finance-permission-store')
-                                    <button class="btn btn-outline-primary" type="submit" id="saveButton">Save</button>
+                                    <button class="btn btn-outline-primary me-2" type="submit" id="saveButton">Save</button>
                                 @endcan
 
-                                <button class="btn btn-outline-success px-5" type="button" onclick="search()">Search</button>
+                                <button class="btn btn-outline-primary" type="button" onclick="search()">Search</button>
                             </div>
                             <div style="margin-top:40px">
                                 <div id="searchResults" class="search-results-container">
@@ -156,9 +156,10 @@
         </div>
     </main>
 @endsection
-
+<meta name="csrf-token" content="{{ csrf_token() }}">
 @section('script')
     <script>
+          window.CSRF_TOKEN = "{{ csrf_token() }}";
         window.AppRoutes = {
             searchHierarchy: "{{ route('search.hierarchy') }}",
             clients: "{{ route('clients') }}",
@@ -166,7 +167,7 @@
             hierLevels: "{{ route('hier.levels') }}",
             orgHierDetail: "{{ route('org.hier.detail') }}"
         };
-        window.CSRF_TOKEN = "{{ csrf_token() }}";
+        // window.CSRF_TOKEN = "{{ csrf_token() }}";
     </script>
 
     <script src="{{ asset('js/finance-permission/create.js') }}"></script>

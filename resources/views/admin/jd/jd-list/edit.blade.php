@@ -41,6 +41,7 @@
                                             $selectedWorks = $oldJadwal ?: $jadwal->works->pluck('id')->toArray();
                                         @endphp
                                         <select class="select-basic-multiple-four form-select" multiple name="jadwal[]"
+                                       
                                             id="jadwal_work">
                                             @foreach ($jadwalTasks as $option)
                                                 <option value="{{ $option->id }}"

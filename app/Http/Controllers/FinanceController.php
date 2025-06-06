@@ -25,7 +25,8 @@ class FinanceController extends Controller
     public function create(Request $request)
     {
         $selections = config('constants.ROLE_SELECTIONS');
-        $users = User::all();
+        $users = User::role('finance')->get();
+      
 
         try {
             $params = [
@@ -45,7 +46,7 @@ class FinanceController extends Controller
                 'trace' => $e->getTraceAsString()
             ]);
             $countries = [];
-            return view('admin.finance', compact('countries', 'selections'))
+            return view('admin.finance-permission.create', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }

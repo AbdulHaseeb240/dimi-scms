@@ -1,4 +1,3 @@
-
 $(document).ready(function () {
     $('#jadwal_work').select2();
 
@@ -16,10 +15,11 @@ $(document).ready(function () {
                     dataType: 'json',
                     success: function (data) {
                         let results = data.map(function (item) {
+                            const maxNumber = parseInt(item.number_obtain) || 0;
                             return {
                                 id: item.id,
-                                text: item.heading + ' (' + item.number_obtain + ')',
-                                number_obtain: item.number_obtain
+                                text: `${item.heading} (${maxNumber})`,
+                                number_obtain: maxNumber
                             };
                         });
                         success({ results: results });
@@ -32,18 +32,14 @@ $(document).ready(function () {
         width: '100%',
         templateSelection: function (data) {
             if (!data.number_obtain && data.element) {
-                data.number_obtain = $(data.element).data('number_obtain');
+                data.number_obtain = parseInt($(data.element).data('number_obtain')) || 0;
             }
-            return data.text;
+            return data.text || `${data.heading} (${data.number_obtain})`;
         }
     });
 
-
-    // Calculate total function
     function calculateTotal() {
         let total = 0;
-
-        // Select2 selected items ka data lo
         let selectedItems = $('.select-basic-multiple-four').select2('data');
 
         selectedItems.forEach(function (item) {
@@ -51,9 +47,7 @@ $(document).ready(function () {
             total += val;
         });
 
-
-        console.log(total);
-
+        console.log('Total:', total);
         $('#selectedSum').text(total);
 
         if (total > 0) {
@@ -63,14 +57,7 @@ $(document).ready(function () {
         }
     }
 
-    // Jab selection change ho to calculateTotal call karo
     $('.select-basic-multiple-four').on('change', calculateTotal);
 
-    // Page load par bhi calculateTotal call karo
-    $(document).ready(function () {
-        calculateTotal();
-    });
-
+    calculateTotal();
 });
-
-
