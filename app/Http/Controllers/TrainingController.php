@@ -171,8 +171,6 @@ class TrainingController extends Controller
         ]);
     }
 
-
-
     public function update(Request $request, $id)
     {
         // 1️⃣ Validation – same flat structure jis tarah form bhej raha hai

@@ -2,26 +2,30 @@
 
 @section('title', 'Training Create')
 @section('heading', 'Training Create')
-
+@section('css')
+<style>
+    /* Responsive adjustments for breadcrumb and button */
+    @media (max-width: 767.98px) {
+            .breadcrumb-button-row .col-12:not(:last-child) {
+                margin-bottom: 0.5rem;
+            }
+        }
+</style>
+@endsection
 @section('main-content')
     <main>
         <div class="container-fluid">
-            @include('partials.breadcrumb')
+            <!-- Breadcrumb and Button Row -->
+            <div class="row align-items-center mb-3 breadcrumb-button-row">
+                <div class="col-12 col-md-auto">
+                    @include('partials.breadcrumb')
+                </div>
+                <div class="col-12 col-md text-md-end">
+                    <a href="{{ route('training.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
+                </div>
+            </div>
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header mt-10">
-                        <div class="row">
-                            <div class="col-md-4">
-                                <h5>Training Create</h5>
-                            </div>
-                            @can('training-list')
-                                <div class="col-md-8 text-end">
-                                    <a href="{{ route('training.index') }}" class="btn btn-primary">List</a>
-
-                                </div>
-                            @endcan
-                        </div>
-                    </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" action="{{ route('training.store') }}" method="POST"
                             id="trainingForm">
@@ -30,7 +34,7 @@
                                 @php
                                     $index = 0;
                                 @endphp
-                                <div class="language-message-row row mt-5" data-index="0">
+                                <div class="language-message-row row" data-index="0">
                                     <div class="col-md-3">
                                         <label class="form-label" for="language_selection_0">Language:</label>
                                         <select name="language[]" id="language_selection_0"
@@ -65,7 +69,7 @@
                             </div>
                             <div class="row mt-3">
                                 <div class="col-md-12">
-                                    <button type="button" class="btn btn-primary add-more">Add More <i
+                                    <button type="button" class="btn btn-outline-primary add-more">Add More <i
                                             class="ti ti-plus"></i></button>
                                 </div>
                             </div>
@@ -81,7 +85,7 @@
                                 </div>
                             </div>
                             <div class="d-flex justify-content-center mb-3">
-                                <button type="submit" class="btn btn-outline-primary px-5">Save</button>
+                                <button type="submit" class="btn btn-outline-primary">Save</button>
                             </div>
                         </form>
                     </div>

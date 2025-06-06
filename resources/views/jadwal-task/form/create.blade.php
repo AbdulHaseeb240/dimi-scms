@@ -272,7 +272,7 @@
                                 @endif
                             </div>
                             <div class="col-12">
-                                <button type="button" class="btn btn-outline-primary btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
+                                <button type="button" class="btn btn-outline-primary add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
                             </div>
                             <div class="app-divider-v dotted"></div>
                             <div class="col-md-4">

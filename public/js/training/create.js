@@ -67,7 +67,7 @@ $(document).ready(function () {
                     </div>
                 </div>
                 <div class="col-md-1 align-self-end">
-                    <span class="btn btn-sm btn-danger remove-row" style="display: none;">
+                    <span class="btn btn-sm btn-outline-danger remove-row" style="display: none;">
                         <i class="ti ti-trash"></i>
                     </span>
                 </div>
