@@ -1,49 +1,85 @@
-{{-- Define helper function only once --}}
 @once
     @php
-        /**
-         * Recursively check if current menu or its children are active.
-         */
-        function menu_has_active($item, $allItems) {
-            if ($item->route && Route::currentRouteName() === $item->route) {
-                return true;
+        function active_path_ids($items, $route): array
+        {
+            $path = [];
+            $node = $items->firstWhere('route', $route);
+            while ($node) {
+                $path[] = $node->id;
+                $node   = $items->firstWhere('id', $node->parent_id);
             }
-
-            foreach ($allItems->where('parent_id', $item->id) as $child) {
-                if (menu_has_active($child, $allItems)) {
-                    return true;
-                }
-            }
-
-            return false;
+            return $path;
         }
+        $currentRoute  = Route::currentRouteName();
+        $activePathIds = active_path_ids($menuItems, $currentRoute);
+        if (!isset($GLOBALS['__uid'])) { $GLOBALS['__uid'] = 0; }
     @endphp
 @endonce
 
-{{-- Now use the function in your menu loop --}}
-@foreach ($menus as $menu)
+@foreach ($menus as $k=> $menu)
     @php
-        $children = $menuItems->where('parent_id', $menu->id);
-        $isExpanded = menu_has_active($menu, $menuItems);
-    @endphp
-
+        $key        = $k;          
+        $uid        = ++$GLOBALS['__uid'];        
+        $children   = $menuItems->where('parent_id', $menu->id);
+        $isOpen     = in_array($menu->id, $activePathIds, true);
+        $isCurrent  = $menu->route && $menu->route === $currentRoute;
+    @endphp 
     @if ($children->count())
-        <li class="{{ $isExpanded ? 'active' : '' }}">
-            <a data-bs-toggle="collapse"
-               href="#menu-{{ $menu->id }}"
-               aria-expanded="{{ $isExpanded ? 'true' : 'false' }}">
-                <i class="{{ $menu->icon ?? 'iconoir-grid' }}"></i> {{ $menu->title }}
+        <li data-index="{{ $key }}" class="{{ $isOpen ? 'active' : '' }}">
+            <a  href="#submenu-{{ $uid }}"
+                data-bs-toggle="collapse"
+                aria-expanded="{{ $isOpen ? 'true' : 'false' }}"
+                class="{{ $isOpen ? '' : 'collapsed' }}">
+                <i class="{{ $menu->icon ?? 'iconoir-grid' }}"></i>
+                {{ $menu->title }}
             </a>
-
-            <ul class="collapse {{ $isExpanded ? 'show' : '' }}" id="menu-{{ $menu->id }}">
-                @include('partials._menu-items', ['menus' => $children, 'menuItems' => $menuItems])
+            <ul data-index="{{ $key }}" id="submenu-{{ $uid }}"
+                 class="submenu collapse {{ $isOpen ? 'show' : '' }}"
+                 data-bs-parent="#sidebar-root">
+                    @include('partials._menu-items', [
+                        'menus'         => $children,
+                        'menuItems'     => $menuItems,
+                        'activePathIds' => $activePathIds,
+                        'currentRoute'  => $currentRoute
+                ])
             </ul>
         </li>
-    @else
-        <li class="no-sub {{ $isExpanded ? 'active' : '' }}">
-            <a href="{{ $menu->route ? route($menu->route) : '#' }}">
-                <i class="{{ $menu->icon ?? 'iconoir-view-grid' }}"></i> {{ $menu->title }}
-            </a>
-        </li>
-    @endif
+   @else
+    <li class="no-sub">
+        <a class="" href="{{ $menu->route ? route($menu->route) : '#' }}">
+            <i class="{{ $menu->icon ?? 'iconoir-view-grid' }}"></i>  {{ $menu->title }}
+        </a>
+    </li>
+@endif
+
 @endforeach
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('li[data-index]').forEach(li => {
+    const index = li.getAttribute('data-index');
+    const ul = document.querySelector(`ul[data-index="${index}"]`);
+    if (ul && ul.classList.contains('show')) {
+      li.classList.add('main-active-class');
+    }
+  });
+
+  setTimeout(() => {
+      document.querySelectorAll('li[data-index]').forEach(li => {
+        if (li.classList.contains('main-active-class')) {
+          return; 
+        }
+        const index = li.getAttribute('data-index');
+        const ul = document.querySelector(`ul[data-index="${index}"]`);
+        if (ul && ul.classList.contains('collapse') && ul.classList.contains('show')) {
+          ul.classList.remove('show');
+
+          // ul ke andar jitne bhi li.active hai, unse active class hatao
+          ul.querySelectorAll('li.active').forEach(innerLi => {
+            innerLi.classList.remove('active');
+          });
+        }
+      });
+  }, 500);
+});
+
+</script>

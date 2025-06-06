@@ -36,7 +36,8 @@ class TrainingController extends Controller
         $this->middleware('permission:update-status', ['only' => ['update']]);
 
         // Specific permission for 'training-delete'
-        $this->middleware('permission:training-delete', ['only' => ['destroy']]);
+        $this->middleware('permission:training-language-destroy', ['only' => ['deleteTranslation']]);
+        $this->middleware('permission:training-destroy', ['only' => ['destroy']]);
     }
     public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
@@ -68,9 +69,17 @@ class TrainingController extends Controller
                 })
                 ->addColumn('action', function ($training) {
                     return '<a href="' . route('training.edit', $training->id) . '" class="btn btn-light-success icon-btn b-r-4">
-                        <i class="ti ti-edit text-success"></i>
-                    </a>';
+                                <i class="ti ti-edit text-success"></i>
+                            </a>
+                            <form action="' . route('training.destroy', $training->id) . '" method="POST" style="display:inline-block;" onsubmit="return confirm(\'Are you sure you want to delete this training?\');">
+                                ' . csrf_field() . method_field('DELETE') . '
+                                <button type="submit" class="btn btn-light-danger icon-btn b-r-4">
+                                    <i class="ti ti-trash text-danger"></i>
+                                </button>
+                            </form>';
                 })
+
+
                 ->rawColumns(['status', 'action'])
                 ->make(true);
         }
@@ -153,10 +162,7 @@ class TrainingController extends Controller
         // Find translation for requested language
         $translation = $training->translations->firstWhere('language', $language);
 
-        if (!$translation) {
-            return redirect()->route('training.index')->with('error', "No translation found for language: $language");
-        }
-
+     
         // Pass translation and training to view
         return view('admin.training.edit', [
             'training' => $training,
@@ -214,6 +220,16 @@ class TrainingController extends Controller
         return redirect()
             ->route('training.index')
             ->with('success', 'Training updated successfully.');
+    }
+
+
+    public function destroy($id)
+    {
+        $training = Training::findOrFail($id);
+        $training->translations()->delete(); // ab ye sahi column use karega
+        $training->delete();
+       
+        return redirect()->route('dashboard')->with('error', 'Translation removed.');
     }
 
     /**

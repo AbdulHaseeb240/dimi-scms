@@ -77,6 +77,7 @@ $(document).ready(function () {
     });
 
     $(document).on("click", ".remove-row", function () {
+        var that = $(this);
         var id = $(this).data("id");
         if (confirm("Are you sure you want to delete this Language?")) {
             $.ajax({
@@ -87,7 +88,7 @@ $(document).ready(function () {
                 },
                 success: function (response) {
                     if ($(".language-message-row").length > 1) {
-                        $(this).closest(".language-message-row").remove();
+                        that.closest(".language-message-row").remove();
                     }
                 },
             });
