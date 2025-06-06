@@ -65,8 +65,21 @@ class JDController extends Controller
     public function create()
     {
         $jadwalTasks = JadwalTask::where('is_enable', 1)
-            ->withMax('point', 'number_obtain')
+            ->with('point')
             ->get();
+
+        foreach ($jadwalTasks as $task) {
+            $points = $task->point;
+            $maxNumber = 0;
+
+            if ($points && $points->isNotEmpty()) {
+                $maxNumber = $points->pluck('number_obtain')->map(function ($value) {
+                    return intval($value) ?: 0;
+                })->max() ?: 0;
+            }
+
+            $task->max_number_obtain = $maxNumber;
+        }
 
         return view('admin.jd.jd-create.create', compact('jadwalTasks'));
     }
@@ -142,7 +155,6 @@ class JDController extends Controller
 
         return redirect()->back()->with('success', 'Jadwal saved successfully');
     }
-
 
     public function check_jd()
     {
@@ -221,7 +233,6 @@ class JDController extends Controller
             'data' => $results,
         ]);
     }
-
 
     public function view($id)
     {

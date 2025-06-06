@@ -133,8 +133,8 @@
                                     @enderror
                                 </div>
                             </div>
-                            <div class="d-flex justify-content-center mb-3">
-                                <button type="submit" class="btn btn-outline-primary px-5">Save</button>
+                            <div class="d-flex justify-content-center">
+                                <button type="submit" class="btn btn-outline-primary">Save</button>
                             </div>
                         </form>
                     </div>

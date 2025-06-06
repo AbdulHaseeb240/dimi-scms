@@ -25,7 +25,8 @@ class FinanceController extends Controller
     public function create(Request $request)
     {
         $selections = config('constants.ROLE_SELECTIONS');
-        // $users = User::role('finance')->get();
+        $users = User::role('finance')->get();
+      
 
         try {
             $params = [

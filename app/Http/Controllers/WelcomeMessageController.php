@@ -26,13 +26,18 @@ class WelcomeMessageController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'messages' => 'required|array|min:1',
-            'messages.*.language' => 'required|in:en,ur',
-            'messages.*.message' => 'required|string|max:200',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'is_enable' => 'required|in:0,1',
-        ]);
+        $validated = $request->validate(
+            [
+                'messages' => 'required|array|min:1',
+                'messages.*.language' => 'required|in:en,ur',
+                'messages.*.message' => 'required|string|max:200',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'is_enable' => 'required|in:0,1',
+            ],
+            [
+                'messages.*.message' => 'The message field must not be greater than 200 characters',
+            ]
+        );
 
         $imagePath = null;
         $userId = Auth::id();
