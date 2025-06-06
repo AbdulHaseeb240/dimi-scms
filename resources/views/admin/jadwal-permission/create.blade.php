@@ -2,18 +2,31 @@
 
 @section('title', 'Jadwal Permission Form')
 @section('heading', 'Jadwal Permission Form')
+@section('css')
+<style>
+    /* Responsive adjustments for breadcrumb and button */
+    @media (max-width: 767.98px) {
+            .breadcrumb-button-row .col-12:not(:last-child) {
+                margin-bottom: 0.5rem;
+            }
+        }
+</style>
+@endsection
 
 @section('main-content')
     <main>
         <div class="container-fluid">
-            @include('partials.breadcrumb')
+            <!-- Breadcrumb and Button Row -->
+            <div class="row align-items-center mb-3 breadcrumb-button-row">
+                <div class="col-12 col-md-auto">
+                    @include('partials.breadcrumb')
+                </div>
+                <div class="col-12 col-md text-md-end">
+                    <a href="{{ route('jadwal-permission.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
+                </div>
+            </div>
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header">
-                        <div class="d-flex justify-content-end">
-                            <a href="{{ route('jadwal-permission.index') }}" class="btn btn-outline-primary btn-md b-r-22">List View</a>
-                        </div>
-                    </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3 needs-validation" id="searchForm" method="POST" action="{{ route('jadwal-permission.store') }}" novalidate>
                             @csrf
@@ -110,7 +123,7 @@
                                 <div class="invalid-feedback">Please provide a valid reason.</div>
                             </div>
                             <div class="button-container">
-                                <button class="btn btn-outline-primary btn-md" type="submit" id="saveButton">Save </button>
+                                <button class="btn btn-outline-primary" type="submit" id="saveButton">Save</button>
                             </div>
                         </form>
                     </div>

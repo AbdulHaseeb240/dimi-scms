@@ -1,10 +1,8 @@
 $(document).ready(function () {
-  var table =  $("#permission-table").DataTable({
-        processing: true,
+    var table = $("#permission-table").DataTable({
+        processing: false,
         serverSide: true,
-        processing: true,
-        bDestroy: true,
-
+        bDestroy: true, 
         ajax: "/permissions",
         columns: [
             {
@@ -21,24 +19,54 @@ $(document).ready(function () {
                 name: "name",
             },
             {
-                data: "action", // Action column for edit/delete buttons
+                data: "action",
                 name: "action",
-                orderable: false, // Make sure this column is not sortable
-                searchable: false, // Prevent search functionality for action column
+                orderable: false,
+                searchable: false,
             },
         ],
+        dom: "lfrtip",
         initComplete: function () {
             var searchBox = $("#permission-table_filter input");
 
-            $("#permission-table_filter").append(
-                `<button id="searchBtn" class="btn btn-outline-primary b-r-22" style="margin-left: 8px;">Search</button>`
-            );
+            // Remove default search label
+            $("#permission-table_filter label").remove();
 
+            $("#permission-table_filter").html(`
+                <div class="input-group" style="max-width: 300px;">
+                    <input type="search" class="form-control" placeholder="Search permissions..." 
+                           style="border-radius: 25px 0 0 25px;">
+                    <button id="searchBtn" class="btn btn-outline-primary" 
+                            style="border-radius: 0 25px 25px 0;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            `);
+
+            searchBox = $("#permission-table_filter input");
             searchBox.off();
 
             $("#searchBtn").on("click", function () {
-                $("#permission-table").DataTable().search(searchBox.val()).draw();
+                table.search(searchBox.val()).draw();
             });
+
+            searchBox.on("keypress", function (e) {
+                if (e.which === 13) {
+                    table.search($(this).val()).draw();
+                }
+            });
+
+            searchBox.on("search", function () {
+                if ($(this).val() === "") {
+                    table.search("").draw();
+                }
+            });
+
+            searchBox.on("focus", function () {
+                $(this).css("box-shadow", "0 0 10px rgba(255, 255, 255, 0.3)");
+            }).on("blur", function () {
+                $(this).css("box-shadow", "none");
+            });   
         },
     });
 });
