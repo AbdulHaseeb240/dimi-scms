@@ -149,8 +149,8 @@
                                     </div>
                                 </div>
                                 <div class="button-container">
-                                    <button class="btn btn-outline-primary me-3 px-5" type="submit" id="saveButton">Save</button>
-                                    <button class="btn btn-outline-success px-5" type="button" onclick="search()">Search</button>
+                                    <button class="btn btn-outline-primary me-3" type="submit" id="saveButton">Save</button>
+                                    <button class="btn btn-outline-primary" type="button" onclick="search()">Search</button>
                                 </div>
                                 <div style="margin-top:40px">
                                     <div id="searchResults" class="search-results-container">

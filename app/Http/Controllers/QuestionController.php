@@ -48,21 +48,35 @@ class QuestionController extends Controller
     public function store(Request $request)
     {
         $user_id = Auth::user()->id;
-        $validated = $request->validate([
-            'question' => 'required',
-        ]);
+        try {
+            $validated = $request->validate([
+                'question' => 'required|string|unique:jadwal_questions,question',
+            ], [
+                'question.required' => 'Please enter the question.',
+                'question.unique' => 'This question is already added. Please enter a different question.',
+            ]);
 
-        jadwalQuestion::create([
-            'question' => $validated['question'],
-            'is_enable' => true,
-            'created_by' => $user_id ?? null,
-            'updated_by' => $user_id ?? null,
-            'deleted_by' => $user_id ?? null,
-        ]);
-        return redirect()->route('question.index')->with('success', 'Question added successfully!');
+            JadwalQuestion::create([
+                'question' => $validated['question'],
+                'is_enable' => true,
+                'created_by' => $user_id ?? null,
+                'updated_by' => $user_id ?? null,
+                'deleted_by' => $user_id ?? null,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Question added successfully!',
+                'redirect' => route('question.index')
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'errors' => $e->errors()
+            ], 422);
+        }
     }
 
-   
     public function questionUpdateStatus(Request $request, $id)
     {
         try {

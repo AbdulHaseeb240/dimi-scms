@@ -37,7 +37,7 @@ class JDController extends Controller
                 ->with('user')
                 ->whereHas('works', function ($query) {
                     $query->where('is_enable', 1);
-                })->orderBy('created_at', 'asc');
+                })->orderBy('created_at', 'desc');
 
 
             return DataTables::of($query)
@@ -68,12 +68,12 @@ class JDController extends Controller
         return view('admin.jd.jd-create.create', compact('jadwalTask'));
     }
 
-
     public function searchJadwalTask(Request $request)
     {
         $search = $request->q;
 
-        $query = JadwalTask::withMax('point as number_obtain', 'number_obtain');
+        $query = JadwalTask::where('is_enable', 1)
+            ->withMax('point as number_obtain', 'number_obtain');
 
         if ($search) {
             $query->where('heading', 'like', '%' . $search . '%');
@@ -133,7 +133,7 @@ class JDController extends Controller
 
     public function check_jd()
     {
-        $selections = config('constants.ROLE_SELECTIONS');
+        $selections = ['Nigran', 'Shuba Zimadar'];
         $years = Helper::getYears();
         $months = Helper::getMonths();
         $users = User::all();
@@ -144,19 +144,18 @@ class JDController extends Controller
                 'order_type' => 'asc',
             ];
             $response = $this->kpisApiService->getCountries($params);
-           
             $countries = $response['status'] === 'success' ? $response['data'] : [];
             Log::info('Countries fetched', ['countries' => $countries]);
 
             return view('admin.jd.check_jd.view', compact('years', 'months', 'countries', 'selections', 'users'));
-      } catch (\Exception $e) {
+        } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
-               'message' => $e->getMessage(),
-             'trace' => $e->getTraceAsString()
-           ]);
-         $countries = [];
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            $countries = [];
             return view('admin.finance', compact('countries', 'selections'))
-              ->with('error', 'Failed to fetch data: ' . $e->getMessage());
+                ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }
     public function searchSelectedJd(Request $request)
@@ -169,7 +168,7 @@ class JDController extends Controller
             ['role_selection', '=', $request->role_selection],
             ['pms_country_id', '=', $request->pms_country_id],
             ['client_id', '=', $request->client_id],
-            ['level', '=', $request->level],
+            ['level', '=', $request->hl_id],
         ])->first();
         if (!$master) {
             return response()->json(['message' => 'No master record found.'], 404);
@@ -187,7 +186,7 @@ class JDController extends Controller
                 ->where('ja.role_selection', $request->input('role_selection'))
                 ->where('ja.pms_country_id', $request->input('pms_country_id'))
                 ->where('ja.client_id', $request->input('client_id'))
-                ->where('ja.level', $request->input('level'))
+                ->where('ja.level', $request->input('hl_id'))
                 ->when(!empty($hierarchyLevels), function ($query) use ($hierarchyLevels) {
                     $query->whereExists(function ($subquery) use ($hierarchyLevels) {
                         $subquery->select(DB::raw(1))
@@ -232,8 +231,20 @@ class JDController extends Controller
     public function edit($id)
     {
         $jadwal = Jadwal::with('works')->findOrFail($id);
-        $jadwalTask = JadwalTask::where('is_enable', 1)->get();
 
-        return view('admin.jd.jd-list.edit', compact('jadwal', 'jadwalTask'));
+        $jadwalTasks = JadwalTask::where('is_enable', 1)->get();
+
+        foreach ($jadwalTasks as $task) {
+            $maxNumberObtain = DB::table('task_point_settings')
+                ->where('jadwal_task_id', $task->id)
+                ->where('status', 1)
+                ->max('number_obtain');
+
+            $task->max_number_obtain = $maxNumberObtain ?? 0;
+        }
+
+        $selectedWorks = $jadwal->works->pluck('id')->toArray();
+
+        return view('admin.jd.jd-list.edit', compact('jadwal', 'jadwalTasks', 'selectedWorks'));
     }
 }

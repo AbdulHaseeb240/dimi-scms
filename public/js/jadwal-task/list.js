@@ -4,7 +4,7 @@ $(document).ready(function () {
     var viewUrlTemplate = $('#task-table').data('view-url');
 
     var table = $('#task-table').DataTable({
-        processing: true,
+        processing: false,
         serverSide: true,
         bDestroy: true,
         ajax: {
@@ -101,9 +101,9 @@ $(document).ready(function () {
                 if (response.success) {
                     var task = response.data;
                     $('#heading').text(task.heading);
-                    $('#work-type').text((task.work_type));
-                    $('#task-level').text((task.level_task));
-                    $('#meeting-type').text((task.meeting_type));
+                    $('#work-type').text(task.work_type);
+                    $('#task-level').text(task.level_task);
+                    $('#meeting-type').text(task.meeting_type);
                     $('#work-time').text(task.work_time);
                     $('#reply-option').text(task.reply_option);
                     $('#target').text(task.target);
