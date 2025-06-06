@@ -22,6 +22,8 @@ class Training extends Model
     {
         return $this->hasMany(TrainingContentTranslation::class, 'training_content_id');
     }
+ 
+
 
 
 }
