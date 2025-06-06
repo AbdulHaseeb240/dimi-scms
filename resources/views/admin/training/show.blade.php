@@ -37,7 +37,7 @@
                                         @if ($isTruncated)
                                             <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
                                                 data-bs-target="#viewTitleModal{{ $translation->id }}">
-                                               <i class="fa fa-eye"></i>
+                                                <i class="fa fa-eye"></i>
                                             </button>
                                         @endif
                                     </h5>
