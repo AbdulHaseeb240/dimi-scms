@@ -41,27 +41,31 @@
                                     </div>
                                     <div class="col-md-5">
                                         <label for="title_{{ $index }}" class="form-label">Title</label>
-                                        <input type="text" class="form-control" id="title_{{ $index }}" readonly  name="title[]"
+                                        <input type="text" class="form-control" id="title_{{ $index }}"   name="title[]"
                                             placeholder="Enter Title..."
                                             value="{{ old('translations.' . $index . '.title', $translation->title) }}">
                                         @error('translations.' . $index . '.title')
                                         <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
-                                    <div class="col-md-3">
-                                        <label for="link_{{ $index }}" class="form-label">Link</label>
-                                        <input type="text" class="form-control" id="link_{{ $index }}" readonly  name="link"
-                                         placeholder="Enter Link..." value="{{ old('translations.' . $index . '.link', $training->link) }}">
-                                        @error('translations.' . $index . '.link')
-                                        <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                    <div class="col-md-1 align-self-end">
-                                        <span class="btn btn-sm btn-danger remove-row" data-id="{{ $translation->id }}"
-                                            style="display: none;">
-                                            <i class="ti ti-trash"></i>
-                                        </span>
-                                    </div>
+                                    @if ($loop->first)
+                                        <div class="col-md-3">
+                                            <label for="link_{{ $index }}" class="form-label">Link</label>
+                                            <input type="text" class="form-control" id="link_{{ $index }}"   name="link"
+                                            placeholder="Enter Link..." value="{{ old('translations.' . $index . '.link', $training->link) }}">
+                                            @error('translations.' . $index . '.link')
+                                            <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    @endif
+                                    @if (!$loop->first)
+                                        <div class="col-md-1 align-self-end">
+                                            <span class="btn btn-sm btn-danger remove-row" data-id="{{ $translation->id }}"
+                                                style="display: none;">
+                                                <i class="ti ti-trash"></i>
+                                            </span>
+                                        </div>
+                                    @endif
                                 </div>
                                 @endforeach
                             </div>
