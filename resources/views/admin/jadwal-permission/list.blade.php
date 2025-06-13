@@ -82,7 +82,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-light-secondary btn-sm" data-bs-dismiss="modal" type="button">Close</button>
+                        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" type="button">Close</button>
                     </div>
                 </div>
             </div>

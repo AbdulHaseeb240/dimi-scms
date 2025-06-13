@@ -3,8 +3,6 @@
 @section('title', 'Menus List')
 @section('heading', 'Menu List')
 @section('css')
-    <!-- Data Table css-->
-    <link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">
     <style>
         .form-check-size .form-check-inline .check-size {
             width: 50px;
@@ -65,9 +63,5 @@
 @endsection
 
 @section('script')
-
-    <!-- latest jquery-->
-    <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
-
     <script src="{{asset('js/menus/list.js')}}"></script>
 @endsection
