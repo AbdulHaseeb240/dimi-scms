@@ -3,7 +3,7 @@ $(document).ready(function () {
     var viewUrlTemplate = $("#jadwal-permission-table").data("view-url");
 
     var table = $("#jadwal-permission-table").DataTable({
-        processing: true,
+        processing: false,
         serverSide: true,
         bDestroy: true,
         stateSave: true,
