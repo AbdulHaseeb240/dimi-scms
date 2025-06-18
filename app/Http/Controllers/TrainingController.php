@@ -24,7 +24,7 @@ class TrainingController extends Controller
         $this->middleware('permission:training-list|training-create|training-edit|training-delete', ['only' => ['index', 'store']]);
 
         // Specific permission for 'training-create'
-        $this->middleware('permission:training-create', ['only' => ['create', 'store']]);
+        $this->middleware('permission:training-create', ['only' => ['create']]);
 
         $this->middleware('permission:training-store', ['only' => ['store']]);
 
@@ -58,7 +58,7 @@ class TrainingController extends Controller
                     return $training->creator ? $training->creator->username : 'N/A';
                 })
                 ->addColumn('status', function ($training) {
-                    $checked = $training->status ? 'checked' : '';
+                    $checked = $training->is_enable ? 'checked' : '';
                     $id = 'check_' . $training->id;
                     return '<div class="card-body main-switch main-switch-color switch-unchecked switch_border">
                         <div class="switch-primary switch-unchecked-primary switch-border-primary swich-size2 my-3">
@@ -68,10 +68,11 @@ class TrainingController extends Controller
                     </div>';
                 })
                 ->addColumn('action', function ($training) {
-                    return '<a href="' . route('training.edit', $training->id) . '" class="btn btn-light-success icon-btn b-r-4" style="margin:2px;">
+
+                    return '<a href="' . route('training.edit', $training->id) . '"  class="btn btn-light-success icon-btn b-r-4" style="margin:2px;">
                                 <i class="ti ti-edit text-success"></i>
                             </a>
-                            <form action="' . route('training.destroy', $training->id) . '" method="POST" style="display:inline-block;" onsubmit="return confirm(\'Are you sure you want to delete this training?\');">
+                            <form action="' . route('training.destroy', $training->id) . '"   method="POST" style="display:inline-block;" onsubmit="return confirm(\'Are you sure you want to delete this training?\');">
                                 ' . csrf_field() . method_field('DELETE') . '
                                 <button type="submit" class="btn btn-light-danger icon-btn b-r-4" style="margin:2px;">
                                     <i class="ti ti-trash text-danger"></i>
