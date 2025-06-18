@@ -29,10 +29,12 @@ class TrainingController extends Controller
         $this->middleware('permission:training-store', ['only' => ['store']]);
 
         // Specific permission for 'training-edit'
-        $this->middleware('permission:training-edit', ['only' => ['edit', 'update']]);
+        $this->middleware('permission:training-edit', ['only' => ['edit']]);
 
         $this->middleware('permission:training-show', ['only' => ['show']]);
 
+        $this->middleware('permission:training-update', ['only' => ['update']]);
+        
         $this->middleware('permission:update-status', ['only' => ['update']]);
 
         // Specific permission for 'training-delete'
@@ -42,9 +44,7 @@ class TrainingController extends Controller
     public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
         if ($request->ajax()) {
-            $query = Training::with('creator', 'translations')
-                ->select('id', 'link', 'is_enable as status', 'created_date', 'created_by', 'modify_date', 'modify_by');
-
+            $query = Training::with('creator', 'translations')->get();
             return DataTables::of($query)
                 ->addColumn('title_en', function ($training) {
                     $enTranslation = $training->translations->firstWhere('language', 'en');
@@ -83,8 +83,6 @@ class TrainingController extends Controller
                 ->rawColumns(['status', 'action'])
                 ->make(true);
         }
-
-
 
         return view('admin.training.list');
     }

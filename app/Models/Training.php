@@ -20,7 +20,7 @@ class Training extends Model
     }
     public function translations()
     {
-        return $this->hasMany(TrainingContentTranslation::class, 'training_content_id');
+        return $this->hasMany(TrainingContentTranslation::class, 'training_content_id' ,'id');
     }
  
 
