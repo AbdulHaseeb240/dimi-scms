@@ -41,12 +41,12 @@ class UserController extends Controller
         if ($request->ajax()) {
             // 2) Keycloak users fetch
             $token = $this->generate_keycloak_token();
-            $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') .
-                '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
+            $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
 
             $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
                 'timeout' => 300,
             ]);
+
             $keycloakMap = collect(json_decode(
                 $user_list_response->getBody()->getContents(),
                 true               // decode as array
@@ -120,20 +120,39 @@ class UserController extends Controller
 
         return view('admin.users.index', $data);
     }
+
     public function edit($id)
     {
+        $token = $this->generate_keycloak_token();
+        $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
+
+        $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
+            'timeout' => 300,
+        ]);
+
+        $keycloakMap = collect(json_decode(
+            $user_list_response->getBody()->getContents(),
+            true               // decode as array
+        ))->pluck('username', 'id');
+
         $selections = ['Nigran', 'Shuba Zimadar'];
         $countries = [];
         $authId = Auth::id();
 
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
-        $data['user'] = User::find($id);
+        $user = User::find($id);
+        $data['user'] = $user;
+
+        // Replace $data['user'] with username from keycloakMap
+        if ($user && isset($user->keycloak_id)) {
+            $data['user']->username = $keycloakMap[$user->keycloak_id] ?? null;
+        }       
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
         $response = $this->kpisApiService->getCountries([
             'activate' => 1,
             'order_by' => 'id',
             'order_type' => 'asc',
-        ]);
+        ]); 
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
@@ -141,7 +160,6 @@ class UserController extends Controller
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
             ->latest('id') // Ensure the latest records are fetched
             ->get();
-
         return view('admin.users.edit', compact('data', 'countries', 'selections'));
     }
     public function update(Request $request, $id)
@@ -205,7 +223,6 @@ class UserController extends Controller
         $KEYCLOAK_USERNAME = env('KEYCLOAK_USERNAME');
         $KEYCLOAK_PASSWORD = env('KEYCLOAK_PASSWORD');
         $KEYCLOAK_CLIENT_ID = env('KEYCLOAK_CLIENT_ID');
-
         if ($KEYCLOAK_URL && $KEYCLOAK_USERNAME && $KEYCLOAK_PASSWORD && $KEYCLOAK_CLIENT_ID) {
             // Generate keycloak token
             $response = Http::asForm()->post($KEYCLOAK_URL, [
@@ -223,6 +240,7 @@ class UserController extends Controller
                 // Handle error case where the response is not successful
                 return response()->json(['error' => 'Failed to retrieve token', 'message' => $response->body()], 500);
             }
+
         } else {
             return response()->json('No Keycloak environment found', 404);
         }
@@ -237,7 +255,6 @@ class UserController extends Controller
         $user_list = Cache::get('user_list');
         $token = $this->generate_keycloak_token();
         $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
-
         if ($is_fresh === "true") {
             $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
                 'timeout' => 300, // Response timeout

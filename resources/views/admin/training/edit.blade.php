@@ -40,7 +40,7 @@
                             <div class="language-message-row row mt-3" data-index="{{ $index }}" data-translation-id="{{ $translation->id }}">
                                 <div class="col-md-3">
                                     <label class="form-label" for="language_{{ $index }}">Language:</label>
-                                    <select name="language[]" id="language_{{ $index }}" class="form-select language-selection" {{ $loop->first ? 'disabled' : '' }}>
+                                    <select name="language[]" id="language_{{ $index }}" class="form-select language-selection">
                                         <option value="">Select Language</option>
                                         <option value="en" {{ $translation->language == 'en' ? 'selected' : '' }}>English</option>
                                         <option value="ur" {{ $translation->language == 'ur' ? 'selected' : '' }}>Urdu</option>
