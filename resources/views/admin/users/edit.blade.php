@@ -3,13 +3,26 @@
 @section('title', 'Users List')
 @section('heading', 'User Edit')
 @section('css')
-    <link href="{{asset('assets/vendor/select/select2.min.css')}}" rel="stylesheet" type="text/css">
+/* Responsive adjustments for breadcrumb and button */
+@media (max-width: 767.98px) {
+        .breadcrumb-button-row .col-12:not(:last-child) {
+            margin-bottom: 0.5rem;
+        }
+    }
 @endsection
 
 @section('main-content')
     <main>
         <div class="container-fluid">
-            @include('partials.breadcrumb')
+            <!-- Breadcrumb and Button Row -->
+        <div class="row align-items-center mb-3 breadcrumb-button-row">
+            <div class="col-12 col-md-auto">
+                @include('partials.breadcrumb')
+            </div>
+            <div class="col-12 col-md text-md-end">
+                <a href="{{ route('users.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
+            </div>
+        </div>
             <div class="row">
                 <div class="col-12">
                     <div class="card">
@@ -19,7 +32,7 @@
                                 novalidate>
                                 @csrf
                                 @method('PATCH')
-                                <div class="row">
+                                <div class="row g-3">
                                     <div class="col-md-4">
                                         <label class="form-label" for="username">Username</label><br>
                                         <input class="form-control" value="{{ $data['user']->username }}"

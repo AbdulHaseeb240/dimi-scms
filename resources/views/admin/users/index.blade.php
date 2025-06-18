@@ -3,8 +3,6 @@
 @section('title', 'Users List')
 @section('heading', 'User List')
 @section('css')
-<!-- Data Table css-->
-<link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">
 <style>
     .form-check-size .form-check-inline .check-size {
         width: 50px;
@@ -56,9 +54,6 @@
 @endsection
 
 @section('script')
-
-<!-- latest jquery-->
-<script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/users/list.js')}}"></script>
 
 @endsection
