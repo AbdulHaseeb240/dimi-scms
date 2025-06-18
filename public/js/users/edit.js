@@ -238,6 +238,7 @@ function toggleDropdowns(index) {
             $deptDropdown.prop("disabled", true).val("");
         } else {
             $deptContainer.show();
+            $deptDropdown.prop("disabled", false).val("");
         }
     }
 }

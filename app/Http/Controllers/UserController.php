@@ -41,12 +41,12 @@ class UserController extends Controller
         if ($request->ajax()) {
             // 2) Keycloak users fetch
             $token = $this->generate_keycloak_token();
-            $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') .
-                '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
+            $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
 
             $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
                 'timeout' => 300,
             ]);
+
             $keycloakMap = collect(json_decode(
                 $user_list_response->getBody()->getContents(),
                 true               // decode as array
@@ -205,7 +205,6 @@ class UserController extends Controller
         $KEYCLOAK_USERNAME = env('KEYCLOAK_USERNAME');
         $KEYCLOAK_PASSWORD = env('KEYCLOAK_PASSWORD');
         $KEYCLOAK_CLIENT_ID = env('KEYCLOAK_CLIENT_ID');
-
         if ($KEYCLOAK_URL && $KEYCLOAK_USERNAME && $KEYCLOAK_PASSWORD && $KEYCLOAK_CLIENT_ID) {
             // Generate keycloak token
             $response = Http::asForm()->post($KEYCLOAK_URL, [
@@ -223,6 +222,7 @@ class UserController extends Controller
                 // Handle error case where the response is not successful
                 return response()->json(['error' => 'Failed to retrieve token', 'message' => $response->body()], 500);
             }
+
         } else {
             return response()->json('No Keycloak environment found', 404);
         }
@@ -237,7 +237,6 @@ class UserController extends Controller
         $user_list = Cache::get('user_list');
         $token = $this->generate_keycloak_token();
         $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
-
         if ($is_fresh === "true") {
             $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
                 'timeout' => 300, // Response timeout

@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Role Form')
-@section('heading', 'Role Create')
+@section('title', 'Role Form Edit')
+@section('heading', 'Role Edit')
 @section('css')
 @endsection
 
@@ -31,7 +31,7 @@
                                     <div class="col-md-3">
                                         <label class="form-label" for="role_name">Role Name</label>
                                         <input class="form-control" id="role_name" name="role_name" type="text"
-                                            placeholder="Role Name" required readonly value="{{ $role->name }}">
+                                            placeholder="Role Name" disabled readonly value="{{ $role->name }}">
                                         <div class="valid-feedback">Looks good!</div>
                                         <div class="invalid-feedback">Please enter a role name.</div>
                                     </div>
