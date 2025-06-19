@@ -14,8 +14,8 @@ $(document).ready(function () {
                     return meta.row + meta.settings._iDisplayStart + 1;
                 },
             },
-            { data: "title_en", name: "title_en", title: "Title (EN)" },
-            { data: "title_ur", name: "title_ur", title: "Title (UR)" },
+            { data: "title", name: "title", title: "Titles" },
+            { data: "language", name: "language", title: "Languages" },
             { data: "link", name: "link" },
             { data: "created_date", name: "created_date" },
             { data: "created_by", name: "created_by" },

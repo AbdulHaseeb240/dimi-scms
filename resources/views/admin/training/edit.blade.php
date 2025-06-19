@@ -42,11 +42,12 @@
                                     <label class="form-label" for="language_{{ $index }}">Language:</label>
                                     <select name="language[]" id="language_{{ $index }}" class="form-select language-selection">
                                         <option value="">Select Language</option>
-                                        <option value="en" {{ $translation->language == 'en' ? 'selected' : '' }}>English</option>
-                                        <option value="ur" {{ $translation->language == 'ur' ? 'selected' : '' }}>Urdu</option>
+                                        @foreach($languages as $k => $lang)
+                                        <option value="{{$lang['lang']}}" {{ $lang['lang'] == $translation->language ? 'selected' : '' }}>{{$lang['name']}}</option>
+                                        @endforeach
                                     </select>
                                     @error('language.' . $index)
-                                        <span class="text-danger error-message" id="language_error_{{ $index }}">{{ $message }}</span>
+                                    <span class="text-danger error-message" id="language_error_{{ $index }}">{{ $message }}</span>
                                     @enderror
                                 </div>
                                 <div class="col-md-8 message-inputs" style="display: {{ $translation->language ? 'block' : 'none' }};">
@@ -55,7 +56,7 @@
                                             <label for="title_{{ $index }}" class="form-label">Title</label>
                                             <input type="text" class="form-control" id="title_{{ $index }}" name="title[]" placeholder="Enter Title..." value="{{ old('title.' . $index, $translation->title) }}">
                                             @error('title.' . $index)
-                                                <span class="text-danger error-message" id="title_error_{{ $index }}">{{ $message }}</span>
+                                            <span class="text-danger error-message" id="title_error_{{ $index }}">{{ $message }}</span>
                                             @enderror
                                         </div>
                                         @if ($loop->first)
@@ -63,7 +64,7 @@
                                             <label for="link_{{ $index }}" class="form-label">Link</label>
                                             <input type="text" class="form-control" id="link_{{ $index }}" name="link" placeholder="Enter Link..." value="{{ old('link', $training->link) }}">
                                             @error('link')
-                                                <span class="text-danger error-message" id="link_error_{{ $index }}">{{ $message }}</span>
+                                            <span class="text-danger error-message" id="link_error_{{ $index }}">{{ $message }}</span>
                                             @enderror
                                         </div>
                                         @endif
@@ -93,7 +94,7 @@
                                 <input class="toggle m-3" id="is_enable" type="checkbox" name="is_enable" value="1" {{ $training->is_enable ? 'checked' : '' }}>
                                 <label for="is_enable" style="font-size: 15px;">Enable</label>
                                 @error('is_enable')
-                                    <div class="text-danger">{{ $message }}</div>
+                                <div class="text-danger">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>

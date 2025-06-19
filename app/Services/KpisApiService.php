@@ -74,6 +74,26 @@ class KpisApiService
         }
     }
 
+
+     public function getLanguages()
+    {
+        try {
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'language');
+            if ($response->successful()) {
+                return $this->formatResponse('success', 'Languages fetched successfully', $response->json()['data']['languages'] ?? []);
+            }
+
+            return $this->handleErrorResponse($response);
+        } catch (\Exception $e) {
+            Log::error('Error fetching Languages', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
+        }
+    }
+
     public function getCountries(array $params = [])
     {
       try {

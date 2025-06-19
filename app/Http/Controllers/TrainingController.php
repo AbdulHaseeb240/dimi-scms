@@ -11,13 +11,16 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\Training\{UpdateTrainingRules, StoreTrainingRules};
+use App\Services\KpisApiService;
 
 class TrainingController extends Controller
 {
 
+    protected $kpisApiService;
 
-    public function __construct()
+    public function __construct(KpisApiService $kpisApiService)
     {
+        $this->kpisApiService = $kpisApiService;
         $this->middleware('permission:training-create', ['only' => ['user_form', 'save_user']]);
 
         // Permissions for 'training-list', 'training-create', 'training-edit', and 'training-delete'
@@ -34,7 +37,7 @@ class TrainingController extends Controller
         $this->middleware('permission:training-show', ['only' => ['show']]);
 
         $this->middleware('permission:training-update', ['only' => ['update']]);
-        
+
         $this->middleware('permission:update-status', ['only' => ['update']]);
 
         // Specific permission for 'training-delete'
@@ -46,13 +49,15 @@ class TrainingController extends Controller
         if ($request->ajax()) {
             $query = Training::with('creator', 'translations')->get();
             return DataTables::of($query)
-                ->addColumn('title_en', function ($training) {
-                    $enTranslation = $training->translations->firstWhere('language', 'en');
-                    return $enTranslation ? $enTranslation->title : '-';
+                ->addColumn('title', function ($training) {
+                    return $training->translations
+                        ->pluck('title')              
+                        ->implode(', ');
                 })
-                ->addColumn('title_ur', function ($training) {
-                    $urTranslation = $training->translations->firstWhere('language', 'ur');
-                    return $urTranslation ? $urTranslation->title : '-';
+                ->addColumn('language', function ($training) {
+                    return $training->translations
+                        ->pluck('language')              
+                        ->implode(', ');
                 })
                 ->addColumn('created_by', function ($training) {
                     return $training->creator ? $training->creator->username : 'N/A';
@@ -84,7 +89,6 @@ class TrainingController extends Controller
                 ->rawColumns(['status', 'action'])
                 ->make(true);
         }
-
         return view('admin.training.list');
     }
 
@@ -107,7 +111,9 @@ class TrainingController extends Controller
 
     public function create(Request $request)
     {
-        return view('admin.training.create');
+        $response = $this->kpisApiService->getLanguages();
+        // dd($response['data']);
+        return view('admin.training.create')->with('languages', $response['data']);
     }
 
     public function store(Request $request)
@@ -154,19 +160,12 @@ class TrainingController extends Controller
         if (!$training) {
             return redirect()->route('training.index')->with('error', 'Training record not found.');
         }
+        $response = $this->kpisApiService->getLanguages();
 
-        // Get language from query param, or fallback to 'en'
-        $language = $request->query('lang', 'en');
-
-        // Find translation for requested language
-        $translation = $training->translations->firstWhere('language', $language);
-
-     
         // Pass translation and training to view
         return view('admin.training.edit', [
             'training' => $training,
-            'translation' => $translation,
-            'language' => $language,
+            'languages' => $response['data'],
         ]);
     }
 
@@ -227,7 +226,7 @@ class TrainingController extends Controller
         $training = Training::findOrFail($id);
         $training->translations()->delete(); // ab ye sahi column use karega
         $training->delete();
-       
+
         return redirect()->back()->with('success', 'Translation removed.');
     }
 
@@ -242,5 +241,4 @@ class TrainingController extends Controller
 
         return response()->json(['success' => true, 'message' => 'Translation removed.']);
     }
-
 }

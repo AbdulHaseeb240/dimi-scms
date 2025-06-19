@@ -40,8 +40,8 @@
                                     <thead>
                                         <tr>
                                             <th>ID</th>
-                                            <th>Title (EN)</th>
-                                            <th>Title (UR)</th>
+                                            <th>Titles</th>
+                                            <th>Languages</th>
                                             <th>Link</th>
                                             <th>Created Date</th>
                                             <th>Created By</th>
