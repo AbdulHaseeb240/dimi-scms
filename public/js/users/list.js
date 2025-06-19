@@ -3,7 +3,7 @@ $(document).ready(function () {
         processing: false,
         serverSide: true,
         bDestroy: true,
-        ajax: "/users",
+        ajax: "/users", // Your route to fetch users
         columns: [
             {
                 data: null,
@@ -24,8 +24,7 @@ $(document).ready(function () {
                 searchable: false,
             },
         ],
-        dom: "lfrtip",
-        initComplete: function () {
+            initComplete: function () {
             var searchBox = $("#users-table_filter input");
 
             // Remove default search label
@@ -74,97 +73,50 @@ $(document).ready(function () {
             }); 
         },
     });
-
     var keycloakTable = $("#keycloak-users-table").DataTable({
         processing: false,
         serverSide: true,
-        searching:false,
         bDestroy: true,
+        searching: false,
         ajax: {
-            url: "/keycloak-users-list",
+            url: "/keycloak-users-list", // Your controller URL
             type: "GET",
             data: function (d) {
-                d.username = $("#username-search").val();
+                // Adding extra parameters to send in the AJAX request
+                d.username = $("#username-search").val(); // Search value
             },
         },
         columns: [
-            { data: "id" },
+            { data: "id" }, // ID column
             { data: "username" },
             {
                 data: "action",
                 name: "action",
                 orderable: false,
                 searchable: false,
-            },
+            }, // Username column
         ],
-        dom: "lfrtip",
-        initComplete: function () {
-            var searchBox = $("#keycloak-users-table_filter input");
-
-            // Remove default search label
-            $("#keycloak-users-table_filter label").remove();
-
-            // Add search input with native clear button and button with icon
-            $("#keycloak-users-table_filter").html(`
-                <div class="input-group" style="max-width: 300px;">
-                    <input type="search" class="form-control" id="username-search" placeholder="Search Keycloak users..." 
-                           style="border-radius: 25px 0 0 25px;">
-                    <button id="keycloakSearchBtn" class="btn btn-outline-primary" 
-                            style="border-radius: 0 25px 25px 0;">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </div>
-            `);
-
-            // Rebind searchBox to new input
-            searchBox = $("#keycloak-users-table_filter input");
-
-            // Unbind default DataTable search
-            searchBox.off();
-
-            // Trigger search on button click
-            $("#keycloakSearchBtn").on("click", function () {
-                keycloakTable.ajax.reload();
-            });
-
-            // Trigger search on Enter key
-            searchBox.on("keypress", function (e) {
-                if (e.which === 13) {
-                    keycloakTable.ajax.reload();
-                }
-            });
-
-            // Handle native clear button click
-            searchBox.on("search", function () {
-                if ($(this).val() === "") {
-                    keycloakTable.ajax.reload();
-                }
-            });
-            searchBox.on("focus", function () {
-                $(this).css("box-shadow", "0 0 10px rgba(255, 255, 255, 0.3)");
-            }).on("blur", function () {
-                $(this).css("box-shadow", "none");
-            }); 
-        },
     });
 
     // Listen for the submit button click
     $("#add-user-btn").on("click", function () {
-        keycloakTable.ajax.reload();
+        keycloakTable.ajax.reload(); // Reload the table with updated search query
     });
 
     // Handle delete button click
     $("#users-table").on("click", ".delete-btn", function () {
         var userId = $(this).data("id");
 
+        // Show a confirmation dialog before deleting
         if (confirm("Are you sure you want to delete this user?")) {
+            // Make an AJAX request to delete the user
             $.ajax({
-                url: "/user/delete/" + userId,
+                url: "/user/delete/" + userId, // Adjust this URL to match your delete route
                 method: "DELETE",
                 success: function (response) {
                     if (response.success) {
                         alert("User deleted successfully");
-                        table.ajax.reload();
+                        table.ajax.reload(); // Reload DataTable to reflect the changes
                     } else {
                         alert("Error deleting user");
                     }
@@ -190,13 +142,14 @@ $("body").on("click", ".add_to_database", function () {
         confirmButtonText: "Yes, add it!",
     }).then((result) => {
         if (result.isConfirmed) {
+            // AJAX request
             $.ajax({
-                url: "/keycloak-users-list/update",
+                url: "/keycloak-users-list/update", // Replace this with your actual route
                 method: "POST",
                 data: {
                     keycloak_id: keycloak_id,
                     username: username,
-                    _token: $('meta[name="csrf-token"]').attr("content"),
+                    _token: $('meta[name="csrf-token"]').attr("content"), // important for Laravel
                 },
                 success: function (response) {
                     if (response.status === "exists") {
@@ -211,6 +164,9 @@ $("body").on("click", ".add_to_database", function () {
                             "User has been added to the database.",
                             "success"
                         );
+
+                        // Optional: Remove row or reload table
+                        // $('#user_row_' + keycloak_id).remove();
                     }
                 },
                 error: function (xhr) {
