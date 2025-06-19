@@ -112,29 +112,42 @@ function validateSearchForm() {
 function search() {
     if (!validateSearchForm()) return;
 
-    const role = $('#role_selection').val();
-    const clientId = $('#client_id').val();
-    const level = $('#level option:selected').text();
-    const hlId = $('#level option:selected').data('hl-id');
 
-    let hierarchyDropdowns = $('#hierarchyRow .hierarchy-dropdown select').map(function () {
-        const $this = $(this);
-        const value = $this.val();
-        return value ? { value: value, name: $this.find('option:selected').data('hierarchy-name') } : null;
-    }).get().filter(Boolean);
+    const role = $('#role_selection').val() || null;
+    const clientId = $('#client_id').val() || null;
 
-    if (hierarchyDropdowns.length === 1) {
-        hierarchyDropdowns = [];
-    }
+    const $levelOpt = $('#level option:selected');
+    const levelText = $levelOpt.text().trim();
+    const levelId = $levelOpt.data('hl-id') || null;
+
+    const hlIds = [];
+    const hdIds = [];
+    const hierarchyDropdowns = [];
+
+    $('#hierarchyRow .hierarchy-dropdown select').each(function () {
+        const $opt = $(this).find('option:selected');
+        const hdId = $opt.val();
+        if (!hdId) return;
+
+        const hlId = $opt.data('hl_id');
+        const name = $opt.data('hierarchy-name') || $opt.text().trim();
+
+        hdIds.push(hdId);
+        hlIds.push(hlId);
+        hierarchyDropdowns.push({ hlId, hdId, name });
+    });
+    const lastHlId = hlIds.length ? hlIds[hlIds.length - 1] : levelId;  // fallback = levelId
 
     $.ajax({
         url: window.AppRoutes.searchHierarchy,
         type: 'POST',
+        dataType: 'json',
         data: {
             _token: window.CSRF_TOKEN,
             client_id: clientId,
-            hl_id: hlId,
-            hierarchy_levels: hierarchyDropdowns.map(h => h.value)
+            hl_id_limit: levelId,
+            hl_id: lastHlId,
+            'hd_id[]': hdIds
         },
         success: function (response) {
             if (response.success) {
@@ -152,12 +165,14 @@ function search() {
                         `;
                     });
                 } else {
-                    const displayText = (hierarchyDropdowns.length > 0 ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : level) +
-                        ` - ${role || 'Not Selected'}`;
+
+                    const displayText = (hierarchyDropdowns.length ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : levelText) + ` - ${role || 'Not Selected'}`;
+                    console.log('displayText', displayText);
+
                     resultHtml = `
                         <div class="result-item">
                             <div class="check-container">
-                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" />
+                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${lastHlId}" />
                                 <span class="checkmark check-info ms-2"></span>
                                 <span>${displayText}</span>
                             </div>
@@ -271,7 +286,7 @@ function loadHierarchyLevels() {
                 $.each(response.data, (key, level) => {
                     if (level.id !== 48) {
                         $levelDropdown.append(
-                            `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}">${level.hl_name}</option>`
+                            `<option value="${level.id}" data-hl-id="${level.id}"  data-hl-name="${level.hl_name}">${level.hl_name}</option>`
                         );
                     }
                 });
@@ -319,7 +334,7 @@ function loadDependentHierarchies() {
         const dropdownHtml = `
             <div class="col-md-3 hierarchy-dropdown" data-index="${index}" data-hl-id="${hlId}">
                 <label class="form-label" for="${dropdownId}">${levelName}:</label>
-                <select name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
+                <select name="hierarchy_levels[]" id="${dropdownId}"  class="form-select select2-icons hierarchy-level">
                     <option value="">Select ${levelName}</option>
                 </select>
             </div>
@@ -343,7 +358,7 @@ function loadDependentHierarchies() {
                         $dropdown.empty().append(`<option value="">Select ${levelName}</option>`);
                         $.each(response.hlDetails, (key, value) => {
                             $dropdown.append(
-                                `<option value="${key}" data-hierarchy-name="${value}">${value}</option>`
+                                `<option value="${key}" data-hierarchy-name="${value}" data-hl_id="${hlId}">${value}</option>`
                             );
                         });
                         $dropdown.trigger('change.select2');
@@ -383,7 +398,7 @@ function loadDependentHierarchies() {
                                 nextDropdown.empty().append(`<option value="">Select ${nextLevelName}</option>`);
                                 $.each(response.hlDetails, (key, value) => {
                                     nextDropdown.append(
-                                        `<option value="${key}" data-hierarchy-name="${value}">${value}</option>`
+                                        `<option value="${key}" data-hierarchy-name="${value}" data-hl_id="${hlId}">${value}</option>`
                                     );
                                 });
                                 nextDropdown.trigger('change.select2');

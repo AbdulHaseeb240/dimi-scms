@@ -142,12 +142,12 @@ class HierarchyController extends Controller
     public function searchHierarchy(Request $request)
     {
         try {
+            $levelId = $request->hl_id_limit;
+            $hierarchyLevels = $request->hd_id;
+            $hl_id = $request->hl_id;
             $clientId = $request->client_id;
-            $hlId = $request->hl_id;
-            $hierarchyLevels = $request->hierarchy_levels;
             $jadwalId = $request->jadwal_id;
-
-            if (!$clientId || !$hlId) {
+            if (!$clientId || !$levelId) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Client ID and Level ID are required.'
@@ -157,11 +157,14 @@ class HierarchyController extends Controller
             // Fetch hierarchy details
             if (empty($hierarchyLevels) || !is_array($hierarchyLevels)) {
                 $params = [
-                    'hl_id' => $hlId,
+                    'hl_id' => $hl_id,
+                    'hd_id' => $hierarchyLevels,
+                    'hl_id_limit' => $levelId,
                     'client_id' => $clientId,
                     'activate' => 1
                 ];
-                $response = $this->kpisApiService->getOrgHierDetail($params);
+                $response = $this->kpisApiService->getSearchOrgHierDetail($params);
+
                 if ($response['status'] !== 'success') {
                     return response()->json([
                         'success' => false,
@@ -172,12 +175,13 @@ class HierarchyController extends Controller
             } else {
                 $lastHierarchyId = end($hierarchyLevels);
                 $params = [
-                    'hl_id' => $hlId,
-                    'parent_hd_id' => $lastHierarchyId,
+                    'hl_id' => $hl_id,
+                    'hd_id' => $lastHierarchyId,
+                    'hl_id_limit' => $levelId,
                     'client_id' => $clientId,
                     'activate' => 1
                 ];
-                $response = $this->kpisApiService->getOrgHierDetail($params);
+                $response = $this->kpisApiService->getSearchOrgHierDetail($params);
                 if ($response['status'] !== 'success') {
                     return response()->json([
                         'success' => false,
