@@ -165,7 +165,6 @@ function search() {
                         `;
                     });
                 } else {
-
                     const displayText = (hierarchyDropdowns.length ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : levelText) + ` - ${role || 'Not Selected'}`;
                     console.log('displayText', displayText);
 
@@ -207,7 +206,6 @@ function loadClients() {
     $('#hierarchyRow').find('.hierarchy-dropdown').remove();
 
     if (!countryId) return;
-
     $.ajax({
         url: window.AppRoutes.clients,
         type: 'GET',

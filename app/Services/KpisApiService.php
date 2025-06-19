@@ -161,6 +161,7 @@ class KpisApiService
             return $this->formatResponse('error', 'Service unavailable. Please try again later.');
         }
     }
+    
 
     public function getSearchOrgHierDetail(array $params = [])
     {

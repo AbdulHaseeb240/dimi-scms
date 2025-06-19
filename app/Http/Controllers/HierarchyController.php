@@ -138,7 +138,6 @@ class HierarchyController extends Controller
         }
     }
 
-
     public function searchHierarchy(Request $request)
     {
         try {
@@ -153,8 +152,6 @@ class HierarchyController extends Controller
                     'message' => 'Client ID and Level ID are required.'
                 ]);
             }
-
-            // Fetch hierarchy details
             if (empty($hierarchyLevels) || !is_array($hierarchyLevels)) {
                 $params = [
                     'hl_id' => $hl_id,
