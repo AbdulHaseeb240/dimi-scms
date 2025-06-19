@@ -3,14 +3,28 @@
 @section('title', 'Role Form')
 @section('heading', 'Role Create')
 @section('css')
+<style>
+    /* Responsive adjustments for breadcrumb and button */
+    @media (max-width: 767.98px) {
+        .breadcrumb-button-row .col-12:not(:last-child) {
+            margin-bottom: 0.5rem;
+        }
+    }
+</style>
 @endsection
 
 @section('main-content')
     <main>
         <div class="container-fluid">
-            <!-- Breadcrumb start -->
-            @include('partials.breadcrumb')
-            <!-- Breadcrumb end -->
+            <!-- Breadcrumb and Button Row -->
+            <div class="row align-items-center mb-3 breadcrumb-button-row">
+                <div class="col-12 col-md-auto">
+                    @include('partials.breadcrumb')
+                </div>
+                <div class="col-12 col-md text-md-end">
+                    <a href="{{ route('roles.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
+                </div>
+            </div>
 
             <!-- Data Table start -->
             <div class="col-lg-12">
@@ -114,7 +128,7 @@
                             </div>
                             @can('role-store')
                                 <div class="card-footer text-center mt-3">
-                                    <button class="btn btn-outline-primary b-r-22" type="submit">Submit</button>
+                                    <button class="btn btn-outline-primary b-r-22" type="submit">Save</button>
                                 </div>
                             @endcan
                         </form>
@@ -128,7 +142,6 @@
 @endsection
 
 @section('script')
-    <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
     <script src="{{ asset('js/roles/create.js') }}"></script>
 
 @endsection

@@ -8,9 +8,15 @@
 @section('main-content')
     <main>
         <div class="container-fluid">
-            <!-- Breadcrumb start -->
-            @include('partials.breadcrumb')
-            <!-- Breadcrumb end -->
+            <!-- Breadcrumb and Button Row -->
+            <div class="row align-items-center mb-3 breadcrumb-button-row">
+                <div class="col-12 col-md-auto">
+                    @include('partials.breadcrumb')
+                </div>
+                <div class="col-12 col-md text-md-end">
+                    <a href="{{ route('roles.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
+                </div>
+            </div>
 
             <!-- Data Table start -->
             <div class="row">
@@ -137,7 +143,6 @@
 @endsection
 
 @section('script')
-    <script src="{{ asset('assets/js/formvalidation.js') }}"></script>
    <script>
     window.AppRoutes = {
         client_id: <?php echo json_encode($role['client_id']); ?>,
