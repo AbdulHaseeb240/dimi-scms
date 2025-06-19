@@ -78,6 +78,7 @@ $(document).ready(function () {
     var keycloakTable = $("#keycloak-users-table").DataTable({
         processing: false,
         serverSide: true,
+        searching:false,
         bDestroy: true,
         ajax: {
             url: "/keycloak-users-list",
