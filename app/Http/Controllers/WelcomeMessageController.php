@@ -36,7 +36,7 @@ class WelcomeMessageController extends Controller
 
             $languages = array_map(function ($lang) {
                 return [
-                    'code' => $lang['lang']
+                    'lang' => $lang['lang']
                         ?? ($lang['code'] ?? ''),
                     'name' => $lang['name'] ?? '',
                 ];
