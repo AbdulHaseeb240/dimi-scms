@@ -143,7 +143,7 @@ class TrainingController extends Controller
      */
     public function show()
     {
-        $locale = session()->get('app_locale'); // ex: 'ur' or 'en'
+        $locale = session()->get('app_locale'); 
 
         $trainings = Training::with([
             'translations' => function ($query) use ($locale) {
@@ -189,7 +189,7 @@ class TrainingController extends Controller
         $training->save();
 
         // 3️⃣ Loop through language/title arrays
-        $languages = $request->language;   // ['en', 'ur', ...]
+        $languages = $request->language;   
         $titles = $request->title;      // ['English title', 'Urdu title', ...]
 
         foreach ($languages as $idx => $lang) {
@@ -235,7 +235,6 @@ class TrainingController extends Controller
     public function deleteTranslation(Request $request)
     {
         $translation = TrainingContentTranslation::findOrFail($request->id);
-
         $translation->delete();
 
         return response()->json(['success' => true, 'message' => 'Translation removed.']);

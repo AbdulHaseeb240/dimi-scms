@@ -31,7 +31,7 @@
                                 </div>
                             </a>
                             <ul class="dropdown-menu language-dropdown header-card border-0">
-                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'en' ? 'selected' : '' }}">
+                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'ENG' ? 'selected' : '' }}">
                                     <form action="{{ route('switch-language') }}" method="POST" id="langForm-en">
                                         @csrf
                                         <input type="hidden" name="lang" value="ENG">

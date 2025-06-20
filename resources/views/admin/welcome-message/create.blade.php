@@ -72,10 +72,10 @@
                                         class="form-select language-selection">
                                         <option value="">Select Language</option>
                                         <option value="en"
-                                            {{ old('messages.0.language') == 'en' ? 'selected' : '' }}>English
+                                            {{ old('messages.0.language') == 'ENG' ? 'selected' : '' }}>English
                                         </option>
                                         <option value="ur"
-                                            {{ old('messages.0.language') == 'ur' ? 'selected' : '' }}>Urdu
+                                            {{ old('messages.0.language') == 'URD' ? 'selected' : '' }}>Urdu
                                         </option>
                                     </select>
                                     @error('messages.0.language')
