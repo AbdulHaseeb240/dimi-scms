@@ -167,7 +167,6 @@
             hierLevels: "{{ route('hier.levels') }}",
             orgHierDetail: "{{ route('org.hier.detail') }}"
         };
-        // window.CSRF_TOKEN = "{{ csrf_token() }}";
     </script>
 
     <script src="{{ asset('js/finance-permission/create.js') }}"></script>

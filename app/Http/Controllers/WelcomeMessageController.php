@@ -6,22 +6,25 @@ use App\Models\WelcomeMessage;
 use App\Models\WelcomeMessageDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
+use App\Services\KpisApiService;
 
 class WelcomeMessageController extends Controller
 {
+    protected $kpisApiService;
 
-    public function __construct()
+    public function __construct(KpisApiService $kpisApiService)
     {
-
+        $this->kpisApiService = $kpisApiService;
         $this->middleware('permission:welcome-message-create', ['only' => ['create']]);
         $this->middleware('permission:welcome-message-store', ['only' => ['store']]);
     }
     public function create()
     {
+        $response = $this->kpisApiService->getLanguages();
         $welcomeMessages = WelcomeMessage::with('welcome_message_details')->get();
-        return view('admin.welcome-message.create', compact('welcomeMessages'));
+        return view('admin.welcome-message.create')
+            ->with('languages', $response['data'])
+            ->with('welcomeMessages', $welcomeMessages);
     }
 
     public function store(Request $request)
