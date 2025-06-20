@@ -10,7 +10,7 @@ $(document).ready(function () {
     dropdowns.forEach(d => {
         $(`#${d.id}`).select2({
             placeholder: d.placeholder,
-            allowClear: true
+            allowClear: false
         });
     });
 
@@ -166,17 +166,9 @@ function search() {
                     });
                 } else {
                     const displayText = (hierarchyDropdowns.length ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : levelText) + ` - ${role || 'Not Selected'}`;
-                    console.log('displayText', displayText);
 
-                    resultHtml = `
-                        <div class="result-item">
-                            <div class="check-container">
-                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${lastHlId}" />
-                                <span class="checkmark check-info ms-2"></span>
-                                <span>${displayText}</span>
-                            </div>
-                        </div>
-                    `;
+                    resultHtml = ``;
+
                 }
                 $('#searchResults').html(resultHtml);
                 if ($('#selectAllSwitch').is(':checked')) {
@@ -343,7 +335,7 @@ function loadDependentHierarchies() {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: true
+            allowClear: false
         }).trigger('change.select2');
 
         if (index === 0 || prevDropdownValue) {
