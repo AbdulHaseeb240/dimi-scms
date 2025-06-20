@@ -96,22 +96,22 @@ class KpisApiService
 
     public function getCountries(array $params = [])
     {
-      try {
+        try {
             $response = Http::withToken($this->token)->get($this->baseUrl . 'country', $params);
-          
-      if ($response->successful()) {
+
+            if ($response->successful()) {
                 return $this->formatResponse('success', 'Countries fetched successfully', $response->json()['data']['countries'] ?? []);
             }
 
             return $this->handleErrorResponse($response);
-       } catch (\Exception $e) {
-           Log::error('Error fetching countries', [
-               'error' => $e->getMessage(),
-              'trace' => $e->getTraceAsString(),
-           ]);
+        } catch (\Exception $e) {
+            Log::error('Error fetching countries', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
 
-           return $this->formatResponse('error', 'Service unavailable. Please try again later.');
-       }
+            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
+        }
     }
 
     public function getClientDepartments($id, array $params = [])
@@ -166,6 +166,27 @@ class KpisApiService
     {
         try {
             $response = Http::withToken($this->token)->get($this->baseUrl . 'orgHierDetail', $params);
+
+            if ($response->successful()) {
+                return $this->formatResponse('success', 'Hierarchy details fetched successfully', $response->json()['data'] ?? []);
+            }
+
+            return $this->handleErrorResponse($response);
+        } catch (\Exception $e) {
+            Log::error('Error fetching hierarchy details', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
+        }
+    }
+    
+
+    public function getSearchOrgHierDetail(array $params = [])
+    {
+        try {
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'orgHierDetailChild', $params);
 
             if ($response->successful()) {
                 return $this->formatResponse('success', 'Hierarchy details fetched successfully', $response->json()['data'] ?? []);
