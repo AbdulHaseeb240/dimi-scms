@@ -16,7 +16,7 @@ $(document).on("change", ".language-selection", function () {
 });
 
 $(document).ready(function () {
-    let rowIndex =
+    var rowIndex =
         $(".language-message-row").length > 0
             ? $(".language-message-row").length
             : 1;
@@ -43,38 +43,105 @@ $(document).ready(function () {
         toggleRowElements($(this).closest(".language-message-row"));
     });
 
+    // $(".add-more").click(function () {
+    //     const newRow = `
+    //         <div class="language-message-row row mt-5" data-index="${rowIndex}">
+    //             <div class="col-md-3">
+    //                 <label class="form-label" for="language_selection_${rowIndex}">Language:</label>
+    //                 <select name="language[]" id="language_selection_${rowIndex}"
+    //                     class="form-select language-selection">
+    //                     <option value="">Select Language</option>
+    //                     <option value="en">English</option>
+    //                     <option value="ur">Urdu</option>
+    //                 </select>
+    //                 <span class="text-danger error-message" id="language_error_${rowIndex}"></span>
+    //             </div>
+    //             <div class="col-md-8 message-inputs" style="display: none;">
+    //                 <div class="row">
+    //                     <div class="col-md-6">
+    //                         <label for="title_${rowIndex}" class="form-label">Title</label>
+    //                         <input type="text" class="form-control" id="title_${rowIndex}" name="title[]"
+    //                             placeholder="Enter Title...">
+    //                         <span class="text-danger error-message" id="title_error_${rowIndex}"></span>
+    //                     </div>
+    //                 </div>
+    //             </div>
+    //             <div class="col-md-1 align-self-end">
+    //                 <span class="btn btn-sm btn-outline-danger remove-row" style="display: none;">
+    //                     <i class="ti ti-trash"></i>
+    //                 </span>
+    //             </div>
+    //         </div>`;
+    //     $("#language-message-container").append(newRow);
+    //     toggleRowElements($(".language-message-row").last());
+    //     rowIndex++;
+    // });
+
+
+    var rowIndex = 0;
+
     $(".add-more").click(function () {
+        const currentIndex = rowIndex + 1;
+
         const newRow = `
-            <div class="language-message-row row mt-5" data-index="${rowIndex}">
-                <div class="col-md-3">
-                    <label class="form-label" for="language_selection_${rowIndex}">Language:</label>
-                    <select name="language[]" id="language_selection_${rowIndex}"
+        <div class="language-message-row row mt-5" data-index="${currentIndex}">
+            <div class="col-md-3">
+                <label class="form-label" for="language_selection_${currentIndex}">Language:</label>
+                <select name="language[]" id="language_selection_${currentIndex}"
                         class="form-select language-selection">
-                        <option value="">Select Language</option>
-                        <option value="en">English</option>
-                        <option value="ur">Urdu</option>
-                    </select>
-                    <span class="text-danger error-message" id="language_error_${rowIndex}"></span>
-                </div>
-                <div class="col-md-8 message-inputs" style="display: none;">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <label for="title_${rowIndex}" class="form-label">Title</label>
-                            <input type="text" class="form-control" id="title_${rowIndex}" name="title[]"
-                                placeholder="Enter Title...">
-                            <span class="text-danger error-message" id="title_error_${rowIndex}"></span>
-                        </div>
+                    <option value="">Loading…</option>
+                </select>
+                <span class="text-danger error-message" id="language_error_${currentIndex}"></span>
+            </div>
+
+            <div class="col-md-8 message-inputs" style="display:none;">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label for="title_${currentIndex}" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="title_${currentIndex}" name="title[]"
+                               placeholder="Enter Title...">
+                        <span class="text-danger error-message" id="title_error_${currentIndex}"></span>
                     </div>
                 </div>
-                <div class="col-md-1 align-self-end">
-                    <span class="btn btn-sm btn-outline-danger remove-row" style="display: none;">
-                        <i class="ti ti-trash"></i>
-                    </span>
-                </div>
-            </div>`;
+            </div>
+
+            <div class="col-md-1 align-self-end">
+                <span class="btn btn-sm btn-outline-danger remove-row" style="display:none;">
+                    <i class="ti ti-trash"></i>
+                </span>
+            </div>
+        </div>`;
         $("#language-message-container").append(newRow);
+
         toggleRowElements($(".language-message-row").last());
         rowIndex++;
+
+
+        $.ajax({
+            url: window.AppRoutes.getLanguages,
+            method: "POST",
+            dataType: "json",
+            success: function (langs) {
+
+                const $select = $("#language_selection_" + currentIndex);
+
+                if ($select.length > 0) {
+                    $select.empty().append('<option value="">Select Language</option>');
+
+                    const languages = langs?.data?.data || [];
+                    languages.forEach(lang => {
+                        console.log('Appending:', lang.lang, lang.name);
+                        $select.append('<option value="' + lang.lang + '">' + lang.name + '</option>');
+                    });
+                } else {
+                    console.warn("Select element not found for index", currentIndex);
+                }
+            },
+            error: function (xhr) {
+                console.error("AJAX error", xhr.responseText);
+            }
+        });
+
     });
 
     $(document).on("click", ".remove-row", function () {

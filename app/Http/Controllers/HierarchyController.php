@@ -211,4 +211,12 @@ class HierarchyController extends Controller
             ]);
         }
     }
+    public function getLanguages(Request $request)
+    {
+        $response = $this->kpisApiService->getLanguages();
+        return response()->json([
+            'success' => true,
+            'data' => $response,
+        ]);
+    }
 }

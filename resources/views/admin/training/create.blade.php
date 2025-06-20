@@ -98,5 +98,10 @@
 @endsection
 
 @section('script')
+<script>
+     window.AppRoutes = {
+            getLanguages: "{{ route('getLanguages') }}",
+        };
+</script>
 <script src="{{ asset('js/training/create.js') }}"></script>
 @endsection

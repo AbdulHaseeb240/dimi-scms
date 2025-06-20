@@ -112,7 +112,6 @@ class TrainingController extends Controller
     public function create(Request $request)
     {
         $response = $this->kpisApiService->getLanguages();
-        // dd($response['data']);
         return view('admin.training.create')->with('languages', $response['data']);
     }
 

@@ -49,6 +49,7 @@ Route::get('/selection', [HierarchyController::class, 'loadSelection'])->middlew
 Route::get('taqaruri', [HierarchyController::class, 'countryTaqaruri'])->middleware('auth')->name('taqaruri');
 Route::post('/search-hierarchy', [HierarchyController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
 Route::post('/get-selected-jd', [JDController::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd');
+Route::post('/languages', [HierarchyController::class, 'getLanguages'])->middleware('auth')->name('getLanguages');
 
 
 
