@@ -34,7 +34,7 @@
                                 <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'en' ? 'selected' : '' }}">
                                     <form action="{{ route('switch-language') }}" method="POST" id="langForm-en">
                                         @csrf
-                                        <input type="hidden" name="lang" value="en">
+                                        <input type="hidden" name="lang" value="ENG">
                                         <button type="submit" class="btn text-start w-100 d-flex align-items-center p-0 border-0 bg-transparent" data-bs-placement="top" data-bs-toggle="tooltip" title="US">
                                             <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
                                             <span class="ps-2">English</span>
@@ -44,7 +44,7 @@
                                 <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'ur' ? 'selected' : '' }}">
                                     <form action="{{ route('switch-language') }}" method="POST" id="langForm-ur">
                                         @csrf
-                                        <input type="hidden" name="lang" value="ur">
+                                        <input type="hidden" name="lang" value="URD">
                                         <button type="submit" class="btn text-start w-100 d-flex align-items-center p-0 border-0 bg-transparent" data-bs-placement="top" data-bs-toggle="tooltip" title="PK">
                                             <i class="flag-icon flag-icon-pak flag-icon-squared b-r-10 f-s-22"></i>
                                             <span class="ps-2">اردو</span>
