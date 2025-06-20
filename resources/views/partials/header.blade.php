@@ -41,7 +41,7 @@
                                         </button>
                                     </form>
                                 </li>
-                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'ur' ? 'selected' : '' }}">
+                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'URD' ? 'selected' : '' }}">
                                     <form action="{{ route('switch-language') }}" method="POST" id="langForm-ur">
                                         @csrf
                                         <input type="hidden" name="lang" value="URD">
