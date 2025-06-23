@@ -9,7 +9,17 @@
         height: 25px;
         margin-top: 0;
     }
+     /* Search bar alignment */
+     [dir="rtl"] .input-group {
+        flex-direction: row-reverse;
+    }
 
+    /* Responsive adjustments */
+    @media (max-width: 767.98px) {
+        #role-table_filter {
+            text-align: end;
+        }
+    }
    
 </style>
 @endsection

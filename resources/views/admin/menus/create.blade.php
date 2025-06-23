@@ -4,10 +4,23 @@
 @section('heading', 'Menu Create')
 @section('css')
 <style>
-    /* Responsive adjustments for breadcrumb and button */
-    @media (max-width: 767.98px) {
+    [dir="rtl"] .breadcrumb-button-row .text-md-end {
+            text-align: end !important;
+            /* Force left-align in RTL */
+            justify-content: flex-start;
+            /* Ensure flex content aligns left */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 767.98px) {
             .breadcrumb-button-row .col-12:not(:last-child) {
                 margin-bottom: 0.5rem;
+            }
+
+            /* Ensure button alignment on mobile */
+            .breadcrumb-button-row .text-md-end {
+                text-align: end;
+                /* Maintain alignment */
             }
         }
 </style>

@@ -9,55 +9,67 @@
         height: 25px;
         margin-top: 0;
     }
-    /* Responsive adjustments for breadcrumb and button */
+    [dir="rtl"] .breadcrumb-button-row .text-md-end {
+        text-align: end !important;
+        justify-content: flex-start;
+    }
+    /* Search bar alignment */
+    [dir="rtl"] .input-group {
+        flex-direction: row-reverse;
+    }
+
+    /* Responsive adjustments */
     @media (max-width: 767.98px) {
         .breadcrumb-button-row .col-12:not(:last-child) {
             margin-bottom: 0.5rem;
         }
+        .breadcrumb-button-row .text-md-end,
+        #role-table_filter {
+            text-align: end;
+        }
     }
-    
 </style>
 @endsection
 @section('main-content')
-<main>
-    <div class="container-fluid">
-         <!-- Breadcrumb and Button Row -->
-         <div class="row align-items-center mb-3 breadcrumb-button-row">
-            <div class="col-12 col-md-auto">
-                @include('partials.breadcrumb')
+    <main>
+        <div class="container-fluid">
+            <!-- Breadcrumb and Button Row -->
+            <div class="row align-items-center mb-3 breadcrumb-button-row">
+                <div class="col-12 col-md-auto">
+                    @include('partials.breadcrumb')
+                </div>
+                <div class="col-12 col-md text-md-end">
+                    <a href="{{ route('roles.create') }}" class="btn btn-outline-primary b-r-22">Add New</a>
+                </div>
             </div>
-            <div class="col-12 col-md text-md-end">
-                <a href="{{ route('roles.create') }}" class="btn btn-outline-primary b-r-22">Add New</a>
-            </div>
-        </div>
 
-        <!-- Data Table start -->
-        <div class="row">
-            <!-- Default Datatable start -->
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-body p-0">
-                        <div class="app-datatable-default overflow-auto">
-                            <table class="display app-data-table default-data-table" id="role-table">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 5%;">#</th>
-                                        <th style="width: 90%;">Name</th>
-                                        <th style="width: 5%;">Action</th>
-                                    </tr>
-                                </thead>
-                            </table>
+            <!-- Data Table start -->
+            <div class="row">
+                <!-- Default Datatable start -->
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body p-0">
+                            <div class="app-datatable-default overflow-auto">
+                                <table class="display app-data-table default-data-table" id="role-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 5%;">#</th>
+                                            <th style="width: 90%;">Name</th>
+                                            <th style="width: 5%;">Action</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
+                <!-- Default Datatable end -->
             </div>
-            <!-- Default Datatable end -->
+            <!-- Data Table end -->
         </div>
-        <!-- Data Table end -->
-    </div>
-</main>
+    </main>
 
 @endsection
 @section('script')
-<script src="{{asset('js/roles/list.js')}}"></script>
+    <script src="{{asset('js/roles/list.js')}}"></script>
 @endsection

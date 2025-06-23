@@ -28,9 +28,9 @@ $(document).ready(function () {
             $("#menu-table_filter").html(`
                 <div class="input-group" style="max-width: 300px;">
                     <input type="search" class="form-control" placeholder="Search menus..." 
-                           style="border-radius: 25px 0 0 25px;">
+                           style="border-left:none;">
                     <button id="searchBtn" class="btn btn-outline-primary" 
-                            style="border-radius: 0 25px 25px 0;">
+                            style="border-right:none;margin-left:3px;">
                         <i class="fas fa-search"></i>
                     </button>
                 </div>

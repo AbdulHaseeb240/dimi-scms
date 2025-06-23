@@ -14,6 +14,9 @@
             outline: none !important;
             box-shadow: 0 0 10px rgba(255, 255, 255, 0.3) !important;
         }
+        [dir="rtl"] .input-group {
+            flex-direction: row-reverse;
+        }
     </style>
 @endsection
 
@@ -25,7 +28,7 @@
                 <div class="col-12 col-sm-6 col-md-4">
                     <div class="input-group" style="max-width: 300px;">
                         <input style="outline: none" type="search" class="form-control search_record" id="username-search" placeholder="Search usersname" >
-                        <button id="add-user-btn" class="btn btn-outline-primary" >
+                        <button id="add-user-btn" class="btn btn-outline-primary" style="margin-left:3px;">
                             <i class="fas fa-search"></i>
                         </button>
                     </div>

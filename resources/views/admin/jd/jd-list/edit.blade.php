@@ -4,10 +4,23 @@
 @section('heading', 'JD Edit')
 @section('css')
 <style>
-    /* Responsive adjustments for breadcrumb and button */
-    @media (max-width: 767.98px) {
+    [dir="rtl"] .breadcrumb-button-row .text-md-end {
+            text-align: end !important;
+            /* Force left-align in RTL */
+            justify-content: flex-start;
+            /* Ensure flex content aligns left */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 767.98px) {
             .breadcrumb-button-row .col-12:not(:last-child) {
                 margin-bottom: 0.5rem;
+            }
+
+            /* Ensure button alignment on mobile */
+            .breadcrumb-button-row .text-md-end {
+                text-align: end;
+                /* Maintain alignment */
             }
         }
 </style>
@@ -72,13 +85,13 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-8 offset-md-2 mt-5 mb-3">
+                                    <div class="col-12 d-flex justify-content-center mt-5 mb-3">
                                         <div class="total-count" id="totalCount"
                                             style="display: {{ $jadwal->total_number > 0 ? 'block' : 'none' }};">
                                             Total Number: <span id="selectedSum">{{ $jadwal->total_number ?? 0 }}</span>
                                         </div>
                                     </div>
-                                </div>
+                                </div>                                
                                 <div class="card-footer text-center mt-3">
                                     @if (isset($jadwal) && $jadwal->id)
                                         <button class="btn btn-outline-primary" type="submit" name="action" value="update">Update</button>

@@ -33,15 +33,18 @@ $(document).ready(function () {
             $("#role-table_filter label").remove();
 
             $("#role-table_filter").html(`
-                <div class="input-group" style="max-width: 300px;">
-                    <input type="search" class="form-control" placeholder="Search roles..." 
-                           style="border-radius: 25px 0 0 25px;">
-                    <button id="searchBtn" class="btn btn-outline-primary" 
-                            style="border-radius: 0 25px 25px 0;">
-                        <i class="fas fa-search"></i>
-                    </button>
+                <div class="d-flex justify-content-center">
+                    <div class="input-group" style="max-width: 100%; width: 300px;">
+                        <input type="search" class="form-control" placeholder="Search roles..."
+                               style="border-left:none;">
+                        <button id="searchBtn" class="btn btn-outline-primary" 
+                                style="border-right:none;margin-left:3px;">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
                 </div>
             `);
+            
 
             searchBox = $("#role-table_filter input");// Unbind default DataTable search
             searchBox.off();

@@ -9,12 +9,28 @@
             height: 25px;
             margin-top: 0;
         }
-        /* Responsive adjustments for breadcrumb and button */
+        [dir="rtl"] .breadcrumb-button-row .text-md-end {
+            text-align: end !important;
+            /* Force left-align in RTL */
+            justify-content: flex-start;
+            /* Ensure flex content aligns left */
+        }
+
+        /* Search bar alignment */
+        [dir="rtl"] .input-group {
+            flex-direction: row-reverse;
+        }
+
+        /* Responsive adjustments */
         @media (max-width: 767.98px) {
-                .breadcrumb-button-row .col-12:not(:last-child) {
-                    margin-bottom: 0.5rem;
-                }
+            .breadcrumb-button-row .col-12:not(:last-child) {
+                margin-bottom: 0.5rem;
             }
+            .breadcrumb-button-row .text-md-end,
+            #role-table_filter {
+                text-align: end;
+            }
+        }
     </style>
 @endsection
 @section('main-content')
