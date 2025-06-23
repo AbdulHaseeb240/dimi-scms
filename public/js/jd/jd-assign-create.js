@@ -221,15 +221,17 @@ function search() {
                     const displayText = (hierarchyDropdowns.length ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : levelText) + ` - ${role || 'Not Selected'}`;
 
                     const isChecked = assignedHierarchyIds.includes(parseInt(lastHlId)) ? 'checked' : '';
-                    resultHtml = `
-                        <div class="result-item">
-                            <div class="check-container">
-                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" ${isChecked} />
-                                <span class="checkmark check-info ms-2"></span>
-                                <span>${displayText}</span>
+                        if (hdIds.length > 0) {
+                            resultHtml = `
+                            <div class="result-item">
+                                <div class="check-container">
+                                    <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" ${isChecked} />
+                                    <span class="checkmark check-info ms-2"></span>
+                                    <span>${displayText}</span>
+                                </div>
                             </div>
-                        </div>
-                    `;
+                        `;
+                        }
                 }
                 $('#searchResults').html(resultHtml);
                 if ($('#selectAllSwitch').is(':checked')) {

@@ -166,16 +166,15 @@ function search() {
                     });
                 } else {
                     const displayText = (hierarchyDropdowns.length ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : levelText) + ` - ${role || 'Not Selected'}`;
-
-                     resultHtml = `
-                        <div class="result-item">
-                            <div class="check-container">
-                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${lastHlId}" />
-                                <span class="checkmark check-info ms-2"></span>
-                                <span>${displayText}</span>
-                            </div>
-                        </div>
-                    `;
+                    if (hdIds.length > 0) {
+                        resultHtml = `<div class="result-item">
+                                        <div class="check-container">
+                                            <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${lastHlId}" />
+                                            <span class="checkmark check-info ms-2"></span>
+                                            <span>${displayText}</span>
+                                        </div>
+                                    </div>`;
+                    }
 
                 }
                 $('#searchResults').html(resultHtml);
