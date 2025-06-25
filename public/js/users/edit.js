@@ -461,7 +461,7 @@ function loadDependentHierarchies(index) {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: false
+            allowClear: true
         }).trigger('change.select2');
 
         $dropdown.on('select2:select', function () {
@@ -610,7 +610,7 @@ function loadPrefilledHierarchy(index) {
 
                 $dropdown.select2({
                     placeholder: `Select ${levelName}`,
-                    allowClear: false
+                    allowClear: true
                 }).trigger('change.select2');
 
                 $.ajax({

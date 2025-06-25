@@ -118,18 +118,13 @@ class JDController extends Controller
 
     public function store(Request $request)
     {
-        $exists = Jadwal::where('jadwal_title', $request->jadwal_title)->exists();
-
-        if ($exists) {
-            return redirect()->back()->withErrors(['jadwal_title' => 'Jadwal title already exist.'])->withInput();
-        }
-
         $validatedData = $request->validate([
-            'jadwal_title' => 'required|string|max:255',
+            'jadwal_title' => 'required|string|max:255|unique:jadwals,jadwal_title',
             'jadwal' => 'required|array|min:1',
             'jadwal.*' => 'integer|exists:jadwal_tasks,id',
         ], [
             'jadwal_title.required' => 'The jadwal title field is required.',
+            'jadwal_title.unique' => 'Jadwal title already exists.',
             'jadwal.required' => 'The jadwal field is required.',
             'jadwal.min' => 'At least one jadwal work must be selected.',
         ]);
@@ -141,6 +136,7 @@ class JDController extends Controller
         });
 
         $overallMax = $maxNumbers->sum();
+
         $jadwal = Jadwal::create([
             'jadwal_title' => $validatedData['jadwal_title'],
             'total_number' => $overallMax,
@@ -155,6 +151,7 @@ class JDController extends Controller
 
         return redirect()->back()->with('success', 'Jadwal saved successfully');
     }
+
 
     public function check_jd()
     {

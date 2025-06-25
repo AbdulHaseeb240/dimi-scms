@@ -3,8 +3,8 @@
 @section('title', 'JD Create')
 @section('heading', 'JD Create')
 @section('css')
-<style>
-    [dir="rtl"] .breadcrumb-button-row .text-md-end {
+    <style>
+        [dir="rtl"] .breadcrumb-button-row .text-md-end {
             text-align: end !important;
             /* Force left-align in RTL */
             justify-content: flex-start;
@@ -23,7 +23,7 @@
                 /* Maintain alignment */
             }
         }
-</style>
+    </style>
 @endsection
 @section('main-content')
     <main>

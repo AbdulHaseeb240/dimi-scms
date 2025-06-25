@@ -35,3 +35,5 @@ $(document).ready(function () {
         $('#totalCount').toggle(sum > 0);
     });
 });
+
+

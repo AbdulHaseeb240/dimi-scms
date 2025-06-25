@@ -2,7 +2,7 @@ $(document).ready(function () {
     // Initialize Select2 for single-select dropdowns
     $('#pms_country_id, #client_id, #department_id, #level').select2({
         placeholder: 'Select an option',
-        allowClear: false
+        allowClear: true
     });
 
     // Initialize Select2 for multi-select dropdowns
