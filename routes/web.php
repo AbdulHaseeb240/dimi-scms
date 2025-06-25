@@ -49,6 +49,7 @@ Route::get('/selection', [HierarchyController::class, 'loadSelection'])->middlew
 Route::get('taqaruri', [HierarchyController::class, 'countryTaqaruri'])->middleware('auth')->name('taqaruri');
 Route::post('/search-hierarchy', [HierarchyController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
 Route::post('/get-selected-jd', [JDController::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd');
+Route::post('/languages', [HierarchyController::class, 'getLanguages'])->middleware('auth')->name('getLanguages');
 
 
 
@@ -82,6 +83,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('training', TrainingController::class);
     Route::post('training/update-status', [TrainingController::class, 'update_status'])->name('training.update_status');
     Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
+    Route::post('/training-language-remove', [TrainingController::class, 'deleteTranslation'])->name('training.language.destroy');
 
     // Finance Permission
 

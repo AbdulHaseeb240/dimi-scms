@@ -379,7 +379,7 @@ function loadDependentHierarchies() {
         // Initialize Select2
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: true
+            allowClear: false
         }).trigger("change.select2");
 
         // Close dropdown after selection

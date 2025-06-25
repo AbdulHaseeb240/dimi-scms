@@ -3,15 +3,23 @@
 @section('title', 'Users List')
 @section('heading', 'User List')
 @section('css')
-<!-- Data Table css-->
-<link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">
 <style>
     .form-check-size .form-check-inline .check-size {
         width: 50px;
         height: 25px;
         margin-top: 0;
     }
+     /* Search bar alignment */
+     [dir="rtl"] .input-group {
+        flex-direction: row-reverse;
+    }
 
+    /* Responsive adjustments */
+    @media (max-width: 767.98px) {
+        #role-table_filter {
+            text-align: end;
+        }
+    }
    
 </style>
 @endsection
@@ -56,9 +64,6 @@
 @endsection
 
 @section('script')
-
-<!-- latest jquery-->
-<script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/users/list.js')}}"></script>
 
 @endsection

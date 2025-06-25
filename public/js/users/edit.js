@@ -164,7 +164,7 @@ function addPermissionSet(index) {
             </div>
         </div>
     `;
-    $('#permissionsContainer').append(permissionHtml);
+    $('#permissionsContainer').prepend(permissionHtml);
     initializeSelect2(index);
 }
 
@@ -238,6 +238,7 @@ function toggleDropdowns(index) {
             $deptDropdown.prop("disabled", true).val("");
         } else {
             $deptContainer.show();
+            $deptDropdown.prop("disabled", false).val("");
         }
     }
 }
@@ -343,7 +344,7 @@ function loadHierarchyLevels(index) {
             return;
         }
 
-        if (role !== "Nigran") {
+      
             $.ajax({
                 url: window.AppRoutes.clientDepartments,
                 type: "GET",
@@ -382,11 +383,7 @@ function loadHierarchyLevels(index) {
                 },
                 complete: () => $deptDropdown.prop("disabled", false),
             });
-        } else {
-            $deptContainer.hide();
-            $deptDropdown.prop("disabled", true).val("");
-        }
-
+       
         $.ajax({
             url: window.AppRoutes.hierarchyLevels,
             type: "GET",
@@ -464,7 +461,7 @@ function loadDependentHierarchies(index) {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: true
+            allowClear: false
         }).trigger('change.select2');
 
         $dropdown.on('select2:select', function () {
@@ -613,7 +610,7 @@ function loadPrefilledHierarchy(index) {
 
                 $dropdown.select2({
                     placeholder: `Select ${levelName}`,
-                    allowClear: true
+                    allowClear: false
                 }).trigger('change.select2');
 
                 $.ajax({

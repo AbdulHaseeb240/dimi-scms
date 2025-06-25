@@ -10,7 +10,7 @@ class LanguageController extends Controller
 {
     public function swichLocale(Request $request)
     {
-        if (in_array($request->lang, ['en', 'ur'])) {
+        if (in_array($request->lang, ['ENG', 'URD'])) {
             session(['app_locale' => $request->lang]);
             // dd(Auth::id(), $request->lang);
             User::where('id', Auth::id())->update(['language' => $request->lang]);

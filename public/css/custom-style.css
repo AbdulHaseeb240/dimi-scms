@@ -296,6 +296,7 @@ body.loaded {
     display: flex;
     justify-content: center;
     margin-top: 20px;
+    gap:10px;
 }
 
 .main-switch-color .switch-info input[type=checkbox].toggle:checked+label::before {

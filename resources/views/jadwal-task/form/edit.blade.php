@@ -35,13 +35,40 @@
         .select2-selection__clear:hover {
             color: #007bff; /* Bootstrap primary */
         }
+        [dir="rtl"] .breadcrumb-button-row .text-md-end {
+            text-align: end !important;
+            /* Force left-align in RTL */
+            justify-content: flex-start;
+            /* Ensure flex content aligns left */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 767.98px) {
+            .breadcrumb-button-row .col-12:not(:last-child) {
+                margin-bottom: 0.5rem;
+            }
+
+            /* Ensure button alignment on mobile */
+            .breadcrumb-button-row .text-md-end {
+                text-align: end;
+                /* Maintain alignment */
+            }
+        }
     </style>
 @endsection
 
 @section('main-content')
     <main>
         <div class="container-fluid">
-            @include('partials.breadcrumb')
+            <!-- Breadcrumb and Button Row -->
+            <div class="row align-items-center mb-3 breadcrumb-button-row">
+                <div class="col-12 col-md-auto">
+                    @include('partials.breadcrumb')
+                </div>
+                <div class="col-12 col-md text-md-end">
+                    <a href="{{ route('task.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
+                </div>
+            </div>
             <div class="col-12">
                 <div class="card">
                     <div class="card-body">
@@ -140,14 +167,14 @@
                                 <select class="form-select" id="replyOption" name="reply_option" required>
                                     <option disabled selected value="">select the option</option>
                                     @foreach (config('constants.REPLY_OPTION_OPTIONS') as $value => $label)
-                                        <option value="{{ $value }}" {{ old('reply_option') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{ $task->reply_option == $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div class="invalid-feedback">Please select a valid reply option.</div>
                             </div>
                             <div class="col-md-4 conditional-target" id="targetField">
                                 <label class="form-label">Target</label>
-                                <input class="form-control" id="validationCustom09" name="target" type="number" value="{{ old('target') }}" placeholder="Target">
+                                <input class="form-control" id="validationCustom09" name="target" type="number" value="{{ $task->target }}" placeholder="Target">
                                 <div class="invalid-feedback">Please provide a valid target.</div>
                             </div>
                             <div class="col-md-4">
@@ -241,7 +268,7 @@
                                 @endforelse
                             </div>
                             <div class="col-12">
-                                <button type="button" class="btn btn-outline-primary btn-sm add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
+                                <button type="button" class="btn btn-outline-primary add-point-setting"><i class="fa fa-plus"></i> Add Point</button>
                             </div>
                             <div class="app-divider-v dotted"></div>
                             <div class="col-md-4">
@@ -257,8 +284,7 @@
                                 </div>
                             </div>
                             <div class="button-container">
-                                <button class="btn btn-outline-primary b-r-22 me-3 px-4" type="submit">Save</button>
-                                <a href="{{ route('task.index') }}" class="btn btn-outline-primary b-r-22">Cancel</a>
+                                <button class="btn btn-outline-primary b-r-22 me-3" type="submit">Save</button>
                             </div>
                         </form>
                     </div>

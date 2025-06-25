@@ -14,9 +14,10 @@ class DashboardController extends Controller
         $showWelcomeModal = false;
         $welcomeModal = null;
 
-        $locale = session()->get('app_locale', 'en');
-
+        $locale = session()->get('app_locale', 'ENG');
+	
         $roleSelected = Session::has('role_selected');
+   
         if ($roleSelected) {
             Log::info('Role selected flag found in session');
             Session::forget('role_selected');
@@ -25,11 +26,11 @@ class DashboardController extends Controller
         }
 
         $welcomeMessage = WelcomeMessage::where('is_enable', 1)->first();
-
         if ($welcomeMessage) {
             $welcomeDetail = WelcomeMessageDetail::where('welcome_message_id', $welcomeMessage->id)
                 ->where('language', $locale)
                 ->first();
+
 
             if ($welcomeDetail) {
                 Log::info('Login message data fetched:', [
@@ -38,6 +39,7 @@ class DashboardController extends Controller
                 ]);
 
                 $showWelcomeModal = $roleSelected && $welcomeMessage->is_enable === 1;
+               
                 $welcomeModal = (object) [
                     'message' => $welcomeDetail->message,
                     'image_path' => $welcomeMessage->image_path,

@@ -3,22 +3,48 @@
 @section('title', 'Task List')
 @section('heading', 'Task List')
 @section('css')
-<!-- Data Table css-->
-<link href="{{asset('assets/vendor/datatable/jquery.dataTables.min.css')}}" rel="stylesheet" type="text/css">
 <style>
     .form-check-size .form-check-inline .check-size {
         width: 50px;
         height: 25px;
         margin-top: 0;
     }
+    [dir="rtl"] .breadcrumb-button-row .text-md-end {
+            text-align: end !important;
+            /* Force left-align in RTL */
+            justify-content: flex-start;
+            /* Ensure flex content aligns left */
+        }
+
+    /* Search bar alignment */
+    [dir="rtl"] .input-group {
+        flex-direction: row-reverse;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 767.98px) {
+        .breadcrumb-button-row .col-12:not(:last-child) {
+            margin-bottom: 0.5rem;
+        }
+        .breadcrumb-button-row .text-md-end,
+        #role-table_filter {
+            text-align: end;
+        }
+    }
 </style>
 @endsection
 @section('main-content')
 <main>
     <div class="container-fluid">
-        <!-- Breadcrumb start -->
-        @include('partials.breadcrumb')
-        <!-- Breadcrumb end -->
+        <!-- Breadcrumb and Button Row -->
+        <div class="row align-items-center mb-3 breadcrumb-button-row">
+            <div class="col-12 col-md-auto">
+                @include('partials.breadcrumb')
+            </div>
+            <div class="col-12 col-md text-md-end">
+                <a href="{{ route('task.create') }}" class="btn btn-outline-primary b-r-22">Add New</a>
+            </div>
+        </div>
         <!-- Data Table start -->
         <div class="row">
             <!-- Default Datatable start -->
@@ -27,9 +53,9 @@
                     <div class="card-body p-0">
                         <div class="app-datatable-default overflow-auto">
                             <table class="display app-data-table default-data-table" id="task-table"
-                                data-list-url="{{ route('task.index') }}"
-                                data-update-url="{{ route('task.update-status', ':id') }}"
-                                data-view-url="{{ route('task.show', ':id') }}">
+                            data-list-url="{{ route('task.index') }}"
+                            data-update-url="{{ route('task.update-status', ':id') }}"
+                            data-view-url="{{ route('task.show', ':id') }}">
                                 <thead>
                                     <tr>
                                         <th>#</th>
@@ -100,15 +126,13 @@
                                     <h5 class="card-title mb-0">Point Score</h5>
                                 </div>
                                 <div class="card-body">
-                                    <div id="point-settings" class="list-group">
-
-                                    </div>
+                                    <div id="point-settings" class="list-group"></div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-light-secondary btn-sm" data-bs-dismiss="modal" type="button">Close</button>
+                        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" type="button">Close</button>
                     </div>
                 </div>
             </div>

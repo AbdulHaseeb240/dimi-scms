@@ -1,22 +1,33 @@
 @extends('layout.master')
 
-@section('title', 'Finance Permission')
-@section('heading', 'Finance Permission')
-
+@section('title', 'Finance User Permission')
+@section('heading', 'Finance User Permission')
+@section('css')
+<style>
+    /* Responsive adjustments for breadcrumb and button */
+    @media (max-width: 767.98px) {
+            .breadcrumb-button-row .col-12:not(:last-child) {
+                margin-bottom: 0.5rem;
+            }
+        }
+</style>
+@endsection
 @section('main-content')
     <main>
         <div class="container-fluid">
-            @include('partials.breadcrumb')
+            <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none mt-2" role="alert">
+                <span id="validationErrorMessage"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <!-- Breadcrumb and Button Row -->
+            <div class="row align-items-center mb-3 breadcrumb-button-row">
+                <div class="col-12 col-md-auto">
+                    @include('partials.breadcrumb')
+                </div>
+            </div>
 
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header d-flex flex-column gap-2 mt-5">
-                        <h5>Finance User Permission</h5>
-                        <div id="validationError" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
-                            <span id="validationErrorMessage"></span>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    </div>
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" id="searchForm" method="POST"
                             action="{{ route('finance-permission.store') }}">
@@ -127,10 +138,10 @@
                             <div class="button-container">
 
                                 @can('finance-permission-store')
-                                    <button class="btn btn-outline-primary me-3 px-5" type="submit" id="saveButton">Save</button>
+                                    <button class="btn btn-outline-primary me-2" type="submit" id="saveButton">Save</button>
                                 @endcan
 
-                                <button class="btn btn-outline-success px-5" type="button" onclick="search()">Search</button>
+                                <button class="btn btn-outline-primary" type="button" onclick="search()">Search</button>
                             </div>
                             <div style="margin-top:40px">
                                 <div id="searchResults" class="search-results-container">
@@ -156,9 +167,10 @@
         </div>
     </main>
 @endsection
-
+<meta name="csrf-token" content="{{ csrf_token() }}">
 @section('script')
     <script>
+          window.CSRF_TOKEN = "{{ csrf_token() }}";
         window.AppRoutes = {
             searchHierarchy: "{{ route('search.hierarchy') }}",
             clients: "{{ route('clients') }}",
@@ -166,7 +178,6 @@
             hierLevels: "{{ route('hier.levels') }}",
             orgHierDetail: "{{ route('org.hier.detail') }}"
         };
-        window.CSRF_TOKEN = "{{ csrf_token() }}";
     </script>
 
     <script src="{{ asset('js/finance-permission/create.js') }}"></script>

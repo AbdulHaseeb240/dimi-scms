@@ -5,13 +5,13 @@ $(document).ready(function () {
         { id: 'client_id', placeholder: 'Select Client' },
         { id: 'department_id', placeholder: 'Select Department' },
         { id: 'level', placeholder: 'Select Level' },
-        { id: 'jadwal_list', placeholder: 'Select Dadwal' },
+        { id: 'jadwal_list', placeholder: 'Select Jadwal' },
         { id: 'month', placeholder: 'Select Month' },
     ];
     dropdowns.forEach(d => {
         $(`#${d.id}`).select2({
             placeholder: d.placeholder,
-            allowClear: true
+            allowClear: false
         });
     });
 
@@ -161,27 +161,43 @@ function validateSearchForm() {
 function search() {
     if (!validateSearchForm()) return;
 
-    const role = $('#role_selection').val();
-    const clientId = $('#client_id').val();
-    const level = $('#level option:selected').text();
-    const hlId = $('#level option:selected').data('hl-id');
-    const jadwalId = $('#jadwal_id').val();
-    const hierarchyDropdowns = $('#hierarchyRow .hierarchy-dropdown select').map(function () {
-        const $this = $(this);
-        const value = $this.val();
-        return value ? { value: value, name: $this.find('option:selected').data('hierarchy-name') } : null;
-    }).get().filter(Boolean);
 
-    const isOnlyCountrySelected = hierarchyDropdowns.length === 1 && $('#hierarchyRow .hierarchy-dropdown select').first().val();
+    const role = $('#role_selection').val() || null;
+    const clientId = $('#client_id').val() || null;
+
+    const $levelOpt = $('#level option:selected');
+    const levelText = $levelOpt.text().trim();
+    const levelId = $levelOpt.data('hl-id') || null;
+    const jadwalId = $('#jadwal_id').val();
+
+    const hlIds = [];
+    const hdIds = [];
+    const hierarchyDropdowns = [];
+
+    $('#hierarchyRow .hierarchy-dropdown select').each(function () {
+        const $opt = $(this).find('option:selected');
+        const hdId = $opt.val();
+        if (!hdId) return;
+
+        const hlId = $opt.data('hl_id');
+        const name = $opt.data('hierarchy-name') || $opt.text().trim();
+
+        hdIds.push(hdId);
+        hlIds.push(hlId);
+        hierarchyDropdowns.push({ hlId, hdId, name });
+    });
+    const lastHlId = hlIds.length ? hlIds[hlIds.length - 1] : levelId;
 
     $.ajax({
         url: window.AppRoutes.searchHierarchy,
         type: 'POST',
+        dataType: 'json',
         data: {
-            _token: window.csrfToken,
+            _token: window.CSRF_TOKEN,
             client_id: clientId,
-            hl_id: hlId,
-            hierarchy_levels: isOnlyCountrySelected ? [] : hierarchyDropdowns.map(h => h.value),
+            hl_id_limit: levelId,
+            hl_id: lastHlId,
+            'hd_id[]': hdIds,
             jadwal_id: jadwalId
         },
         success: function (response) {
@@ -202,18 +218,18 @@ function search() {
                         `;
                     });
                 } else {
-                    const displayText = (isOnlyCountrySelected ? level : (hierarchyDropdowns.length > 0 ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : level)) +
-                        ` - ${role || 'Not Selected'}`;
-                    const isChecked = assignedHierarchyIds.includes(parseInt(hlId)) ? 'checked' : '';
-                    resultHtml = `
-                        <div class="result-item">
-                            <div class="check-container">
-                                <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${hlId}" ${isChecked} />
-                                <span class="checkmark check-info ms-2"></span>
-                                <span>${displayText}</span>
-                            </div>
-                        </div>
-                    `;
+                    const displayText = (hierarchyDropdowns.length ? hierarchyDropdowns[hierarchyDropdowns.length - 1].name : levelText) + ` - ${role || 'Not Selected'}`;
+
+                    const isChecked = assignedHierarchyIds.includes(parseInt(lastHlId)) ? 'checked' : '';
+                    if (hdIds.length > 0) {
+                        resultHtml = `<div class="result-item">
+                                        <div class="check-container">
+                                            <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${lastHlId}" />
+                                            <span class="checkmark check-info ms-2"></span>
+                                            <span>${displayText}</span>
+                                        </div>
+                                    </div>`;
+                    }
                 }
                 $('#searchResults').html(resultHtml);
                 if ($('#selectAllSwitch').is(':checked')) {
@@ -230,7 +246,6 @@ function search() {
         }
     });
 }
-
 
 function loadClients() {
     const countryId = $('#pms_country_id').val();
@@ -382,7 +397,7 @@ function loadDependentHierarchies() {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: true
+            allowClear: false
         }).trigger('change.select2');
 
         if (index === 0 || prevDropdownValue) {
@@ -395,7 +410,7 @@ function loadDependentHierarchies() {
                         $dropdown.empty().append(`<option value="">Select ${levelName}</option>`);
                         $.each(response.hlDetails, (key, value) => {
                             $dropdown.append(
-                                `<option value="${key}" data-hierarchy-name="${value}">${value}</option>`
+                                `<option value="${key}" data-hl_id="${hlId}" data-hierarchy-name="${value}">${value}</option>`
                             );
                         });
                         $dropdown.trigger('change.select2');
@@ -435,7 +450,7 @@ function loadDependentHierarchies() {
                                 nextDropdown.empty().append(`<option value="">Select ${nextLevelName}</option>`);
                                 $.each(response.hlDetails, (key, value) => {
                                     nextDropdown.append(
-                                        `<option value="${key}" data-hierarchy-name="${value}">${value}</option>`
+                                        `<option value="${key}" data-hl_id="${hlId}" data-hierarchy-name="${value}">${value}</option>`
                                     );
                                 });
                                 nextDropdown.trigger('change.select2');

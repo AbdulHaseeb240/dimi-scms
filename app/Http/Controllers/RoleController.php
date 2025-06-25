@@ -12,12 +12,16 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\{Auth, Session, Gate};
+use App\Services\KpisApiService;
 
 class RoleController extends Controller
 {
     protected $user_id;
-    public function __construct()
+    protected $kpisApiService;
+
+    public function __construct(KpisApiService $kpisApiService)
     {
+        $this->kpisApiService = $kpisApiService;
         $this->middleware(function ($request, $next) {
             $this->user_id = Auth::id();
             return $next($request);
@@ -71,8 +75,15 @@ class RoleController extends Controller
     public function create(): View
     {
         $permission = Permission::with('children')->whereNull('parent_id')->get();
+        $params = [
+            'activate' => 1,
+            'order_by' => 'id',
+            'order_type' => 'asc',
+        ];
 
-        return view('admin.roles.create', compact('permission'));
+        $response = $this->kpisApiService->getCountries($params);
+        $countries = $response['status'] === 'success' ? $response['data'] : [];
+        return view('admin.roles.create', compact('permission', 'countries'));
     }
 
     /**
@@ -87,6 +98,7 @@ class RoleController extends Controller
             $role = Role::create([
                 'name' => $request->input('role_name'),
                 'client_id' => $request->input('client_id'),
+                'country_id' => $request->input('pms_country_id'),
                 'department_id' => $request->input('department_id'),
                 'guard_name' => 'web'
             ]);
@@ -119,9 +131,17 @@ class RoleController extends Controller
         $rolePermissions = DB::table("role_has_permissions")->where("role_has_permissions.role_id", $id)
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
+        $countries = [];
+        $response = $this->kpisApiService->getCountries([
+            'activate' => 1,
+            'order_by' => 'id',
+            'order_type' => 'asc',
+        ]);
+        if ($response['status'] === 'success') {
+            $countries = $response['data'];
+        }
 
-
-        return view('admin.roles.edit', compact('role', 'permission', 'rolePermissions'));
+        return view('admin.roles.edit', compact('role','countries', 'permission', 'rolePermissions'));
     }
 
     /**
@@ -244,7 +264,7 @@ class RoleController extends Controller
     }
     public function clients_roles(Request $request)
     {
-        $role = Role::select('id','name','client_id','department_id')->with('permissions')->where('client_id', $request->clientId)->get();
+        $role = Role::select('id', 'name', 'client_id', 'department_id')->with('permissions')->where('client_id', $request->clientId)->get();
         return response()->json([
             'message' => 'Role switched successfully',
             'data' => $role,

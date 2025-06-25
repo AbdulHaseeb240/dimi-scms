@@ -39,20 +39,32 @@ class UserController extends Controller
         $data['roles'] = Role::pluck('id', 'name');
 
         if ($request->ajax()) {
-            $query = User::leftJoin('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
+            // 2) Keycloak users fetch
+            $token = $this->generate_keycloak_token();
+            $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
+
+            $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
+                'timeout' => 300,
+            ]);
+
+            $keycloakMap = collect(json_decode(
+                $user_list_response->getBody()->getContents(),
+                true               // decode as array
+            ))->pluck('username', 'id');
+            $builder = User::leftJoin('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
                 ->leftJoin('roles', 'roles.id', '=', 'model_has_roles.role_id')
                 ->select(
-                    'users.id as id',
-                    'users.keycloak_id as keycloak_id',
-                    'users.account_title as account_title',
-                    'users.username as username',
+                    'users.id',
+                    'users.keycloak_id',
+                    'users.account_title',
+                    'users.username     as username',
                     DB::raw('GROUP_CONCAT(roles.name SEPARATOR ", ") as role_name'),
-                    'users.province_title as province_title',
-                    'users.division_title as division_title',
-                    'users.district_title as district_title',
-                    'users.tehsil_title as tehsil_title',
-                    'users.city_title as city_title',
-                    'users.is_enable as is_enable'
+                    'users.province_title',
+                    'users.division_title',
+                    'users.district_title',
+                    'users.tehsil_title',
+                    'users.city_title',
+                    'users.is_enable'
                 )
                 ->whereNotIn('users.id', [0])
                 ->groupBy(
@@ -67,6 +79,11 @@ class UserController extends Controller
                     'users.city_title',
                     'users.is_enable'
                 );
+            $query = $builder->get()->map(function ($row) use ($keycloakMap) {
+                // Keycloak username, warna NULL
+                $row->kc_username = $keycloakMap[$row->keycloak_id] ?? null;
+                return $row;
+            });
             // Filters
             if ($request->filled('account_title')) {
                 $query->where('users.account_title', 'like', '%' . $request->account_title . '%');
@@ -103,20 +120,39 @@ class UserController extends Controller
 
         return view('admin.users.index', $data);
     }
+
     public function edit($id)
     {
+        $token = $this->generate_keycloak_token();
+        $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
+
+        $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
+            'timeout' => 300,
+        ]);
+
+        $keycloakMap = collect(json_decode(
+            $user_list_response->getBody()->getContents(),
+            true               // decode as array
+        ))->pluck('username', 'id');
+
         $selections = ['Nigran', 'Shuba Zimadar'];
         $countries = [];
         $authId = Auth::id();
 
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
-        $data['user'] = User::find($id);
+        $user = User::find($id);
+        $data['user'] = $user;
+
+        // Replace $data['user'] with username from keycloakMap
+        if ($user && isset($user->keycloak_id)) {
+            $data['user']->username = $keycloakMap[$user->keycloak_id] ?? null;
+        }       
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
         $response = $this->kpisApiService->getCountries([
             'activate' => 1,
             'order_by' => 'id',
             'order_type' => 'asc',
-        ]);
+        ]); 
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
@@ -124,7 +160,6 @@ class UserController extends Controller
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
             ->latest('id') // Ensure the latest records are fetched
             ->get();
-        
         return view('admin.users.edit', compact('data', 'countries', 'selections'));
     }
     public function update(Request $request, $id)
@@ -166,6 +201,8 @@ class UserController extends Controller
             }
 
             $user = User::find($userId);
+            $user->account_title = $request->account_title;
+            $user->save();
             if ($user && count($roleIds) > 0) {
                 $user->roles()->sync($roleIds);
             }
@@ -186,7 +223,6 @@ class UserController extends Controller
         $KEYCLOAK_USERNAME = env('KEYCLOAK_USERNAME');
         $KEYCLOAK_PASSWORD = env('KEYCLOAK_PASSWORD');
         $KEYCLOAK_CLIENT_ID = env('KEYCLOAK_CLIENT_ID');
-
         if ($KEYCLOAK_URL && $KEYCLOAK_USERNAME && $KEYCLOAK_PASSWORD && $KEYCLOAK_CLIENT_ID) {
             // Generate keycloak token
             $response = Http::asForm()->post($KEYCLOAK_URL, [
@@ -204,6 +240,7 @@ class UserController extends Controller
                 // Handle error case where the response is not successful
                 return response()->json(['error' => 'Failed to retrieve token', 'message' => $response->body()], 500);
             }
+
         } else {
             return response()->json('No Keycloak environment found', 404);
         }
@@ -218,7 +255,6 @@ class UserController extends Controller
         $user_list = Cache::get('user_list');
         $token = $this->generate_keycloak_token();
         $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
-
         if ($is_fresh === "true") {
             $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
                 'timeout' => 300, // Response timeout

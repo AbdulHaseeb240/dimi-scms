@@ -2,37 +2,71 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\WelcomeMessage;
-use App\Models\WelcomeMessageDetail;
 use Illuminate\Http\Request;
+use App\Models\WelcomeMessage;
+use Illuminate\Support\Facades\Log;
+use App\Models\WelcomeMessageDetail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use App\Services\KpisApiService;
+
 
 class WelcomeMessageController extends Controller
 {
-
-    public function __construct()
+    protected $kpisApiService;
+    public function __construct(KpisApiService $kpisApiService)
     {
-
+        $this->kpisApiService = $kpisApiService;
         $this->middleware('permission:welcome-message-create', ['only' => ['create']]);
         $this->middleware('permission:welcome-message-store', ['only' => ['store']]);
     }
+
     public function create()
     {
         $welcomeMessages = WelcomeMessage::with('welcome_message_details')->get();
-        return view('admin.welcome-message.create', compact('welcomeMessages'));
+
+        $response   = $this->kpisApiService->getLanguages();
+        $languages  = [];
+
+        if ($response['status'] === 'success') {
+
+            $apiLanguages = $response['data'] ?? [];
+
+            $languages = array_map(function ($lang) {
+                return [
+                    'lang' => $lang['lang']
+                        ?? ($lang['code'] ?? ''),
+                    'name' => $lang['name'] ?? '',
+                ];
+            }, $apiLanguages);
+        }
+
+        return view('admin.welcome-message.create', [
+            'welcomeMessages' => $welcomeMessages,
+            'languages'       => $languages,
+            'existingMessages' => $welcomeMessages->flatMap->welcome_message_details,
+        ]);
     }
+
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'messages' => 'required|array|min:1',
-            'messages.*.language' => 'required|in:en,ur',
-            'messages.*.message' => 'required|string|max:200',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'is_enable' => 'required|in:0,1',
-        ]);
+        $validated = $request->validate(
+            [
+                'messages' => 'required|array|min:1',
+                'messages.*.language' => 'required',
+                'messages.*.message' => 'required|string|max:200',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'is_enable' => 'required|in:0,1',
+            ],
+            [
+                'messages.*.message' => 'The message field must not be greater than 200 characters',
+                'messages.*.language' => 'Language is invalide',
+
+            ]
+        );
 
         $imagePath = null;
         $userId = Auth::id();

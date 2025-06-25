@@ -57,7 +57,7 @@ class KpisApiService
     public function getOneCountry($id, array $params = [])
     {
         try {
-            $response = Http::get($this->baseUrl . 'country/' . $id, $params);
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'country/' . $id, $params);
 
             if ($response->successful()) {
                 return $this->formatResponse('success', 'Country fetched successfully', $response->json()['data']['country'] ?? []);
@@ -74,10 +74,31 @@ class KpisApiService
         }
     }
 
+
+     public function getLanguages()
+    {
+        try {
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'language');
+            if ($response->successful()) {
+                return $this->formatResponse('success', 'Languages fetched successfully', $response->json()['data']['languages'] ?? []);
+            }
+
+            return $this->handleErrorResponse($response);
+        } catch (\Exception $e) {
+            Log::error('Error fetching Languages', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
+        }
+    }
+
     public function getCountries(array $params = [])
     {
         try {
-            $response = Http::with($this->token)->get($this->baseUrl . 'country', $params);
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'country', $params);
+
             if ($response->successful()) {
                 return $this->formatResponse('success', 'Countries fetched successfully', $response->json()['data']['countries'] ?? []);
             }
@@ -96,7 +117,7 @@ class KpisApiService
     public function getClientDepartments($id, array $params = [])
     {
         try {
-            $response = Http::get($this->baseUrl . 'clientDept', ['client_id' => $id]);
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'clientDept', ['client_id' => $id]);
 
             Log::info('clientDept API raw response', [
                 'clientId' => $id,
@@ -119,7 +140,7 @@ class KpisApiService
     {
         try {
             Log::info('Calling orgHierLevelChildMapped API', ['params' => $params]);
-            $response = Http::get($this->baseUrl . 'orgHierLevelChildMapped', $params);
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'orgHierLevelChildMapped', $params);
             Log::info('orgHierLevelChildMapped API response', ['response' => $response->json()]);
 
             if ($response->successful()) {
@@ -144,7 +165,28 @@ class KpisApiService
     public function getOrgHierDetail(array $params = [])
     {
         try {
-            $response = Http::get($this->baseUrl . 'orgHierDetail', $params);
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'orgHierDetail', $params);
+
+            if ($response->successful()) {
+                return $this->formatResponse('success', 'Hierarchy details fetched successfully', $response->json()['data'] ?? []);
+            }
+
+            return $this->handleErrorResponse($response);
+        } catch (\Exception $e) {
+            Log::error('Error fetching hierarchy details', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
+        }
+    }
+    
+
+    public function getSearchOrgHierDetail(array $params = [])
+    {
+        try {
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'orgHierDetailChild', $params);
 
             if ($response->successful()) {
                 return $this->formatResponse('success', 'Hierarchy details fetched successfully', $response->json()['data'] ?? []);

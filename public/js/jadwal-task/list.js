@@ -4,7 +4,7 @@ $(document).ready(function () {
     var viewUrlTemplate = $('#task-table').data('view-url');
 
     var table = $('#task-table').DataTable({
-        processing: true,
+        processing: false,
         serverSide: true,
         bDestroy: true,
         ajax: {
@@ -19,9 +19,9 @@ $(document).ready(function () {
                 data: 'id',
                 name: 'id',
                 render: function (data, type, row, meta) {
-                  return meta.row + 1 + meta.settings._iDisplayStart;
+                    return meta.row + 1 + meta.settings._iDisplayStart;
                 }
-                }, 
+            }, 
             { data: 'heading', name: 'heading' },
             { data: 'work_type', name: 'work_type' },
             { data: 'work_time', name: 'work_time' },
@@ -39,12 +39,54 @@ $(document).ready(function () {
                 searchable: false
             },
             { data: 'created_at', name: 'created_at' },
-
         ],
         columnDefs: [{
             targets: ['_all'],
             className: 'align-middle'
-        }]
+        }],
+        dom: "lfrtip",
+        initComplete: function () {
+            var searchBox = $("#task-table_filter input");
+
+            // Remove default search label
+            $("#task-table_filter label").remove();
+
+            $("#task-table_filter").html(`
+                <div class="input-group" style="max-width: 300px;">
+                    <input type="search" class="form-control" placeholder="Search tasks..." 
+                           style="border-left:none;">
+                    <button id="searchBtn" class="btn btn-outline-primary" 
+                            style="border-right:none;margin-left:3px;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            `);
+
+            searchBox = $("#task-table_filter input");
+            searchBox.off();
+
+            $("#searchBtn").on("click", function () {
+                table.search(searchBox.val()).draw();
+            });
+
+            searchBox.on("keypress", function (e) {
+                if (e.which === 13) {
+                    table.search($(this).val()).draw();
+                }
+            });
+
+            searchBox.on("search", function () {
+                if ($(this).val() === "") {
+                    table.search("").draw();
+                }
+            });
+
+            searchBox.on("focus", function () {
+                $(this).css("box-shadow", "0 0 10px rgba(255, 255, 255, 0.3)");
+            }).on("blur", function () {
+                $(this).css("box-shadow", "none");
+            });
+        }
     });
 
     $('#task-table').on('change', '.toggle', function () {
@@ -101,9 +143,9 @@ $(document).ready(function () {
                 if (response.success) {
                     var task = response.data;
                     $('#heading').text(task.heading);
-                    $('#work-type').text((task.work_type));
-                    $('#task-level').text((task.level_task));
-                    $('#meeting-type').text((task.meeting_type));
+                    $('#work-type').text(task.work_type);
+                    $('#task-level').text(task.level_task);
+                    $('#meeting-type').text(task.meeting_type);
                     $('#work-time').text(task.work_time);
                     $('#reply-option').text(task.reply_option);
                     $('#target').text(task.target);

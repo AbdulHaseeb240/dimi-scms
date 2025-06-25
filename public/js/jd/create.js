@@ -14,10 +14,11 @@ $(document).ready(function () {
             processResults: function (data) {
                 return {
                     results: data.map(function (item) {
+                        const maxNumber = parseInt(item.number_obtain) || 0;
                         return {
                             id: item.id,
-                            text: item.heading + ' (' + item.number_obtain + ')',
-                            number_obtain: item.number_obtain
+                            text: `${item.heading} (${maxNumber})`,
+                            number_obtain: maxNumber
                         };
                     })
                 };
@@ -28,7 +29,7 @@ $(document).ready(function () {
         let sum = 0;
         const selectedData = $(this).select2('data');
         selectedData.forEach(function (item) {
-            sum += parseInt(item.number_obtain || 0);
+            sum += parseInt(item.number_obtain) || 0;
         });
         $('#selectedSum').text(sum);
         $('#totalCount').toggle(sum > 0);

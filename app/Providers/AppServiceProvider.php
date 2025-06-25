@@ -64,7 +64,6 @@ class AppServiceProvider extends ServiceProvider
             $finalMenus = $allowedMenus->merge($parentMenus)->unique('id')->sortBy('sort_order');
             // Step 7: Share to view
             View::share(['parentMenu' => $finalMenus->whereNull('parent_id'), 'menuItems' => $finalMenus]);
-
         });
 
         view()->composer('*', function ($view) {

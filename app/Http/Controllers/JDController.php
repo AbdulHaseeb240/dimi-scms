@@ -37,7 +37,7 @@ class JDController extends Controller
                 ->with('user')
                 ->whereHas('works', function ($query) {
                     $query->where('is_enable', 1);
-                })->orderBy('created_at', 'asc');
+                })->orderBy('created_at', 'desc');
 
 
             return DataTables::of($query)
@@ -64,16 +64,32 @@ class JDController extends Controller
 
     public function create()
     {
-        $jadwalTask = JadwalTask::where('is_enable', 1)->get();
-        return view('admin.jd.jd-create.create', compact('jadwalTask'));
-    }
+        $jadwalTasks = JadwalTask::where('is_enable', 1)
+            ->with('point')
+            ->get();
 
+        foreach ($jadwalTasks as $task) {
+            $points = $task->point;
+            $maxNumber = 0;
+
+            if ($points && $points->isNotEmpty()) {
+                $maxNumber = $points->pluck('number_obtain')->map(function ($value) {
+                    return intval($value) ?: 0;
+                })->max() ?: 0;
+            }
+
+            $task->max_number_obtain = $maxNumber;
+        }
+
+        return view('admin.jd.jd-create.create', compact('jadwalTasks'));
+    }
 
     public function searchJadwalTask(Request $request)
     {
         $search = $request->q;
 
-        $query = JadwalTask::withMax('point as number_obtain', 'number_obtain');
+        $query = JadwalTask::where('is_enable', 1)
+            ->with('point');
 
         if ($search) {
             $query->where('heading', 'like', '%' . $search . '%');
@@ -82,10 +98,20 @@ class JDController extends Controller
         $tasks = $query->limit(10)->get();
 
         return response()->json($tasks->map(function ($task) {
+
+            $points = $task->point;
+            $maxNumber = 0;
+
+            if ($points && $points->isNotEmpty()) {
+                $maxNumber = $points->pluck('number_obtain')->map(function ($value) {
+                    return intval($value) ?: 0;
+                })->max() ?: 0;
+            }
+
             return [
                 'id' => $task->id,
                 'heading' => $task->heading,
-                'number_obtain' => $task->number_obtain ?? 0,
+                'number_obtain' => $maxNumber,
             ];
         }));
     }
@@ -130,10 +156,9 @@ class JDController extends Controller
         return redirect()->back()->with('success', 'Jadwal saved successfully');
     }
 
-
     public function check_jd()
     {
-        $selections = config('constants.ROLE_SELECTIONS');
+        $selections = ['Nigran', 'Shuba Zimadar'];
         $years = Helper::getYears();
         $months = Helper::getMonths();
         $users = User::all();
@@ -209,7 +234,6 @@ class JDController extends Controller
         ]);
     }
 
-
     public function view($id)
     {
         $jadwal = Jadwal::with([
@@ -231,8 +255,26 @@ class JDController extends Controller
     public function edit($id)
     {
         $jadwal = Jadwal::with('works')->findOrFail($id);
-        $jadwalTask = JadwalTask::where('is_enable', 1)->get();
 
-        return view('admin.jd.jd-list.edit', compact('jadwal', 'jadwalTask'));
+        $jadwalTasks = JadwalTask::where('is_enable', 1)
+            ->with('point')
+            ->get();
+
+        foreach ($jadwalTasks as $task) {
+            $points = $task->point;
+            $maxNumber = 0;
+
+            if ($points && $points->isNotEmpty()) {
+                $maxNumber = $points->pluck('number_obtain')->map(function ($value) {
+                    return intval($value) ?: 0;
+                })->max() ?: 0;
+            }
+
+            $task->max_number_obtain = $maxNumber;
+        }
+
+        $selectedWorks = $jadwal->works->pluck('id')->toArray();
+
+        return view('admin.jd.jd-list.edit', compact('jadwal', 'jadwalTasks', 'selectedWorks'));
     }
 }
