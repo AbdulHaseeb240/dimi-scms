@@ -51,12 +51,12 @@ class TrainingController extends Controller
             return DataTables::of($query)
                 ->addColumn('title', function ($training) {
                     return $training->translations
-                        ->pluck('title')              
+                        ->pluck('title')
                         ->implode(', ');
                 })
                 ->addColumn('language', function ($training) {
                     return $training->translations
-                        ->pluck('language')              
+                        ->pluck('language')
                         ->implode(', ');
                 })
                 ->addColumn('created_by', function ($training) {
@@ -115,9 +115,30 @@ class TrainingController extends Controller
         return view('admin.training.create')->with('languages', $response['data']);
     }
 
+
     public function store(Request $request)
     {
-        // First create the parent record (link, status, etc)
+        // Validate the request
+        $request->validate([
+            'link' => 'required|url',
+            'is_enable' => 'nullable|boolean',
+            'language' => 'required|array|min:1',
+            'language.*' => 'required|string|max:5',
+            'title' => 'required|array|min:1',
+            'title.*' => 'required|string|max:255',
+        ], [
+            'link.required' => 'The link field is required.',
+            'link.url' => 'The link must be a valid URL.',
+
+            'language.required' => 'At least one language is required.',
+            'language.*.required' => 'Each language is required.',
+            'language.*.string' => 'Each language must be a string.',
+
+            'title.required' => 'At least one title is required.',
+            'title.*.required' => 'Each title is required.',
+            'title.*.string' => 'Each title must be a valid string.',
+        ]);
+        // Create the parent record
         $training = new Training();
         $training->link = $request->link;
         $training->is_enable = $request->input('is_enable', 0);
@@ -125,7 +146,7 @@ class TrainingController extends Controller
         $training->created_by = Auth::id();
         $training->save();
 
-        // Then insert translations in child table
+        // Insert translations in child table
         foreach ($request->language as $k => $language) {
             TrainingContentTranslation::create([
                 'training_content_id' => $training->id,
@@ -138,12 +159,13 @@ class TrainingController extends Controller
     }
 
 
+
     /**
      * Display the specified resource.
      */
     public function show()
     {
-        $locale = session()->get('app_locale'); 
+        $locale = session()->get('app_locale');
 
         $trainings = Training::with([
             'translations' => function ($query) use ($locale) {
@@ -172,12 +194,23 @@ class TrainingController extends Controller
     {
         // 1️⃣ Validation – same flat structure jis tarah form bhej raha hai
         $request->validate([
-            'language' => 'required|array',
-            'language.*' => 'required|string',
-            'title' => 'required|array',
+            'link' => 'required|url',
+            'is_enable' => 'nullable|boolean',
+            'language' => 'required|array|min:1',
+            'language.*' => 'required|string|max:5',
+            'title' => 'required|array|min:1',
             'title.*' => 'required|string|max:255',
-            'link' => 'nullable|url|max:255',
-            'is_enable' => 'required|in:0,1',
+        ], [
+            'link.required' => 'The link field is required.',
+            'link.url' => 'The link must be a valid URL.',
+
+            'language.required' => 'At least one language is required.',
+            'language.*.required' => 'Each language is required.',
+            'language.*.string' => 'Each language must be a string.',
+
+            'title.required' => 'At least one title is required.',
+            'title.*.required' => 'Each title is required.',
+            'title.*.string' => 'Each title must be a valid string.',
         ]);
 
         // 2️⃣ Parent record update
@@ -189,7 +222,7 @@ class TrainingController extends Controller
         $training->save();
 
         // 3️⃣ Loop through language/title arrays
-        $languages = $request->language;   
+        $languages = $request->language;
         $titles = $request->title;      // ['English title', 'Urdu title', ...]
 
         foreach ($languages as $idx => $lang) {
