@@ -222,14 +222,20 @@ function search() {
 
                     const isChecked = assignedHierarchyIds.includes(parseInt(lastHlId)) ? 'checked' : '';
                     if (hdIds.length > 0) {
+
+                        const isChecked = assignedHierarchyIds.includes(parseInt(lastHlId)) ? 'checked' : '';
+
                         resultHtml = `<div class="result-item">
-                                        <div class="check-container">
-                                            <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${lastHlId}" />
-                                            <span class="checkmark check-info ms-2"></span>
-                                            <span>${displayText}</span>
-                                        </div>
-                                    </div>`;
+                            <div class="check-container">
+                            <input type="checkbox" class="result-checkbox" name="hierarchy_ids[]" value="${lastHlId}" ${isChecked} />
+                            <span class="checkmark check-info ms-2"></span>
+                            <span>${displayText}</span>
+                            </div>
+                            </div>`;
+
                     }
+
+
                 }
                 $('#searchResults').html(resultHtml);
                 if ($('#selectAllSwitch').is(':checked')) {

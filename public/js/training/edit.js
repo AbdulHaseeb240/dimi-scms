@@ -17,7 +17,7 @@ $(document).ready(function () {
 
         // Handle RTL for Urdu
         const titleInput = $row.find("input[name='title[]']");
-        if ($language.val() === "ur") {
+        if ($language.val() === "URD") {
             titleInput.css({
                 direction: "rtl",
                 "text-align": "right",

@@ -2,7 +2,7 @@ $(document).on("change", ".language-selection", function () {
     const selectedLang = $(this).val(); // Get selected language
     const row = $(this).closest(".language-message-row"); // Find parent row
     const titleInput = row.find("input[name='title[]']"); // Find title input in the same row
-    if (selectedLang === "ur") {
+    if (selectedLang === "URD") {
         titleInput.css({
             direction: "rtl",
             "text-align": "right",
