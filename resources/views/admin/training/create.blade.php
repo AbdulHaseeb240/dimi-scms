@@ -5,24 +5,24 @@
 @section('css')
 <style>
     [dir="rtl"] .breadcrumb-button-row .text-md-end {
-            text-align: end !important;
-            /* Force left-align in RTL */
-            justify-content: flex-start;
-            /* Ensure flex content aligns left */
+        text-align: end !important;
+        /* Force left-align in RTL */
+        justify-content: flex-start;
+        /* Ensure flex content aligns left */
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 767.98px) {
+        .breadcrumb-button-row .col-12:not(:last-child) {
+            margin-bottom: 0.5rem;
         }
 
-        /* Responsive adjustments */
-        @media (max-width: 767.98px) {
-            .breadcrumb-button-row .col-12:not(:last-child) {
-                margin-bottom: 0.5rem;
-            }
-
-            /* Ensure button alignment on mobile */
-            .breadcrumb-button-row .text-md-end {
-                text-align: end;
-                /* Maintain alignment */
-            }
+        /* Ensure button alignment on mobile */
+        .breadcrumb-button-row .text-md-end {
+            text-align: end;
+            /* Maintain alignment */
         }
+    }
 </style>
 @endsection
 @section('main-content')
@@ -47,7 +47,7 @@
                             @php
                             $index = 0;
                             @endphp
-                            
+
                             <div class="language-message-row row" data-index="0">
                                 <div class="col-md-3">
                                     <label class="form-label" for="language_selection_0">Language:</label>
@@ -55,7 +55,7 @@
                                         class="form-select language-selection">
                                         <option value="">Select Language</option>
                                         @foreach($languages as $k => $lang)
-                                        <option value="{{$lang['lang']}}">{{$lang['name']}}</option>
+                                        <option value="{{$lang['lang']}}" {{ old('language.0') == $lang['lang'] ? 'selected' : '' }}>{{$lang['name']}}</option>
                                         @endforeach
                                     </select>
                                     @error('messages.0.language')
@@ -67,14 +67,16 @@
                                     <div class="row">
                                         <div class="col-md-6">
                                             <label for="title_0" class="form-label">Title</label>
-                                            <input type="text" class="form-control" id="title_0" name="title[]"
-                                                placeholder="Enter Title...">
+                                            <input type="text" class="form-control max-length-255" id="title_0" maxlength="255" name="title[]"
+                                                placeholder="Enter Title..." value="{{ old('title.0') }}">
+                                            <small class="char-count text-muted">255 characters remaining</small>
+
                                             <span class="text-danger error-message" id="title_error_0"></span>
                                         </div>
                                         <div class="col-md-6">
                                             <label for="link_0" class="form-label">Link</label>
                                             <input type="text" class="form-control" id="link_0" name="link"
-                                                placeholder="Enter Link (e.g., YouTube URL)...">
+                                                placeholder="Enter Link (e.g., YouTube URL)..." value="{{ old('link') }}">
                                             <span class="text-danger error-message" id="link_error_0"></span>
                                         </div>
                                     </div>
@@ -100,7 +102,7 @@
                             </div>
                         </div>
                         <div class="d-flex justify-content-center mb-3">
-                            <button type="submit" class="btn btn-outline-primary">Save</button>
+                            <button type="submit" id="submitBtn" class="btn btn-outline-primary">Save</button>
                         </div>
                     </form>
                 </div>
@@ -111,10 +113,11 @@
 @endsection
 
 @section('script')
+
 <script>
-     window.AppRoutes = {
-            getLanguages: "{{ route('getLanguages') }}",
-        };
+    window.AppRoutes = {
+        getLanguages: "{{ route('getLanguages') }}",
+    };
 </script>
 <script src="{{ asset('js/training/create.js') }}"></script>
 @endsection
