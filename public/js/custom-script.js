@@ -55,3 +55,12 @@ $(document).ajaxStart(function () {
 $(document).ajaxStop(function () {
     $('#loader').hide(); // Hide loader when all AJAX complete
 });
+document.addEventListener('input', function (e) {
+    if (e.target.classList.contains('max-length-255')) {
+        const remaining = 255 - e.target.value.length;
+        const counter = e.target.nextElementSibling;
+        if (counter && counter.classList.contains('char-count')) {
+            counter.textContent = `${remaining} characters remaining`;
+        }
+    }
+});
