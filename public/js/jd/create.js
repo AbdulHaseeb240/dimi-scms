@@ -1,4 +1,5 @@
 $(document).ready(function () {
+
     $('.select-basic-multiple-four').select2({
         placeholder: "Select Jadwal Work",
         minimumInputLength: 0,
@@ -35,3 +36,9 @@ $(document).ready(function () {
         $('#totalCount').toggle(sum > 0);
     });
 });
+document.getElementById('saveForm').addEventListener('submit', function () {
+    document.getElementById('saveButton').disabled = true;
+    document.getElementById('saveButton').innerText = 'Submitting...';
+});
+
+

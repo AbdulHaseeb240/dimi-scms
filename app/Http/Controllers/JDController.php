@@ -116,20 +116,16 @@ class JDController extends Controller
         }));
     }
 
+
     public function store(Request $request)
     {
-        $exists = Jadwal::where('jadwal_title', $request->jadwal_title)->exists();
-
-        if ($exists) {
-            return redirect()->back()->withErrors(['jadwal_title' => 'Jadwal title already exist.'])->withInput();
-        }
-
         $validatedData = $request->validate([
-            'jadwal_title' => 'required|string|max:255',
+            'jadwal_title' => 'required|string|max:255|unique:jadwals,jadwal_title',
             'jadwal' => 'required|array|min:1',
             'jadwal.*' => 'integer|exists:jadwal_tasks,id',
         ], [
             'jadwal_title.required' => 'The jadwal title field is required.',
+            'jadwal_title.unique' => 'Jadwal title already exists.',
             'jadwal.required' => 'The jadwal field is required.',
             'jadwal.min' => 'At least one jadwal work must be selected.',
         ]);
@@ -141,6 +137,7 @@ class JDController extends Controller
         });
 
         $overallMax = $maxNumbers->sum();
+
         $jadwal = Jadwal::create([
             'jadwal_title' => $validatedData['jadwal_title'],
             'total_number' => $overallMax,
@@ -155,6 +152,7 @@ class JDController extends Controller
 
         return redirect()->back()->with('success', 'Jadwal saved successfully');
     }
+
 
     public function check_jd()
     {
@@ -193,41 +191,51 @@ class JDController extends Controller
             ['role_selection', '=', $request->role_selection],
             ['pms_country_id', '=', $request->pms_country_id],
             ['client_id', '=', $request->client_id],
-            ['level', '=', $request->hl_id],
+            ['level', '=', $request->level],
         ])->first();
         if (!$master) {
             return response()->json(['message' => 'No master record found.'], 404);
         }
         // 4. Fetch jadwal name if jadwal_id is present
         if ($master && $master->jadwal_id) {
-            $hierarchyLevels = $request->input('hierarchy_levels'); // [4837, 4838]
-            $hierarchyLevels = $request->input('hierarchy_levels'); // [4837, 4838]
+
+            DB::enableQueryLog();
+
+            $hierarchyLevels = collect($request->input('hierarchy_levels', []))
+                ->map(fn($v) => (string) $v)
+                ->sort()
+                ->values()
+                ->toJson(); // Convert sorted to JSON string
 
             $results = DB::table('jadwal_assigns as ja')
-                ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id') // ← join added
+                ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
                 ->select('j.jadwal_title')
-                ->where('ja.year', $request->input('year'))
-                ->where('ja.month', $request->input('month'))
-                ->where('ja.role_selection', $request->input('role_selection'))
-                ->where('ja.pms_country_id', $request->input('pms_country_id'))
-                ->where('ja.client_id', $request->input('client_id'))
-                ->where('ja.level', $request->input('hl_id'))
-                ->when(!empty($hierarchyLevels), function ($query) use ($hierarchyLevels) {
-                    $query->whereExists(function ($subquery) use ($hierarchyLevels) {
-                        $subquery->select(DB::raw(1))
-                            ->from('jadwal_assign_hierarchy_detail as jahd')
-                            ->whereColumn('jahd.jadwal_assign_id', 'ja.id')
-                            ->whereIn('jahd.hierarchy_detail_id', $hierarchyLevels);
-                    });
-                })
-                ->get();
+                ->where('ja.year', $request->year)
+                ->where('ja.month', $request->month)
+                ->where('ja.role_selection', $request->role_selection)
+                ->where('ja.pms_country_id', $request->pms_country_id)
+                ->where('ja.client_id', $request->client_id)
+                ->where('ja.level', $request->level)
+                ->whereRaw('JSON_LENGTH(ja.hierarchy_levels) = ?', [count(json_decode($hierarchyLevels))])
+                ->get()
+                ->filter(function ($item) use ($hierarchyLevels) {
+                    $dbLevels = collect(json_decode($item->hierarchy_levels))->sort()->values()->toJson();
+                    return $dbLevels === $hierarchyLevels;
+                });
+
+            // Check the final query for debugging
+            // dd(DB::getQueryLog());
         }
-        if (($results->isEmpty())) {
+
+
+
+        if ($results->isEmpty()) {
             return response()->json([
                 'success' => false,
                 'message' => 'No records found.'
             ]);
         }
+
         return response()->json([
             'success' => true,
             'data' => $results,

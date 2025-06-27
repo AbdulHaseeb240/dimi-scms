@@ -3,7 +3,7 @@ $(document).ready(function () {
 
     $('.select-basic-multiple-four').select2({
         placeholder: "Select Jadwal Work",
-        allowClear: false,
+        allowClear: true,
         multiple: true,
         ajax: {
             delay: 250,
@@ -61,3 +61,4 @@ $(document).ready(function () {
 
     calculateTotal();
 });
+

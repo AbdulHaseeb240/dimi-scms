@@ -43,40 +43,12 @@ $(document).ready(function () {
         toggleRowElements($(this).closest(".language-message-row"));
     });
 
-    // $(".add-more").click(function () {
-    //     const newRow = `
-    //         <div class="language-message-row row mt-5" data-index="${rowIndex}">
-    //             <div class="col-md-3">
-    //                 <label class="form-label" for="language_selection_${rowIndex}">Language:</label>
-    //                 <select name="language[]" id="language_selection_${rowIndex}"
-    //                     class="form-select language-selection">
-    //                     <option value="">Select Language</option>
-    //                     <option value="en">English</option>
-    //                     <option value="ur">Urdu</option>
-    //                 </select>
-    //                 <span class="text-danger error-message" id="language_error_${rowIndex}"></span>
-    //             </div>
-    //             <div class="col-md-8 message-inputs" style="display: none;">
-    //                 <div class="row">
-    //                     <div class="col-md-6">
-    //                         <label for="title_${rowIndex}" class="form-label">Title</label>
-    //                         <input type="text" class="form-control" id="title_${rowIndex}" name="title[]"
-    //                             placeholder="Enter Title...">
-    //                         <span class="text-danger error-message" id="title_error_${rowIndex}"></span>
-    //                     </div>
-    //                 </div>
-    //             </div>
-    //             <div class="col-md-1 align-self-end">
-    //                 <span class="btn btn-sm btn-outline-danger remove-row" style="display: none;">
-    //                     <i class="ti ti-trash"></i>
-    //                 </span>
-    //             </div>
-    //         </div>`;
-    //     $("#language-message-container").append(newRow);
-    //     toggleRowElements($(".language-message-row").last());
-    //     rowIndex++;
-    // });
+  
 
+    document.getElementById('trainingForm').addEventListener('submit', function () {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerText = 'Submitting...';
+    });
 
     var rowIndex = 0;
 
@@ -98,8 +70,9 @@ $(document).ready(function () {
                 <div class="row">
                     <div class="col-md-6">
                         <label for="title_${currentIndex}" class="form-label">Title</label>
-                        <input type="text" class="form-control" id="title_${currentIndex}" name="title[]"
+                        <input type="text" class="form-control max-length-255" maxlength="255" id="title_${currentIndex}" name="title[]"
                                placeholder="Enter Title...">
+                        <small class="char-count text-muted">255 characters remaining</small>
                         <span class="text-danger error-message" id="title_error_${currentIndex}"></span>
                     </div>
                 </div>
@@ -130,7 +103,6 @@ $(document).ready(function () {
 
                     const languages = langs?.data?.data || [];
                     languages.forEach(lang => {
-                        console.log('Appending:', lang.lang, lang.name);
                         $select.append('<option value="' + lang.lang + '">' + lang.name + '</option>');
                     });
                 } else {

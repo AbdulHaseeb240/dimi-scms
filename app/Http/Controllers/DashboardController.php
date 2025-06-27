@@ -12,7 +12,7 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $showWelcomeModal = false;
-        $welcomeModal = null; 
+        $welcomeModal = null;
 
         $locale = session()->get('app_locale', 'ENG');
 	
@@ -53,6 +53,6 @@ class DashboardController extends Controller
 
         Log::info('showWelcomeModal final value:', ['showWelcomeModal' => $showWelcomeModal]);
 
-        return view('dashboard.index', compact('showWelcomeModal', 'welcomeModal')); // 👈 Pass both variables
+        return view('dashboard.index', compact('showWelcomeModal', 'welcomeModal'));
     }
 }

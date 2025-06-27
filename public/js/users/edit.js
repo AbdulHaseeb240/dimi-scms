@@ -45,7 +45,7 @@ $(document).ready(function () {
             $.ajax({
                 url: window.AppRoutes.users_remove_permissions, // Replace with actual API URL
                 method: 'POST',              // or 'DELETE' based on backend
-                data: { id: id ,role_id:role_id },
+                data: { id: id, role_id: role_id },
                 success: function (response) {
                     alert('Deleted successfully!');
                     $(`.permission-set[data-index="${index}"]`).remove();
@@ -243,36 +243,36 @@ function toggleDropdowns(index) {
     }
 }
 
+// 🚀 Initialize Full Hierarchy Setup
+async function initializeHierarchy(index) {
+    try {
+        await loadClients(index);
+        await loadHierarchyLevels(index);
+        loadDependentHierarchies(index);
+        loadPrefilledHierarchy(index);
+    } catch (error) {
+        console.error(`Error initializing hierarchy at index ${index}:`, error);
+    }
+}
+
 // Load clients (returns a promise for chaining)
 function loadClients(index) {
     return new Promise((resolve, reject) => {
-        let countryId = $(`#pms_country_id_${index}`).val();
-        let selectedClientId = $(`#client_id_${index}`).data('selected_id');
-        let $clientDropdown = $(`#client_id_${index}`);
-        let $deptDropdown = $(`#department_id_${index}`);
-        let $levelDropdown = $(`#level_${index}`);
+        const countryId = $(`#pms_country_id_${index}`).val();
+        const selectedClientId = $(`#client_id_${index}`).data('selected_id');
+        const $clientDropdown = $(`#client_id_${index}`);
+        const $deptDropdown = $(`#department_id_${index}`);
+        const $levelDropdown = $(`#level_${index}`);
 
-        $clientDropdown
-            .empty()
-            .append('<option value="" disabled selected>Select Client</option>')
-            .prop("disabled", true)
-            .trigger("change");
-        $deptDropdown
-            .empty()
-            .append('<option value="" disabled selected>Select Department</option>')
-            .prop("disabled", true)
-            .trigger("change");
-        $levelDropdown
-            .empty()
-            .append('<option value="" disabled selected>Select Level</option>')
-            .prop("disabled", true)
-            .trigger("change");
+        // Reset dropdowns
+        [$clientDropdown, $deptDropdown, $levelDropdown].forEach($el => {
+            $el.empty().append('<option value="" disabled selected>Select</option>')
+                .prop("disabled", true).trigger("change");
+        });
+
         $(`#hierarchyRow_${index}`).find(".hierarchy-dropdown").remove();
 
-        if (!countryId) {
-            resolve();
-            return;
-        }
+        if (!countryId) return resolve();
 
         $.ajax({
             url: window.AppRoutes.clients,
@@ -289,134 +289,112 @@ function loadClients(index) {
                     $clientDropdown.prop("disabled", false).trigger("change.select2");
                     resolve();
                 } else {
-                    $("#validationErrorMessage").text("No clients found! Please select a different country.");
-                    $("#validationError").removeClass("d-none");
+                    showError("No clients found! Please select a different country.");
                     resolve();
                 }
             },
             error: () => {
-                $("#validationErrorMessage").text("Failed to fetch clients! Please try again.");
-                $("#validationError").removeClass("d-none");
+                showError("Failed to fetch clients! Please try again.");
                 reject();
             },
-            complete: () => $clientDropdown.prop("disabled", false),
+            complete: () => $clientDropdown.prop("disabled", false)
         });
-
     });
 }
+
 
 // Load hierarchy levels (returns a promise for chaining)
 function loadHierarchyLevels(index) {
-
     return new Promise((resolve, reject) => {
-        let clientId = $(`#client_id_${index}`).val();
-        let role = $(`#role_selection_${index}`).val();
-        let selectedDeptId = $(`#department_id_${index}`).data('selected_id');
-        let $deptDropdown = $(`#department_id_${index}`);
-        let $deptContainer = $(`#department_container_${index}`);
-        let selectedLevelId = $(`#level_${index}`).data('selected_id');
-        let $levelDropdown = $(`#level_${index}`);
+        const clientId = $(`#client_id_${index}`).val();
+        const selectedDeptId = $(`#department_id_${index}`).data('selected_id');
+        const selectedRoleId = $(`#role_${index}`).data('selected_id');
+        const selectedLevelId = $(`#level_${index}`).data('selected_id');
 
-        let $roleDropdown = $(`#role_${index}`);
-        let selectedRoleId = $(`#role_${index}`).data('selected_id');
+        const $deptDropdown = $(`#department_id_${index}`);
+        const $roleDropdown = $(`#role_${index}`);
+        const $levelDropdown = $(`#level_${index}`);
 
+        [$roleDropdown, $deptDropdown, $levelDropdown].forEach($el => {
+            $el.empty().append('<option value="" disabled selected>Select</option>')
+                .prop("disabled", true).trigger("change");
+        });
 
-        $roleDropdown
-            .empty()
-            .append('<option value="" disabled selected>Select Role</option>')
-            .prop("disabled", true)
-            .trigger("change");
-        $deptDropdown
-            .empty()
-            .append('<option value="" disabled selected>Select Department</option>')
-            .prop("disabled", true)
-            .trigger("change");
-        $levelDropdown
-            .empty()
-            .append('<option value="" disabled selected>Select Level</option>')
-            .prop("disabled", true)
-            .trigger("change");
+        if (!clientId) return resolve();
 
-        $(`#hierarchyRow_${index}`).find(".hierarchy-dropdown").remove();
-
-        if (!clientId) {
-            resolve();
-            return;
-        }
-
-      
-            $.ajax({
-                url: window.AppRoutes.clientDepartments,
-                type: "GET",
-                data: { clientId },
-                beforeSend: () => $deptDropdown.prop("disabled", true),
-                success: function (response) {
-                    $deptDropdown.empty().append('<option value="" disabled selected>Select Department</option>');
-                    if (response.success && response.data) {
-                        $.each(response.data, (key, dept) => {
-                            const isSelected = key == selectedDeptId ? 'selected' : '';
-                            $deptDropdown.append(`<option value="${key}" ${isSelected}>${dept}</option>`);
-                        });
-                        $deptDropdown.prop("disabled", false).trigger("change.select2");
-                    } else {
-                        $("#validationErrorMessage").text("No departments found! Please select a different client.");
-                        $("#validationError").removeClass("d-none");
-                    }
-                    $.ajax({
-                        url: window.AppRoutes.clients_roles,
-                        type: "POST",
-                        data: { clientId },
-                        success: function (response) {
-                            $roleDropdown.empty();
-                            $.each(response.data, (key, role) => {
-                                const isSelected = role.id == selectedRoleId ? 'selected' : '';
-                                $roleDropdown.append(`<option value="${role.id}" ${isSelected}>${role.name}</option>`);
-                            });
-                            $roleDropdown.prop("disabled", false).trigger("change.select2");
-                        }
-                    });
-                },
-                error: () => {
-                    $("#validationErrorMessage").text("Failed to fetch departments! Please try again.");
-                    $("#validationError").removeClass("d-none");
-                    reject();
-                },
-                complete: () => $deptDropdown.prop("disabled", false),
-            });
-       
+        // Get departments and roles
         $.ajax({
-            url: window.AppRoutes.hierarchyLevels,
+            url: window.AppRoutes.clientDepartments,
             type: "GET",
             data: { clientId },
-            beforeSend: () => $levelDropdown.prop("disabled", true),
             success: function (response) {
-                $levelDropdown.empty().append('<option value="" disabled selected>Select Level</option>');
-                if (response.success && response.data?.length > 0) {
-                    $.each(response.data, (key, level) => {
-                        if (level.id !== 48) {
-                            const isSelected = level.id == selectedLevelId ? 'selected' : '';
-                            $levelDropdown.append(
-                                `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}" ${isSelected}>${level.hl_name}</option>`
-                            );
-                        }
+                if (response.success && response.data) {
+                    $.each(response.data, (key, dept) => {
+                        const isSelected = key == selectedDeptId ? 'selected' : '';
+                        $deptDropdown.append(`<option value="${key}" ${isSelected}>${dept}</option>`);
                     });
-                    $levelDropdown.prop("disabled", false).trigger("change.select2");
-                    resolve();
+                    $deptDropdown.prop("disabled", false).trigger("change.select2");
                 } else {
-                    $("#validationErrorMessage").text(response.message || "No hierarchy levels found!");
-                    $("#validationError").removeClass("d-none");
-                    resolve();
+                    showError("No departments found! Please select a different client.");
                 }
+
+                // Get roles
+                $.ajax({
+                    url: window.AppRoutes.clients_roles,
+                    type: "POST",
+                    data: { clientId },
+                    success: function (response) {
+                        $roleDropdown.empty().append('<option value="" disabled selected>Select Role</option>');
+                        $.each(response.data, (key, role) => {
+                            const isSelected = role.id == selectedRoleId ? 'selected' : '';
+                            $roleDropdown.append(`<option value="${role.id}" ${isSelected}>${role.name}</option>`);
+                        });
+                        $roleDropdown.prop("disabled", false).trigger("change.select2");
+                    }
+                });
             },
             error: () => {
-                $("#validationErrorMessage").text("Failed to fetch hierarchy levels! Please try again.");
-                $("#validationError").removeClass("d-none");
+                showError("Failed to fetch departments!");
                 reject();
             },
-            complete: () => $levelDropdown.prop("disabled", false),
+            complete: () => {
+                // Load hierarchy levels
+                $.ajax({
+                    url: window.AppRoutes.hierarchyLevels,
+                    type: "GET",
+                    data: { clientId },
+                    success: function (response) {
+                        if (response.success && response.data?.length > 0) {
+                            $.each(response.data, (key, level) => {
+                                if (level.id !== 48) {
+                                    const isSelected = level.id == selectedLevelId ? 'selected' : '';
+                                    $levelDropdown.append(
+                                        `<option value="${level.id}" data-hl-id="${level.id}" data-hl-name="${level.hl_name}" ${isSelected}>${level.hl_name}</option>`
+                                    );
+                                }
+                            });
+                            $levelDropdown.prop("disabled", false).trigger("change.select2");
+                            resolve();
+                        } else {
+                            showError("No hierarchy levels found.");
+                            resolve();
+                        }
+                    },
+                    error: () => {
+                        showError("Failed to fetch hierarchy levels!");
+                        reject();
+                    },
+                    complete: () => $levelDropdown.prop("disabled", false)
+                });
+            }
         });
     });
 }
+function showError(message) {
+    $("#validationErrorMessage").text(message);
+    $("#validationError").removeClass("d-none");
+}
+
 
 // Load dependent hierarchies
 function loadDependentHierarchies(index) {

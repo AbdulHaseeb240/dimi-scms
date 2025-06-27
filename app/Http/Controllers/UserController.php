@@ -146,13 +146,13 @@ class UserController extends Controller
         // Replace $data['user'] with username from keycloakMap
         if ($user && isset($user->keycloak_id)) {
             $data['user']->username = $keycloakMap[$user->keycloak_id] ?? null;
-        }       
+        }
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
         $response = $this->kpisApiService->getCountries([
             'activate' => 1,
             'order_by' => 'id',
             'order_type' => 'asc',
-        ]); 
+        ]);
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
@@ -182,20 +182,37 @@ class UserController extends Controller
                     continue; // Skip invalid records
                 }
 
-                $userRoleLevel = AuthUserPerms::updateOrCreate(
-                    [
-                        'user_id' => $userId,
-                        'role_id' => $roleId
-                    ],
-                    [
-                        'client_id' => $clientId,
-                        'user_dept_id' => $departmentId,
-                        'user_type' => $roleSelection,
-                        'country_id' => $countryId,
-                        'org_hier_level_id' => $hlId,
-                        'hierarchy_details' => $hierarchyDetails
-                    ]
-                );
+                $userRoleLevel = AuthUserPerms::where([
+                    'user_id'            => $userId,
+                    'role_id'            => $roleId,
+                    'client_id'          => $clientId,
+                    'user_dept_id'       => $departmentId,
+                    'user_type'          => $roleSelection,
+                    'country_id'         => $countryId,
+                    'org_hier_level_id'  => $hlId,
+                ])
+                    ->where('hierarchy_details', $hierarchyDetails) // JSON column match
+                    ->first();
+
+                if ($userRoleLevel) {
+                    // ✅ Record exists: update if needed
+                    $userRoleLevel->update([
+                        // Optional: fields you want to allow updating
+                        'updated_at' => now(), // or any other field
+                    ]);
+                } else {
+                    // ❌ No match: create new record
+                    $userRoleLevel = AuthUserPerms::create([
+                        'user_id'            => $userId,
+                        'role_id'            => $roleId,
+                        'client_id'          => $clientId,
+                        'user_dept_id'       => $departmentId,
+                        'user_type'          => $roleSelection,
+                        'country_id'         => $countryId,
+                        'org_hier_level_id'  => $hlId,
+                        'hierarchy_details'  => $hierarchyDetails,
+                    ]);
+                }
 
                 $roleIds[] = $roleId;
             }
@@ -240,7 +257,6 @@ class UserController extends Controller
                 // Handle error case where the response is not successful
                 return response()->json(['error' => 'Failed to retrieve token', 'message' => $response->body()], 500);
             }
-
         } else {
             return response()->json('No Keycloak environment found', 404);
         }
@@ -291,7 +307,6 @@ class UserController extends Controller
                     ];
                 }
             }
-
         }
 
         if ($request->ajax()) {
@@ -363,5 +378,4 @@ class UserController extends Controller
             'message' => 'Permission removed and roles synced successfully.'
         ]);
     }
-
 }

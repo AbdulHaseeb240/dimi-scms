@@ -6,24 +6,24 @@
 @section('css')
 <style>
     [dir="rtl"] .breadcrumb-button-row .text-md-end {
-            text-align: end !important;
-            /* Force left-align in RTL */
-            justify-content: flex-start;
-            /* Ensure flex content aligns left */
+        text-align: end !important;
+        /* Force left-align in RTL */
+        justify-content: flex-start;
+        /* Ensure flex content aligns left */
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 767.98px) {
+        .breadcrumb-button-row .col-12:not(:last-child) {
+            margin-bottom: 0.5rem;
         }
 
-        /* Responsive adjustments */
-        @media (max-width: 767.98px) {
-            .breadcrumb-button-row .col-12:not(:last-child) {
-                margin-bottom: 0.5rem;
-            }
-
-            /* Ensure button alignment on mobile */
-            .breadcrumb-button-row .text-md-end {
-                text-align: end;
-                /* Maintain alignment */
-            }
+        /* Ensure button alignment on mobile */
+        .breadcrumb-button-row .text-md-end {
+            text-align: end;
+            /* Maintain alignment */
         }
+    }
 </style>
 @endsection
 
@@ -59,26 +59,30 @@
                                         <option value="{{$lang['lang']}}" {{ $lang['lang'] == $translation->language ? 'selected' : '' }}>{{$lang['name']}}</option>
                                         @endforeach
                                     </select>
-                                    @error('language.' . $index)
-                                    <span class="text-danger error-message" id="language_error_{{ $index }}">{{ $message }}</span>
-                                    @enderror
+                                    <!-- Language Error -->
+                                    <span class="text-danger error-message" id="language_error_{{ $index }}">
+                                        @error('language.' . $index) {{ $message }} @enderror
+                                    </span>
                                 </div>
                                 <div class="col-md-8 message-inputs" style="display: {{ $translation->language ? 'block' : 'none' }};">
                                     <div class="row">
                                         <div class="col-md-6">
                                             <label for="title_{{ $index }}" class="form-label">Title</label>
-                                            <input type="text" class="form-control" id="title_{{ $index }}" name="title[]" placeholder="Enter Title..." value="{{ old('title.' . $index, $translation->title) }}">
-                                            @error('title.' . $index)
-                                            <span class="text-danger error-message" id="title_error_{{ $index }}">{{ $message }}</span>
-                                            @enderror
+                                            <input type="text" class="form-control max-length-255" maxlength="255" id="title_{{ $index }}" name="title[]" placeholder="Enter Title..." value="{{ old('title.' . $index, $translation->title) }}">
+                                            <small class="char-count text-muted">255 characters remaining</small>
+                                            <!-- Title Error -->
+                                            <span class="text-danger error-message" id="title_error_{{ $index }}">
+                                                @error('title.' . $index) {{ $message }} @enderror
+                                            </span>
                                         </div>
                                         @if ($loop->first)
                                         <div class="col-md-6">
                                             <label for="link_{{ $index }}" class="form-label">Link</label>
                                             <input type="text" class="form-control" id="link_{{ $index }}" name="link" placeholder="Enter Link..." value="{{ old('link', $training->link) }}">
-                                            @error('link')
-                                            <span class="text-danger error-message" id="link_error_{{ $index }}">{{ $message }}</span>
-                                            @enderror
+                                            <!-- Link Error -->
+                                            <span class="text-danger error-message" id="link_error_{{ $index }}">
+                                                @error('link') {{ $message }} @enderror
+                                            </span>
                                         </div>
                                         @endif
                                     </div>
@@ -113,7 +117,7 @@
                         </div>
 
                         <div class="d-flex justify-content-center mb-3">
-                            <button type="submit" class="btn btn-outline-primary">Update</button>
+                            <button type="submit" id="updateButton" class="btn btn-outline-primary">Update</button>
                         </div>
                     </form>
                     @else
@@ -127,5 +131,11 @@
 @endsection
 
 @section('script')
+
+<script>
+    window.AppRoutes = {
+        getLanguages: "{{ route('getLanguages') }}",
+    };
+</script>
 <script src="{{ asset('js/training/edit.js') }}"></script>
 @endsection

@@ -42,7 +42,7 @@ $(document).ready(function () {
     ];
 
     dropdowns.forEach((d) => {
-        $(`#${d.id}`).select2({ placeholder: d.placeholder, allowClear: false });
+        $(`#${d.id}`).select2({ placeholder: d.placeholder, allowClear: true });
     });
 
     // Clear errors and red border on change
@@ -379,7 +379,7 @@ function loadDependentHierarchies() {
         // Initialize Select2
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: false
+            allowClear: true
         }).trigger("change.select2");
 
         // Close dropdown after selection

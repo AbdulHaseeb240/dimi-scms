@@ -75,7 +75,7 @@ class KpisApiService
     }
 
 
-     public function getLanguages()
+    public function getLanguages()
     {
         try {
             $response = Http::withToken($this->token)->get($this->baseUrl . 'language');
@@ -181,7 +181,7 @@ class KpisApiService
             return $this->formatResponse('error', 'Service unavailable. Please try again later.');
         }
     }
-    
+
 
     public function getSearchOrgHierDetail(array $params = [])
     {

@@ -3,14 +3,14 @@
 @section('title', 'JD Assign')
 @section('heading', 'JD Assign')
 @section('css')
-<style>
-    /* Responsive adjustments for breadcrumb and button */
-    @media (max-width: 767.98px) {
+    <style>
+        /* Responsive adjustments for breadcrumb and button */
+        @media (max-width: 767.98px) {
             .breadcrumb-button-row .col-12:not(:last-child) {
                 margin-bottom: 0.5rem;
             }
         }
-</style>
+    </style>
 @endsection
 @section('main-content')
     <main>
@@ -23,6 +23,16 @@
             <div class="row align-items-center mb-3 breadcrumb-button-row">
                 <div class="col-12 col-md-auto">
                     @include('partials.breadcrumb')
+                    @if ($errors->any())
+                        <div class="alert alert-danger dark alert-dismissible fade show" role="alert" id="flashmessage">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                            <button class="btn-close" type="button" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
                 </div>
             </div>
             <div class="col-12">
@@ -160,8 +170,10 @@
                                     </div>
                                 </div>
                                 <div class="button-container">
-                                    <button class="btn btn-outline-primary me-3" type="submit" id="saveButton">Save</button>
-                                    <button class="btn btn-outline-primary" type="button" onclick="search()">Search</button>
+                                    <button class="btn btn-outline-primary me-3" type="submit"
+                                        id="saveButton">Save</button>
+                                    <button class="btn btn-outline-primary" type="button"
+                                        onclick="search()">Search</button>
                                 </div>
                                 <div style="margin-top:40px">
                                     <div id="searchResults" class="search-results-container">

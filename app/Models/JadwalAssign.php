@@ -17,7 +17,9 @@ class JadwalAssign extends Model
         'jadwal_id',
         'admin_id',
         'created_at',
-        'updated_at'
+        'updated_at',
+        'hierarchy_levels'
+
     ];
 
     protected $table = 'jadwal_assigns';
