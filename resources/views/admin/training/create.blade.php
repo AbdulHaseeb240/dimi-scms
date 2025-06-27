@@ -41,7 +41,7 @@
             <div class="card">
                 <div class="card-body">
                     <form class="app-form rounded-control row g-3" action="{{ route('training.store') }}" method="POST"
-                        id="trainingForm">
+                        id="trainingForm" onsubmit="return true;">
                         @csrf
                         <div id="language-message-container">
                             @php
@@ -61,7 +61,7 @@
                                     @error('messages.0.language')
                                     <span class="text-danger">{{ $message }}</span>
                                     @enderror
-                                    <span class="text-danger error-message" id="language_error_0"></span>
+                                    <span class="text-danger error-message"></span> <!-- language -->
                                 </div>
                                 <div class="col-md-8 message-inputs" style="display: none;">
                                     <div class="row">
@@ -70,14 +70,14 @@
                                             <input type="text" class="form-control max-length-255" id="title_0" maxlength="255" name="title[]"
                                                 placeholder="Enter Title..." value="{{ old('title.0') }}">
                                             <small class="char-count text-muted">255 characters remaining</small>
+                                            <span class="text-danger error-message"></span> <!-- title -->
 
-                                            <span class="text-danger error-message" id="title_error_0"></span>
                                         </div>
                                         <div class="col-md-6">
                                             <label for="link_0" class="form-label">Link</label>
                                             <input type="text" class="form-control" id="link_0" name="link"
                                                 placeholder="Enter Link (e.g., YouTube URL)..." value="{{ old('link') }}">
-                                            <span class="text-danger error-message" id="link_error_0"></span>
+                                            <span class="text-danger error-message"></span> <!-- link -->
                                         </div>
                                     </div>
                                 </div>
