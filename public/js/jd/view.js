@@ -258,7 +258,11 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
                 $('#jdTableBody').empty();
                 $("#jdTable").show();
                 // loop through response.data and append to #jdTableBody
+<<<<<<< HEAD
 				Object.values(response.data).forEach(function (item) {
+=======
+                Object.values(response.data).forEach(function (item) {
+>>>>>>> 8c4ba6f1e8f35434e429301b1701f2c3b88f53d5
                     $('#jdTableBody').append(`
                         <tr>
                             <td><h4>${item.jadwal_title}</h4></td>
