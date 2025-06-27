@@ -46,8 +46,9 @@
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label" for="jadwal_title">JD Title</label>
-                                    <input class="form-control" id="jadwal_title" name="jadwal_title" type="text"
+                                    <input class="form-control max-length-255" maxlength="255" id="jadwal_title" name="jadwal_title" type="text"
                                         required placeholder="Jadwal Title" value="{{ old('jadwal_title') }}">
+                                    <small class="char-count text-muted">255 characters remaining</small>
                                     <span class="text-danger error-message" id="jadwalTitleError"></span>
                                     @error('jadwal_title')
                                         <span class="text-danger">{{ $message }}</span>
