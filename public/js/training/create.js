@@ -43,12 +43,7 @@ $(document).ready(function () {
         toggleRowElements($(this).closest(".language-message-row"));
     });
 
-  
 
-    document.getElementById('trainingForm').addEventListener('submit', function () {
-        document.getElementById('submitBtn').disabled = true;
-        document.getElementById('submitBtn').innerText = 'Submitting...';
-    });
 
     var rowIndex = 0;
 
@@ -123,15 +118,20 @@ $(document).ready(function () {
     });
 
     $("#trainingForm").submit(function (e) {
+        e.preventDefault();
+        $('#submitBtn').prop('disabled', true).text('Submitting...');
+
         let isValid = true;
         const selectedLanguages = [];
         $(".error-message").text("");
 
+        console.log("Before validation:", isValid);
+
         $(".language-message-row").each(function () {
             const $row = $(this);
             const $language = $row.find(".language-selection");
-            const $title = $row.find('input[name$="[title]"]');
-            const $link = $row.find('input[name$="[link]"]');
+            const $title = $row.find('input[name$="title[]"]').eq(0);
+            const $link = $row.find('input[name$="link"]').eq(0);
             const languageError = $row.find(".error-message").eq(0);
             const titleError = $row.find(".error-message").eq(1);
             const linkError = $row.find(".error-message").eq(2);
@@ -148,19 +148,28 @@ $(document).ready(function () {
                 }
             }
 
-            if ($language.val() && !$title.val().trim()) {
+            if ($language.val() && !$title.val()?.trim()) {
                 titleError.text("Title is required.");
                 isValid = false;
             }
 
-            if ($language.val() && !$link.val().trim()) {
+            if ($language.val() && !$link.val()?.trim()) {
                 linkError.text("Link is required.");
                 isValid = false;
             }
         });
 
-        if (!isValid) {
-            e.preventDefault();
+        console.log("After validation:", isValid);
+
+        if (isValid) {
+            setTimeout(() => {
+                $("#trainingForm")[0].submit(); // native submit
+            }, 100);
+        } else {
+            $('#submitBtn').prop('disabled', false).text('Submit');
         }
     });
+
+
+
 });
