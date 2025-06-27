@@ -51,7 +51,8 @@ Route::post('/search-hierarchy', [HierarchyController::class, 'searchHierarchy']
 Route::post('/get-selected-jd', [JDController::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd');
 Route::post('/languages', [HierarchyController::class, 'getLanguages'])->middleware('auth')->name('getLanguages');
 
-
+Route::post('/check-jadwal-title', [JDController::class, 'checkJadwalTitle'])->name('check.jadwal.title');
+Route::post('/jadwal-task-selected', [JDController::class, 'getSelectedJadwalTasks'])->name('jadwal.task.selected');
 
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
     // DASHBOARD

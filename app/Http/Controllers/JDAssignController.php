@@ -68,12 +68,13 @@ class JDAssignController  extends Controller
             'level' => 'required|integer',
             'jadwal_id' => 'required|integer',
         ]);
-
+        // dd($request->all());
         try {
             DB::beginTransaction();
 
             $adminId = Auth::id();
             $hierarchyIds = $request->input('hierarchy_ids', []);
+
             $existingAssign = JadwalAssign::where([
                 'year' => $request->year,
                 'month' => $request->month,
@@ -82,6 +83,7 @@ class JDAssignController  extends Controller
                 'client_id' => $request->client_id,
                 'department_id' => $request->department_id,
                 'level' => $request->level,
+
                 'jadwal_id' => $request->jadwal_id,
             ])->first();
 
@@ -91,6 +93,11 @@ class JDAssignController  extends Controller
                 JadwalAssignHierarchyDetail::where('jadwal_assign_id', $jadwalAssign->id)
                     ->update(['status' => 0]);
             } else {
+
+                $hierarchy_levels = array_filter($request->input('hierarchy_levels'), function ($v) {
+                    return !is_null($v);
+                });
+
                 $jadwalAssign = JadwalAssign::create([
                     'year' => $request->year,
                     'month' => $request->month,
@@ -99,6 +106,7 @@ class JDAssignController  extends Controller
                     'client_id' => $request->client_id,
                     'department_id' => $request->input('department_id', null),
                     'level' => $request->level,
+                    'hierarchy_levels' => json_encode($hierarchy_levels),
                     'jadwal_id' => $request->jadwal_id,
                     'admin_id' => Auth::id(),
                     'created_at' => now(),

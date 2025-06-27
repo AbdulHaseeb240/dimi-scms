@@ -45,7 +45,7 @@
                             @csrf
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label" for="jadwal_title">Jadwal Title</label>
+                                    <label class="form-label" for="jadwal_title">JD Title</label>
                                     <input class="form-control" id="jadwal_title" name="jadwal_title" type="text"
                                         required placeholder="Jadwal Title" value="{{ old('jadwal_title') }}">
                                     <span class="text-danger error-message" id="jadwalTitleError"></span>
@@ -55,12 +55,13 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="select_info">
-                                        <label class="form-label">Jadwal Work</label>
+                                        <label class="form-label">JD task</label>
                                         @php
                                             $oldJadwal = old('jadwal');
                                         @endphp
 
-                                        <select class="select-basic-multiple-four form-select" multiple name="jadwal[]">
+                                        <select class="select-basic-multiple-four form-select" multiple name="jadwal[]"
+                                            required>
                                         </select>
 
 
@@ -78,6 +79,7 @@
                                             id="selectedSum">0</span></div>
                                 </div>
                             </div>
+                            <input type="hidden" id="oldJadwalValues" value="{{ json_encode(old('jadwal', [])) }}">
                             <div class="card-footer text-center mt-3">
                                 <button class="btn btn-outline-primary b-r-22" type="submit" id="saveButton">Save</button>
                             </div>
