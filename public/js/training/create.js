@@ -43,16 +43,7 @@ $(document).ready(function () {
         toggleRowElements($(this).closest(".language-message-row"));
     });
 
-    document.addEventListener('input', function (e) {
-        if (e.target.classList.contains('max-length-255')) {
-            const remaining = 255 - e.target.value.length;
-            const counter = e.target.nextElementSibling;
-            if (counter && counter.classList.contains('char-count')) {
-                counter.textContent = `${remaining} characters remaining`;
-            }
-        }
-    });
-
+  
 
     document.getElementById('trainingForm').addEventListener('submit', function () {
         document.getElementById('submitBtn').disabled = true;

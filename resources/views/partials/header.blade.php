@@ -22,7 +22,7 @@
                             <a class="d-block head-icon ps-0" data-bs-toggle="dropdown" href="#" aria-expanded="false">
                                 <div class="lang-flag">
                                     <span class="flag rounded-circle overflow-hidden">
-                                        @if(session('app_locale', config('app.locale')) === 'ur')
+                                        @if(session('app_locale', config('app.locale')) === 'URD')
                                             <i class="flag-icon flag-icon-pakistan flag-icon-squared b-r-10 f-s-22"></i>
                                         @else
                                             <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
