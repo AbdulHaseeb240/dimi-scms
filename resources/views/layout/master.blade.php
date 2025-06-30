@@ -12,8 +12,8 @@
         name="keywords">
     <meta content="la-themes" name="author">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="icon" type="image/x-icon">
-    <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="shortcut icon" type="image/x-icon">
+    <link href="{{ asset('assets/images/logo/scms.png') }}" rel="icon" type="image/x-icon">
+    <link href="{{ asset('assets/images/logo/scms.png') }}" rel="shortcut icon" type="image/x-icon">
 
     <title> @yield('title', 'Index') - {{__('SCMS')}} </title>
     @include('partials.css')
