@@ -57,8 +57,8 @@ class UserController extends Controller
                     'users.id',
                     'users.keycloak_id',
                     'users.account_title',
-                    'users.username     as username',
-                    DB::raw('GROUP_CONCAT(roles.name SEPARATOR ", ") as role_name'),
+                    'users.username as username',
+                    DB::raw('GROUP_CONCAT(CONCAT(roles.name, " (", model_has_roles.role_selection, ")") SEPARATOR ", ") as role_name'),
                     'users.province_title',
                     'users.division_title',
                     'users.district_title',
@@ -79,8 +79,8 @@ class UserController extends Controller
                     'users.city_title',
                     'users.is_enable'
                 );
+
             $query = $builder->get()->map(function ($row) use ($keycloakMap) {
-                // Keycloak username, warna NULL
                 $row->kc_username = $keycloakMap[$row->keycloak_id] ?? null;
                 return $row;
             });
@@ -163,60 +163,68 @@ class UserController extends Controller
         return view('admin.users.edit', compact('data', 'countries', 'selections', 'userId'));
     }
     public function update(Request $request, $id)
-{
-    DB::beginTransaction();
-    try {
-        $userId = $id;
-        $roleIds = [];
+    {
+        DB::beginTransaction();
+        try {
+            $userId = $id;
 
-        // 🧹 Step 1: Delete existing permissions for this user
-        AuthUserPerms::where('user_id', $userId)->delete();
+            // 🧹 Delete existing detailed permissions
+            AuthUserPerms::where('user_id', $userId)->delete();
 
-        // 🧱 Step 2: Re-insert all permissions from request
-        foreach ($request->permissions as $permission) {
-            $roleId = $permission['role'] ?? null;
-            $roleSelection = $permission['role_selection'] ?? null;
-            $countryId = $permission['pms_country_id'] ?? null;
-            $clientId = $permission['client_id'] ?? null;
-            $departmentId = $permission['department_id'] ?? null;
-            $hlId = $permission['level'] ?? null;
-            $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
+            // 🧹 Delete all model_has_roles entries
+            DB::table('model_has_roles')->where('model_id', $userId)->where('model_type', User::class)->delete();
 
-            if (!$roleId || !$hlId) {
-                continue;
+            foreach ($request->permissions as $permission) {
+                $roleId = $permission['role'] ?? null;
+                $roleSelection = $permission['role_selection'] ?? null;
+                $countryId = $permission['pms_country_id'] ?? null;
+                $clientId = $permission['client_id'] ?? null;
+                $departmentId = $permission['department_id'] ?? null;
+                $hlId = $permission['level'] ?? null;
+                $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
+
+                if (!$roleId || !$hlId) {
+                    continue;
+                }
+
+                // 🔁 Insert into AuthUserPerms
+                AuthUserPerms::create([
+                    'user_id'            => $userId,
+                    'role_id'            => $roleId,
+                    'client_id'          => $clientId,
+                    'user_dept_id'       => $departmentId,
+                    'user_type'          => $roleSelection,
+                    'country_id'         => $countryId,
+                    'org_hier_level_id'  => $hlId,
+                    'hierarchy_details'  => $hierarchyDetails,
+                ]);
+
+                // 🔁 Insert into model_has_roles with same role but different org structure
+                $data =   DB::table('model_has_roles')->insert([
+                    'role_id'           => $roleId,
+                    'model_type'        => User::class,
+                    'model_id'          => $userId,
+                    'role_selection'    => $roleSelection,
+                    'client_id'         => $clientId,
+                    'department_id'     => $departmentId,
+                    'country_id'        => $countryId,
+                    'org_hier_level_id' => $hlId,
+                ]);
             }
 
-            // Insert new record (since old ones were deleted)
-            AuthUserPerms::create([
-                'user_id'            => $userId,
-                'role_id'            => $roleId,
-                'client_id'          => $clientId,
-                'user_dept_id'       => $departmentId,
-                'user_type'          => $roleSelection,
-                'country_id'         => $countryId,
-                'org_hier_level_id'  => $hlId,
-                'hierarchy_details'  => $hierarchyDetails,
-            ]);
+            // 🧾 Update account title
+            $user = User::find($userId);
+            $user->account_title = $request->account_title;
+            $user->save();
 
-            $roleIds[] = $roleId;
+            DB::commit();
+            return redirect()->route('users.edit', $id)->with('success', 'User roles and hierarchy updated successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Something went wrong: ' . $e->getMessage());
         }
-
-        // 🧾 Step 3: Update account title and sync roles
-        $user = User::find($userId);
-        $user->account_title = $request->account_title;
-        $user->save();
-
-        if ($user && count($roleIds) > 0) {
-            $user->roles()->sync($roleIds); // Sync ensures old roles not in list are removed
-        }
-
-        DB::commit();
-        return redirect()->route('users.edit', $id)->with('success', 'User roles and hierarchy updated successfully.');
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return back()->with('error', 'Something went wrong: ' . $e->getMessage());
     }
-}
+
 
 
     public function generate_keycloak_token()
