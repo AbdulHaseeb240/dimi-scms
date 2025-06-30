@@ -38,6 +38,7 @@ $(document).ready(function () {
     $(document).on('click', '.remove-permission', function () {
         let button = $(this);
         let index = button.data('index'); // HTML index
+        let userId = button.data('user_id'); // HTML index
         let id = button.data('id'); // HTML index
         let role_id = button.data('role_id'); // HTML index
 
@@ -45,7 +46,7 @@ $(document).ready(function () {
             $.ajax({
                 url: window.AppRoutes.users_remove_permissions, // Replace with actual API URL
                 method: 'POST',              // or 'DELETE' based on backend
-                data: { id: id, role_id: role_id },
+                data: { id: id, role_id: role_id,userId:userId },
                 success: function (response) {
                     alert('Deleted successfully!');
                     $(`.permission-set[data-index="${index}"]`).remove();
