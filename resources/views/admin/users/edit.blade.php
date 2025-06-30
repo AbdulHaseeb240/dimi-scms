@@ -1,17 +1,20 @@
     @extends('layout.master')
 
-    @section('title', 'Users List')
+    @section('title', 'Users Edit')
     @section('heading', 'User Edit')
     @section('css')
-    /* Responsive adjustments for breadcrumb and button */
-    @media (max-width: 767.98px) {
-    .breadcrumb-button-row .col-12:not(:last-child) {
-    margin-bottom: 0.5rem;
-    }
-    }
+    <style>
+        @media (max-width: 767.98px) {
+            .breadcrumb-button-row .col-12:not(:last-child) {
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+
     @endsection
 
     @section('main-content')
+     
     <main>
         <div class="container-fluid">
             <!-- Breadcrumb and Button Row -->
@@ -122,7 +125,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-3">
-                                            <button type="button" class="btn btn-outline-danger remove-permission" data-role_id="{{ $perm->role_id }}" data-id="{{ $perm->id }}" data-index="{{ $index }}">Remove</button>
+                                            <button type="button" class="btn btn-outline-danger remove-permission" data-user_id="{{ $userId }}" data-role_id="{{ $perm->role_id }}" data-id="{{ $perm->id }}" data-index="{{ $index }}">Remove</button>
                                         </div>
                                     </div>
                                     @endforeach
