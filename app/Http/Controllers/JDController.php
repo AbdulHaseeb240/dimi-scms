@@ -202,7 +202,6 @@ class JDController extends Controller
             $hierarchyLevels = array_filter($request->input('hierarchy_levels'), function ($item) {
                 return !is_null($item) && $item !== '';
             });
-            $cleanedJsonLevels = collect($hierarchyLevels)->sort()->values()->toJson();
             $results = DB::table('jadwal_assigns as ja')
                 ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
                 ->select('j.jadwal_title', 'ja.hierarchy_levels')
