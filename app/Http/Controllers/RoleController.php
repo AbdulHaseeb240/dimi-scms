@@ -200,6 +200,7 @@ class RoleController extends Controller
     public function showRoleSelection()
     {
         $user = Auth::user();
+
         $roles = $user->roles;
 
         return view('auth.select-role', compact('roles'));
