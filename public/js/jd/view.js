@@ -254,6 +254,7 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
         data: formSerialize,
         success: function (response) {
             if (response.success) {
+                alert("ASd");
                 // clear old results
                 $('#jdTableBody').empty();
                 $("#jdTable").show();
@@ -266,7 +267,9 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
                     `);
                 });
             } else {
+                alert("ffff");
                 $("#jdTable").show();
+                 $('#jdTableBody').empty();
                 $('#jdTableBody').html('<tr><td><h4>No results found</h4></td> ');
             }
         },
@@ -441,7 +444,7 @@ function loadDependentHierarchies() {
         const dropdownHtml = `
             <div class="col-md-3 hierarchy-dropdown" data-index="${index}" data-hl-id="${hlId}">
                 <label class="form-label" for="${dropdownId}">${levelName}:</label>
-                <select name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
+                <select required name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
                     <option value="">Select ${levelName}</option>
                 </select>
             </div>
