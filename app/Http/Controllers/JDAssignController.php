@@ -67,13 +67,19 @@ class JDAssignController  extends Controller
             'department_id' => 'nullable|integer',
             'level' => 'required|integer',
             'jadwal_id' => 'required|integer',
+            'hierarchy_ids' => 'required|array',
+            'hierarchy_levels' => 'required|array'
         ]);
-        // dd($request->all());
+
         try {
             DB::beginTransaction();
 
             $adminId = Auth::id();
-            $hierarchyIds = $request->input('hierarchy_ids', []);
+            $hierarchyIds = array_filter($request->input('hierarchy_ids', []));
+
+            $sortedHierarchyIds = $hierarchyIds;
+            sort($sortedHierarchyIds);
+            $encodedHierarchyIds = json_encode($sortedHierarchyIds);
 
             $existingAssign = JadwalAssign::where([
                 'year' => $request->year,
@@ -83,20 +89,18 @@ class JDAssignController  extends Controller
                 'client_id' => $request->client_id,
                 'department_id' => $request->department_id,
                 'level' => $request->level,
-
                 'jadwal_id' => $request->jadwal_id,
+                'hierarchy_detail_id' => $encodedHierarchyIds,
             ])->first();
 
             if ($existingAssign) {
-                $jadwalAssign = $existingAssign;
 
-                JadwalAssignHierarchyDetail::where('jadwal_assign_id', $jadwalAssign->id)
+                JadwalAssign::where('id', $existingAssign->id)
                     ->update(['status' => 0]);
-            } else {
 
-                $hierarchy_levels = array_filter($request->input('hierarchy_levels'), function ($v) {
-                    return !is_null($v);
-                });
+                $jadwalAssign = $existingAssign;
+            } else {
+                $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
 
                 $jadwalAssign = JadwalAssign::create([
                     'year' => $request->year,
@@ -107,26 +111,15 @@ class JDAssignController  extends Controller
                     'department_id' => $request->input('department_id', null),
                     'level' => $request->level,
                     'hierarchy_levels' => json_encode($hierarchy_levels),
+                    'hierarchy_detail_id' => $encodedHierarchyIds,
                     'jadwal_id' => $request->jadwal_id,
-                    'admin_id' => Auth::id(),
+                    'admin_id' => $adminId,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
-
-            $id = $jadwalAssign->id;
-
-            foreach ($hierarchyIds as $hierarchyId) {
-                JadwalAssignHierarchyDetail::create([
-                    'jadwal_assign_id' => $id,
-                    'hierarchy_detail_id' => $hierarchyId,
-                    'status' => 1,
-                    'created_at' => now(),
-                ]);
-            }
-
             DB::commit();
-            return redirect()->back()->with('success', 'Jadwal assign successfully');
+            return redirect()->back()->with('success', 'Jadwal assigned successfully');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
