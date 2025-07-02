@@ -116,7 +116,7 @@
                             <i class="ti ti-user user-icon"></i>
                             <select name="role_id" id="role_id" class="form-control mt-2">
                                 @foreach($roles as $role)
-                                    <option value="{{ $role->id }}">{{ $role->name }}</option>
+                                    <option value="{{ $role->id }}">{{ $role->name }} ({{ $role->pivot->role_selection }})</option>
                                 @endforeach
                             </select>
                         </div>
