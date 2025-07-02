@@ -18,7 +18,8 @@ class JadwalAssign extends Model
         'admin_id',
         'created_at',
         'updated_at',
-        'hierarchy_levels'
+        'hierarchy_levels',
+        'hierarchy_detail_id'
 
     ];
 

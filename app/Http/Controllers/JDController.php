@@ -195,16 +195,19 @@ class JDController extends Controller
         ])->first();
 
         if (!$master) {
-            return response()->json(['message' => 'No master record found.'], 404);
+            return response()->json(['message' => 'No record found.', 'success' => false]);
         }
 
         if ($master && $master->jadwal_id) {
-            $hierarchyLevels = array_filter($request->input('hierarchy_levels'), function ($item) {
+            $levels = array_filter($request->input('hierarchy_levels'), function ($item) {
                 return !is_null($item) && $item !== '';
             });
+
+            $lastLevel = end($levels); // This is a single value, not an array
+
             $results = DB::table('jadwal_assigns as ja')
                 ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
-                ->select('j.jadwal_title', 'ja.hierarchy_levels')
+                ->select('j.jadwal_title', 'ja.hierarchy_detail_id')
                 ->where('ja.year', $request->year)
                 ->where('ja.month', $request->month)
                 ->where('ja.role_selection', $request->role_selection)
@@ -212,17 +215,11 @@ class JDController extends Controller
                 ->where('ja.client_id', $request->client_id)
                 ->where('ja.level', $request->level)
                 ->get()
-                ->filter(function ($item) use ($hierarchyLevels) {
-                    $dbLevels = collect(json_decode($item->hierarchy_levels));
-                    foreach ($hierarchyLevels as $level) {
-                        if (!$dbLevels->contains($level)) {
-                            return false;
-                        }
-                    }
-                    return true;
+                ->filter(function ($item) use ($lastLevel) {
+                    $dbLevels = collect(json_decode($item->hierarchy_detail_id));
+                    return $dbLevels->contains($lastLevel);
                 });
         }
-
         if ($results->isEmpty()) {
             return response()->json([
                 'success' => false,

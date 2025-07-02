@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use App\Services\KpisApiService;
 use App\Models\FinancePermission;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
+use App\Models\JadwalAssign;
 use App\Models\JadwalAssignHierarchyDetail;
+use App\Models\User;
+use App\Services\KpisApiService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class HierarchyController extends Controller
 {
@@ -189,10 +190,22 @@ class HierarchyController extends Controller
             }
 
             $assignedHierarchyIds = [];
+
+            $assignedHierarchyIds = [];
+
             if ($jadwalId) {
-                $assignedHierarchyIds = JadwalAssignHierarchyDetail::whereHas('jadwalAssign', function ($query) use ($jadwalId) {
-                    $query->where('jadwal_id', $jadwalId);
-                })->pluck('hierarchy_detail_id')->toArray();
+                $assignedRows = JadwalAssign::where('jadwal_id', $jadwalId)->get();
+
+                foreach ($assignedRows as $row) {
+                    $decoded = json_decode($row->hierarchy_detail_id, true);
+                    if (is_array($decoded)) {
+                        foreach ($decoded as $id) {
+                            $assignedHierarchyIds[] = (int)$id;
+                        }
+                    }
+                }
+
+                $assignedHierarchyIds = array_unique($assignedHierarchyIds);
             }
 
             return response()->json([
@@ -211,6 +224,7 @@ class HierarchyController extends Controller
             ]);
         }
     }
+
     public function getLanguages(Request $request)
     {
         $response = $this->kpisApiService->getLanguages();
