@@ -17,7 +17,6 @@ $(document).on("change", ".language-selection", function () {
     }
 });
 
-
 $(document).ready(function () {
     let rowCount = $('.language-message-row').length;
 
@@ -33,7 +32,6 @@ $(document).ready(function () {
         });
         return languages;
     }
-
     const availableLanguages = getAvailableLanguages();
 
     $('.language-message-row').each(function (index) {
