@@ -3,7 +3,6 @@ $(document).on("change", ".language-selection", function () {
     const selectedLang = ($(this).val() || "").toUpperCase(); 
     const row = $(this).closest(".language-message-row");
     const messageTextarea = row.find("textarea");
-
     if (selectedLang === "URD") {
         messageTextarea.css({
             direction: "rtl",
