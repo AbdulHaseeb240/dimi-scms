@@ -92,7 +92,6 @@ class AuthController extends Controller
         $existingUser = User::where('keycloak_id', $user['sub'])
             ->with('roles') // This will fetch roles from Spatie's roles table
             ->first();
-
         // Log the user in
         Auth::login($existingUser);
         $roles = $existingUser->roles;

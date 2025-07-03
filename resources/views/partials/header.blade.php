@@ -11,10 +11,11 @@
                     <li class="nav-item dropdown">
                         <select name="role_id" id="changeRole" class="form-control role_dropdown">
                             @foreach(auth()->user()->roles as $role)
-                                <option value="{{ $role->id }}" {{ session('active_role_id') == $role->id ? 'selected' : '' }}>
-                                    {{ $role->name }}
-                                </option>
+                            <option value="{{ $role->id }}" {{ session('active_role_id') == $role->id ? 'selected' : '' }}>
+                                {{ $role->name }} ({{ $role->pivot->role_selection }})
+                            </option>
                             @endforeach
+
                         </select>
                     </li>
                     <li class="header-language">
@@ -23,9 +24,9 @@
                                 <div class="lang-flag">
                                     <span class="flag rounded-circle overflow-hidden">
                                         @if(session('app_locale', config('app.locale')) === 'URD')
-                                            <i class="flag-icon flag-icon-pakistan flag-icon-squared b-r-10 f-s-22"></i>
+                                        <i class="flag-icon flag-icon-pakistan flag-icon-squared b-r-10 f-s-22"></i>
                                         @else
-                                            <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
+                                        <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
                                         @endif
                                     </span>
                                 </div>
@@ -56,26 +57,26 @@
                     </li>
                     <li class="header-notification">
                         <a aria-controls="notificationcanvasRight" class="d-block head-icon position-relative"
-                           data-bs-target="#notificationcanvasRight" data-bs-toggle="offcanvas" href="#" role="button">
+                            data-bs-target="#notificationcanvasRight" data-bs-toggle="offcanvas" href="#" role="button">
                             <i class="iconoir-bell"></i>
                             <span
                                 class="position-absolute translate-middle p-1 bg-success border border-light rounded-circle animate__animated animate__fadeIn animate__infinite animate__slower"></span>
                         </a>
                         <div aria-labelledby="notificationcanvasRightLabel"
-                             class="offcanvas offcanvas-end header-notification-canvas" id="notificationcanvasRight"
-                             tabindex="-1">
+                            class="offcanvas offcanvas-end header-notification-canvas" id="notificationcanvasRight"
+                            tabindex="-1">
                             <div class="offcanvas-header">
                                 <h5 class="offcanvas-title" id="notificationcanvasRightLabel">
                                     Notification</h5>
                                 <button aria-label="Close" class="btn-close" data-bs-dismiss="offcanvas"
-                                        type="button"></button>
+                                    type="button"></button>
                             </div>
                             <div class="offcanvas-body notification-offcanvas-body app-scroll p-0">
                                 <div class="head-container notification-head-container">
                                     <!-- Removed the existing notification message -->
                                     <div class="hidden-massage py-4 px-3 text-center">
                                         <img alt="Coming Soon" class="w-50 h-50 mb-3 mt-2"
-                                             src="{{asset('assets/images/icons/bell.png')}}">
+                                            src="{{asset('assets/images/icons/bell.png')}}">
                                         <div>
                                             <h6 class="mb-0">Coming Soon</h6>
                                             <p class="text-secondary">Notifications are coming soon! Stay tuned for updates.</p>
