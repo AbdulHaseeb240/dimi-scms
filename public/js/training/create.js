@@ -117,15 +117,6 @@ $(document).ready(function () {
         }
     });
 
-    $("#trainingForm").submit(function (e) {
-        e.preventDefault();
-        $('#submitBtn').prop('disabled', true).text('Submitting...');
-
-        let isValid = true;
-        const selectedLanguages = [];
-        $(".error-message").text("");
-
-        console.log("Before validation:", isValid);
 
         $(".language-message-row").each(function () {
             const $row = $(this);
@@ -170,6 +161,9 @@ $(document).ready(function () {
         }
     });
 
+    document.getElementById('trainingForm').addEventListener('submit', function () {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerText = 'Submitting...';
+    });
 
 
-});
