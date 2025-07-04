@@ -118,11 +118,7 @@ class KpisApiService
     {
         try {
             $response = Http::withToken($this->token)->get($this->baseUrl . 'clientDept', ['client_id' => $id]);
-
-            Log::info('clientDept API raw response', [
-                'clientId' => $id,
-                'response' => $response->json()
-            ]);
+        
             if ($response->successful()) {
                 $data = $response->json() ?? [];
                 return $this->formatResponse('success', 'Client Departments fetched successfully', $data);
@@ -139,9 +135,7 @@ class KpisApiService
     public function getOrgHierarchyLevelChild(array $params = [])
     {
         try {
-            Log::info('Calling orgHierLevelChildMapped API', ['params' => $params]);
             $response = Http::withToken($this->token)->get($this->baseUrl . 'orgHierLevelChildMapped', $params);
-            Log::info('orgHierLevelChildMapped API response', ['response' => $response->json()]);
 
             if ($response->successful()) {
                 $data = $response->json()['data'] ?? [];

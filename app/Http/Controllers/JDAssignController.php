@@ -42,13 +42,12 @@ class JDAssignController  extends Controller
             ];
             $response = $this->kpisApiService->getCountries($params);
             $countries = $response['status'] === 'success' ? $response['data'] : [];
-            Log::info('Countries fetched', ['countries' => $countries]);
 
             return view('admin.jd.jd-assign.create', compact('years', 'months', 'countries', 'selections', 'users', 'jadwal_list'));
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                // 'trace' => $e->getTraceAsString()
             ]);
             $countries = [];
             return view('admin.jd.jd-assign.create', compact('countries', 'selections'))

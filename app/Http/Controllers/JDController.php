@@ -174,7 +174,7 @@ class JDController extends Controller
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                // 'trace' => $e->getTraceAsString()
             ]);
             $countries = [];
             return view('admin.finance', compact('countries', 'selections'))
