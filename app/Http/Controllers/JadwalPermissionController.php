@@ -27,7 +27,6 @@ class JadwalPermissionController extends Controller
         $this->middleware('permission:jadwal-permission-edit', ['only' => ['edit']]);
         $this->middleware('permission:jadwal-permission-update', ['only' => ['update']]);
         $this->middleware('permission:jadwal-permission-duplicate-entry', ['only' => ['duplicate_permission_entry']]);
-
     }
 
     public function index(Request $request)

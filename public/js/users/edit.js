@@ -4,28 +4,44 @@ $(document).ready(function () {
         let index = $(this).data('index');
         initializeSelect2(index);
 
-        // Chain the loading of dependent dropdowns to ensure proper prefilling
         let roleSelection = $(`#role_selection_${index}`).val();
         if (roleSelection) {
-            toggleDropdowns(index);
-            let countryId = $(`#pms_country_id_${index}`).val();
-            if (countryId) {
-                loadClients(index).then(() => {
-                    let clientId = $(`#client_id_${index}`).data('selected_id');
-                    if (clientId) {
-                        $(`#client_id_${index}`).val(clientId).trigger('change.select2');
-                        loadHierarchyLevels(index).then(() => {
-                            let levelId = $(`#level_${index}`).data('selected_id');
-                            if (levelId) {
-                                $(`#level_${index}`).val(levelId).trigger('change.select2');
-                                loadPrefilledHierarchy(index);
-                            }
-                        });
+            toggleDropdowns(index); // Show/hide dept based on role
+        }
+
+        let countryId = $(`#pms_country_id_${index}`).val();
+        if (countryId) {
+            loadClients(index).then(() => {
+                // Now set client value from data-selected_id and trigger change
+                let clientId = $(`#client_id_${index}`).data('selected_id');
+                if (clientId) {
+                    $(`#client_id_${index}`).val(clientId).trigger('change.select2');
+
+                    // Manually set value for select2 if needed
+                    let optionExists = $(`#client_id_${index} option[value="${clientId}"]`).length;
+                    if (!optionExists) {
+                        $(`#client_id_${index}`).append(`<option value="${clientId}" selected></option>`).trigger('change.select2');
                     }
-                });
-            }
+
+                    loadHierarchyLevels(index).then(() => {
+                        let levelId = $(`#level_${index}`).data('selected_id');
+                        if (levelId) {
+                            $(`#level_${index}`).val(levelId).trigger('change.select2');
+
+                            // Ensure option exists before setting again
+                            let levelOptionExists = $(`#level_${index} option[value="${levelId}"]`).length;
+                            if (!levelOptionExists) {
+                                $(`#level_${index}`).append(`<option value="${levelId}" selected></option>`).trigger('change.select2');
+                            }
+
+                            loadPrefilledHierarchy(index); // <- This must run AFTER level is set
+                        }
+                    });
+                }
+            });
         }
     });
+
 
     // Add Permission button handler
     let permissionIndex = $('.permission-set').length;
@@ -46,10 +62,10 @@ $(document).ready(function () {
             $.ajax({
                 url: window.AppRoutes.users_remove_permissions, // Replace with actual API URL
                 method: 'POST',              // or 'DELETE' based on backend
-                data: { id: id, role_id: role_id,userId:userId },
+                data: { id: id, role_id: role_id, userId: userId },
                 success: function (response) {
                     alert('Deleted successfully!');
-                    $(`.permission-set[data-index="${index}"]`).remove();
+                    button.parent().parent().remove();
                 },
                 error: function (xhr) {
                     alert('Something went wrong while deleting.');
@@ -534,95 +550,6 @@ function loadDependentHierarchies(index) {
     }
 }
 
-// Prefill hierarchy dropdowns from JSON
-// function loadPrefilledHierarchy(index) {
-//     let hierarchyDetails = $(`.permission-set[data-index="${index}"] .hierarchy-details`).val();
-//     if (!hierarchyDetails) return;
-
-//     try {
-//         hierarchyDetails = JSON.parse(hierarchyDetails);
-//         if (!Array.isArray(hierarchyDetails)) return;
-
-//         let selectedLevelId = $(`#level_${index}`).val();
-//         if (!selectedLevelId) return;
-
-//         let levels = [];
-//         $(`#level_${index} option`).each(function () {
-//             let $option = $(this);
-//             if ($option.val()) {
-//                 levels.push({
-//                     id: parseInt($option.data('hl-id')),
-//                     name: $option.data('hl-name'),
-//                     value: $option.val()
-//                 });
-//             }
-//         });
-
-//         let selectedIndex = levels.findIndex(level => level.id == selectedLevelId);
-//         if (selectedIndex === -1) return;
-
-//         // Clear existing hierarchy dropdowns to prevent duplication
-//         $(`#hierarchyRow_${index}`).find('.hierarchy-dropdown').remove();
-
-//         hierarchyDetails.forEach((detail, idx) => {
-//             if (idx <= selectedIndex) {
-//                 let hlId = detail.org_hier_level_id;
-//                 let parentHdId = idx > 0 ? hierarchyDetails[idx - 1].org_hier_id : null;
-//                 let levelName = levels[idx].name;
-//                 let dropdownId = `hierarchy_dropdown_${index}_${idx}`;
-
-//                 // Only append if the dropdown doesn't already exist
-//                 if (!$(`#${dropdownId}`).length) {
-//                     let dropdownHtml = `
-//                         <div class="col-md-3 hierarchy-dropdown" data-index="${idx}" data-hl-id="${hlId}">
-//                             <label class="form-label" for="${dropdownId}">${levelName}:</label>
-//                             <select name="permissions[${index}][hierarchy_levels][]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
-//                                 <option value="" disabled selected>Select ${levelName}</option>
-//                             </select>
-//                             <div class="invalid-feedback"></div>
-//                         </div>
-//                     `;
-//                     $(`#hierarchyRow_${index}`).append(dropdownHtml);
-//                 }
-
-//                 let $dropdown = $(`#${dropdownId}`);
-
-//                 $dropdown.select2({
-//                     placeholder: `Select ${levelName}`,
-//                     allowClear: false
-//                 }).trigger('change.select2');
-
-//                 $.ajax({
-//                     url: window.AppRoutes.orgHierarchyDetail,
-//                     type: 'GET',
-//                     data: { hl_id: hlId, parent_hd_id: parentHdId, clientId: $(`#client_id_${index}`).val(), countryId: $(`#pms_country_id_${index}`).val() },
-//                     success: function (response) {
-//                         if (response.success && response.hlDetails) {
-//                             $dropdown.empty().append(`<option value="" disabled selected>Select ${levelName}</option>`);
-//                             $.each(response.hlDetails, (key, value) => {
-//                                 let isSelected = key == detail.org_hier_id ? 'selected' : '';
-//                                 $dropdown.append(
-//                                     `<option value="${key}" data-hierarchy-name="${value}" ${isSelected}>${value}</option>`
-//                                 );
-//                             });
-//                             $dropdown.trigger('change.select2');
-//                             // Trigger change to load dependent dropdowns if needed
-//                             if (idx < selectedIndex && detail.org_hier_id) {
-//                                 $dropdown.trigger('change');
-//                             }
-//                         }
-//                     },
-//                     error: () => {
-//                         $('#validationErrorMessage').text(`Failed to fetch data for ${levelName}. Please try again.`);
-//                         $('#validationError').removeClass('d-none');
-//                     }
-//                 });
-//             }
-//         });
-//     } catch (e) {
-//         console.error('Error prefilling hierarchy details:', e);
-//     }
-// }
 async function loadPrefilledHierarchy(index) {
     let hierarchyDetails = $(`.permission-set[data-index="${index}"] .hierarchy-details`).val();
     if (!hierarchyDetails) return;
