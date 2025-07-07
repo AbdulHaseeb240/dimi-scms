@@ -81,17 +81,15 @@ class QuestionController extends Controller
     {
         try {
             $status = $request->input('status');
-
             $question = jadwalQuestion::find($id);
+
             if (!$question) {
-                Log::warning('Question not found', ['id' => $id]);
                 return response()->json(['message' => 'Question not found'], 404);
             }
 
             $question->is_enable = $status;
             $question->save();
 
-            Log::info('Question status updated', ['id' => $id, 'status' => $status]);
             return response()->json(['message' => 'Status updated successfully']);
         } catch (\Exception $e) {
             Log::error('Error updating question status', [
