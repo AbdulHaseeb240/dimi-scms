@@ -4,28 +4,44 @@ $(document).ready(function () {
         let index = $(this).data('index');
         initializeSelect2(index);
 
-        // Chain the loading of dependent dropdowns to ensure proper prefilling
         let roleSelection = $(`#role_selection_${index}`).val();
         if (roleSelection) {
-            toggleDropdowns(index);
-            let countryId = $(`#pms_country_id_${index}`).val();
-            if (countryId) {
-                loadClients(index).then(() => {
-                    let clientId = $(`#client_id_${index}`).data('selected_id');
-                    if (clientId) {
-                        $(`#client_id_${index}`).val(clientId).trigger('change.select2');
-                        loadHierarchyLevels(index).then(() => {
-                            let levelId = $(`#level_${index}`).data('selected_id');
-                            if (levelId) {
-                                $(`#level_${index}`).val(levelId).trigger('change.select2');
-                                loadPrefilledHierarchy(index);
-                            }
-                        });
+            toggleDropdowns(index); // Show/hide dept based on role
+        }
+
+        let countryId = $(`#pms_country_id_${index}`).val();
+        if (countryId) {
+            loadClients(index).then(() => {
+                // Now set client value from data-selected_id and trigger change
+                let clientId = $(`#client_id_${index}`).data('selected_id');
+                if (clientId) {
+                    $(`#client_id_${index}`).val(clientId).trigger('change.select2');
+
+                    // Manually set value for select2 if needed
+                    let optionExists = $(`#client_id_${index} option[value="${clientId}"]`).length;
+                    if (!optionExists) {
+                        $(`#client_id_${index}`).append(`<option value="${clientId}" selected></option>`).trigger('change.select2');
                     }
-                });
-            }
+
+                    loadHierarchyLevels(index).then(() => {
+                        let levelId = $(`#level_${index}`).data('selected_id');
+                        if (levelId) {
+                            $(`#level_${index}`).val(levelId).trigger('change.select2');
+
+                            // Ensure option exists before setting again
+                            let levelOptionExists = $(`#level_${index} option[value="${levelId}"]`).length;
+                            if (!levelOptionExists) {
+                                $(`#level_${index}`).append(`<option value="${levelId}" selected></option>`).trigger('change.select2');
+                            }
+
+                            loadPrefilledHierarchy(index); // <- This must run AFTER level is set
+                        }
+                    });
+                }
+            });
         }
     });
+
 
     // Add Permission button handler
     let permissionIndex = $('.permission-set').length;
@@ -46,7 +62,7 @@ $(document).ready(function () {
             $.ajax({
                 url: window.AppRoutes.users_remove_permissions, // Replace with actual API URL
                 method: 'POST',              // or 'DELETE' based on backend
-                data: { id: id, role_id: role_id,userId:userId },
+                data: { id: id, role_id: role_id, userId: userId },
                 success: function (response) {
                     alert('Deleted successfully!');
                     $(`.permission-set[data-index="${index}"]`).remove();
