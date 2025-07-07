@@ -61,8 +61,8 @@
                                                 <th>Country</th>
                                                 <th>Client</th>
                                                 <th>Role</th>
-                                                <th>Department</th>
                                                 <th>Responsibilities</th>
+                                                <th>Department</th>
                                                 <th>details</th>
                                                 <th>Action</th>
                                             </tr>
@@ -91,26 +91,20 @@
                                                     <span class="selection-name hide" data-id="{{ $perm->user_type }}" data-index="{{ $index }}">{{ $perm->user_type }}</span>
                                                 </td>
                                                 <td>
-                                                    <span class="department-name" data-id="{{ $perm->user_dept_id }}" data-index="{{ $index }}"></span>
-                                                </td>
-                                                <td>
                                                     <span class="level-name" data-id="{{ $perm->org_hier_level_id }}" data-index="{{ $index }}"> </span> <span>
                                                         ( {{ $perm->user_type }} )
                                                     </span>
                                                 </td>
+                                                <td>
+                                                    <span class="department-name" data-id="{{ $perm->user_dept_id }}" data-index="{{ $index }}"></span>
+                                                </td>
+
                                                 <td>
                                                     {{ $perm->hierarchy_name ?? 'N/A' }}
                                                 </td>
 
                                                 <!-- Remove Button -->
                                                 <td>
-                                                    <!-- Modal Trigger Button -->
-                                                    <button type="button" class="btn btn-outline-primary view-permission"
-                                                        data-id="{{ $perm->id }}"
-                                                        data-user='@json($perm)'>
-                                                        View
-                                                    </button>
-
                                                     <button type="button" class="btn btn-outline-danger remove-permission"
                                                         data-user_id="{{ $userId }}"
                                                         data-role_id="{{ $perm->role_id }}"
@@ -136,31 +130,6 @@
             </div>
         </div>
     </main>
-
-    <!-- Modal -->
-    <div class="modal fade" id="viewHierarchyModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Hierarchy Details</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="table-responsive mt-3">
-                        <table class="table table-bordered" id="hierarchyTable">
-                            <thead>
-                                <tr>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- Rows will be inserted here dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
 
     @endsection
@@ -315,32 +284,6 @@
                 });
         }
     </script>
-
-    <script>
-        $(document).on("click", ".view-permission", function() {
-            var id = $(this).data('id');
-            var users = $(this).data('user');
-
-            $.post("{{ route('users.fetchHierarchyName') }}", {
-                id: id,
-                users: users,
-            }, function(res) {
-                if (res.success) {
-                    const hierarchyName = res.hierarchy_names || res.data?.hierarchy || '';
-                    $(".hierarchy-details").hierarchyName;
-                    let tableRow = `<tr><td>${hierarchyName}</td></tr>`;
-
-                    // Clear previous rows if needed
-                    $('#hierarchyTable tbody').html(tableRow);
-                } else {
-                    $('#hierarchyTable tbody').html('<tr><td colspan="2">No data found</td></tr>');
-                }
-
-            })
-            $('#viewHierarchyModal').modal('show');
-        });
-    </script>
-
 
     <script src="{{asset('js/users/edit.js')}}"></script>
 
