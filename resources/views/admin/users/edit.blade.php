@@ -55,79 +55,79 @@
                                 </div>
                                 <div id="permissionsContainer">
                                     @foreach($data['authUserPerms'] as $index => $perm)
-                                    <div class="permission-set row g-3 mt-3" data-index="{{ $index }}">
-                                        <input type="hidden" name="permissions[{{ $index }}][hierarchy_details]" class="hierarchy-details" value="{{ json_encode($perm->hierarchy_details ?? []) }}">
-                                        <div class="col-md-3">
-                                            <label for="pms_country_id_{{ $index }}" class="form-label">Country:</label>
-                                            <select name="permissions[{{ $index }}][pms_country_id]" id="pms_country_id_{{ $index }}"
-                                                class="form-select select2-icons" onchange="loadClients({{$index}})" required>
-                                                <option value="" disabled {{ !$perm->country_id ? 'selected' : '' }}>Select Country</option>
-                                                @if (isset($countries) && is_array($countries))
-                                                @foreach ($countries as $country)
-                                                <option value="{{ $country['id'] }}"
-                                                    {{ $perm->country_id == $country['id'] ? 'selected' : '' }}>
-                                                    {{ $country['name'] }}
-                                                </option>
-                                                @endforeach
-                                                @endif
-                                            </select>
-                                            <div class="invalid-feedback">Please select a valid country.</div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label for="client_id_{{ $index }}" class="form-label">Client:</label>
-                                            <select name="permissions[{{ $index }}][client_id]" data-selected_id="{{ $perm->client_id }}" id="client_id_{{ $index }}"
-                                                class="form-select select2-icons" onchange="loadHierarchyLevels({{$index}})" required>
-                                                <option value="" disabled selected>Select Client</option>
-                                            </select>
-                                            <div class="invalid-feedback">Please select a valid client.</div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label" for="role_{{ $index }}">Role</label>
-                                            <select name="permissions[{{ $index }}][role]" data-selected_id="{{ $perm->role_id }}" id="role_{{ $index }}" class="form-select role">
-                                            </select>
-                                            <div class="valid-feedback">Looks good!</div>
-                                            <div class="invalid-feedback">Please select a valid role.</div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label" for="role_selection_{{ $index }}">Selection:</label>
-                                            <select name="permissions[{{ $index }}][role_selection]" id="role_selection_{{ $index }}"
-                                                class="form-select" onchange="toggleDropdowns({{$index}})" required>
-                                                <option value="" disabled {{ !$perm->user_type ? 'selected' : '' }}>Select Role</option>
-                                                @if (isset($selections) && is_array($selections))
-                                                @foreach ($selections as $selection)
-                                                <option value="{{ $selection }}"
-                                                    {{ $perm->user_type == $selection ? 'selected' : '' }}>
-                                                    {{ $selection }}
-                                                </option>
-                                                @endforeach
-                                                @endif
-                                            </select>
-                                            <div class="invalid-feedback">Please select a valid role.</div>
-                                        </div>
-
-
-                                        <div class="col-md-3" id="department_container_{{ $index }}">
-                                            <label for="department_id_{{ $index }}" class="form-label">Department:</label>
-                                            <select name="permissions[{{ $index }}][department_id]" data-selected_id="{{ $perm->user_dept_id }}" id="department_id_{{ $index }}"
-                                                class="form-select select2-icons">
-                                                <option value="" disabled selected>Select Department</option>
-                                            </select>
-                                            <div class="invalid-feedback">Please select a valid department.</div>
-                                        </div>
-                                        <div class="row g-3" id="hierarchyRow_{{ $index }}">
-                                            <div class="col-md-3" id="level_container_{{ $index }}">
-                                                <label class="form-label" for="level_{{ $index }}">Level:</label>
-                                                <select name="permissions[{{ $index }}][level]" id="level_{{ $index }}"
-                                                    class="form-select select2-icons" data-selected_id="{{ $perm->org_hier_level_id }}" onchange="loadDependentHierarchies({{$index}})" required>
-                                                    <option value="" disabled selected>Select Level</option>
+                                        <div class="permission-set row g-3 mt-3" data-index="{{ $index }}">
+                                            <input type="hidden" name="permissions[{{ $index }}][hierarchy_details]" class="hierarchy-details" value="{{ json_encode($perm->hierarchy_details ?? []) }}">
+                                            <div class="col-md-3">
+                                                <label for="pms_country_id_{{ $index }}" class="form-label">Country:</label>
+                                                <select name="permissions[{{ $index }}][pms_country_id]" id="pms_country_id_{{ $index }}"
+                                                    class="form-select select2-icons" onchange="loadClients({{$index}})" required>
+                                                    <option value="" disabled {{ !$perm->country_id ? 'selected' : '' }}>Select Country</option>
+                                                    @if (isset($countries) && is_array($countries))
+                                                    @foreach ($countries as $country)
+                                                    <option value="{{ $country['id'] }}"
+                                                        {{ $perm->country_id == $country['id'] ? 'selected' : '' }}>
+                                                        {{ $country['name'] }}
+                                                    </option>
+                                                    @endforeach
+                                                    @endif
                                                 </select>
-                                                <div class="invalid-feedback">Please select a valid level.</div>
+                                                <div class="invalid-feedback">Please select a valid country.</div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label for="client_id_{{ $index }}" class="form-label">Client:</label>
+                                                <select name="permissions[{{ $index }}][client_id]" data-selected_id="{{ $perm->client_id }}" id="client_id_{{ $index }}"
+                                                    class="form-select select2-icons" onchange="loadHierarchyLevels({{$index}})" required>
+                                                    <option value="" disabled selected>Select Client</option>
+                                                </select>
+                                                <div class="invalid-feedback">Please select a valid client.</div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label" for="role_{{ $index }}">Role</label>
+                                                <select name="permissions[{{ $index }}][role]" data-selected_id="{{ $perm->role_id }}" id="role_{{ $index }}" class="form-select role">
+                                                </select>
+                                                <div class="valid-feedback">Looks good!</div>
+                                                <div class="invalid-feedback">Please select a valid role.</div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label" for="role_selection_{{ $index }}">Selection:</label>
+                                                <select name="permissions[{{ $index }}][role_selection]" id="role_selection_{{ $index }}"
+                                                    class="form-select" onchange="toggleDropdowns({{$index}})" required>
+                                                    <option value="" disabled {{ !$perm->user_type ? 'selected' : '' }}>Select Role</option>
+                                                    @if (isset($selections) && is_array($selections))
+                                                    @foreach ($selections as $selection)
+                                                    <option value="{{ $selection }}"
+                                                        {{ $perm->user_type == $selection ? 'selected' : '' }}>
+                                                        {{ $selection }}
+                                                    </option>
+                                                    @endforeach
+                                                    @endif
+                                                </select>
+                                                <div class="invalid-feedback">Please select a valid role.</div>
+                                            </div>
+
+
+                                            <div class="col-md-3" id="department_container_{{ $index }}">
+                                                <label for="department_id_{{ $index }}" class="form-label">Department:</label>
+                                                <select name="permissions[{{ $index }}][department_id]" data-selected_id="{{ $perm->user_dept_id }}" id="department_id_{{ $index }}"
+                                                    class="form-select select2-icons">
+                                                    <option value="" disabled selected>Select Department</option>
+                                                </select>
+                                                <div class="invalid-feedback">Please select a valid department.</div>
+                                            </div>
+                                            <div class="row g-3" id="hierarchyRow_{{ $index }}">
+                                                <div class="col-md-3" id="level_container_{{ $index }}">
+                                                    <label class="form-label" for="level_{{ $index }}">Level:</label>
+                                                    <select name="permissions[{{ $index }}][level]" id="level_{{ $index }}"
+                                                        class="form-select select2-icons" data-selected_id="{{ $perm->org_hier_level_id }}" onchange="loadDependentHierarchies({{$index}})" required>
+                                                        <option value="" disabled selected>Select Level</option>
+                                                    </select>
+                                                    <div class="invalid-feedback">Please select a valid level.</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button type="button" class="btn btn-outline-danger remove-permission" data-user_id="{{ $userId }}" data-role_id="{{ $perm->role_id }}" data-id="{{ $perm->id }}" data-index="{{ $index }}">Remove</button>
                                             </div>
                                         </div>
-                                        <div class="col-md-3">
-                                            <button type="button" class="btn btn-outline-danger remove-permission" data-user_id="{{ $userId }}" data-role_id="{{ $perm->role_id }}" data-id="{{ $perm->id }}" data-index="{{ $index }}">Remove</button>
-                                        </div>
-                                    </div>
                                     @endforeach
                                 </div>
                                 @can('user-update')
