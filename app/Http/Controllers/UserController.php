@@ -20,9 +20,12 @@ use App\Models\{UserRoleLevelDetail, AuthUserPerms, User};
 class UserController extends Controller
 {
     protected $kpisApiService;
-    function __construct(KpisApiService $kpisApiService)
+    protected $hierarchyController;
+
+    function __construct(KpisApiService $kpisApiService, HierarchyController $hierarchyController)
     {
         $this->kpisApiService = $kpisApiService;
+        $this->hierarchyController = $hierarchyController;
 
         $this->middleware('permission:user-list', ['only' => ['index']]);
         $this->middleware('permission:user-create', ['only' => ['create']]);
@@ -123,6 +126,7 @@ class UserController extends Controller
 
     public function edit($id)
     {
+        // generate token
         $token = $this->generate_keycloak_token();
         $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
 
@@ -135,7 +139,12 @@ class UserController extends Controller
             true               // decode as array
         ))->pluck('username', 'id');
 
+        // end
+
+        // selection
         $selections = ['Nigran', 'Shuba Zimadar'];
+        // end
+
         $countries = [];
         $userId = $id;
 
@@ -158,8 +167,64 @@ class UserController extends Controller
         }
         // Fetch the latest permissions, ensuring no caching issues
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
-            ->latest('id') // Ensure the latest records are fetched
+            ->latest('id')
             ->get();
+
+        foreach ($data['authUserPerms'] as $permission) {
+            $permission->hierarchy_name = '';
+
+            if (!empty($permission->hierarchy_details)) {
+                $dataArray = is_array($permission->hierarchy_details)
+                    ? $permission->hierarchy_details
+                    : json_decode($permission->hierarchy_details, true);
+
+                $permission->hierarchy_name = Cache::remember("hierarchy_names_{$permission->id}", now()->addHours(24), function () use ($permission, $dataArray) {
+                    try {
+                        $names = [];
+
+                        // Fetch hierarchy levels
+                        $request = Request::create('/hierLevels', 'GET', [
+                            'clientId' => $permission->client_id
+                        ]);
+                        $levels_response = app(HierarchyController::class)->getClientHierLevels($request)->getData(true);
+                        $levels = $levels_response['success'] ? $levels_response['data'] : [];
+
+                        foreach ($dataArray as $index => $level) {
+                            $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
+                            $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
+
+                            if (!$hd_id || !$hl_id) {
+                                $names[] = 'Unknown (Missing ID)';
+                                continue;
+                            }
+
+                            $parent_hd_id = $index > 0 && isset($dataArray[$index - 1]['org_hier_id'])
+                                ? $dataArray[$index - 1]['org_hier_id']
+                                : null;
+
+                            $request = Request::create('/orgHierDetail', 'GET', [
+                                'hl_id' => $hl_id,
+                                'parent_hd_id' => $parent_hd_id,
+                                'clientId' => $permission->client_id,
+                                'countryId' => $permission->pms_country_id,
+                            ]);
+
+                            $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
+
+                            if ($response['success'] && isset($response['hlDetails'][$hd_id])) {
+                                $names[] = $response['hlDetails'][$hd_id];
+                            } else {
+                                $names[] = 'Unknown';
+                            }
+                        }
+
+                        return implode(' ، ', $names);
+                    } catch (\Exception $e) {
+                        return 'Unknown';
+                    }
+                });
+            }
+        }
         return view('admin.users.edit', compact('data', 'countries', 'selections', 'userId'));
     }
     public function update(Request $request, $id)
@@ -168,12 +233,10 @@ class UserController extends Controller
         try {
             $userId = $id;
 
-            // 🧹 Delete existing detailed permissions
-            AuthUserPerms::where('user_id', $userId)->delete();
+            // AuthUserPerms::where('user_id', $userId)->delete();
 
-            // 🧹 Delete all model_has_roles entries
-            DB::table('model_has_roles')->where('model_id', $userId)->where('model_type', User::class)->delete();
-
+            // DB::table('model_has_roles')->where('model_id', $userId)->where('model_type', User::class)->delete();
+            // dd($request->permissions);
             foreach ($request->permissions as $permission) {
                 $roleId = $permission['role'] ?? null;
                 $roleSelection = $permission['role_selection'] ?? null;
@@ -186,8 +249,6 @@ class UserController extends Controller
                 if (!$roleId || !$hlId) {
                     continue;
                 }
-
-                // 🔁 Insert into AuthUserPerms
                 AuthUserPerms::create([
                     'user_id'            => $userId,
                     'role_id'            => $roleId,
@@ -381,6 +442,67 @@ class UserController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Role and permission removed successfully.'
+        ]);
+    }
+
+    public function users_fetch_heierarchy(Request $request)
+    {
+        $id = $request->id;
+        $user = $request->users;
+
+        $permission = AuthUserPerms::where('id', $id)->latest('id')->firstOrFail();
+
+        $hierarchyNames = $user['hierarchy_details'] ? Cache::remember("hierarchy_names_{$permission->id}", now()->addHours(24), function () use ($permission) {
+            try {
+                // Ensure hierarchy_levels is parsed as array
+                $hierarchy_levels = is_array($permission['hierarchy_details'])
+                    ? $permission['hierarchy_details']
+                    : json_decode($permission['hierarchy_details'], true);
+                $names = [];
+
+                // Fetch hierarchy level IDs from controller
+                $request = Request::create('/hierLevels', 'GET', ['clientId' => $permission->client_id]);
+                $levels_response = app(HierarchyController::class)->getClientHierLevels($request)->getData(true);
+                $levels = $levels_response['success'] ? $levels_response['data'] : [];
+
+                foreach ($hierarchy_levels as $index => $level) {
+                    $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
+                    $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
+
+                    if (!$hd_id || !$hl_id) {
+                        $names[] = 'Unknown (Missing ID)';
+                        continue;
+                    }
+
+                    $parent_hd_id = $index > 0 && isset($hierarchy_levels[$index - 1]['org_hier_id'])
+                        ? $hierarchy_levels[$index - 1]['org_hier_id']
+                        : null;
+
+                    $request = Request::create('/orgHierDetail', 'GET', [
+                        'hl_id' => $hl_id,
+                        'parent_hd_id' => $parent_hd_id,
+                        'clientId' => $permission->client_id,
+                        'countryId' => $permission->pms_country_id,
+                    ]);
+
+                    $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
+
+                    if ($response['success'] && isset($response['hlDetails'][$hd_id])) {
+                        $names[] = $response['hlDetails'][$hd_id];
+                    } else {
+                        $names[] = 'Unknown';
+                    }
+                }
+                return implode(' ، ', $names);
+            } catch (\Exception $e) {
+                return 'Unknown';
+            }
+        }) : '';
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'hierarchy' => $hierarchyNames,
+            ]
         ]);
     }
 }

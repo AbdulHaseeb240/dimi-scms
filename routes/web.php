@@ -74,6 +74,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('users', UserController::class);
     Route::post('/users/remove-permissions', [UserController::class, 'users_remove_permissions'])->name('users.users_remove_permissions');
     Route::post('/users/{id}/edit-form-html', [UserController::class, 'editFormHtml'])->name('users.edit_form_html');
+    Route::post('/users-fetch-heierarchy', [UserController::class, 'users_fetch_heierarchy'])->name('users.fetchHierarchyName');
     Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
     Route::post('/keycloak-users-list/update', [UserController::class, 'keycloak_users_list_update'])->name('users.keycloak_users_list_update');
 
