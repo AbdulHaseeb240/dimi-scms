@@ -254,7 +254,6 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
         data: formSerialize,
         success: function (response) {
             if (response.success) {
-               
                 // clear old results
                 $('#jdTableBody').empty();
                 $("#jdTable").show();
@@ -268,9 +267,8 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
                     `);
                 });
             } else {
-                
                 $("#jdTable").show();
-                 $('#jdTableBody').empty();
+                $('#jdTableBody').empty();
                 $('#jdTableBody').html('<tr><td><h4>No results found</h4></td> ');
             }
         },

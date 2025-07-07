@@ -1,3 +1,31 @@
+
+$(document).ready(function () {
+    $(".language-selection").each(function () {
+        setDirection($(this));
+    });
+
+    $(document).on("change", ".language-selection", function () {
+        setDirection($(this));
+    });
+
+    function setDirection($select) {
+        const selectedLang = ($select.val() || "").toUpperCase();
+        const row = $select.closest(".language-message-row");
+        const messageTextarea = row.find("textarea");
+
+        if (selectedLang === "URD") {
+            messageTextarea.css({
+                direction: "rtl",
+                "text-align": "right",
+            });
+        } else {
+            messageTextarea.css({
+                direction: "ltr",
+                "text-align": "left",
+            });
+        }
+    }
+});
 $(document).ready(function () {
     let rowCount = $('.language-message-row').length;
 
@@ -13,7 +41,6 @@ $(document).ready(function () {
         });
         return languages;
     }
-
     const availableLanguages = getAvailableLanguages();
 
     $('.language-message-row').each(function (index) {

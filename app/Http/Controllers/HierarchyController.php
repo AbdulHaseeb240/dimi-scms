@@ -46,12 +46,7 @@ class HierarchyController extends Controller
     public function getClientDepartments(Request $request)
     {
         try {
-            $response = $this->kpisApiService->getClientDepartments($request->clientId);
-
-            Log::info('Controller received response for client departments', [
-                'clientId' => $request->clientId,
-                'response' => $response
-            ]);
+            $response = $this->kpisApiService->getClientDepartments($request->clientId);            
 
             $departments = [];
 
@@ -87,7 +82,7 @@ class HierarchyController extends Controller
             $response = $this->kpisApiService->getOrgHierarchyLevelChild($params);
 
             if ($response['status'] !== 'success') {
-                Log::error('Failed to fetch hierarchy levels', ['response' => $response]);
+                // Log::error('Failed to fetch hierarchy levels', ['response' => $response]);
                 return response()->json([
                     'success' => false,
                     'message' => $response['message'] ?? 'Failed to fetch hierarchy levels.',
@@ -102,7 +97,7 @@ class HierarchyController extends Controller
         } catch (\Exception $e) {
             Log::error('Error in getClientHierLevels', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                // 'trace' => $e->getTraceAsString()
             ]);
             return response()->json([
                 'success' => false,
@@ -216,7 +211,7 @@ class HierarchyController extends Controller
         } catch (\Exception $e) {
             Log::error('Error in searchHierarchy', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                // 'trace' => $e->getTraceAsString()
             ]);
             return response()->json([
                 'success' => false,
