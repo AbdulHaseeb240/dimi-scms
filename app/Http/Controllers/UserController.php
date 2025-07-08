@@ -127,35 +127,33 @@ class UserController extends Controller
     public function edit($id)
     {
         // generate token
-        $token = $this->generate_keycloak_token();
-        $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
+       $token = $this->generate_keycloak_token();
 
-        $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
-            'timeout' => 300,
-        ]);
-
-        $keycloakMap = collect(json_decode(
-            $user_list_response->getBody()->getContents(),
-            true               // decode as array
-        ))->pluck('username', 'id');
-
-        // end
-
-        // selection
-        $selections = ['Nigran', 'Shuba Zimadar'];
-        // end
-
-        $countries = [];
-        $userId = $id;
-
-        $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
+        // Get user by keycloak ID directly
         $user = User::find($id);
         $data['user'] = $user;
 
-        // Replace $data['user'] with username from keycloakMap
         if ($user && isset($user->keycloak_id)) {
-            $data['user']->username = $keycloakMap[$user->keycloak_id] ?? null;
+            $KEYCLOAK_USER_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users/' . $user->keycloak_id;
+
+            $user_response = Http::withToken($token)->get($KEYCLOAK_USER_URL, [
+                'timeout' => 300,
+            ]);
+
+            if ($user_response->successful()) {
+                $keycloakUser = json_decode($user_response->getBody()->getContents(), true);
+                $data['user']->username = $keycloakUser['username'] ?? null;
+            } else {
+                $data['user']->username = null; // fallback in case of failure
+            }
         }
+
+        // Roles and selections (unchanged)
+        $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
+        $selections = ['Nigran', 'Shuba Zimadar'];
+        $countries = [];
+        $userId = $id;
+      
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
         $response = $this->kpisApiService->getCountries([
             'activate' => 1,
@@ -165,6 +163,7 @@ class UserController extends Controller
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
+	     // dd($data['user']);
         // Fetch the latest permissions, ensuring no caching issues
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
             ->latest('id')
