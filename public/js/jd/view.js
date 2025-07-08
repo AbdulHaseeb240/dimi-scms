@@ -248,6 +248,18 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
     var actionUrl = form.attr('action');
     var formSerialize = form.serialize();
 
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer);
+            toast.addEventListener('mouseleave', Swal.resumeTimer);
+        }
+    });
+    
     $.ajax({
         url: actionUrl,
         type: 'POST',
@@ -261,21 +273,44 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
                 Object.values(response.data).forEach(function (item) {
                     $('#jdTableBody').append(`
                         <tr>
-                            <td><h4>${item.jadwal_title}</h4></td>
+                            <td>
+                                <span class="copyable-text">${item.jadwal_title}</span>
+                                <button class="copy-btn" data-value="${item.jadwal_title}">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </td>
                         </tr>
                     `);
                 });
+                // Add copy functionality
+                $('.copy-btn').on('click', function() {
+                    const value = $(this).data('value');
+                    navigator.clipboard.writeText(value).then(() => {
+                        Toast.fire({
+                            icon: 'success',
+                            title: 'Copied! JD Name'
+                        });
+                    }).catch(err => {
+                        console.error('Failed to copy text: ', err);
+                    });
+                });
             } else {
                 $("#jdTable").show();
-                 $('#jdTableBody').empty();
-                $('#jdTableBody').html('<tr><td><h4>No results found</h4></td> ');
+                $('#jdTableBody').empty();
+                $('#jdTableBody').html(`
+                    <tr>
+                        <td>
+                            <span class="copyable-text">No results found</span>
+                        </td>
+                    </tr>
+                `);
             }
         },
         error: function (xhr) {
             $('#validationErrorMessage').text(xhr.responseJSON?.message || 'Failed to fetch search results.');
             $('#validationError').removeClass('d-none');
         }
-    });
+    }); 
 });
 
 

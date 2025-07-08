@@ -9,6 +9,22 @@
             margin-bottom: 0.5rem;
         }
     }
+    .copy-btn {
+        border: none;
+        background: none;
+        cursor: pointer;
+        padding: 5px;
+        margin-left: 10px;
+    }
+
+    .copy-btn i {
+        font-size: 16px;
+        color: gray;
+    }
+
+    .copyable-text {
+        margin-right: 10px;
+    }
 </style>
 @section('main-content')
 <main>
