@@ -232,7 +232,11 @@ class UserController extends Controller
         DB::beginTransaction();
         try {
             $userId = $id;
-
+            // 🧾 Update account title
+            $user = User::find($userId);
+            $user->account_title = $request->account_title;
+            $user->save();
+            
             // AuthUserPerms::where('user_id', $userId)->delete();
 
             // DB::table('model_has_roles')->where('model_id', $userId)->where('model_type', User::class)->delete();
@@ -273,10 +277,7 @@ class UserController extends Controller
                 ]);
             }
 
-            // 🧾 Update account title
-            $user = User::find($userId);
-            $user->account_title = $request->account_title;
-            $user->save();
+
 
             DB::commit();
             return redirect()->route('users.edit', $id)->with('success', 'User roles and hierarchy updated successfully.');

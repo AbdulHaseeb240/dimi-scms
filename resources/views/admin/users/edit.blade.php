@@ -43,7 +43,7 @@
                                     </div>
                                     <div class="col-md-4">
                                         <label class="col-form-label pt-0" for="account_title">Account Title</label>
-                                        <input class="form-control" id="account_title" class="table table-bordered mt-4 account_title" type="text"
+                                        <input class="form-control" id="account_title" name="account_title" class="table table-bordered mt-4 account_title" type="text"
                                             value="{{ $data['user']->account_title }}" aria-describedby="account_title Help"
                                             placeholder="Account Title" required>
                                         <div class="valid-feedback">Looks good!</div>
