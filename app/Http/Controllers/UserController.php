@@ -235,45 +235,47 @@ class UserController extends Controller
             $user = User::find($userId);
             $user->account_title = $request->account_title;
             $user->save();
-            
+
             // AuthUserPerms::where('user_id', $userId)->delete();
 
             // DB::table('model_has_roles')->where('model_id', $userId)->where('model_type', User::class)->delete();
             // dd($request->permissions);
-            foreach ($request->permissions as $permission) {
-                $roleId = $permission['role'] ?? null;
-                $roleSelection = $permission['role_selection'] ?? null;
-                $countryId = $permission['pms_country_id'] ?? null;
-                $clientId = $permission['client_id'] ?? null;
-                $departmentId = $permission['department_id'] ?? null;
-                $hlId = $permission['level'] ?? null;
-                $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
+            if ($request->has('permissions') && is_array($request->permissions) && count($request->permissions)) {
+                foreach ($request->permissions as $permission) {
+                    $roleId = $permission['role'] ?? null;
+                    $roleSelection = $permission['role_selection'] ?? null;
+                    $countryId = $permission['pms_country_id'] ?? null;
+                    $clientId = $permission['client_id'] ?? null;
+                    $departmentId = $permission['department_id'] ?? null;
+                    $hlId = $permission['level'] ?? null;
+                    $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
 
-                if (!$roleId || !$hlId) {
-                    continue;
+                    if (!$roleId || !$hlId) {
+                        continue;
+                    }
+                    AuthUserPerms::create([
+                        'user_id'            => $userId,
+                        'role_id'            => $roleId,
+                        'client_id'          => $clientId,
+                        'user_dept_id'       => $departmentId,
+                        'user_type'          => $roleSelection,
+                        'country_id'         => $countryId,
+                        'org_hier_level_id'  => $hlId,
+                        'hierarchy_details'  => $hierarchyDetails,
+                    ]);
+
+                    // 🔁 Insert into model_has_roles with same role but different org structure
+                    $data =   DB::table('model_has_roles')->insert([
+                        'role_id'           => $roleId,
+                        'model_type'        => User::class,
+                        'model_id'          => $userId,
+                        'role_selection'    => $roleSelection,
+                        'client_id'         => $clientId,
+                        'department_id'     => $departmentId,
+                        'country_id'        => $countryId,
+                        'org_hier_level_id' => $hlId,
+                    ]);
                 }
-                AuthUserPerms::create([
-                    'user_id'            => $userId,
-                    'role_id'            => $roleId,
-                    'client_id'          => $clientId,
-                    'user_dept_id'       => $departmentId,
-                    'user_type'          => $roleSelection,
-                    'country_id'         => $countryId,
-                    'org_hier_level_id'  => $hlId,
-                    'hierarchy_details'  => $hierarchyDetails,
-                ]);
-
-                // 🔁 Insert into model_has_roles with same role but different org structure
-                $data =   DB::table('model_has_roles')->insert([
-                    'role_id'           => $roleId,
-                    'model_type'        => User::class,
-                    'model_id'          => $userId,
-                    'role_selection'    => $roleSelection,
-                    'client_id'         => $clientId,
-                    'department_id'     => $departmentId,
-                    'country_id'        => $countryId,
-                    'org_hier_level_id' => $hlId,
-                ]);
             }
 
 
