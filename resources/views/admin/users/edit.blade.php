@@ -4,9 +4,23 @@
     @section('heading', 'User Edit')
     @section('css')
     <style>
+        [dir="rtl"] .breadcrumb-button-row .text-md-end {
+            text-align: end !important;
+            /* Force left-align in RTL */
+            justify-content: flex-start;
+            /* Ensure flex content aligns left */
+        }
+
+        /* Responsive adjustments */
         @media (max-width: 767.98px) {
             .breadcrumb-button-row .col-12:not(:last-child) {
                 margin-bottom: 0.5rem;
+            }
+
+            /* Ensure button alignment on mobile */
+            .breadcrumb-button-row .text-md-end {
+                text-align: end;
+                /* Maintain alignment */
             }
         }
     </style>
@@ -49,12 +63,12 @@
                                         <div class="valid-feedback">Looks good!</div>
                                         <div class="invalid-feedback">Please Enter a Title.</div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <button type="button" class="btn btn-outline-primary mt-4" id="addPermission">Add Permission</button>
-                                    </div>
                                 </div>
-                                <div id="permissionsContainer">
-                                    <table class="table table-bordered mt-4">
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-outline-primary mt-2" id="addPermission">Add New</button>
+                                </div>
+                                <div class="table-responsive" id="permissionsContainer">
+                                    <table class="table table-bordered table-striped align-middle mb-0 mt-4">
                                         <thead>
                                             <tr>
                                                 <th>#</th>
@@ -105,12 +119,12 @@
 
                                                 <!-- Remove Button -->
                                                 <td>
-                                                    <button type="button" class="btn btn-outline-danger remove-permission"
+                                                    <button type="button" class="btn btn-light-danger icon-btn b-r-4 remove-permission"
                                                         data-user_id="{{ $userId }}"
                                                         data-role_id="{{ $perm->role_id }}"
                                                         data-id="{{ $perm->id }}"
                                                         data-index="{{ $index }}">
-                                                        Remove
+                                                        <i class="ti ti-trash text-danger"></i>
                                                     </button>
                                                 </td>
                                             </tr>
