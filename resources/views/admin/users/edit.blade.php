@@ -134,7 +134,7 @@
                                 </div>
                                 @can('user-update')
                                 <div class="col-12 text-center">
-                                    <button class="btn btn-outline-primary b-r-22" type="submit">Update</button>
+                                    <button class="btn btn-outline-primary b-r-22" id="update" type="submit">Update</button>
                                 </div>
                                 @endcan
                             </form>

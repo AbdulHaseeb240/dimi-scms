@@ -676,3 +676,7 @@ function updateHierarchyDetails(index) {
     // Fixed typo: .horsepower-details to .hierarchy-details
     $(`.permission-set[data-index="${index}"] .hierarchy-details`).val(JSON.stringify(hierarchyDetails));
 }
+document.getElementById('userEditForm').addEventListener('submit', function () {
+    document.getElementById('update').disabled = true;
+    document.getElementById('update').innerText = 'Submitting...';
+});
