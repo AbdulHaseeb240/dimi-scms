@@ -70,7 +70,6 @@
                                             aria-describedby="account_title Help"
                                             placeholder="Account Title"
                                             required>
-                                        <div class="valid-feedback">Looks good!</div>
                                         <div class="invalid-feedback">Please Enter a Title.</div>
                                     </div>
 

@@ -153,7 +153,6 @@ function addPermissionSet(index) {
                 <select name="permissions[${index}][role]" id="role_${index}" class="form-select role">
                     <option value="" disabled selected>Select Role</option>
                 </select>
-                <div class="valid-feedback">Looks good!</div>
                 <div class="invalid-feedback">Please select a valid role.</div>
             </div>
             <div class="col-md-3">

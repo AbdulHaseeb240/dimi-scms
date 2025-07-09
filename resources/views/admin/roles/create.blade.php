@@ -52,7 +52,6 @@
                                     <label class="form-label" for="role_name">Role Name</label>
                                     <input class="form-control" id="role_name" name="role_name" type="text"
                                         placeholder="Role Name" required>
-                                    <div class="valid-feedback">Looks good!</div>
                                     <div class="invalid-feedback">Please enter a role name.</div>
                                 </div>
                                 <div class="col-md-3">
