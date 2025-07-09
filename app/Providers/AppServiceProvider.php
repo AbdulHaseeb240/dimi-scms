@@ -25,7 +25,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         require_once config_path('constants.php');
-
+        if (session()->has('keycloak_access_token')) {
+            Auth::logout();
+            Session::flush();
+        }
         view()->composer('partials.sidebar', function ($view) {
 
             $roleId = session()->get('active_role_id');
