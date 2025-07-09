@@ -428,6 +428,7 @@ class UserController extends Controller
         // Insert new user
         DB::table('users')->insert([
             'keycloak_id' => $keycloakId,
+            'account_title' => $username,
             'username' => $username,
             'created_at' => now(),
             'updated_at' => now(),
