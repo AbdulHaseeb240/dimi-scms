@@ -25,12 +25,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         require_once config_path('constants.php');
-        if (request()->has('sso_logout') && request()->get('sso_logout') == '1') {
-            if (Auth::check()) {
-                Auth::logout();
-                Session::flush();
-            }
-        }
         view()->composer('partials.sidebar', function ($view) {
 
             $roleId = session()->get('active_role_id');
