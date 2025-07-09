@@ -22,9 +22,30 @@ use App\Http\Controllers\{
     QuestionController,
     LanguageController
 };
+use Illuminate\Support\Facades\Http;
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
+
+Route::get('/check-keycloak-session', function () {
+    $token = session('keycloak_access_token');
+
+    if (!$token) {
+        return response()->json(['valid' => false], 401);
+    }
+
+    $response = Http::withToken($token)->get(
+        config('services.keycloak.base_url') .
+        'realms/' . config('services.keycloak.realm') .
+        '/protocol/openid-connect/userinfo'
+    );
+
+    if ($response->successful()) {
+        return response()->json(['valid' => true], 200);
+    } else {
+        return response()->json(['valid' => false], 401);
+    }
+});
 
 
 // Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
