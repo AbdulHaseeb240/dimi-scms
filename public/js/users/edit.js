@@ -87,7 +87,12 @@ $(document).ready(function () {
     // Form submit handler
     $("#userEditForm").on("submit", function (e) {
         e.preventDefault();
-        if (validateSaveForm()) this.submit();
+        if (validateSaveForm()) {
+            this.submit()
+        } else {
+            document.getElementById('update').disabled = false;
+            document.getElementById('update').innerText = 'Update';
+        };
     });
 });
 
@@ -676,7 +681,7 @@ function updateHierarchyDetails(index) {
     // Fixed typo: .horsepower-details to .hierarchy-details
     $(`.permission-set[data-index="${index}"] .hierarchy-details`).val(JSON.stringify(hierarchyDetails));
 }
-document.getElementById('userEditForm').addEventListener('submit', function () {
-    document.getElementById('update').disabled = true;
-    document.getElementById('update').innerText = 'Updating...';
-});
+// document.getElementById('userEditForm').addEventListener('submit', function () {
+//     document.getElementById('update').disabled = true;
+//     document.getElementById('update').innerText = 'Updating...';
+// });
