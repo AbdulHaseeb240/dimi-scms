@@ -678,5 +678,5 @@ function updateHierarchyDetails(index) {
 }
 document.getElementById('userEditForm').addEventListener('submit', function () {
     document.getElementById('update').disabled = true;
-    document.getElementById('update').innerText = 'Submitting...';
+    document.getElementById('update').innerText = 'Updating...';
 });

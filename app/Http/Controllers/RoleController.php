@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\Permission;
+use App\Models\{Permission, AuthUserPerms};
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\View\View;
 use App\Http\Requests\Roles\{StoreRolesRules, UpdateRoleRequest};
-
+use Illuminate\Support\Facades\Cache;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
@@ -141,7 +141,7 @@ class RoleController extends Controller
             $countries = $response['data'];
         }
 
-        return view('admin.roles.edit', compact('role','countries', 'permission', 'rolePermissions'));
+        return view('admin.roles.edit', compact('role', 'countries', 'permission', 'rolePermissions'));
     }
 
     /**
@@ -177,7 +177,6 @@ class RoleController extends Controller
 
         return redirect()->route('roles.index')
             ->with('success', 'Role updated successfully');
-
     }
 
 
@@ -201,9 +200,70 @@ class RoleController extends Controller
     {
         $user = Auth::user();
 
-        $roles = $user->roles;
+        $data['roles'] = $user->roles;
 
-        return view('auth.select-role', compact('roles'));
+        $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
+            ->latest('id')
+            ->get();
+
+        foreach ($data['authUserPerms'] as $permission) {
+            $permission->hierarchy_name = '';
+
+            if (!empty($permission->hierarchy_details)) {
+                $dataArray = is_array($permission->hierarchy_details)
+                    ? $permission->hierarchy_details
+                    : json_decode($permission->hierarchy_details, true);
+
+                $hierarchy_full_name = Cache::remember("hierarchy_names_{$permission->id}", now()->addHours(24), function () use ($permission, $dataArray) {
+                    try {
+                        $names = [];
+
+                        $request = Request::create('/hierLevels', 'GET', [
+                            'clientId' => $permission->client_id
+                        ]);
+                        $levels_response = app(HierarchyController::class)->getClientHierLevels($request)->getData(true);
+                        $levels = $levels_response['success'] ? $levels_response['data'] : [];
+
+                        foreach ($dataArray as $index => $level) {
+                            $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
+                            $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
+
+                            if (!$hd_id || !$hl_id) {
+                                $names[] = 'Unknown (Missing ID)';
+                                continue;
+                            }
+
+                            $parent_hd_id = $index > 0 && isset($dataArray[$index - 1]['org_hier_id'])
+                                ? $dataArray[$index - 1]['org_hier_id']
+                                : null;
+
+                            $request = Request::create('/orgHierDetail', 'GET', [
+                                'hl_id' => $hl_id,
+                                'parent_hd_id' => $parent_hd_id,
+                                'clientId' => $permission->client_id,
+                                'countryId' => $permission->pms_country_id,
+                            ]);
+
+                            $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
+
+                            if ($response['success'] && isset($response['hlDetails'][$hd_id])) {
+                                $names[] = $response['hlDetails'][$hd_id];
+                            } else {
+                                $names[] = 'Unknown';
+                            }
+                        }
+
+                        return implode(' ، ', $names);
+                    } catch (\Exception $e) {
+                        return 'Unknown';
+                    }
+                });
+
+                $hierarchy_parts = explode(' ، ', $hierarchy_full_name);
+                $permission->hierarchy_name = end($hierarchy_parts);
+            }
+        }
+        return view('auth.select-role', compact('data'));
     }
     public function storeRoleSelection(Request $request)
     {
@@ -271,8 +331,4 @@ class RoleController extends Controller
             'data' => $role,
         ]);
     }
-
-
-
-
 }

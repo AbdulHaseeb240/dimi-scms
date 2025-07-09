@@ -235,7 +235,7 @@ class UserController extends Controller
             $user = User::find($userId);
             $user->account_title = $request->account_title;
             $user->save();
-
+            $duplicateMessages =[];
             if ($request->has('permissions') && is_array($request->permissions) && count($request->permissions)) {
                 foreach ($request->permissions as $permission) {
                     $roleId = $permission['role'] ?? null;
