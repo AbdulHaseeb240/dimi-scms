@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\View;
 use App\Models\{Menu};
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Http;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,8 +22,8 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Bootstrap any application services.
-     */
-    public function boot(): void
+    */
+   	public function boot(): void
     {
         require_once config_path('constants.php');
         view()->composer('partials.sidebar', function ($view) {
