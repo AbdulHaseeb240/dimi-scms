@@ -67,6 +67,7 @@
                                 <div class="col-md-4">
                                     <button type="button" class="btn btn-outline-primary mt-2" id="addPermission">Add New</button>
                                 </div>
+                               
                                 <div class="table-responsive" id="permissionsContainer">
                                     <table class="table table-bordered table-striped align-middle mb-0 mt-4">
                                         <thead>
@@ -132,9 +133,9 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                @can('user-update')
-                                <div class="col-12 text-center">
-                                    <button class="btn btn-outline-primary b-r-22" type="submit">Update</button>
+                               @can('user-update')
+                                <div class="col-8 text-center">
+                                    <button class="btn btn-outline-primary b-r-22 " type="submit">Update</button>
                                 </div>
                                 @endcan
                             </form>

@@ -1,4 +1,4 @@
-  @once
+ @once
   @php
   function active_path_ids($items, $route): array {
   $path = [];
