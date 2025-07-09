@@ -49,25 +49,57 @@
                                 novalidate>
                                 @csrf
                                 @method('PATCH')
-                                <div class="row g-3">
+                                <div class="row">
+                                    <!-- Username -->
                                     <div class="col-md-4">
                                         <label class="form-label" for="username">Username</label><br>
-                                        <input class="form-control" value="{{ $data['user']->username }}"
-                                            placeholder="Account Title" required readonly disabled>
+                                        <input class="form-control"
+                                            value="{{ $data['user']->username }}"
+                                            placeholder="Account Title"
+                                            readonly disabled>
                                     </div>
+
+                                    <!-- Account Title -->
                                     <div class="col-md-4">
                                         <label class="col-form-label pt-0" for="account_title">Account Title</label>
-                                        <input class="form-control" id="account_title" name="account_title" class="table table-bordered mt-4 account_title" type="text"
-                                            value="{{ $data['user']->account_title }}" aria-describedby="account_title Help"
-                                            placeholder="Account Title" required>
+                                        <input class="form-control account_title"
+                                            id="account_title"
+                                            name="account_title"
+                                            type="text"
+                                            value="{{ $data['user']->account_title }}"
+                                            aria-describedby="account_title Help"
+                                            placeholder="Account Title"
+                                            required>
                                         <div class="valid-feedback">Looks good!</div>
                                         <div class="invalid-feedback">Please Enter a Title.</div>
                                     </div>
+
+                                    <!-- Buttons -->
+                                    <div class="col-md-4 d-flex align-items-end">
+                                        <div class="w-100">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <button type="button" class="btn btn-outline-primary w-100" id="addPermission">Add Permission</button>
+                                                </div>
+                                                @can('user-update')
+                                                <div class="col-md-6">
+                                                    <button type="submit" class="btn btn-outline-primary b-r-22 w-100" id="update">Update</button>
+                                                </div>
+                                                @endcan
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
+<<<<<<< HEAD
                                 <div class="col-md-4">
                                     <button type="button" class="btn btn-outline-primary mt-2" id="addPermission">Add New</button>
                                 </div>
                                
+=======
+
+
+
+>>>>>>> 9c182b950c316c6d969143510f42d49cfd88aa37
                                 <div class="table-responsive" id="permissionsContainer">
                                     <table class="table table-bordered table-striped align-middle mb-0 mt-4">
                                         <thead>
@@ -78,7 +110,7 @@
                                                 <th>Role</th>
                                                 <th>Responsibilities</th>
                                                 <th>Department</th>
-                                                <th>details</th>
+                                                <th>Hierarchy Details</th>
                                                 <th>Action</th>
                                             </tr>
                                         </thead>
@@ -133,11 +165,15 @@
                                         </tbody>
                                     </table>
                                 </div>
+<<<<<<< HEAD
                                @can('user-update')
                                 <div class="col-8 text-center">
                                     <button class="btn btn-outline-primary b-r-22 " type="submit">Update</button>
                                 </div>
                                 @endcan
+=======
+
+>>>>>>> 9c182b950c316c6d969143510f42d49cfd88aa37
                             </form>
                         </div>
                     </div>
