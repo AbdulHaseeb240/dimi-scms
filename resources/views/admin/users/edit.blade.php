@@ -251,8 +251,8 @@
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
                         body: JSON.stringify({
-                            id: "{{ $perm->id }}",
-                            users: @json($perm) // ✅ No quotes here!
+                            id: "{{ @$perm->id }}",
+                            users: @json(@$perm) // ✅ No quotes here!
                         })
                     })
                     .then(res => res.json())
