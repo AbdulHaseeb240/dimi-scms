@@ -87,13 +87,14 @@ $(document).ready(function () {
     // Form submit handler
     $("#userEditForm").on("submit", function (e) {
         e.preventDefault();
+
         if (validateSaveForm()) {
-            this.submit()
+            this.submit();
         } else {
-            document.getElementById('update').disabled = false;
-            document.getElementById('update').innerText = 'Update';
-        };
+            $('#update').prop('disabled', false).text('Update');
+        }
     });
+
 });
 
 // Initialize Select2 for dropdowns
