@@ -1,16 +1,16 @@
  @once
- @php
- function active_path_ids($items, $route): array {
- $path = [];
- $node = $items->firstWhere('route', $route);
- while ($node) {
- $path[] = $node->id;
- $node = $items->firstWhere('id', $node->parent_id);
- }
- return $path;
- }
- $currentRoute = Route::currentRouteName();
- $activePathIds = active_path_ids($menuItems, $currentRoute);
+  @php
+  function active_path_ids($items, $route): array {
+  $path = [];
+  $node = $items->firstWhere('route', $route);
+  while ($node) {
+  $path[] = $node->id;
+  $node = $items->firstWhere('id', $node->parent_id);
+  }
+  return $path;
+  }
+  $currentRoute = Route::currentRouteName();
+  $activePathIds = active_path_ids($menuItems, $currentRoute);
 
  if (!isset($GLOBALS['__uid'])) {
  $GLOBALS['__uid'] = 0;
