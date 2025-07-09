@@ -45,7 +45,7 @@ class UserController extends Controller
             // 2) Keycloak users fetch
             $token = $this->generate_keycloak_token();
             $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
-			
+
             $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
                 'timeout' => 300,
             ]);
@@ -126,7 +126,7 @@ class UserController extends Controller
     public function edit($id)
     {
         // generate token
-       $token = $this->generate_keycloak_token();
+        $token = $this->generate_keycloak_token();
 
         // Get user by keycloak ID directly
         $user = User::find($id);
@@ -152,7 +152,7 @@ class UserController extends Controller
         $selections = ['Nigran', 'Shuba Zimadar'];
         $countries = [];
         $userId = $id;
-      
+
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
         $response = $this->kpisApiService->getCountries([
             'activate' => 1,
@@ -162,7 +162,7 @@ class UserController extends Controller
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
-	     // dd($data['user']);
+        // dd($data['user']);
         // Fetch the latest permissions, ensuring no caching issues
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
             ->latest('id')
@@ -225,63 +225,91 @@ class UserController extends Controller
         }
         return view('admin.users.edit', compact('data', 'countries', 'selections', 'userId'));
     }
-  
+
     public function update(Request $request, $id)
     {
         DB::beginTransaction();
         try {
             $userId = $id;
-            // 🧾 Update account title
             $user = User::find($userId);
             $user->account_title = $request->account_title;
             $user->save();
-            
-            // AuthUserPerms::where('user_id', $userId)->delete();
+            $duplicateMessages = [];
 
-            // DB::table('model_has_roles')->where('model_id', $userId)->where('model_type', User::class)->delete();
-            // dd($request->permissions);
-           if ($request->has('permissions') && is_array($request->permissions) && count($request->permissions)) {
-             foreach ($request->permissions as $permission) {
-                $roleId = $permission['role'] ?? null;
-                $roleSelection = $permission['role_selection'] ?? null;
-                $countryId = $permission['pms_country_id'] ?? null;
-                $clientId = $permission['client_id'] ?? null;
-                $departmentId = $permission['department_id'] ?? null;
-                $hlId = $permission['level'] ?? null;
-                $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
+            if ($request->has('permissions') && is_array($request->permissions) && count($request->permissions)) {
+                foreach ($request->permissions as $permission) {
+                    $roleId = $permission['role'] ?? null;
+                    $roleSelection = $permission['role_selection'] ?? null;
+                    $countryId = $permission['pms_country_id'] ?? null;
+                    $clientId = $permission['client_id'] ?? null;
+                    $departmentId = $permission['department_id'] ?? null;
+                    $hlId = $permission['level'] ?? null;
+                    $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
+                    $duplicateMessages = [];
+                    if (!$roleId || !$hlId) {
+                        continue;
+                    }
 
-                if (!$roleId || !$hlId) {
-                    continue;
+                    // ✅ Check for duplicate in AuthUserPerms
+                    $existsInAuthUserPerms = AuthUserPerms::where([
+                        'user_id'           => $userId,
+                        'role_id'           => $roleId,
+                        'client_id'         => $clientId,
+                        'user_dept_id'      => $departmentId,
+                        'user_type'         => $roleSelection,
+                        'country_id'        => $countryId,
+                        'org_hier_level_id' => $hlId,
+                    ])->where('hierarchy_details', json_encode($hierarchyDetails))->exists();
+
+                    if (!$existsInAuthUserPerms) {
+                        AuthUserPerms::create([
+                            'user_id'            => $userId,
+                            'role_id'            => $roleId,
+                            'client_id'          => $clientId,
+                            'user_dept_id'       => $departmentId,
+                            'user_type'          => $roleSelection,
+                            'country_id'         => $countryId,
+                            'org_hier_level_id'  => $hlId,
+                            'hierarchy_details'  => $hierarchyDetails,
+                        ]);
+                    } else {
+                        $duplicateMessages[] = "Already Added";
+                    }
+
+                    // ✅ Check for duplicate in model_has_roles
+                    $existsInModelHasRoles = DB::table('model_has_roles')->where([
+                        'role_id'           => $roleId,
+                        'model_type'        => User::class,
+                        'model_id'          => $userId,
+                        'role_selection'    => $roleSelection,
+                        'client_id'         => $clientId,
+                        'department_id'     => $departmentId,
+                        'country_id'        => $countryId,
+                        'org_hier_level_id' => $hlId,
+                    ])->exists();
+
+                    if (!$existsInModelHasRoles) {
+                        DB::table('model_has_roles')->insert([
+                            'role_id'           => $roleId,
+                            'model_type'        => User::class,
+                            'model_id'          => $userId,
+                            'role_selection'    => $roleSelection,
+                            'client_id'         => $clientId,
+                            'department_id'     => $departmentId,
+                            'country_id'        => $countryId,
+                            'org_hier_level_id' => $hlId,
+                        ]);
+                    } else {
+                        $duplicateMessages[] = "Already Added";
+                    }
                 }
-                AuthUserPerms::create([
-                    'user_id'            => $userId,
-                    'role_id'            => $roleId,
-                    'client_id'          => $clientId,
-                    'user_dept_id'       => $departmentId,
-                    'user_type'          => $roleSelection,
-                    'country_id'         => $countryId,
-                    'org_hier_level_id'  => $hlId,
-                    'hierarchy_details'  => $hierarchyDetails,
-                ]);
-
-                // 🔁 Insert into model_has_roles with same role but different org structure
-                $data =   DB::table('model_has_roles')->insert([
-                    'role_id'           => $roleId,
-                    'model_type'        => User::class,
-                    'model_id'          => $userId,
-                    'role_selection'    => $roleSelection,
-                    'client_id'         => $clientId,
-                    'department_id'     => $departmentId,
-                    'country_id'        => $countryId,
-                    'org_hier_level_id' => $hlId,
-                ]);
-            }   
-           }
-
-
-
-
+            }
             DB::commit();
+            if (count($duplicateMessages)) {
+                return redirect()->route('users.edit', $id)->with([
+                    'success' => 'Already Added.'
+                ]);
+            }
             return redirect()->route('users.edit', $id)->with('success', 'User roles and hierarchy updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
