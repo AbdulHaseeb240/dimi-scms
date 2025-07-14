@@ -150,3 +150,8 @@ $(document).ready(function () {
         }
     });
 });
+
+document.getElementById('welcomeMessageForm').addEventListener('submit', function () {
+    document.getElementById('saveButton').disabled = true;
+    document.getElementById('saveButton').innerText = 'Submitting...';
+});
