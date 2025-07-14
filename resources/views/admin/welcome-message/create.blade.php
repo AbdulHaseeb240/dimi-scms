@@ -71,12 +71,9 @@
                                     <select name="messages[0][language]" id="language_selection_0"
                                         class="form-select language-selection">
                                         <option value="">Select Language</option>
-                                        <option value="en"
-                                            {{ old('messages.0.language') == 'ENG' ? 'selected' : '' }}>English
-                                        </option>
-                                        <option value="ur"
-                                            {{ old('messages.0.language') == 'URD' ? 'selected' : '' }}>Urdu
-                                        </option>
+                                        @foreach($languages as $k => $lang)
+                                        <option value="{{$lang['lang']}}">{{$lang['name']}}</option>
+                                        @endforeach
                                     </select>
                                     @error('messages.0.language')
                                     <span class="text-danger">{{ $message }}</span>
