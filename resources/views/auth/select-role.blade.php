@@ -132,7 +132,7 @@
                             return $perm->org_hier_level_id == $org_hier_level_id;
                             });
 
-                            $hierarchy = $matchedPerm->hierarchy_name ?? 'N/A';
+                            $hierarchy = $matchedPerm->hierarchy_name ?? '';
                             @endphp
                             <option value="{{ $role->id }}" data-id="{{ $hierarchy }}">
                                 {{ $role->name }} ({{ $role->pivot->role_selection }}) - ({{ $hierarchy }})
