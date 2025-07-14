@@ -68,6 +68,11 @@ class WelcomeMessageController extends Controller
 
         $imagePath = null;
 
+        $oldMessage = WelcomeMessage::withTrashed()->latest()->first();
+        if ($oldMessage && $oldMessage->image_path) {
+            $imagePath = $oldMessage->image_path;
+        }
+
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
@@ -77,7 +82,7 @@ class WelcomeMessageController extends Controller
 
         $existingMessages = WelcomeMessage::with('welcome_message_details')->get();
         foreach ($existingMessages as $msg) {
-            foreach ($msg->welcome_message_details  as $detail) {
+            foreach ($msg->welcome_message_details as $detail) {
                 $detail->delete();
             }
             $msg->delete();
@@ -85,11 +90,7 @@ class WelcomeMessageController extends Controller
 
         $msg = new WelcomeMessage();
         $msg->is_enable = $validated['is_enable'];
-
-        if ($imagePath) {
-            $msg->image_path = $imagePath;
-        }
-
+        $msg->image_path = $imagePath; 
         $msg->save();
 
         foreach ($request->messages as $messageData) {
