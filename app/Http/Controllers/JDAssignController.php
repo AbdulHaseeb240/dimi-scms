@@ -56,6 +56,7 @@ class JDAssignController  extends Controller
     }
 
     public function store(Request $request)
+   
     {
         $validated = $request->validate([
             'year' => 'required|integer',
@@ -75,7 +76,6 @@ class JDAssignController  extends Controller
 
             $adminId = Auth::id();
             $hierarchyIds = array_filter($request->input('hierarchy_ids', []));
-
             $sortedHierarchyIds = $hierarchyIds;
             sort($sortedHierarchyIds);
             $encodedHierarchyIds = json_encode($sortedHierarchyIds);
@@ -86,18 +86,27 @@ class JDAssignController  extends Controller
                 'role_selection' => $request->role_selection,
                 'pms_country_id' => $request->pms_country_id,
                 'client_id' => $request->client_id,
-                'department_id' => $request->department_id,
+                'department_id' => $request->input('department_id', null),
                 'level' => $request->level,
-                'jadwal_id' => $request->jadwal_id,
                 'hierarchy_detail_id' => $encodedHierarchyIds,
-            ])->first();
+            ])->latest()->first();
 
             if ($existingAssign) {
+                if ($existingAssign->jadwal_id == $request->jadwal_id) {
+                    $jadwalAssign = $existingAssign;
+                } else {
+                    $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
 
-                JadwalAssign::where('id', $existingAssign->id)
-                    ->update(['status' => 0]);
+                    $existingAssign->update([
+                        'jadwal_id' => $request->jadwal_id,
+                        'hierarchy_levels' => json_encode($hierarchy_levels),
+                        'admin_id' => $adminId,
+                        'status' => 1,
+                        'updated_at' => now(),
+                    ]);
 
-                $jadwalAssign = $existingAssign;
+                    $jadwalAssign = $existingAssign;
+                }
             } else {
                 $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
 
@@ -113,10 +122,12 @@ class JDAssignController  extends Controller
                     'hierarchy_detail_id' => $encodedHierarchyIds,
                     'jadwal_id' => $request->jadwal_id,
                     'admin_id' => $adminId,
+                    'status' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
+
             DB::commit();
             return redirect()->back()->with('success', 'Jadwal assigned successfully');
         } catch (\Exception $e) {
