@@ -522,3 +522,8 @@ function toggleSelectAll() {
         checkboxes.prop('checked', isChecked);
     }
 }
+
+document.getElementById('searchForm').addEventListener('submit', function () {
+    document.getElementById('saveButton').disabled = true;
+    document.getElementById('saveButton').innerText = 'Submitting...';
+});
