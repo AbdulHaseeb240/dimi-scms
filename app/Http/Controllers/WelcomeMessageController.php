@@ -61,7 +61,7 @@ class WelcomeMessageController extends Controller
                 'is_enable' => 'required|in:0,1',
             ],
             [
-                'messages.*.message' => 'The message field must not be greater than 200 characters',
+                'messages.*.message' => 'The message field must not be greater than 255 characters',
                 'messages.*.language' => 'Language is invalid',
             ]
         );
