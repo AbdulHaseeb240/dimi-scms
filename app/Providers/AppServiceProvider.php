@@ -8,6 +8,7 @@ use App\Models\{Menu};
 use Illuminate\Support\Facades\App;
 use App\Models\{Permission, AuthUserPerms};
 use Illuminate\Support\Facades\{Auth, Cache, Request};
+use App\Http\Controllers\HierarchyController;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -65,11 +66,13 @@ class AppServiceProvider extends ServiceProvider
             View::share(['parentMenu' => $finalMenus->whereNull('parent_id'), 'menuItems' => $finalMenus]);
         });
 
-        view()->composer('partials.header', function ($view) {
-
+        View::composer('partials.header', function ($view) {
+            if (!Auth::check()) {
+                return;
+            }
             $user = Auth::user();
 
-            $data['roles'] = $user->roles;
+            $data['header_roles'] = $user->roles;
             $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
                 ->latest('id')
                 ->get();
@@ -131,8 +134,10 @@ class AppServiceProvider extends ServiceProvider
                     $permission->hierarchy_name = end($hierarchy_parts);
                 }
             }
-            View::share(['data' => $data]);
+            $view->with('data', $data);
         });
+
+
         view()->composer('*', function ($view) {
             $locale = session('app_locale', config('app.locale'));
             // Set the application locale

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Role;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Cache;
@@ -176,11 +176,17 @@ class UserController extends Controller
                     ? $permission->hierarchy_details
                     : json_decode($permission->hierarchy_details, true);
 
-                $permission->hierarchy_name = Cache::remember("hierarchy_names_{$permission->id}", now()->addHours(24), function () use ($permission, $dataArray) {
+                $permission->hierarchy_name = '';
+
+                if (!empty($permission->hierarchy_details)) {
+                    $dataArray = is_array($permission->hierarchy_details)
+                        ? $permission->hierarchy_details
+                        : json_decode($permission->hierarchy_details, true);
+
                     try {
                         $names = [];
 
-                        // Fetch hierarchy levels
+                        // Fetch hierarchy levels (you can remove this if unused)
                         $request = Request::create('/hierLevels', 'GET', [
                             'clientId' => $permission->client_id
                         ]);
@@ -209,18 +215,19 @@ class UserController extends Controller
 
                             $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
 
-                            if ($response['success'] && isset($response['hlDetails'][$hd_id])) {
-                                $names[] = $response['hlDetails'][$hd_id];
+                            $hd_key = (string) $hd_id;
+                            if ($response['success'] && isset($response['hlDetails'][$hd_key])) {
+                                $names[] = $response['hlDetails'][$hd_key];
                             } else {
                                 $names[] = 'Unknown';
                             }
                         }
 
-                        return implode(' ، ', $names);
+                        $permission->hierarchy_name = implode(' ، ', $names);
                     } catch (\Exception $e) {
-                        return 'Unknown';
+                        $permission->hierarchy_name = 'Unknown';
                     }
-                });
+                }
             }
         }
         return view('admin.users.edit', compact('data', 'countries', 'selections', 'userId'));

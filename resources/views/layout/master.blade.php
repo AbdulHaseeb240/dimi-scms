@@ -39,7 +39,7 @@
         <div class="app-content">
             <div class="">
                 <!-- Header Section starts -->
-                @include('partials.header')
+                @include('partials.header', ['data' => $data ?? []])
                 <!-- Header Section ends -->
 
                 <!-- Body main section starts -->

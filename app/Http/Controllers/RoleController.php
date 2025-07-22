@@ -200,7 +200,7 @@ class RoleController extends Controller
     {
         $user = Auth::user();
 
-        $data['roles'] = $user->roles;
+        $data['header_roles'] = $user->roles;
 
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
             ->latest('id')

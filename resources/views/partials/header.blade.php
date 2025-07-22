@@ -24,22 +24,27 @@
                             // FIXED: hierarchy_details decoding
                             $rawHierarchyDetails =json_encode($userRoleLevel['hierarchy_details'] )?? [];
                             @endphp
-
-                            @foreach($data['roles'] as $role)
                             @php
-                            $pivot = $role->pivot;
-                            print_R($pivot);
+                            @endphp
+                            @foreach($data['header_roles'] as $id => $role)
+                            @php
+                              //  print_r($role);exit;
+                            $pivot = is_object($role) && isset($role->pivot) ? $role->pivot : null;
                             $org_hier_level_id = ($pivot->org_hier_level_id ?? '');
+
                             $matchedPerm = collect($data['authUserPerms'])->first(function ($perm) use ($org_hier_level_id) {
                             return $perm->org_hier_level_id == $org_hier_level_id;
                             });
 
                             $hierarchy = $matchedPerm->hierarchy_name ?? '';
-                            $client_id = ($matchedPerm->client_id ?? '');
-                            $country_id = ($matchedPerm->country_id ?? '');
-                            $user_type = ($matchedPerm->user_type ?? '');
-                            $user_dept_id = ($matchedPerm->user_dept_id ?? '');
-                            $rawHierarchyDetails = (json_encode($matchedPerm->hierarchy_details) ?? '');
+                            $client_id = $matchedPerm->client_id ?? '';
+                            $country_id = $matchedPerm->country_id ?? '';
+                            $user_type = $matchedPerm->user_type ?? '';
+                            $user_dept_id = $matchedPerm->user_dept_id ?? '';
+                            $rawHierarchyDetails = $matchedPerm && isset($matchedPerm->hierarchy_details)
+                            ? json_encode($matchedPerm->hierarchy_details)
+                            : '';
+
                             $isSelected =
                             $selectedRoleId == $role->id &&
                             $selectedOrgHierLevelId == $org_hier_level_id &&

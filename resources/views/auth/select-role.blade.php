@@ -124,7 +124,7 @@
                         <i class="ti ti-user user-icon"></i>
 
                         <select name="role_id" id="role_id" class="form-control mt-2" required>
-                            @foreach($data['roles'] as $role)
+                            @foreach($data['header_roles'] as $role)
                             @php
                             $pivot = $role->pivot;
                             $org_hier_level_id = $pivot->org_hier_level_id ?? '';
