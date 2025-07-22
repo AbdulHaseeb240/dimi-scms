@@ -85,10 +85,17 @@ class AppServiceProvider extends ServiceProvider
                         ? $permission->hierarchy_details
                         : json_decode($permission->hierarchy_details, true);
 
-                    $hierarchy_full_name = Cache::remember("hierarchy_names_{$permission->id}", now()->addHours(24), function () use ($permission, $dataArray) {
+                    $permission->hierarchy_name = '';
+
+                    if (!empty($permission->hierarchy_details)) {
+                        $dataArray = is_array($permission->hierarchy_details)
+                            ? $permission->hierarchy_details
+                            : json_decode($permission->hierarchy_details, true);
+
                         try {
                             $names = [];
 
+                            // Fetch hierarchy levels (you can remove this if unused)
                             $request = Request::create('/hierLevels', 'GET', [
                                 'clientId' => $permission->client_id
                             ]);
@@ -117,21 +124,19 @@ class AppServiceProvider extends ServiceProvider
 
                                 $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
 
-                                if ($response['success'] && isset($response['hlDetails'][$hd_id])) {
-                                    $names[] = $response['hlDetails'][$hd_id];
+                                $hd_key = (string) $hd_id;
+                                if ($response['success'] && isset($response['hlDetails'][$hd_key])) {
+                                    $names[] = $response['hlDetails'][$hd_key];
                                 } else {
                                     $names[] = 'Unknown';
                                 }
                             }
 
-                            return implode(' ، ', $names);
+                            $permission->hierarchy_name =  end( $names);
                         } catch (\Exception $e) {
-                            return 'Unknown';
+                            $permission->hierarchy_name = 'Unknown';
                         }
-                    });
-
-                    $hierarchy_parts = explode(' ، ', $hierarchy_full_name);
-                    $permission->hierarchy_name = end($hierarchy_parts);
+                    }
                 }
             }
             $view->with('data', $data);
