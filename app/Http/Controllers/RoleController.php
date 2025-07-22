@@ -285,10 +285,20 @@ class RoleController extends Controller
         // 3️⃣ Sync only the selected role's permissions
         $user->syncPermissions($role->permissions);
 
+        $authUserPerms = AuthUserPerms::where('user_id', $user->id)
+            ->where('role_id', $request->role_id)
+            ->where('org_hier_level_id', $request->org_hier_level_id)
+            ->where('client_id', $request->client_id)
+            ->where('country_id', $request->country_id)
+            ->where('user_type', $request->user_type)
+            ->where('user_dept_id', $request->user_dept_id)
+            ->latest('id')
+            ->first();
         // 4️⃣ Store selected role in session
         session([
             'active_role_id' => $request->role_id,
-            'active_role_name' => $role->name
+            'active_role_name' => $role->name,
+            'user_role_levels' => $authUserPerms
         ]);
 
         // Set session flag for welcome modal

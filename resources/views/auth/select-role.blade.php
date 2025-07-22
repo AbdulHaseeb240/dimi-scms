@@ -112,7 +112,7 @@
 <div class="modal fade show d-block" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-modal="true"
     role="dialog">
     <div class="modal-dialog modal-dialog-centered">
-        <form method="POST" action="{{ route('store.role') }}" class="modal-content">
+        <form method="POST" action="{{ route('store.role') }}" id="roleSelectionForm" class="modal-content">
             @csrf
             <div class="modal-header">
                 <h5 class="modal-title" id="roleModalLabel">Select Your Role</h5>
@@ -122,8 +122,17 @@
                     <label for="role_id">Choose Role:</label>
                     <div style="position: relative;">
                         <i class="ti ti-user user-icon"></i>
-                        <select name="role_id" id="role_id" class="form-control mt-2">
+
+                        <select name="role_id" id="role_id" class="form-control mt-2" required>
                             @foreach($data['roles'] as $role)
+                            @php
+                            $pivot = $role->pivot;
+                            $org_hier_level_id = $pivot->org_hier_level_id ?? '';
+                            $client_id = $pivot->client_id ?? '';
+                            $country_id = $pivot->country_id ?? '';
+                            $user_type = $pivot->user_type ?? '';
+                            $user_dept_id = $pivot->user_dept_id ?? '';
+                            @endphp
                             @php
                             $org_hier_level_id = $role->pivot->org_hier_level_id;
 
@@ -133,9 +142,18 @@
                             });
 
                             $hierarchy = $matchedPerm->hierarchy_name ?? '';
+                            $client_id = $matchedPerm->client_id ?? '';
+                            $country_id = $matchedPerm->country_id ?? '';
+                            $user_type = $matchedPerm->user_type ?? '';
+                            $user_dept_id = $matchedPerm->user_dept_id ?? '';
                             @endphp
-                            <option value="{{ $role->id }}" data-id="{{ $hierarchy }}">
-                                {{ $role->name }} ({{ $role->pivot->role_selection }}) - ({{ $hierarchy }})
+                            <option value="{{ $role->id }}"
+                                data-org-hier-level-id="{{ $org_hier_level_id }}"
+                                data-client-id="{{ $client_id }}"
+                                data-country-id="{{ $country_id }}"
+                                data-user-type="{{ $user_type }}"
+                                data-user-dept-id="{{ $user_dept_id }}">
+                                {{ $role->name }} ({{ $pivot->role_selection ?? '' }}) - ({{ $hierarchy }})
                             </option>
                             @endforeach
                         </select>
@@ -150,4 +168,38 @@
         </form>
     </div>
 </div>
+@section('auth-scripts')
+
+<script>
+    $('#roleSelectionForm').on('submit', function(e) {
+        e.preventDefault();
+
+        const selected = $('#role_id option:selected');
+
+        const formData = {
+            _token: '{{ csrf_token() }}',
+            role_id: $('#role_id').val(),
+            org_hier_level_id: selected.data('org-hier-level-id'),
+            client_id: selected.data('client-id'),
+            country_id: selected.data('country-id'),
+            user_type: selected.data('user-type'),
+            user_dept_id: selected.data('user-dept-id')
+        };
+        $.ajax({
+            url: '{{ route("store.role") }}',
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                // ✅ Success — you can redirect or show a message
+                console.log(response);
+                window.location.href = response.redirect_url ?? '/dashboard'; // optional
+            },
+            error: function(xhr) {
+                console.error(xhr.responseText);
+            }
+        });
+    });
+</script>
+@endsection
+
 @endsection

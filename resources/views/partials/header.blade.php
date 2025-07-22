@@ -9,13 +9,57 @@
             <div class="col-6 col-sm-8 d-flex align-items-center justify-content-end header-right p-0">
                 <ul class="d-flex align-items-center">
                     <li class="nav-item dropdown">
-                        <select name="role_id" id="changeRole" class="form-control role_dropdown">
-                            @foreach(auth()->user()->roles as $role)
-                            <option value="{{ $role->id }}" {{ session('active_role_id') == $role->id ? 'selected' : '' }}>
-                                {{ $role->name }} ({{ $role->pivot->role_selection }})
+                        <select name="header_role_id" id="header_role_id" class="form-control mt-2" required>
+                            @php
+                            $userRoleLevel = session('user_role_levels') ?? [];
+
+                            $selectedRoleId = $userRoleLevel['role_id'] ?? null;
+                            $selectedOrgHierLevelId = $userRoleLevel['org_hier_level_id'] ?? null;
+                            $selectedClientId = $userRoleLevel['client_id'] ?? null;
+                            $selectedCountryId = $userRoleLevel['country_id'] ?? null;
+                            $selectedUserType = $userRoleLevel['user_type'] ?? null;
+                            $selectedUserDeptId = $userRoleLevel['user_dept_id'] ?? null;
+                            $selectedhierarchyDetails = json_encode($userRoleLevel['hierarchy_details']) ?? null;
+
+                            // FIXED: hierarchy_details decoding
+                            $rawHierarchyDetails =json_encode($userRoleLevel['hierarchy_details'] )?? [];
+                            @endphp
+
+                            @foreach($data['roles'] as $role)
+                            @php
+                            $pivot = $role->pivot;
+                            print_R($pivot);
+                            $org_hier_level_id = ($pivot->org_hier_level_id ?? '');
+                            $matchedPerm = collect($data['authUserPerms'])->first(function ($perm) use ($org_hier_level_id) {
+                            return $perm->org_hier_level_id == $org_hier_level_id;
+                            });
+
+                            $hierarchy = $matchedPerm->hierarchy_name ?? '';
+                            $client_id = ($matchedPerm->client_id ?? '');
+                            $country_id = ($matchedPerm->country_id ?? '');
+                            $user_type = ($matchedPerm->user_type ?? '');
+                            $user_dept_id = ($matchedPerm->user_dept_id ?? '');
+                            $rawHierarchyDetails = (json_encode($matchedPerm->hierarchy_details) ?? '');
+                            $isSelected =
+                            $selectedRoleId == $role->id &&
+                            $selectedOrgHierLevelId == $org_hier_level_id &&
+                            $selectedClientId == $client_id &&
+                            $selectedCountryId == $country_id &&
+                            $selectedUserType == $user_type &&
+                            $selectedUserDeptId == $user_dept_id &&
+                            $selectedhierarchyDetails == $rawHierarchyDetails;
+                            @endphp
+                            <option value="{{ $role->id }}"
+                                data-org-hier-level-id="{{ $org_hier_level_id }}"
+                                data-client-id="{{ $client_id }}"
+                                data-country-id="{{ $country_id }}"
+                                data-user-type="{{ $user_type }}"
+                                data-user-dept-id="{{ $user_dept_id }}"
+                                data-raw-Hierarchy-Details="{{ $rawHierarchyDetails }}"
+                                {{ $isSelected ? 'selected' : '' }}>
+                                {{ $role->name }} ({{ $pivot->role_selection ?? '' }}) - ({{ $hierarchy }})
                             </option>
                             @endforeach
-
                         </select>
                     </li>
                     <li class="header-language">
@@ -23,7 +67,7 @@
                             <a class="d-block head-icon ps-0" data-bs-toggle="dropdown" href="#" aria-expanded="false">
                                 <div class="lang-flag">
                                     <span class="flag rounded-circle overflow-hidden">
-                                        @if(session('app_locale', config('app.locale')) === 'URD')
+                                        @if(session('app_locale', config('app.locale')) == 'URD')
                                         <i class="flag-icon flag-icon-pakistan flag-icon-squared b-r-10 f-s-22"></i>
                                         @else
                                         <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
@@ -32,7 +76,7 @@
                                 </div>
                             </a>
                             <ul class="dropdown-menu language-dropdown header-card border-0">
-                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'ENG' ? 'selected' : '' }}">
+                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) == 'ENG' ? 'selected' : '' }}">
                                     <form action="{{ route('switch-language') }}" method="POST" id="langForm-en">
                                         @csrf
                                         <input type="hidden" name="lang" value="ENG">
@@ -42,7 +86,7 @@
                                         </button>
                                     </form>
                                 </li>
-                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'URD' ? 'selected' : '' }}">
+                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) == 'URD' ? 'selected' : '' }}">
                                     <form action="{{ route('switch-language') }}" method="POST" id="langForm-ur">
                                         @csrf
                                         <input type="hidden" name="lang" value="URD">

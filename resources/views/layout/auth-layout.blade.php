@@ -60,7 +60,7 @@
 
     <!-- Bootstrap js-->
     <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-
+    @yield('auth-scripts')
 </body>
 
 </html>

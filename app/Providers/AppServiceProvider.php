@@ -3,11 +3,11 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use App\Models\{Menu};
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Session;
+use App\Models\{Permission, AuthUserPerms};
+use Illuminate\Support\Facades\{Auth, Cache, Request};
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -65,6 +65,75 @@ class AppServiceProvider extends ServiceProvider
             View::share(['parentMenu' => $finalMenus->whereNull('parent_id'), 'menuItems' => $finalMenus]);
         });
 
+        view()->composer('partials.header', function ($view) {
+
+            $user = Auth::user();
+
+            $data['roles'] = $user->roles;
+                        print_r($data['roles'][0]->pivot);exit; 
+            $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
+                ->latest('id')
+                ->get();
+
+            foreach ($data['authUserPerms'] as $permission) {
+                $permission->hierarchy_name = '';
+
+                if (!empty($permission->hierarchy_details)) {
+                    $dataArray = is_array($permission->hierarchy_details)
+                        ? $permission->hierarchy_details
+                        : json_decode($permission->hierarchy_details, true);
+
+                    $hierarchy_full_name = Cache::remember("hierarchy_names_{$permission->id}", now()->addHours(24), function () use ($permission, $dataArray) {
+                        try {
+                            $names = [];
+
+                            $request = Request::create('/hierLevels', 'GET', [
+                                'clientId' => $permission->client_id
+                            ]);
+                            $levels_response = app(HierarchyController::class)->getClientHierLevels($request)->getData(true);
+                            $levels = $levels_response['success'] ? $levels_response['data'] : [];
+
+                            foreach ($dataArray as $index => $level) {
+                                $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
+                                $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
+
+                                if (!$hd_id || !$hl_id) {
+                                    $names[] = 'Unknown (Missing ID)';
+                                    continue;
+                                }
+
+                                $parent_hd_id = $index > 0 && isset($dataArray[$index - 1]['org_hier_id'])
+                                    ? $dataArray[$index - 1]['org_hier_id']
+                                    : null;
+
+                                $request = Request::create('/orgHierDetail', 'GET', [
+                                    'hl_id' => $hl_id,
+                                    'parent_hd_id' => $parent_hd_id,
+                                    'clientId' => $permission->client_id,
+                                    'countryId' => $permission->pms_country_id,
+                                ]);
+
+                                $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
+
+                                if ($response['success'] && isset($response['hlDetails'][$hd_id])) {
+                                    $names[] = $response['hlDetails'][$hd_id];
+                                } else {
+                                    $names[] = 'Unknown';
+                                }
+                            }
+
+                            return implode(' ، ', $names);
+                        } catch (\Exception $e) {
+                            return 'Unknown';
+                        }
+                    });
+
+                    $hierarchy_parts = explode(' ، ', $hierarchy_full_name);
+                    $permission->hierarchy_name = end($hierarchy_parts);
+                }
+            }
+            View::share(['data' => $data]);
+        });
         view()->composer('*', function ($view) {
             $locale = session('app_locale', config('app.locale'));
             // Set the application locale

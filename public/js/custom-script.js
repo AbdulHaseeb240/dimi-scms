@@ -1,4 +1,30 @@
 $(document).ready(function () {
+    $('#header_role_id').on('change', function () {
+
+        const selected = $('#header_role_id option:selected'); // ✅ Correct ID
+
+        const formData = {
+            role_id: $('#header_role_id').val(),
+            org_hier_level_id: selected.data('org-hier-level-id'),
+            client_id: selected.data('client-id'),
+            country_id: selected.data('country-id'),
+            user_type: selected.data('user-type'),
+            user_dept_id: selected.data('user-dept-id')
+        };
+
+
+        $.ajax({
+            url: '/select-role',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                window.location.href = response.redirect_url ?? '/dashboard';
+            },
+            error: function (xhr) {
+                console.error(xhr.responseText);
+            }
+        });
+    });
 
     $.ajax({
         url: '/check-keycloak-session',
