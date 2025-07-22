@@ -70,7 +70,6 @@ class AppServiceProvider extends ServiceProvider
             $user = Auth::user();
 
             $data['roles'] = $user->roles;
-                        print_r($data['roles'][0]->pivot);exit; 
             $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
                 ->latest('id')
                 ->get();
