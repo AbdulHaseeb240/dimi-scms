@@ -149,7 +149,7 @@ class UserController extends Controller
 
         // Roles and selections (unchanged)
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
-        $selections = ['Nigran', 'Shuba Zimadar'];
+        $selections = config('constants.ROLE_SELECTIONS');
         $countries = [];
         $userId = $id;
 
