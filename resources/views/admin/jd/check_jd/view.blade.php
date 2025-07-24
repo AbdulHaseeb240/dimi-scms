@@ -9,6 +9,7 @@
             margin-bottom: 0.5rem;
         }
     }
+
     .copy-btn {
         border: none;
         background: none;
@@ -70,13 +71,13 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="role_selection">Selection:</label>
-                                <select name="role_selection" id="role_selection" class="form-select "
+                                <select name="role_selection" id="role_selection" class="form-select select2-icons "
                                     onchange="toggleDropdowns()">
                                     <option value="">Select Role</option>
                                     @if (isset($selections) && is_array($selections))
                                     @foreach ($selections as $selection)
                                     <option value="{{ $selection }}"
-                                        {{ old('role_selection') == $selection ? 'selected' : '' }}>
+                                        {{ session('user_role_levels.user_type') == $selection ? 'selected' : '' }}>
                                         {{ $selection }}
                                     </option>
                                     @endforeach
@@ -94,9 +95,10 @@
                                     onchange="loadClients()">
                                     <option value="">Select Country</option>
                                     @if (isset($countries) && is_array($countries))
-                                    @foreach ($countries as $country)
-                                    <option value="{{ $country['id'] }}">{{ $country['name'] }}</option>
-                                    @endforeach
+                                    <option value="{{ $countries['id'] }}"
+                                        {{ session('user_role_levels.country_id') == $countries['id'] ? 'selected' : '' }}>
+                                    {{ $countries['name'] }}
+                                    </option>
                                     @endif
                                 </select>
                                 <span class="text-danger error-message" id="pms_country_id_error"></span>

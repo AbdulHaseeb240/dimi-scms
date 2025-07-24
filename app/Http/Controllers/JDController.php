@@ -156,7 +156,10 @@ class JDController extends Controller
 
     public function check_jd()
     {
+        // dd(session('user_role_levels'));
         $selections = config('constants.ROLE_SELECTIONS');
+        $session_country_id =  session('user_role_levels.country_id');
+
         $years = Helper::getYears();
         $months = Helper::getMonths();
         $users = User::all();
@@ -167,8 +170,14 @@ class JDController extends Controller
                 'order_type' => 'asc',
             ];
             $response = $this->kpisApiService->getCountries($params);
-            $countries = $response['status'] === 'success' ? $response['data'] : [];
-            Log::info('Countries fetched', ['countries' => $countries]);
+            $countriesData = $response['status'] === 'success' ? $response['data'] : [];
+            $countries = null;
+            foreach ($countriesData as $country) {
+                if ($country['id'] == $session_country_id) {
+                    $countries = $country;
+                    break;
+                }
+            }
 
             return view('admin.jd.check_jd.view', compact('years', 'months', 'countries', 'selections', 'users'));
         } catch (\Exception $e) {

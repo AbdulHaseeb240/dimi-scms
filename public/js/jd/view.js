@@ -1,4 +1,6 @@
 $(document).ready(function () {
+    toggleDropdowns();
+    loadClients();
     // Initialize Select2
     $.ajaxSetup({
         headers: {
@@ -32,12 +34,18 @@ $(document).ready(function () {
 
     ];
     dropdowns.forEach(d => {
-        $(`#${d.id}`).select2({
+        const $select = $(`#${d.id}`);
+        $select.select2({
             placeholder: d.placeholder,
             allowClear: false
         });
-    });
 
+        // Set selected value after initialization
+        const selectedValue = $select.find('option[selected]').val();
+        if (selectedValue) {
+            $select.val(selectedValue).trigger('change');
+        }
+    });
     // Populate Year Dropdown
     const currentYear = new Date().getFullYear();
     const yearDropdown = $('#year');
@@ -83,7 +91,7 @@ $(document).ready(function () {
         populateMonths(selectedYear);
     });
     // Disable dropdowns initially
-    $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
+    // $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
 
     // Clear errors on change
     $('select').on('change', function () {
@@ -94,13 +102,19 @@ $(document).ready(function () {
 
 
     dropdowns.forEach(d => {
-        $(`#${d.id}`).select2({
+        const $select = $(`#${d.id}`);
+        $select.select2({
             placeholder: d.placeholder,
             allowClear: false
         });
-    });
 
-    $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
+        // Set selected value after initialization
+        const selectedValue = $select.find('option[selected]').val();
+        if (selectedValue) {
+            $select.val(selectedValue).trigger('change');
+        }
+    });
+    // $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
 
     $('select').on('change', function () {
         $(`#${this.id}_error`).text('');
@@ -120,8 +134,10 @@ function clearSearchResults() {
 }
 
 // Toggle dropdowns
+
 function toggleDropdowns() {
-    const role = $('#role_selection').val();
+    const role = $('#role_selection option:selected').val();
+
     const $deptContainer = $('#department_container');
     const $deptDropdown = $('#department_id');
 
@@ -133,7 +149,7 @@ function toggleDropdowns() {
 
     if (role) {
         $('#pms_country_id').prop('disabled', false);
-        if (role === 'Nigran') {
+        if (role == 'Nigran') {
             $deptContainer.hide();
             $deptDropdown.prop('disabled', true).val('');
         } else {
@@ -167,7 +183,7 @@ function validateSaveForm() {
         {
             id: 'department_id',
             message: 'This field is required',
-            skip: $('#role_selection').val() === 'Nigran'
+            skip: $('#role_selection').val() == 'Nigran'
         },
         {
             id: 'level',
@@ -259,7 +275,7 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
             toast.addEventListener('mouseleave', Swal.resumeTimer);
         }
     });
-    
+
     $.ajax({
         url: actionUrl,
         type: 'POST',
@@ -283,7 +299,7 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
                     `);
                 });
                 // Add copy functionality
-                $('.copy-btn').on('click', function() {
+                $('.copy-btn').on('click', function () {
                     const value = $(this).data('value');
                     navigator.clipboard.writeText(value).then(() => {
                         Toast.fire({
@@ -310,7 +326,7 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
             $('#validationErrorMessage').text(xhr.responseJSON?.message || 'Failed to fetch search results.');
             $('#validationError').removeClass('d-none');
         }
-    }); 
+    });
 });
 
 
@@ -321,9 +337,9 @@ function loadClients() {
     const $deptDropdown = $('#department_id');
     const $levelDropdown = $('#level');
 
-    $clientDropdown.empty().append('<option value="">Select Client</option>').prop('disabled', true).trigger('change');
-    $deptDropdown.empty().append('<option value="">Select Department</option>').prop('disabled', true).trigger('change');
-    $levelDropdown.empty().append('<option value="">Select Level</option>').prop('disabled', true).trigger('change');
+    // $clientDropdown.empty().append('<option value="">Select Client</option>').prop('disabled', true).trigger('change');
+    // $deptDropdown.empty().append('<option value="">Select Department</option>').prop('disabled', true).trigger('change');
+    // $levelDropdown.empty().append('<option value="">Select Level</option>').prop('disabled', true).trigger('change');
     $('#hierarchyRow').find('.hierarchy-dropdown').remove();
 
     if (!countryId) return;
