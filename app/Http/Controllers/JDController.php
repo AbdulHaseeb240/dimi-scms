@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
+use App\Helpers\CommonHelper;
 
 
 class JDController extends Controller
@@ -153,34 +154,21 @@ class JDController extends Controller
         return redirect()->back()->with('success', 'Jadwal saved successfully');
     }
 
-
     public function check_jd()
     {
-         //dd(session('user_role_levels'));
-        $selections = config('constants.ROLE_SELECTIONS');
-        $session_country_id =  session('user_role_levels.country_id');
-        $hierarchyDetails = session('user_role_levels')['hierarchy_details'];
-        $hierarchyDetails = array_column($hierarchyDetails, 'org_hier_id');
-        $years = Helper::getYears();
-        $months = Helper::getMonths();
-        $users = User::all();
         try {
-            $params = [
-                'activate' => 1,
-                'order_by' => 'id',
-                'order_type' => 'asc',
-            ];
-            $response = $this->kpisApiService->getCountries($params);
-            $countriesData = $response['status'] === 'success' ? $response['data'] : [];
-            $countries = null;
-            foreach ($countriesData as $country) {
-                if ($country['id'] == $session_country_id) {
-                    $countries = $country;
-                    break;
-                }
-            }
+            $years = Helper::getYears();
+            $months = Helper::getMonths();
+            $users = User::all();
 
-            return view('admin.jd.check_jd.view', compact('years', 'months', 'countries', 'selections', 'users','hierarchyDetails'));
+            $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
+
+            return view('admin.jd.check_jd.view', array_merge([
+                'years' => $years,
+                'months' => $months,
+                'users' => $users,
+            ], $getUserWiseHierarchyData));
+
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),

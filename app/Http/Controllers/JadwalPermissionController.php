@@ -9,6 +9,7 @@ use App\Models\{JadwalPermission, JadwalPermissionLog};
 use App\Services\KpisApiService;
 use Illuminate\Support\Facades\{Log, Auth, Cache};
 use Yajra\DataTables\DataTables;
+use App\Helpers\CommonHelper;
 
 class JadwalPermissionController extends Controller
 {
@@ -146,21 +147,11 @@ class JadwalPermissionController extends Controller
 
     public function create()
     {
-        $selections = config('constants.ROLE_SELECTIONS');
-        $countries = [];
-
         try {
-            $response = $this->kpisApiService->getCountries([
-                'activate'   => 1,
-                'order_by'   => 'id',
-                'order_type' => 'asc',
-            ]);
+            $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
 
-            if ($response['status'] === 'success') {
-                $countries = $response['data'];
-            }
-
-            return view('admin.jadwal-permission.create', compact('countries', 'selections'));
+            return view('admin.jadwal-permission.create', array_merge([], $getUserWiseHierarchyData));
+            // return view('admin.jadwal-permission.create', compact('countries', 'selections'));
         } catch (\Exception $e) {
             return view('admin.jadwal-permission.create', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch countries: ' . $e->getMessage());
