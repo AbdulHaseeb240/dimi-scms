@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Http\Controllers\HierarchyController;
-use App\Http\Requests\jadwalPermission\JadwalPermissionRequest;
-use App\Models\{JadwalPermission, JadwalPermissionLog};
-use App\Services\KpisApiService;
-use Illuminate\Support\Facades\{Log, Auth, Cache};
-use Yajra\DataTables\DataTables;
 use App\Helpers\CommonHelper;
+use App\Services\KpisApiService;
+use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Session;
+use App\Http\Controllers\HierarchyController;
+use Illuminate\Support\Facades\{Log, Auth, Cache};
+use App\Models\{JadwalPermission, JadwalPermissionLog};
+use App\Http\Requests\jadwalPermission\JadwalPermissionRequest;
 
 class JadwalPermissionController extends Controller
 {
@@ -151,7 +153,6 @@ class JadwalPermissionController extends Controller
             $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
 
             return view('admin.jadwal-permission.create', array_merge([], $getUserWiseHierarchyData));
-            // return view('admin.jadwal-permission.create', compact('countries', 'selections'));
         } catch (\Exception $e) {
             return view('admin.jadwal-permission.create', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch countries: ' . $e->getMessage());
@@ -379,16 +380,38 @@ class JadwalPermissionController extends Controller
 
     public function duplicate_permission_entry($id)
     {
-        $selections = config('constants.ROLE_SELECTIONS');
+        $permission = JadwalPermission::findOrFail($id);
+        $pms_country_id = $permission->pms_country_id;
+        $role_selection = $permission->role_selection;
+        $allSelections = Config::get('constants.ROLE_SELECTIONS');
+
+        $selections = [];
+        if (strtolower($role_selection) === 'nigran') {
+            $selections = array_filter($allSelections, function ($value) {
+                return in_array(strtolower($value), ['nigran', 'shuba zimadar']);
+            });
+        } else {
+            $selections = array_filter($allSelections, function ($value) {
+                return strtolower($value) === 'shuba zimadar';
+            });
+        }
+
         $params = [
             'activate' => 1,
             'order_by' => 'id',
             'order_type' => 'asc',
         ];
-        $response = $this->kpisApiService->getCountries($params);
-        $countries = $response['status'] === 'success' ? $response['data'] : [];
-        $permission = JadwalPermission::findOrFail($id);
 
+        $response = $this->kpisApiService->getCountries($params);
+        $countriesData = $response['status'] === 'success' ? $response['data'] : [];
+
+        $countries = null;
+        foreach ($countriesData as $country) {
+            if ($country['id'] == $pms_country_id) {
+                $countries = $country;
+                break;
+            }
+        }
         return view('admin.jadwal-permission.duplicate-permission-create', compact('permission', 'selections', 'countries'));
     }
     /**

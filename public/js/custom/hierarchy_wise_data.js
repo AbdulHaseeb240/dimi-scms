@@ -175,10 +175,20 @@ function loadHierarchyLevels() {
             success: function (response) {
                 $deptDropdown.empty().append('<option value="">Select Department</option>');
                 if (response.success && response.data) {
-                    $.each(response.data, (key, dept) => {
-                        $deptDropdown.append(`<option value="${key}">${dept}</option>`);
-                    });
-                    $deptDropdown.prop('disabled', false).trigger('change.select2');
+                    // Check if sessionDepartmentId exists in response.data
+                    if (sessionDepartmentId && response.data[sessionDepartmentId]) {
+                        // Only append the pre-filled department option
+                        $deptDropdown.append(
+                            `<option value="${sessionDepartmentId}" selected>${response.data[sessionDepartmentId]}</option>`
+                        );
+                    } else {
+                        // If sessionDepartmentId is not valid, append all departments
+                        $.each(response.data, (key, dept) => {
+                            const isSelected = key == sessionDepartmentId ? 'selected' : '';
+                            $deptDropdown.append(`<option value="${key}" ${isSelected}>${dept}</option>`);
+                        });
+                    }
+                    $deptDropdown.prop('disabled', false).val(sessionDepartmentId).trigger('change.select2');
                 } else {
                     $('#validationErrorMessage').text('No departments found! Please select a different client.');
                     $('#validationError').removeClass('d-none');
