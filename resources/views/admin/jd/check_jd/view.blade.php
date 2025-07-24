@@ -26,6 +26,11 @@
     .copyable-text {
         margin-right: 10px;
     }
+.select2-results__option.hide-above-level {
+    display: none !important;
+}
+
+    
 </style>
 @section('main-content')
 <main>
@@ -97,7 +102,7 @@
                                     @if (isset($countries) && is_array($countries))
                                     <option value="{{ $countries['id'] }}"
                                         {{ session('user_role_levels.country_id') == $countries['id'] ? 'selected' : '' }}>
-                                    {{ $countries['name'] }}
+                                        {{ $countries['name'] }}
                                     </option>
                                     @endif
                                 </select>
@@ -189,6 +194,9 @@
         orgHierDetail: "{{ route('org.hier.detail') }}"
     };
     window.CSRF_TOKEN = "{{ csrf_token() }}";
+    const sessionClientId = "{{ session('user_role_levels.client_id') }}";
+    const sessionHierarchyLevelId = "{{ session('user_role_levels.org_hier_level_id') }}";
+    window.sessionHierarchyDetails = {!!json_encode(session('user_role_levels.hierarchy_details')) !!};
 </script>
 <script src="{{ asset('js/jd/view.js') }}"></script>
 @endsection
