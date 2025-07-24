@@ -127,7 +127,7 @@ function addPermissionSet(index) {
         `<option value="${key}">${selection}</option>`
     ).join('') : '';
 
-    let countriesOptions = window.AppCountries ? Object.entries(window.AppCountries).map(country =>
+    let countriesOptions = window.AppCountries ? window.AppCountries.map(country =>
         `<option value="${country.id}">${country.name}</option>`
     ).join('') : '';
 
