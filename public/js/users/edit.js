@@ -118,15 +118,16 @@ function initializeSelect2(index) {
 
 // Add new permission set
 function addPermissionSet(index) {
+
     let rolesOptions = window.AppRoles ? Object.entries(window.AppRoles).map(([key, val]) =>
         `<option value="${key}">${val}</option>`
     ).join('') : '';
 
-    let selectionsOptions = window.AppSelections ? window.AppSelections.map(selection =>
-        `<option value="${selection}">${selection}</option>`
+    let selectionsOptions = window.AppSelections ? Object.entries(window.AppSelections).map(([key, selection]) =>
+        `<option value="${key}">${selection}</option>`
     ).join('') : '';
 
-    let countriesOptions = window.AppCountries ? window.AppCountries.map(country =>
+    let countriesOptions = window.AppCountries ? Object.entries(window.AppCountries).map(country =>
         `<option value="${country.id}">${country.name}</option>`
     ).join('') : '';
 
