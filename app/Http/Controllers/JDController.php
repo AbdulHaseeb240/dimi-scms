@@ -156,10 +156,11 @@ class JDController extends Controller
 
     public function check_jd()
     {
-        // dd(session('user_role_levels'));
+         //dd(session('user_role_levels'));
         $selections = config('constants.ROLE_SELECTIONS');
         $session_country_id =  session('user_role_levels.country_id');
-
+        $hierarchyDetails = session('user_role_levels')['hierarchy_details'];
+        $hierarchyDetails = array_column($hierarchyDetails, 'org_hier_id');
         $years = Helper::getYears();
         $months = Helper::getMonths();
         $users = User::all();
@@ -179,7 +180,7 @@ class JDController extends Controller
                 }
             }
 
-            return view('admin.jd.check_jd.view', compact('years', 'months', 'countries', 'selections', 'users'));
+            return view('admin.jd.check_jd.view', compact('years', 'months', 'countries', 'selections', 'users','hierarchyDetails'));
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),

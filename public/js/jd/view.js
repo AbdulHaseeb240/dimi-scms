@@ -31,7 +31,6 @@ $(document).ready(function () {
         id: 'month',
         placeholder: 'Select Month'
     },
-
     ];
     dropdowns.forEach(d => {
         const $select = $(`#${d.id}`);
@@ -90,40 +89,11 @@ $(document).ready(function () {
         const selectedYear = $(this).val();
         populateMonths(selectedYear);
     });
-    // Disable dropdowns initially
-    // $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
 
     // Clear errors on change
     $('select').on('change', function () {
         $(`#${this.id}_error`).text('');
         $('#validationError').addClass('d-none');
-    });
-
-
-
-    dropdowns.forEach(d => {
-        const $select = $(`#${d.id}`);
-        $select.select2({
-            placeholder: d.placeholder,
-            allowClear: false
-        });
-
-        // Set selected value after initialization
-        const selectedValue = $select.find('option[selected]').val();
-        if (selectedValue) {
-            $select.val(selectedValue).trigger('change');
-        }
-    });
-    // $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
-
-    $('select').on('change', function () {
-        $(`#${this.id}_error`).text('');
-        $('#validationError').addClass('d-none');
-    });
-
-    $('#searchForm').on('submit', function (e) {
-        e.preventDefault();
-        if (validateSaveForm()) this.submit();
     });
 });
 
@@ -134,7 +104,6 @@ function clearSearchResults() {
 }
 
 // Toggle dropdowns
-
 function toggleDropdowns() {
     const role = $('#role_selection option:selected').val();
 
@@ -167,7 +136,6 @@ function validateSaveForm() {
     let isValid = true;
 
     const fields = [
-
         {
             id: 'role_selection',
             message: 'This field is required'
@@ -203,12 +171,6 @@ function validateSaveForm() {
         }
     });
 
-    // if ($('#searchResults .result-checkbox:checked').length === 0) {
-    //     $('#validationErrorMessage').text('At least one checkbox must be selected');
-    //     $('#validationError').removeClass('d-none');
-    //     isValid = false;
-    // }
-
     return isValid;
 }
 
@@ -219,7 +181,6 @@ function validateSearchForm() {
     let isValid = true;
 
     const fields = [
-
         {
             id: 'role_selection',
             message: 'This field is required'
@@ -329,18 +290,12 @@ $('body').off('submit', '#searchForms').on('submit', '#searchForms', function (e
     });
 });
 
-
 // Load clients
 function loadClients() {
     const countryId = $('#pms_country_id').val();
     const $clientDropdown = $('#client_id');
     const $deptDropdown = $('#department_id');
     const $levelDropdown = $('#level');
-
-    // $clientDropdown.empty().append('<option value="">Select Client</option>').prop('disabled', true).trigger('change');
-    // $deptDropdown.empty().append('<option value="">Select Department</option>').prop('disabled', true).trigger('change');
-    // $levelDropdown.empty().append('<option value="">Select Level</option>').prop('disabled', true).trigger('change');
-    $('#hierarchyRow').find('.hierarchy-dropdown').remove();
 
     if (!countryId) return;
 
@@ -426,7 +381,6 @@ function loadHierarchyLevels() {
         beforeSend: () => $levelDropdown.prop('disabled', true),
         success: function (response) {
             $levelDropdown.empty().append('<option value="">Select Level</option>');
-            $levelDropdown.empty().append('<option value="">Select Level</option>');
 
             if (response.success && response.data?.length > 0) {
                 let levels = response.data.filter(level => level.id !== 48);
@@ -510,7 +464,7 @@ function loadDependentHierarchies() {
         const dropdownHtml = `
             <div class="col-md-3 hierarchy-dropdown" data-index="${index}" data-hl-id="${hlId}">
                 <label class="form-label" for="${dropdownId}">${levelName}:</label>
-                <select name="hierarchy_levels[]" id="${dropdownId}"  class="form-select select2-icons hierarchy-level">
+                <select name="hierarchy_levels[]" id="${dropdownId}" class="form-select select2-icons hierarchy-level">
                     <option value="">Select ${levelName}</option>
                 </select>
             </div>
@@ -523,38 +477,52 @@ function loadDependentHierarchies() {
             placeholder: `Select ${levelName}`,
             allowClear: true
         }).trigger('change.select2');
-        const selectedOrgHierId = (hlId) => {
-            if (!window.sessionHierarchyDetails) return null;
-            const matched = window.sessionHierarchyDetails.find(detail => detail.org_hier_level_id == hlId);
-            return matched ? matched.org_hier_id : null;
-        };
+
         if (index === 0 || prevDropdownValue) {
             $.ajax({
                 url: window.AppRoutes.orgHierDetail,
                 type: 'GET',
                 data: { hl_id: hlId, parent_hd_id: parentHdId, clientId, countryId },
                 success: function (response) {
-                    console.log(response.hlDetails);
-
                     if (response.success && response.hlDetails) {
                         $dropdown.empty().append(`<option value="">Select ${levelName}</option>`);
 
-                        const selectedId = selectedOrgHierId(hlId);
-                        let autoSelect = false;
-
+                        // Populate dropdown options
                         $.each(response.hlDetails, (key, value) => {
-                            const isSelected = key == selectedId ? 'selected' : '';
-                            if (isSelected) autoSelect = true;
+                            const isSelected = window.hierarchyDetails && window.hierarchyDetails[index] == key ? 'selected' : '';
+                            // Add class to hide non-selected options if prefilled
+                            const hideClass = window.hierarchyDetails && window.hierarchyDetails[index] && window.hierarchyDetails[index] != key ? 'hide-option' : '';
                             $dropdown.append(
-                                `<option value="${key}" data-hierarchy-name="${value}" data-hl_id="${hlId}" ${isSelected}>${value}</option>`
+                                `<option value="${key}" data-hierarchy-name="${value}" data-hl_id="${hlId}" class="${hideClass}" ${isSelected}>${value}</option>`
                             );
                         });
-                        if (autoSelect) {
-                            $dropdown.val(selectedId).trigger('change.select2');
-                            $dropdown.trigger('change');  // <-- Trigger next level load
+
+                        // Prefill the dropdown with the value from window.hierarchyDetails
+                        if (window.hierarchyDetails && window.hierarchyDetails[index]) {
+                            $dropdown.val(window.hierarchyDetails[index]).trigger('change.select2');
+                            $dropdown.trigger('change');
                         }
-                        // Set value explicitly & trigger select2
-                        $dropdown.val(selectedId).trigger('change.select2');
+
+                        // Hide non-selected options in Select2 dropdown
+                        $dropdown.off('select2:open').on('select2:open', function () {
+                            setTimeout(function () {
+                                $('.select2-results__option').each(function () {
+                                    const resultText = $(this).text().trim();
+                                    const correspondingOption = $dropdown.find('option').filter(function () {
+                                        return $(this).text().trim() === resultText;
+                                    });
+
+                                    if (correspondingOption.hasClass('hide-option')) {
+                                        $(this).addClass('hide-option');
+                                    }
+                                });
+                            }, 0); // Ensure options are rendered
+                        });
+
+                        // Add CSS to hide non-selected options
+                        if ($('#hideOptionStyle').length === 0) {
+                            $('<style id="hideOptionStyle">.select2-results__option.hide-option { display: none !important; }</style>').appendTo('head');
+                        }
                     } else {
                         $('#validationErrorMessage').text(response.message || `No data found for ${levelName}. Please try a different selection.`);
                         $('#validationError').removeClass('d-none');
@@ -602,9 +570,34 @@ function loadDependentHierarchies() {
                             nextDropdown.empty().append(`<option value="">Select ${nextLevelName}</option>`);
                             if (response.success && response.hlDetails) {
                                 $.each(response.hlDetails, (key, value) => {
+                                    const isSelected = window.hierarchyDetails && window.hierarchyDetails[currentIndex + 1] == key ? 'selected' : '';
+                                    // Add class to hide non-selected options if prefilled
+                                    const hideClass = window.hierarchyDetails && window.hierarchyDetails[currentIndex + 1] && window.hierarchyDetails[currentIndex + 1] != key ? 'hide-option' : '';
                                     nextDropdown.append(
-                                        `<option value="${key}" data-hierarchy-name="${value}" data-hl_id="${nextHlId}">${value}</option>`
+                                        `<option value="${key}" data-hierarchy-name="${value}" data-hl_id="${nextHlId}" class="${hideClass}" ${isSelected}>${value}</option>`
                                     );
+                                });
+
+                                // Prefill the next dropdown with the value from window.hierarchyDetails
+                                if (window.hierarchyDetails && window.hierarchyDetails[currentIndex + 1]) {
+                                    nextDropdown.val(window.hierarchyDetails[currentIndex + 1]).trigger('change.select2');
+                                    nextDropdown.trigger('change');
+                                }
+
+                                // Hide non-selected options in Select2 dropdown
+                                nextDropdown.off('select2:open').on('select2:open', function () {
+                                    setTimeout(function () {
+                                        $('.select2-results__option').each(function () {
+                                            const resultText = $(this).text().trim();
+                                            const correspondingOption = nextDropdown.find('option').filter(function () {
+                                                return $(this).text().trim() === resultText;
+                                            });
+
+                                            if (correspondingOption.hasClass('hide-option')) {
+                                                $(this).addClass('hide-option');
+                                            }
+                                        });
+                                    }, 0); // Ensure options are rendered
                                 });
                             }
                             nextDropdown.trigger('change.select2');
@@ -629,12 +622,11 @@ function loadDependentHierarchies() {
 
             clearSearchResults();
         });
-
     };
 
     for (let i = 0; i <= selectedIndex; i++) {
         const parentValue = i > 0 ? $(`#hierarchy_dropdown_${i - 1}`).val() : null;
-        loadHierarchyDropdown(levels[i].id, null, levels[i].name, i, parentValue);
+        loadHierarchyDropdown(levels[i].id, parentValue, levels[i].name, i, parentValue);
     }
 
     clearSearchResults();

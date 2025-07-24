@@ -196,7 +196,8 @@
     window.CSRF_TOKEN = "{{ csrf_token() }}";
     const sessionClientId = "{{ session('user_role_levels.client_id') }}";
     const sessionHierarchyLevelId = "{{ session('user_role_levels.org_hier_level_id') }}";
-    window.sessionHierarchyDetails = {!!json_encode(session('user_role_levels.hierarchy_details')) !!};
+    window.hierarchyDetails = @json($hierarchyDetails);
+    console.log(window.hierarchyDetails);
 </script>
 <script src="{{ asset('js/jd/view.js') }}"></script>
 @endsection
