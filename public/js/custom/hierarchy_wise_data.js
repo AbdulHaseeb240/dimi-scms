@@ -68,49 +68,49 @@ function toggleDropdowns() {
     clearSearchResults();
 }
 // Validate Save form
-function validateSaveForm() {
-    $('.error-message').text('');
-    $('#validationError').addClass('d-none');
-    let isValid = true;
+// function validateSaveForm() {
+//     $('.error-message').text('');
+//     $('#validationError').addClass('d-none');
+//     let isValid = true;
 
-    const fields = [
-        {
-            id: 'role_selection',
-            message: 'This field is required'
-        },
-        {
-            id: 'pms_country_id',
-            message: 'This field is required'
-        },
-        {
-            id: 'client_id',
-            message: 'This field is required'
-        },
-        {
-            id: 'department_id',
-            message: 'This field is required',
-            skip: $('#role_selection').val() == 'Nigran'
-        },
-        {
-            id: 'level',
-            message: 'This field is required'
-        },
-        {
-            id: 'jadwal_id',
-            message: 'This field is required'
-        }
-    ];
+//     const fields = [
+//         {
+//             id: 'role_selection',
+//             message: 'This field is required'
+//         },
+//         {
+//             id: 'pms_country_id',
+//             message: 'This field is required'
+//         },
+//         {
+//             id: 'client_id',
+//             message: 'This field is required'
+//         },
+//         {
+//             id: 'department_id',
+//             message: 'This field is required',
+//             skip: $('#role_selection').val() == 'Nigran'
+//         },
+//         {
+//             id: 'level',
+//             message: 'This field is required'
+//         },
+//         {
+//             id: 'jadwal_id',
+//             message: 'This field is required'
+//         }
+//     ];
 
-    fields.forEach(field => {
-        const fieldValue = $(`#${field.id}`).val();
-        if (!field.skip && (fieldValue === null || fieldValue === '' || fieldValue === undefined)) {
-            $(`#${field.id}_error`).text(field.message);
-            isValid = false;
-        }
-    });
+//     fields.forEach(field => {
+//         const fieldValue = $(`#${field.id}`).val();
+//         if (!field.skip && (fieldValue === null || fieldValue === '' || fieldValue === undefined)) {
+//             $(`#${field.id}_error`).text(field.message);
+//             isValid = false;
+//         }
+//     });
 
-    return isValid;
-}
+//     return isValid;
+// }
 
 // Load clients
 function loadClients() {

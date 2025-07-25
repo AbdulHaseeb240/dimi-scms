@@ -19,7 +19,7 @@
 <script src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 
 <!--Prism JS-->
-<script src="{{ asset('assets/vendor/prism/prism.min.js')}}"></script>
+<script src="{{ asset('assets/vendor/prism/prism.min.js') }}"></script>
 
 <!-- Simple bar js-->
 <script src="{{ asset('assets/vendor/simplebar/simplebar.js') }}"></script>
@@ -56,7 +56,8 @@
         clients: "{{ route('clients') }}",
         clientDepartments: "{{ route('client.departments') }}",
         hierLevels: "{{ route('hier.levels') }}",
-        orgHierDetail: "{{ route('org.hier.detail') }}"
+        orgHierDetail: "{{ route('org.hier.detail') }}",
+        searchHierarchy: "{{ route('search.hierarchy') }}",
     };
 </script>
 @yield('script')
