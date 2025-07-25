@@ -109,7 +109,7 @@
     <script>
         window.PermissionData = {
             client_id: "{{ $permission->client_id }}",
-            // department_id: "{{ $permission->department_id }}",
+            department_id: "{{ $permission->department_id }}",
             level: "{{ $permission->level }}",
             hierarchy_levels: @json($permission->hierarchy_levels ? (is_array($permission->hierarchy_levels) ? $permission->hierarchy_levels : json_decode($permission->hierarchy_levels, true)) : [])
         };

@@ -223,13 +223,33 @@ function loadHierarchyLevels() {
             success: function (response) {
                 $deptDropdown.empty().append('<option value="">Select Department</option>');
                 if (response.success && response.data) {
-                    $.each(response.data, (key, dept) => {
-                        $deptDropdown.append(`<option value="${key}">${dept}</option>`);
-                    });
-                    $deptDropdown.prop('disabled', false).trigger('change.select2');
+                    // Clear existing options
+                    $deptDropdown.empty();
+                    
+                    // Check if window.PermissionData.department_id exists and is valid in response.data
+                    if (window.PermissionData.department_id && response.data[window.PermissionData.department_id]) {
+                        // Append only the pre-filled department option
+                        $deptDropdown.append(
+                            `<option value="${window.PermissionData.department_id}" selected>${response.data[window.PermissionData.department_id]}</option>`
+                        );
+                    } else {
+                        // If department_id is invalid or not found, append all departments with no selection
+                        $.each(response.data, (key, dept) => {
+                            $deptDropdown.append(`<option value="${key}">${dept}</option>`);
+                        });
+                        // Optionally, show a warning if the department_id was invalid
+                        if (window.PermissionData.department_id) {
+                            $('#validationErrorMessage').text('Selected department not found! Please select a valid department.');
+                            $('#validationError').removeClass('d-none');
+                        }
+                    }
+                    
+                    // Enable dropdown and set the value (if valid)
+                    $deptDropdown.prop('disabled', false).val(window.PermissionData.department_id).trigger('change.select2');
                 } else {
                     $('#validationErrorMessage').text('No departments found! Please select a different client.');
                     $('#validationError').removeClass('d-none');
+                    $deptDropdown.prop('disabled', true);
                 }
             },
             error: () => {
