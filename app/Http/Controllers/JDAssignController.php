@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 
-use App\Models\{User, JadwalAssign, Jadwal, JadwalAssignHierarchyDetail};
+use App\Helpers\CommonHelper;
 use App\Helpers\Helper;
-use Illuminate\Http\Request;
+use App\Models\{User, JadwalAssign, Jadwal, JadwalAssignHierarchyDetail};
 use App\Services\KpisApiService;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 
 class JDAssignController  extends Controller
@@ -34,20 +35,15 @@ class JDAssignController  extends Controller
         $users = User::all();
         $jadwal_list = Jadwal::all();
 
-        try {
-            $params = [
-                'activate' => 1,
-                'order_by' => 'id',
-                'order_type' => 'asc',
-            ];
-            $response = $this->kpisApiService->getCountries($params);
-            $countries = $response['status'] === 'success' ? $response['data'] : [];
+        try {       
 
-            return view('admin.jd.jd-assign.create', compact('years', 'months', 'countries', 'selections', 'users', 'jadwal_list'));
+            $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
+
+            return view('admin.jd.jd-assign.create', array_merge(['years' => $years, 'months' => $months, 'users' => $users, 'jadwal_list' => $jadwal_list], $getUserWiseHierarchyData));
+
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
-                // 'trace' => $e->getTraceAsString()
             ]);
             $countries = [];
             return view('admin.jd.jd-assign.create', compact('countries', 'selections'))
