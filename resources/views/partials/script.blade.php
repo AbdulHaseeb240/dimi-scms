@@ -51,13 +51,7 @@
 <script src="{{ asset('js/custom-script.js') }}"></script>
 
 @include('partials.messages')
-<script>
-    window.AppRoutes = {
-        clients: "{{ route('clients') }}",
-        clientDepartments: "{{ route('client.departments') }}",
-        hierLevels: "{{ route('hier.levels') }}",
-        orgHierDetail: "{{ route('org.hier.detail') }}",
-        searchHierarchy: "{{ route('search.hierarchy') }}",
-    };
-</script>
+
+@include('partials.session-data-script')
+
 @yield('script')
