@@ -140,7 +140,7 @@
                         <a aria-controls="profilecanvasRight" class="d-block head-icon"
                             data-bs-target="#profilecanvasRight" data-bs-toggle="offcanvas" href="#" role="button">
                             <img alt="avtar" class="b-r-50 h-35 w-35 bg-dark"
-                                src="{{asset('assets/images/avtar/woman.jpg')}}">
+                                src="{{ $orgProfileImg['image_url'] }}">
                         </a>
 
                         <div aria-labelledby="profilecanvasRight" class="offcanvas offcanvas-end header-profile-canvas"
@@ -151,7 +151,7 @@
                                         <div class="d-flex-center">
                                             <span class="h-45 w-45 d-flex-center b-r-10 position-relative">
                                                 <img alt="" class="img-fluid b-r-10"
-                                                    src="{{asset('assets/images/avtar/woman.jpg')}}">
+                                                    src="{{ $orgProfileImg['image_url'] }}">
                                             </span>
                                         </div>
                                         <div class="text-center mt-2">

@@ -2,13 +2,14 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\View;
 use App\Models\{Menu};
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 use App\Models\{Permission, AuthUserPerms};
-use Illuminate\Support\Facades\{Auth, Cache, Request};
 use App\Http\Controllers\HierarchyController;
+use Illuminate\Support\Facades\{Auth, Cache, Request};
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -149,5 +150,34 @@ class AppServiceProvider extends ServiceProvider
             App::setLocale($locale);
             $view->with('locale', $locale);
         });
+
+        $keycloakId = 'a161b672-3e03-402d-b958-497f9b0dc4d6';
+        $CONSTANT = config('constants');
+        $url =  $CONSTANT['pak_auth_urls'][env('APP_ENV')];
+        $apiUrl = $url . "?keycloakId={$keycloakId}";
+
+        $orgProfileImg = [];
+        $imageData = ['error' => 'No data found'];
+
+        try {
+            $response = Http::get($apiUrl);
+            if ($response->successful()) {
+                $imageData = $response->json();
+                $imageFilename = $imageData['profile'] ?? null;
+
+                if ($imageFilename) {
+                    $imageData['image_url'] = env('AWS_UPLOADING_URL').'/'.$imageFilename;
+                }
+            } else {
+                $imageData['error'] = 'API call failed: ' . $response->status();
+            }
+        } catch (\Exception $e) {
+            $imageData['error'] = 'Error occurred: ' . $e->getMessage();
+        }
+
+        $orgProfileImg = $imageData;
+
+        View::share('orgProfileImg', $orgProfileImg);
+
     }
 }
