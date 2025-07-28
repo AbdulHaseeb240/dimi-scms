@@ -19,10 +19,10 @@
                             $selectedCountryId = $userRoleLevel['country_id'] ?? null;
                             $selectedUserType = $userRoleLevel['user_type'] ?? null;
                             $selectedUserDeptId = $userRoleLevel['user_dept_id'] ?? null;
-                            $selectedhierarchyDetails = json_encode($userRoleLevel['hierarchy_details']) ?? null;
+                            $selectedhierarchyDetails = isset($userRoleLevel['hierarchy_details']) ? json_encode($userRoleLevel['hierarchy_details']) : json_encode([]);
 
                             // FIXED: hierarchy_details decoding
-                            $rawHierarchyDetails =json_encode($userRoleLevel['hierarchy_details'] )?? [];
+                            $rawHierarchyDetails = isset($userRoleLevel['hierarchy_details']) ? json_encode($userRoleLevel['hierarchy_details']) : json_encode([]);
                             @endphp
                             @php
                             @endphp
