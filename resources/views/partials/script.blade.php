@@ -52,6 +52,5 @@
 
 @include('partials.messages')
 
-@include('partials.session-data-script')
 
 @yield('script')
