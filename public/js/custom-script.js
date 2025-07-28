@@ -26,20 +26,20 @@ $(document).ready(function () {
         });
     });
 
-    $.ajax({
-        url: '/check-keycloak-session',
-        method: 'GET',
-        success: function (response) {
-            // Session is valid
-            console.log('Keycloak session valid');
-        },
-        error: function (xhr) {
-            if (xhr.status === 401) {
-                // Keycloak session expired, log out from Laravel too
-                window.location.href = '/logout';
-            }
-        }
-    });
+    // $.ajax({
+    //     url: '/check-keycloak-session',
+    //     method: 'GET',
+    //     success: function (response) {
+    //         // Session is valid
+    //         console.log('Keycloak session valid');
+    //     },
+    //     error: function (xhr) {
+    //         if (xhr.status === 401) {
+    //             // Keycloak session expired, log out from Laravel too
+    //             window.location.href = '/logout';
+    //         }
+    //     }
+    // });
     // Role Change AJAX Request
     $('#changeRole').on('change', function () {
         const roleId = $(this).val();

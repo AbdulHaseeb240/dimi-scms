@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use App\Helpers\CommonHelper;
 
 class FinanceController extends Controller
 {
@@ -26,42 +27,33 @@ class FinanceController extends Controller
     {
         $selections = config('constants.ROLE_SELECTIONS');
         $users = User::role('finance')->get();
-      
+
 
         try {
-            $params = [
-                'activate' => 1,
-                'order_by' => 'id',
-                'order_type' => 'asc',
-            ];
+            $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
 
-            $response = $this->kpisApiService->getCountries($params);
-            $countries = $response['status'] === 'success' ? $response['data'] : [];
-
-            return view('admin.finance-permission.create', compact('countries', 'selections', 'users'));
+            return view('admin.finance-permission.create', array_merge(['users' => $users], $getUserWiseHierarchyData));
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
-                // 'trace' => $e->getTraceAsString()
+
             ]);
             $countries = [];
             return view('admin.finance-permission.create', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }
-
     public function store(Request $request)
     {
         $validated = $request->validate([
-
-            'role_selection' => 'required|string',
-            'pms_country_id' => 'required|integer',
-            'client_id' => 'required|integer',
-            'department_id' => 'nullable|integer',
-            'level' => 'required|integer',
             'finance_user' => 'required|exists:users,id',
             'hierarchy_ids' => 'required|array',
-            'hierarchy_ids.*' => 'required|string',
+            'hierarchy_ids.*' => [],
+            'role_selection' => 'nullable|string',
+            'pms_country_id' => 'nullable|integer',
+            'client_id' => 'nullable|integer',
+            'department_id' => 'nullable|integer',
+            'level' => 'nullable|integer',
         ]);
 
         try {
@@ -70,18 +62,22 @@ class FinanceController extends Controller
             $adminId = Auth::id();
             $hierarchyIds = $request->input('hierarchy_ids', []);
 
+            Log::info('Store Request Data:', $request->all());
+
+            if (empty($hierarchyIds)) {
+                return redirect()->back()->with('error', 'No hierarchy IDs selected.')->withInput();
+            }
+
             foreach ($hierarchyIds as $hierarchyId) {
                 FinancePermission::create([
-
                     'role_selection' => $request->role_selection,
                     'pms_country_id' => $request->pms_country_id,
                     'client_id' => $request->client_id,
-                    'department_id' => $request->input('department_id', null),
+                    'department_id' => $request->department_id,
                     'level' => $request->level,
                     'finance_user_id' => $request->finance_user,
                     'hierarchy_detail_id' => $hierarchyId,
                     'admin_id' => $adminId,
-
                 ]);
             }
 
@@ -90,7 +86,8 @@ class FinanceController extends Controller
             return redirect()->back()->with('success', 'Finance user assigned successfully');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
+            Log::error('Finance Permission Store Error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Error: ' . $e->getMessage())->withInput();
         }
     }
 }
