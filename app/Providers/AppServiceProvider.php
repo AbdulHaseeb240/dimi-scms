@@ -6,14 +6,9 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use App\Models\{Menu};
 use Illuminate\Support\Facades\App;
-<<<<<<< HEAD
-use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Http;
-=======
 use App\Models\{Permission, AuthUserPerms};
 use Illuminate\Support\Facades\{Auth, Cache, Request};
 use App\Http\Controllers\HierarchyController;
->>>>>>> b61ea6f691ea20c17b865e37cb0c3e3f9630ca35
 
 class AppServiceProvider extends ServiceProvider
 {
