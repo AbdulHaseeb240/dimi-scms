@@ -98,6 +98,9 @@
 @endsection
 
 @section('script')
+<script>
+    window.hierarchyDetails = @json($hierarchyDetails);
+</script>
 <script src="{{ asset('js/jadwal-permission/create.js') }}"></script>
 <script src="{{ asset('js/custom/hierarchy_wise_data.js') }}"></script>
 

@@ -111,6 +111,7 @@
 <script>
     window.years = JSON.parse('{!! json_encode($years) !!}');
     window.monthNames = JSON.parse('{!! json_encode($months) !!}');
+    window.hierarchyDetails = @json($hierarchyDetails);
 </script>
 <script src="{{ asset('js/jd/view.js') }}"></script>
 <script src="{{ asset('js/custom/hierarchy_wise_data.js') }}"></script>
