@@ -24,6 +24,7 @@ class CommonHelper
         }
 
         $session_country_id = Session::get('user_role_levels.country_id');
+        $hierarchyDetails = [];
         $hierarchyDetails = Session::get('user_role_levels.hierarchy_details', []);
         $hierarchyDetails = array_column($hierarchyDetails, 'org_hier_id');
 
