@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
+use App\Helpers\CommonHelper;
 
 
 class JDController extends Controller
@@ -153,24 +154,21 @@ class JDController extends Controller
         return redirect()->back()->with('success', 'Jadwal saved successfully');
     }
 
-
     public function check_jd()
     {
-        $selections = ['Nigran', 'Shuba Zimadar'];
-        $years = Helper::getYears();
-        $months = Helper::getMonths();
-        $users = User::all();
         try {
-            $params = [
-                'activate' => 1,
-                'order_by' => 'id',
-                'order_type' => 'asc',
-            ];
-            $response = $this->kpisApiService->getCountries($params);
-            $countries = $response['status'] === 'success' ? $response['data'] : [];
-            Log::info('Countries fetched', ['countries' => $countries]);
+            $years = Helper::getYears();
+            $months = Helper::getMonths();
+            $users = User::all();
 
-            return view('admin.jd.check_jd.view', compact('years', 'months', 'countries', 'selections', 'users'));
+            $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
+
+            return view('admin.jd.check_jd.view', array_merge([
+                'years' => $years,
+                'months' => $months,
+                'users' => $users,
+            ], $getUserWiseHierarchyData));
+
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),

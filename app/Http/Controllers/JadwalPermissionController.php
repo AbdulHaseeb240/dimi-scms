@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Http\Controllers\HierarchyController;
-use App\Http\Requests\jadwalPermission\JadwalPermissionRequest;
-use App\Models\{JadwalPermission, JadwalPermissionLog};
+use App\Helpers\CommonHelper;
 use App\Services\KpisApiService;
-use Illuminate\Support\Facades\{Log, Auth, Cache};
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Session;
+use App\Http\Controllers\HierarchyController;
+use Illuminate\Support\Facades\{Log, Auth, Cache};
+use App\Models\{JadwalPermission, JadwalPermissionLog};
+use App\Http\Requests\jadwalPermission\JadwalPermissionRequest;
 
 class JadwalPermissionController extends Controller
 {
@@ -31,7 +34,19 @@ class JadwalPermissionController extends Controller
 
     public function index(Request $request)
     {
+        
         if ($request->ajax()) {
+            $userSession = session('user_role_levels');
+            $hierarchyDetails = $userSession['hierarchy_details'];
+
+            // Check if hierarchy_details is a string (JSON) or already an array
+            if (is_string($hierarchyDetails)) {
+                $hierarchyDetails = json_decode($hierarchyDetails, true); // Decode JSON string to array
+            }
+
+            $orgHierIds = array_column($hierarchyDetails, 'org_hier_id'); // Extract org_hier_id values
+            $orgHierIdsJson = json_encode($orgHierIds); // Convert to JSON array format: ["29681", "29784"]
+
             $query = JadwalPermission::select(
                 'id',
                 'pms_country_id',
@@ -44,7 +59,9 @@ class JadwalPermissionController extends Controller
                 'reason',
                 'hierarchy_levels',
                 'created_at'
-            )->orderBy('created_at', 'desc');
+            )
+            ->whereRaw('JSON_CONTAINS(hierarchy_levels, ?)', [$orgHierIdsJson]) // Ensure session org_hier_ids are in hierarchy_levels
+            ->orderBy('created_at', 'desc');
 
             return DataTables::of($query)
                 ->editColumn('department_id', function ($permission) {
@@ -146,21 +163,10 @@ class JadwalPermissionController extends Controller
 
     public function create()
     {
-        $selections = config('constants.ROLE_SELECTIONS');
-        $countries = [];
-
         try {
-            $response = $this->kpisApiService->getCountries([
-                'activate'   => 1,
-                'order_by'   => 'id',
-                'order_type' => 'asc',
-            ]);
+            $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
 
-            if ($response['status'] === 'success') {
-                $countries = $response['data'];
-            }
-
-            return view('admin.jadwal-permission.create', compact('countries', 'selections'));
+            return view('admin.jadwal-permission.create', array_merge([], $getUserWiseHierarchyData));
         } catch (\Exception $e) {
             return view('admin.jadwal-permission.create', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch countries: ' . $e->getMessage());
@@ -388,16 +394,38 @@ class JadwalPermissionController extends Controller
 
     public function duplicate_permission_entry($id)
     {
-        $selections = config('constants.ROLE_SELECTIONS');
+        $permission = JadwalPermission::findOrFail($id);
+        $pms_country_id = $permission->pms_country_id;
+        $role_selection = $permission->role_selection;
+        $allSelections = Config::get('constants.ROLE_SELECTIONS');
+
+        $selections = [];
+        if (strtolower($role_selection) === 'nigran') {
+            $selections = array_filter($allSelections, function ($value) {
+                return in_array(strtolower($value), ['nigran', 'shuba zimadar']);
+            });
+        } else {
+            $selections = array_filter($allSelections, function ($value) {
+                return strtolower($value) === 'shuba zimadar';
+            });
+        }
+
         $params = [
             'activate' => 1,
             'order_by' => 'id',
             'order_type' => 'asc',
         ];
-        $response = $this->kpisApiService->getCountries($params);
-        $countries = $response['status'] === 'success' ? $response['data'] : [];
-        $permission = JadwalPermission::findOrFail($id);
 
+        $response = $this->kpisApiService->getCountries($params);
+        $countriesData = $response['status'] === 'success' ? $response['data'] : [];
+
+        $countries = null;
+        foreach ($countriesData as $country) {
+            if ($country['id'] == $pms_country_id) {
+                $countries = $country;
+                break;
+            }
+        }
         return view('admin.jadwal-permission.duplicate-permission-create', compact('permission', 'selections', 'countries'));
     }
     /**

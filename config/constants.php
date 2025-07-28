@@ -175,7 +175,7 @@ return [
         '12' => 'December'
     ],
     'ROLE_SELECTIONS' => [
-        '1' => 'Nigran',
-        '2' => 'Shuba Zimadar',
+        'Nigran' => 'Nigran',
+        'Shuba Zimadar' => 'Shuba Zimadar',
     ],
 ];
