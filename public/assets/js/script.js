@@ -41,7 +41,7 @@ function setUpHorizontalHeader() {
     $(".menu-next").removeClass("d-none");
     $(".menu-previous").removeClass("d-none");
   } else {
-    navBar.css("marginLeft",0)
+    navBar.css("marginLeft", 0)
     $(".menu-next").addClass("d-none");
     $(".menu-previous").addClass("d-none");
   }
@@ -49,7 +49,7 @@ function setUpHorizontalHeader() {
 }
 
 $(document).on('click', '.menu-previous', function (e) {
-  let layoutOption = getLocalStorageItem("layout-option","ltr");
+  let layoutOption = getLocalStorageItem("layout-option", "ltr");
   let attribute = layoutOption == 'ltr' ? 'marginLeft' : 'marginRight';
   let currentPosition = parseInt(navBar.css(attribute));
   if (currentPosition < 0) {
@@ -63,7 +63,7 @@ $(document).on('click', '.menu-previous', function (e) {
 })
 
 $(document).on('click', '.menu-next', function (e) {
-  let layoutOption = getLocalStorageItem("layout-option","ltr");
+  let layoutOption = getLocalStorageItem("layout-option", "ltr");
   let attribute = layoutOption == 'ltr' ? 'marginLeft' : 'marginRight';
   let currentPosition = parseInt(navBar.css(attribute));
   if (currentPosition >= maxNavbarLimit) {
@@ -241,20 +241,26 @@ function myFunction() {
 
 
 // >>-- 11 Dark mode js --<<
+document.addEventListener("DOMContentLoaded", function () {
+  const headerDark = document.querySelector(".header-dark");
+  if (headerDark) {
+    headerDark.addEventListener("click", () => {
+      document.querySelector(".sun-logo").classList.toggle("sun");
+      document.querySelector(".moon-logo").classList.toggle("moon");
 
-document.querySelector(".header-dark").addEventListener("click", () => {
-  document.querySelector(".sun-logo").classList.toggle("sun");
-  document.querySelector(".moon-logo").classList.toggle("moon");
-  if ($('body').hasClass("dark")) {
-    document.body.classList.remove("dark")
-    document.body.classList.add("light")
-    setLocalStorageItem('theme-mode', 'light')
-  } else {
-    document.body.classList.remove("light")
-    document.body.classList.add("dark")
-    setLocalStorageItem('theme-mode', 'dark')
+      if (document.body.classList.contains("dark")) {
+        document.body.classList.remove("dark");
+        document.body.classList.add("light");
+        setLocalStorageItem('theme-mode', 'light');
+      } else {
+        document.body.classList.remove("light");
+        document.body.classList.add("dark");
+        setLocalStorageItem('theme-mode', 'dark');
+      }
+    });
   }
-})
+});
+
 function appendHtml() {
   var div = document.getElementsByClassName('app-wrapper');
   div.innerHTML += '<p>This is some HTML code</p>';
@@ -280,7 +286,7 @@ $(document).on('click', '.close-btn', function () {
   }
 });
 
- // >>-- 13 Searchbar js --<<
+// >>-- 13 Searchbar js --<<
 $(document).on('keyup', '.search-filter', function (e) {
   var search = $(this).val().toLowerCase();
   $('.search-list').each(function () {
@@ -289,7 +295,7 @@ $(document).on('keyup', '.search-filter', function (e) {
       if (content.includes(search)) {
         $(this).closest(".search-list-item").show();
         var highlightedText = content.replace(new RegExp(search, 'gi'), function (match) {
-            return '<span class="highlight-searchtext">' + match + '</span>';
+          return '<span class="highlight-searchtext">' + match + '</span>';
         });
         $(this).html(highlightedText);
       } else {
