@@ -151,33 +151,33 @@ class AppServiceProvider extends ServiceProvider
             $view->with('locale', $locale);
         });
 
-        $keycloakId = 'a161b672-3e03-402d-b958-497f9b0dc4d6';
-        $CONSTANT = config('constants');
-        $url =  $CONSTANT['pak_auth_urls'][env('APP_ENV')];
-        $apiUrl = $url . "?keycloakId={$keycloakId}";
-
-        $orgProfileImg = [];
-        $imageData = ['error' => 'No data found'];
-
-        try {
-            $response = Http::get($apiUrl);
-            if ($response->successful()) {
-                $imageData = $response->json();
-                $imageFilename = $imageData['profile'] ?? null;
-
-                if ($imageFilename) {
-                    $imageData['image_url'] = env('AWS_UPLOADING_URL').'/'.$imageFilename;
+        View::composer('*', function ($view) {
+            if (Auth::check()) {
+                $keycloakId = Auth::user()->keycloak_id;
+                $CONSTANT = config('constants');
+                $url = $CONSTANT['pak_auth_urls'][env('APP_ENV')];
+                $apiUrl = $url . "?keycloakId={$keycloakId}";
+    
+                $imageData = ['error' => 'No data found'];
+    
+                try {
+                    $response = Http::get($apiUrl);
+                    if ($response->successful()) {
+                        $imageData = $response->json();
+                        $imageFilename = $imageData['profile'] ?? null;
+    
+                        if ($imageFilename) {
+                            $imageData['image_url'] = env('AWS_UPLOADING_URL') . '/' . $imageFilename;
+                        }
+                    } else {
+                        $imageData['error'] = 'API call failed: ' . $response->status();
+                    }
+                } catch (\Exception $e) {
+                    $imageData['error'] = 'Error: ' . $e->getMessage();
                 }
-            } else {
-                $imageData['error'] = 'API call failed: ' . $response->status();
+                $view->with('orgProfileImg', $imageData);
             }
-        } catch (\Exception $e) {
-            $imageData['error'] = 'Error occurred: ' . $e->getMessage();
-        }
-
-        $orgProfileImg = $imageData;
-
-        View::share('orgProfileImg', $orgProfileImg);
+        });
 
     }
 }
