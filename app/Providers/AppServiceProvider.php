@@ -23,71 +23,64 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Bootstrap any application services.
-    */
-   	public function boot(): void
+     */
+    public function boot(): void
     {
         require_once config_path('constants.php');
         view()->composer('partials.sidebar', function ($view) {
+            if (session()->has('cached_sidebar_menus')) {
+                $menus = session('cached_sidebar_menus');
+            } else {
+                $roleId = session()->get('active_role_id');
 
-            $roleId = session()->get('active_role_id');
+                $userPermissions = Auth::user()->roles
+                    ->filter(fn($role) => $role->id == $roleId)
+                    ->pluck('permissions')
+                    ->flatten()
+                    ->pluck('name');
 
+                $allMenus = Menu::where('status', 1)
+                    ->orderBy('sort_order')
+                    ->get();
 
-            $userPermissions = Auth::user()->roles
-                ->filter(function ($role) use ($roleId) {
-                    return $role->id == $roleId;
-                })
-                ->pluck('permissions')
-                ->flatten()
-                ->pluck('name');
+                $allowedMenus = $allMenus->filter(function ($menu) use ($userPermissions) {
+                    if (empty($menu->permission_name)) {
+                        return true;
+                    }
+                    return $userPermissions->contains($menu->permission_name);
+                });
 
-            // Get the current user's permissions based on roles
-            // Step 2: Get all active menus
-            $allMenus = Menu::where('status', 1)
-                ->orderBy('sort_order')
-                ->get();
-            // Step 3: Filter menus based on permissions
-            $allowedMenus = $allMenus->filter(function ($menu) use ($userPermissions) {
-                // Show if no permission is required
-                if (empty($menu->permission_name)) {
-                    return true;
-                }
-                // Show if user has the permission
-                return $userPermissions->contains($menu->permission_name);
-            });
-            // dd($allowedMenus);
+                $parentIds = $allowedMenus->pluck('parent_id')->filter()->unique();
+                $parentMenus = $allMenus->whereIn('id', $parentIds);
 
-            // Step 4: Get parent IDs of allowed child menus
-            $parentIds = $allowedMenus->pluck('parent_id')->filter()->unique();
-            // dd($parentIds);
-            // Step 5: Get all parents of those children
-            $parentMenus = $allMenus->whereIn('id', $parentIds);
-            // Step 6: Merge allowedMenus + parentMenus
-            $finalMenus = $allowedMenus->merge($parentMenus)->unique('id')->sortBy('sort_order');
-            // Step 7: Share to view
-            View::share(['parentMenu' => $finalMenus->whereNull('parent_id'), 'menuItems' => $finalMenus]);
+                $finalMenus = $allowedMenus->merge($parentMenus)->unique('id')->sortBy('sort_order');
+
+                $menus = [
+                    'parentMenu' => $finalMenus->whereNull('parent_id'),
+                    'menuItems'  => $finalMenus,
+                ];
+
+                session(['cached_sidebar_menus' => $menus]);
+            }
+
+            View::share($menus);
         });
 
-        View::composer('partials.header', function ($view) {
-            if (!Auth::check()) {
-                return;
-            }
-            $user = Auth::user();
+        View::composer(['partials.header', 'auth.select-role'], function ($view) {
+            if (!Auth::check()) return;
 
-            $data['header_roles'] = $user->roles;
-            $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
-                ->latest('id')
-                ->get();
+            if (session()->has('cached_header_data')) {
+                $data = session('cached_header_data');
+            } else {
+                $user = Auth::user();
 
-            foreach ($data['authUserPerms'] as $permission) {
-                $permission->hierarchy_name = '';
+                $data['header_roles'] = $user->roles;
+                $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
+                    ->latest('id')
+                    ->get();
 
-                if (!empty($permission->hierarchy_details)) {
-                    $dataArray = is_array($permission->hierarchy_details)
-                        ? $permission->hierarchy_details
-                        : json_decode($permission->hierarchy_details, true);
-
+                foreach ($data['authUserPerms'] as $permission) {
                     $permission->hierarchy_name = '';
-
                     if (!empty($permission->hierarchy_details)) {
                         $dataArray = is_array($permission->hierarchy_details)
                             ? $permission->hierarchy_details
@@ -95,8 +88,6 @@ class AppServiceProvider extends ServiceProvider
 
                         try {
                             $names = [];
-
-                            // Fetch hierarchy levels (you can remove this if unused)
                             $request = Request::create('/hierLevels', 'GET', [
                                 'clientId' => $permission->client_id
                             ]);
@@ -104,8 +95,8 @@ class AppServiceProvider extends ServiceProvider
                             $levels = $levels_response['success'] ? $levels_response['data'] : [];
 
                             foreach ($dataArray as $index => $level) {
-                                $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
-                                $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
+                                $hd_id = isset($level['org_hier_id']) ? (string)$level['org_hier_id'] : null;
+                                $hl_id = isset($level['org_hier_level_id']) ? (string)$level['org_hier_level_id'] : null;
 
                                 if (!$hd_id || !$hl_id) {
                                     $names[] = 'Unknown (Missing ID)';
@@ -125,7 +116,7 @@ class AppServiceProvider extends ServiceProvider
 
                                 $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
 
-                                $hd_key = (string) $hd_id;
+                                $hd_key = (string)$hd_id;
                                 if ($response['success'] && isset($response['hlDetails'][$hd_key])) {
                                     $names[] = $response['hlDetails'][$hd_key];
                                 } else {
@@ -133,15 +124,19 @@ class AppServiceProvider extends ServiceProvider
                                 }
                             }
 
-                            $permission->hierarchy_name =  end( $names);
+                            $permission->hierarchy_name = end($names);
                         } catch (\Exception $e) {
                             $permission->hierarchy_name = 'Unknown';
                         }
                     }
                 }
+
+                session(['cached_header_data' => $data]);
             }
+
             $view->with('data', $data);
         });
+
 
 
         view()->composer('*', function ($view) {
@@ -153,31 +148,38 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('*', function ($view) {
             if (Auth::check()) {
-                $keycloakId = Auth::user()->keycloak_id;
-                $CONSTANT = config('constants');
-                $url = $CONSTANT['pak_auth_urls'][env('APP_ENV')];
-                $apiUrl = $url . "?keycloakId={$keycloakId}";
-    
-                $imageData = ['error' => 'No data found'];
-    
-                try {
-                    $response = Http::get($apiUrl);
-                    if ($response->successful()) {
-                        $imageData = $response->json();
-                        $imageFilename = $imageData['profile'] ?? null;
-    
-                        if ($imageFilename) {
-                            $imageData['image_url'] = env('AWS_UPLOADING_URL') . '/' . $imageFilename;
+                if (session()->has('cached_org_profile_img')) {
+                    $imageData = session('cached_org_profile_img');
+                } else {
+                    $keycloakId = Auth::user()->keycloak_id;
+                    $CONSTANT = config('constants');
+                    $url = $CONSTANT['pak_auth_urls'][env('APP_ENV')];
+                    $apiUrl = $url . "?keycloakId={$keycloakId}";
+
+                    $imageData = ['error' => 'No data found'];
+
+                    try {
+                        $response = Http::get($apiUrl);
+                        if ($response->successful()) {
+                            $imageData = $response->json();
+                            $imageFilename = $imageData['profile'] ?? null;
+
+                            if ($imageFilename) {
+                                $imageData['image_url'] = env('AWS_UPLOADING_URL') . '/' . $imageFilename;
+                            }
+                        } else {
+                            $imageData['error'] = 'API call failed: ' . $response->status();
                         }
-                    } else {
-                        $imageData['error'] = 'API call failed: ' . $response->status();
+                    } catch (\Exception $e) {
+                        $imageData['error'] = 'Error: ' . $e->getMessage();
                     }
-                } catch (\Exception $e) {
-                    $imageData['error'] = 'Error: ' . $e->getMessage();
+
+                    // Cache in session after first load
+                    session(['cached_org_profile_img' => $imageData]);
                 }
+
                 $view->with('orgProfileImg', $imageData);
             }
         });
-
     }
 }

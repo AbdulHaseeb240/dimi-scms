@@ -28,7 +28,7 @@
                             @endphp
                             @foreach($data['header_roles'] as $id => $role)
                             @php
-                              //  print_r($role);exit;
+                            // print_r($role);exit;
                             $pivot = is_object($role) && isset($role->pivot) ? $role->pivot : null;
                             $org_hier_level_id = ($pivot->org_hier_level_id ?? '');
 
@@ -160,7 +160,7 @@
                                     </li>
 
                                     <li>
-                                        <a class="f-w-500" href="./profile.html" target="_blank">
+                                        <a class="f-w-500" href="{{env('PAKAUTH_PROFILE_URL')}}" target=" _blank">
                                             <i class="iconoir-user-love pe-1 f-s-20"></i> Profile
                                             Details
                                         </a>
