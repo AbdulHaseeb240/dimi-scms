@@ -1,66 +1,67 @@
-  @once
-  @php
-  function active_path_ids($items, $route): array {
-  $path = [];
-  $node = $items->firstWhere('route', $route);
-  while ($node) {
-  $path[] = $node->id;
-  $node = $items->firstWhere('id', $node->parent_id);
-  }
-  return $path;
-  }
-  $currentRoute = Route::currentRouteName();
-  $activePathIds = active_path_ids($menuItems, $currentRoute);
+@once
+@php
+function active_path_ids($items, $route): array {
+$path = [];
+$node = $items->firstWhere('route', $route);
+while ($node) {
+$path[] = $node->id;
+$node = $items->firstWhere('id', $node->parent_id);
+}
+return $path;
+}
+$currentRoute = Route::currentRouteName();
+$activePathIds = active_path_ids($menuItems, $currentRoute);
 
-  if (!isset($GLOBALS['__uid'])) {
-  $GLOBALS['__uid'] = 0;
-  }
-  @endphp
-  @endonce
+if (!isset($GLOBALS['__uid'])) {
+$GLOBALS['__uid'] = 0;
+}
+@endphp
+@endonce
 
-  @foreach ($menus as $k => $menu)
-  @php
-  $key = $k;
-  $uid = ++$GLOBALS['__uid'];
-  $children = $menuItems->where('parent_id', $menu->id);
-  $isOpen = in_array($menu->id, $activePathIds, true);
-  $isCurrent = $menu->route && $menu->route === $currentRoute;
-  $menuUrl = $menu->route ? route($menu->route) : 'javascript:void(0)';
-  @endphp
+@foreach ($menus as $k => $menu)
+@php
+$key = $k;
+$uid = ++$GLOBALS['__uid'];
+$children = $menuItems->where('parent_id', $menu->id);
+$isOpen = in_array($menu->id, $activePathIds, true);
+$isCurrent = $menu->route && $menu->route === $currentRoute;
+$menuUrl = $menu->route ? route($menu->route) : 'javascript:void(0)';
+@endphp
 
-  @if ($children->count())
-  <li data-index="{{ $key }}">
-    <a href="#submenu-{{ $uid }}"
-      data-bs-toggle="collapse"
-      aria-expanded="{{ $isOpen ? 'true' : 'false' }}"
-      class="{{ $isOpen ? '' : 'collapsed' }}">
-      <i class="{{ $menu->icon ?? 'iconoir-grid' }}"></i>
-      {{ $menu->title }}
-    </a>
-    <ul data-index="{{ $key }}" id="submenu-{{ $uid }}"
-      class="submenu collapse {{ $isOpen ? 'show' : '' }}"
-      data-bs-parent="#sidebar-root">
-      @include('partials._menu-items', [
-      'menus' => $children,
-      'menuItems' => $menuItems,
-      'activePathIds' => $activePathIds,
-      'currentRoute' => $currentRoute
-      ])
-    </ul>
-  </li>
-  @else
-  <li class="no-sub">
-    <a class="{{ $isCurrent ? 'text-primary fw-bold' : '' }}"
-      href="{{ $menuUrl }}">
-      <i class="{{ $menu->icon ?? 'iconoir-view-grid' }}"></i>
-      {{ $menu->title }}
-    </a>
-  </li>
-  @endif
-  @endforeach
+@if ($children->count())
+<li data-index="{{ $key }}">
+  <a href="#submenu-{{ $uid }}"
+    data-bs-toggle="collapse"
+    aria-expanded="{{ $isOpen ? 'true' : 'false' }}"
+    class="{{ $isOpen ? '' : 'collapsed' }}">
+    <i class="{{ $menu->icon ?? 'iconoir-grid' }}"></i>
+    {{ $menu->title }}
+  </a>
+  <ul data-index="{{ $key }}" id="submenu-{{ $uid }}"
+    class="submenu collapse {{ $isOpen ? 'show' : '' }}"
+    data-bs-parent="#sidebar-root">
+    @include('partials._menu-items', [
+    'menus' => $children,
+    'menuItems' => $menuItems,
+    'activePathIds' => $activePathIds,
+    'currentRoute' => $currentRoute
+    ])
+  </ul>
+</li>
+@else
+<li class="no-sub">
+  <a class="{{ $isCurrent ? 'text-primary fw-bold' : '' }}"
+    href="{{ $menuUrl }}">
+    <i class="{{ $menu->icon ?? 'iconoir-view-grid' }}"></i>
+    {{ $menu->title }}
+  </a>
+</li>
+@endif
+@endforeach
 
-  <script>
-    window.onload = () => {
+<script>
+  window.onload = () => {
+    setTimeout(() => {
       const currentUrl = window.location.origin + window.location.pathname;
 
       // Step 1: Remove all active/expanded states
@@ -105,6 +106,7 @@
                 toggleAnchor.classList.remove('collapsed');
               }
             }
+
             // Move one level up
             currentUl = parentLi?.closest('ul.submenu');
           }
@@ -119,7 +121,7 @@
           if (submenu) submenu.classList.remove('show');
           if (anchor) anchor.setAttribute('aria-expanded', 'false');
         }
-
       });
-    }
-  </script>
+    }, 500); // Delay of 500ms (you can adjust this value as needed)
+  };
+</script>
