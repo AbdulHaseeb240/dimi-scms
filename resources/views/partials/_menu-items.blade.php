@@ -1,22 +1,93 @@
-@foreach ($menus as $menu)
-    @php
-        $children = $menuItems->where('parent_id', $menu->id);
-    @endphp
-
-    @if ($children->count())
-        <li>
-            <a data-bs-toggle="collapse" href="#menu-{{ $menu->id }}" aria-expanded="false">
-                <i class="{{ $menu->icon ?? 'iconoir-grid' }}"></i> {{ $menu->title }}
-            </a>
-            <ul class="collapse" id="menu-{{ $menu->id }}">
-                @include('partials._menu-items', ['menus' => $children, 'menuItems' => $menuItems])
-            </ul>
-        </li>
-    @else
-        <li class="no-sub">
-            <a href="{{ $menu->route ? route($menu->route) : '#' }}">
-                <i class="{{ $menu->icon ?? 'iconoir-view-grid' }}"></i> {{ $menu->title }}
-            </a>
-        </li>
-    @endif
+@once
+@php
+function active_path_ids($items, $route): array {
+$path = [];
+$node = $items->firstWhere('route', $route);
+while ($node) {
+$path[] = $node->id;
+$node = $items->firstWhere('id', $node->parent_id);
+}
+return $path;
+}
+$currentRoute = Route::currentRouteName();
+$activePathIds = active_path_ids($menuItems, $currentRoute);
+if (!isset($GLOBALS['__uid'])) {
+$GLOBALS['__uid'] = 0;
+}
+@endphp
+@endonce
+@foreach ($menus as $k => $menu)
+@php
+$key = $k;
+$uid = ++$GLOBALS['__uid'];
+$children = $menuItems->where('parent_id', $menu->id);
+$isOpen = in_array($menu->id, $activePathIds, true);
+$isCurrent = $menu->route && $menu->route === $currentRoute;
+$menuUrl = $menu->route ? route($menu->route) : 'javascript:void(0)';
+@endphp
+@if ($children->count())
+<li data-index="{{ $key }}">
+  <a href="#submenu-{{ $uid }}"
+    data-bs-toggle="collapse"
+    aria-expanded="{{ $isOpen ? 'true' : 'false' }}"
+    class="{{ $isOpen ? '' : 'collapsed' }}">
+    <i class="{{ $menu->icon ?? 'iconoir-grid' }}"></i>
+    {{ $menu->title }}
+  </a>
+  <ul data-index="{{ $key }}" id="submenu-{{ $uid }}"
+    class="submenu collapse {{ $isOpen ? 'show' : '' }}"
+    data-bs-parent="#sidebar-root">
+    @include('partials._menu-items', [
+    'menus' => $children,
+    'menuItems' => $menuItems,
+    'activePathIds' => $activePathIds,
+    'currentRoute' => $currentRoute
+    ])
+  </ul>
+</li>
+@else
+<li class="no-sub">
+  <a class="{{ $isCurrent ? 'text-primary fw-bold' : '' }}"
+    href="{{ $menuUrl }}">
+    <i class="{{ $menu->icon ?? 'iconoir-view-grid' }}"></i>
+    {{ $menu->title }}
+  </a>
+</li>
+@endif
 @endforeach
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('li[data-index]').forEach(li => {
+      const index = li.getAttribute('data-index');
+      const ul = document.querySelector(`ul[data-index="${index}"]`);
+      if (ul && ul.classList.contains('show')) {
+        li.classList.add('main-active-class');
+      }
+    });
+
+    setTimeout(() => {
+      document.querySelectorAll('li[data-index]').forEach(li => {
+        $('.no-sub').removeClass('active');
+        if (li.classList.contains('main-active-class')) {
+          return;
+        }
+        const index = li.getAttribute('data-index');
+        const ul = document.querySelector(`ul[data-index="${index}"]`);
+        if (ul && ul.classList.contains('collapse') && ul.classList.contains('show')) {
+          ul.classList.remove('show');
+          ul.querySelectorAll('li.active').forEach(innerLi => {
+            innerLi.classList.remove('active');
+          });
+        }
+        if (!li.classList.contains('main-active-class')) {
+          const submenu = li.querySelector('.submenu');
+          const anchor = li.querySelector('a[data-bs-toggle="collapse"]');
+          if (submenu) submenu.classList.remove('show');
+          if (anchor) anchor.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }, 300);
+  });
+</script>

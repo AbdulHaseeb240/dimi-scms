@@ -19,7 +19,7 @@ $(document).ready(function () {
 
 // Load clients
 function loadClients() {
-    const countryId = 160;
+    const countryId = $("#pms_country_id").val();
     const $clientDropdown = $('#client_id');
     const $deptDropdown = $('#department_id');
     const $levelDropdown = $('#level');
@@ -53,7 +53,7 @@ function loadClients() {
                 $('#validationErrorMessage').text('No clients found! Please select a different country.');
                 $('#validationError').removeClass('d-none');
             }
-                $('select').attr('disabled', true);
+            $('select').attr('disabled', true);
         },
         error: () => {
             $('#validationErrorMessage').text('Failed to fetch clients! Please try again.');
@@ -138,7 +138,7 @@ function loadHierarchyLevels() {
                 $('#validationErrorMessage').text(response.message || 'No hierarchy levels found!');
                 $('#validationError').removeClass('d-none');
             }
-                $('select').attr('disabled', true);
+            $('select').attr('disabled', true);
         },
         error: () => {
             $('#validationErrorMessage').text('Failed to fetch hierarchy levels! Please try again.');

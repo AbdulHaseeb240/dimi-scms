@@ -22,9 +22,30 @@ use App\Http\Controllers\{
     QuestionController,
     LanguageController
 };
+use Illuminate\Support\Facades\Http;
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
+
+Route::get('/check-keycloak-session', function () {
+    $token = session('keycloak_access_token');
+
+    if (!$token) {
+        return response()->json(['valid' => false], 401);
+    }
+
+    $response = Http::withToken($token)->get(
+        config('services.keycloak.base_url') .
+        'realms/' . config('services.keycloak.realm') .
+        '/protocol/openid-connect/userinfo'
+    );
+
+    if ($response->successful()) {
+        return response()->json(['valid' => true], 200);
+    } else {
+        return response()->json(['valid' => false], 401);
+    }
+});
 
 
 // Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
@@ -49,8 +70,10 @@ Route::get('/selection', [HierarchyController::class, 'loadSelection'])->middlew
 Route::get('taqaruri', [HierarchyController::class, 'countryTaqaruri'])->middleware('auth')->name('taqaruri');
 Route::post('/search-hierarchy', [HierarchyController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
 Route::post('/get-selected-jd', [JDController::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd');
+Route::post('/languages', [HierarchyController::class, 'getLanguages'])->middleware('auth')->name('getLanguages');
 
-
+Route::post('/check-jadwal-title', [JDController::class, 'checkJadwalTitle'])->name('check.jadwal.title');
+Route::post('/jadwal-task-selected', [JDController::class, 'getSelectedJadwalTasks'])->name('jadwal.task.selected');
 
 Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Use the role you want to restrict access to
     // DASHBOARD
@@ -72,6 +95,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('users', UserController::class);
     Route::post('/users/remove-permissions', [UserController::class, 'users_remove_permissions'])->name('users.users_remove_permissions');
     Route::post('/users/{id}/edit-form-html', [UserController::class, 'editFormHtml'])->name('users.edit_form_html');
+    Route::post('/users-fetch-heierarchy', [UserController::class, 'users_fetch_heierarchy'])->name('users.fetchHierarchyName');
     Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
     Route::post('/keycloak-users-list/update', [UserController::class, 'keycloak_users_list_update'])->name('users.keycloak_users_list_update');
 
@@ -82,6 +106,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::resource('training', TrainingController::class);
     Route::post('training/update-status', [TrainingController::class, 'update_status'])->name('training.update_status');
     Route::get('training/show', [TrainingController::class, 'show'])->name('training.show');
+    Route::post('/training-language-remove', [TrainingController::class, 'deleteTranslation'])->name('training.language.destroy');
 
     // Finance Permission
 

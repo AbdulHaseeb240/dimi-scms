@@ -2,20 +2,20 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use App\Models\{User, UserProjects};
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 
 class KeycloakService
 {
     public function generate_keycloak_token()
     {
-        $KEYCLOAK_URL = env('KEYCLOAK_BASE_URL') . '/realms/' . env('KEYCLOAK_REALM') . '/protocol/openid-connect/token';
+        $KEYCLOAK_URL = env('KEYCLOAK_BASE_URL') . 'realms/' . env('KEYCLOAK_REALM') . '/protocol/openid-connect/token';
         $KEYCLOAK_USERNAME = env('KEYCLOAK_USERNAME');
         $KEYCLOAK_PASSWORD = env('KEYCLOAK_PASSWORD');
         $KEYCLOAK_CLIENT_ID = env('KEYCLOAK_CLIENT_ID');
         if ($KEYCLOAK_URL && $KEYCLOAK_USERNAME && $KEYCLOAK_PASSWORD && $KEYCLOAK_CLIENT_ID) {
-            //generate keycloak token
             $response = Http::asForm()->post($KEYCLOAK_URL, [
                 'grant_type' => 'password',
                 'client_id' => $KEYCLOAK_CLIENT_ID,
@@ -23,10 +23,20 @@ class KeycloakService
                 'password' => $KEYCLOAK_PASSWORD,
             ]);
 
-            return $response['access_token'];
-        } else {
-            return response()->json('No Keycloak enviorment found', 404);
+            $data = $response->json();
+            if ($response->successful() && isset($data['access_token'])) {
+                return $data['access_token'];
+            } else {
+                Log::error('Keycloak token generation failed', [
+                    'status' => $response->status(),
+                    'response' => $data
+                ]);
+                return null;
+            }
         }
+
+        Log::error('Missing Keycloak environment variables');
+        return null;
     }
 
     public function store_keycloak_user($user, $token)

@@ -12,14 +12,14 @@
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
     });
-    const _token ="{{ csrf_token() }}";
+    const _token = "{{ csrf_token() }}";
 </script>
 
 <!-- Bootstrap js-->
 <script src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 
 <!--Prism JS-->
-<script src="{{ asset('assets/vendor/prism/prism.min.js')}}"></script>
+<script src="{{ asset('assets/vendor/prism/prism.min.js') }}"></script>
 
 <!-- Simple bar js-->
 <script src="{{ asset('assets/vendor/simplebar/simplebar.js') }}"></script>
@@ -51,5 +51,6 @@
 <script src="{{ asset('js/custom-script.js') }}"></script>
 
 @include('partials.messages')
+
 
 @yield('script')

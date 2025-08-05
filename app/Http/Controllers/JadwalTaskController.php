@@ -207,17 +207,15 @@ class jadwalTaskController extends Controller
     {
         try {
             $status = $request->input('status');
-
             $task = jadwalTask::find($id);
+
             if (!$task) {
-                Log::warning('Task not found', ['id' => $id]);
                 return response()->json(['message' => 'Task not found'], 404);
             }
 
             $task->is_enable = $status;
             $task->save();
 
-            Log::info('Task status updated', ['id' => $id, 'status' => $status]);
             return response()->json(['message' => 'Status updated successfully']);
         } catch (\Exception $e) {
             Log::error('Error updating task status', [

@@ -1,5 +1,45 @@
 $(document).ready(function () {
+    $('#header_role_id').on('change', function () {
 
+        const selected = $('#header_role_id option:selected'); // ✅ Correct ID
+
+        const formData = {
+            role_id: $('#header_role_id').val(),
+            org_hier_level_id: selected.data('org-hier-level-id'),
+            client_id: selected.data('client-id'),
+            country_id: selected.data('country-id'),
+            user_type: selected.data('user-type'),
+            user_dept_id: selected.data('user-dept-id')
+        };
+
+
+        $.ajax({
+            url: '/select-role',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                window.location.href = response.redirect_url ?? '/dashboard';
+            },
+            error: function (xhr) {
+                console.error(xhr.responseText);
+            }
+        });
+    });
+
+    // $.ajax({
+    //     url: '/check-keycloak-session',
+    //     method: 'GET',
+    //     success: function (response) {
+    //         // Session is valid
+    //         console.log('Keycloak session valid');
+    //     },
+    //     error: function (xhr) {
+    //         if (xhr.status === 401) {
+    //             // Keycloak session expired, log out from Laravel too
+    //             window.location.href = '/logout';
+    //         }
+    //     }
+    // });
     // Role Change AJAX Request
     $('#changeRole').on('change', function () {
         const roleId = $(this).val();
@@ -54,4 +94,13 @@ $(document).ajaxStart(function () {
 
 $(document).ajaxStop(function () {
     $('#loader').hide(); // Hide loader when all AJAX complete
+});
+document.addEventListener('input', function (e) {
+    if (e.target.classList.contains('max-length-255')) {
+        const remaining = 255 - e.target.value.length;
+        const counter = e.target.nextElementSibling;
+        if (counter && counter.classList.contains('char-count')) {
+            counter.textContent = `${remaining} characters remaining`;
+        }
+    }
 });

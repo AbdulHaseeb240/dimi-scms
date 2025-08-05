@@ -12,8 +12,8 @@
         name="keywords">
     <meta content="la-themes" name="author">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="icon" type="image/x-icon">
-    <link href="{{ asset('assets/images/logo/favicon.png') }}" rel="shortcut icon" type="image/x-icon">
+    <link href="{{ asset('assets/images/logo/scms.png') }}" rel="icon" type="image/x-icon">
+    <link href="{{ asset('assets/images/logo/scms.png') }}" rel="shortcut icon" type="image/x-icon">
 
     <title> @yield('title', 'Index') - {{__('SCMS')}} </title>
     @include('partials.css')
@@ -39,7 +39,7 @@
         <div class="app-content">
             <div class="">
                 <!-- Header Section starts -->
-                @include('partials.header')
+                @include('partials.header', ['data' => $data ?? []])
                 <!-- Header Section ends -->
 
                 <!-- Body main section starts -->
@@ -59,7 +59,19 @@
             </div>
         </div>
     </div>
+    <script>
+        window.AppRoutes = {
+            clients: "{{ route( 'clients') }}",
+            clientDepartments: "{{ route('client.departments') }}",
+            hierLevels: "{{ route('hier.levels') }}",
+            orgHierDetail: "{{ route('org.hier.detail') }}",
+            searchHierarchy: "{{ route('search.hierarchy') }}",
+        };
 
+        const sessionClientId = "{{ session('user_role_levels.client_id') }}";
+        const sessionHierarchyLevelId = "{{ session('user_role_levels.org_hier_level_id') }}";
+        const sessionDepartmentId = "{{ session('user_role_levels.user_dept_id') }}";
+    </script>
     <!-- Bootstrap JS -->
     @include('partials.script')
 

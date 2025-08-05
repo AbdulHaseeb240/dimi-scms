@@ -2,7 +2,7 @@ $(document).ready(function () {
     // Initialize Select2 for single-select dropdowns
     $('#pms_country_id, #client_id, #department_id, #level').select2({
         placeholder: 'Select an option',
-        allowClear: false
+        allowClear: true
     });
 
     // Initialize Select2 for multi-select dropdowns
@@ -80,14 +80,20 @@ $(document).ready(function () {
 
     function toggleTargetField() {
         const replyOption = $('#replyOption').val();
+        const $targetField = $('#targetField');
+        const $targetInput = $('#validationCustom09');
+
         if (replyOption === '3') {
-            $('#targetField').addClass('conditional-field').hide();
-            $('#validationCustom09').prop('required', false).val('');
+            $targetField.addClass('conditional-field').hide();
+            $targetInput.prop('required', false).val('');
         } else {
-            $('#targetField').removeClass('conditional-field').show();
-            $('#validationCustom09').prop('required', true);
+            $targetField.removeClass('conditional-field').show();
+            $targetInput.prop('required', true);
         }
     }
+    
+    $('#replyOption').on('change', toggleTargetField);
+    toggleTargetField();
 
     // Initialize form with task data
     if (window.taskData.meeting_type) {
@@ -166,11 +172,6 @@ $(document).ready(function () {
         $(this).addClass('was-validated');
     });
     
-    $('#replyOption').on('change', function() {
-        toggleTargetField();
-    });
-
-
     // Clear multi-department validation on change
     $('#multi_department_id').on('change', function () {
         if ($(this).val() !== null) {

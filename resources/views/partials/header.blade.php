@@ -9,11 +9,61 @@
             <div class="col-6 col-sm-8 d-flex align-items-center justify-content-end header-right p-0">
                 <ul class="d-flex align-items-center">
                     <li class="nav-item dropdown">
-                        <select name="role_id" id="changeRole" class="form-control role_dropdown">
-                            @foreach(auth()->user()->roles as $role)
-                                <option value="{{ $role->id }}" {{ session('active_role_id') == $role->id ? 'selected' : '' }}>
-                                    {{ $role->name }}
-                                </option>
+                        <select name="header_role_id" id="header_role_id" class="form-control mt-2" required>
+                            @php
+                            $userRoleLevel = session('user_role_levels') ?? [];
+
+                            $selectedRoleId = $userRoleLevel['role_id'] ?? null;
+                            $selectedOrgHierLevelId = $userRoleLevel['org_hier_level_id'] ?? null;
+                            $selectedClientId = $userRoleLevel['client_id'] ?? null;
+                            $selectedCountryId = $userRoleLevel['country_id'] ?? null;
+                            $selectedUserType = $userRoleLevel['user_type'] ?? null;
+                            $selectedUserDeptId = $userRoleLevel['user_dept_id'] ?? null;
+                            $selectedhierarchyDetails = isset($userRoleLevel['hierarchy_details']) ? json_encode($userRoleLevel['hierarchy_details']) : json_encode([]);
+
+                            // FIXED: hierarchy_details decoding
+                            $rawHierarchyDetails = isset($userRoleLevel['hierarchy_details']) ? json_encode($userRoleLevel['hierarchy_details']) : json_encode([]);
+                            @endphp
+                            @php
+                            @endphp
+                            @foreach($data['header_roles'] as $id => $role)
+                            @php
+                              //  print_r($role);exit;
+                            $pivot = is_object($role) && isset($role->pivot) ? $role->pivot : null;
+                            $org_hier_level_id = ($pivot->org_hier_level_id ?? '');
+
+                            $matchedPerm = collect($data['authUserPerms'])->first(function ($perm) use ($org_hier_level_id) {
+                            return $perm->org_hier_level_id == $org_hier_level_id;
+                            });
+
+                            $hierarchy = $matchedPerm->hierarchy_name ?? '';
+                            $client_id = $matchedPerm->client_id ?? '';
+                            $country_id = $matchedPerm->country_id ?? '';
+                            $user_type = $matchedPerm->user_type ?? '';
+                            $user_dept_id = $matchedPerm->user_dept_id ?? '';
+                            $rawHierarchyDetails = $matchedPerm && isset($matchedPerm->hierarchy_details)
+                            ? json_encode($matchedPerm->hierarchy_details)
+                            : '';
+
+                            $isSelected =
+                            $selectedRoleId == $role->id &&
+                            $selectedOrgHierLevelId == $org_hier_level_id &&
+                            $selectedClientId == $client_id &&
+                            $selectedCountryId == $country_id &&
+                            $selectedUserType == $user_type &&
+                            $selectedUserDeptId == $user_dept_id &&
+                            $selectedhierarchyDetails == $rawHierarchyDetails;
+                            @endphp
+                            <option value="{{ $role->id }}"
+                                data-org-hier-level-id="{{ $org_hier_level_id }}"
+                                data-client-id="{{ $client_id }}"
+                                data-country-id="{{ $country_id }}"
+                                data-user-type="{{ $user_type }}"
+                                data-user-dept-id="{{ $user_dept_id }}"
+                                data-raw-Hierarchy-Details="{{ $rawHierarchyDetails }}"
+                                {{ $isSelected ? 'selected' : '' }}>
+                                {{ $role->name }} ({{ $pivot->role_selection ?? '' }}) - ({{ $hierarchy }})
+                            </option>
                             @endforeach
                         </select>
                     </li>
@@ -22,29 +72,29 @@
                             <a class="d-block head-icon ps-0" data-bs-toggle="dropdown" href="#" aria-expanded="false">
                                 <div class="lang-flag">
                                     <span class="flag rounded-circle overflow-hidden">
-                                        @if(session('app_locale', config('app.locale')) === 'ur')
-                                            <i class="flag-icon flag-icon-pakistan flag-icon-squared b-r-10 f-s-22"></i>
+                                        @if(session('app_locale', config('app.locale')) == 'URD')
+                                        <i class="flag-icon flag-icon-pakistan flag-icon-squared b-r-10 f-s-22"></i>
                                         @else
-                                            <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
+                                        <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
                                         @endif
                                     </span>
                                 </div>
                             </a>
                             <ul class="dropdown-menu language-dropdown header-card border-0">
-                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'en' ? 'selected' : '' }}">
+                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) == 'ENG' ? 'selected' : '' }}">
                                     <form action="{{ route('switch-language') }}" method="POST" id="langForm-en">
                                         @csrf
-                                        <input type="hidden" name="lang" value="en">
+                                        <input type="hidden" name="lang" value="ENG">
                                         <button type="submit" class="btn text-start w-100 d-flex align-items-center p-0 border-0 bg-transparent" data-bs-placement="top" data-bs-toggle="tooltip" title="US">
                                             <i class="flag-icon flag-icon-usa flag-icon-squared b-r-10 f-s-22"></i>
                                             <span class="ps-2">English</span>
                                         </button>
                                     </form>
                                 </li>
-                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) === 'ur' ? 'selected' : '' }}">
+                                <li class="lang dropdown-item p-2 {{ session('app_locale', config('app.locale')) == 'URD' ? 'selected' : '' }}">
                                     <form action="{{ route('switch-language') }}" method="POST" id="langForm-ur">
                                         @csrf
-                                        <input type="hidden" name="lang" value="ur">
+                                        <input type="hidden" name="lang" value="URD">
                                         <button type="submit" class="btn text-start w-100 d-flex align-items-center p-0 border-0 bg-transparent" data-bs-placement="top" data-bs-toggle="tooltip" title="PK">
                                             <i class="flag-icon flag-icon-pak flag-icon-squared b-r-10 f-s-22"></i>
                                             <span class="ps-2">اردو</span>
@@ -54,15 +104,6 @@
                             </ul>
                         </div>
                     </li>
-                    <li class="header-dark">
-                        <div class="sun-logo head-icon">
-                            <i class="iconoir-sun-light"></i>
-                        </div>
-                        <div class="moon-logo head-icon">
-                            <i class="iconoir-half-moon"></i>
-                        </div>
-                    </li>
-
                     <li class="header-notification">
                         <a aria-controls="notificationcanvasRight" class="d-block head-icon position-relative"
                             data-bs-target="#notificationcanvasRight" data-bs-toggle="offcanvas" href="#" role="button">
@@ -81,54 +122,25 @@
                             </div>
                             <div class="offcanvas-body notification-offcanvas-body app-scroll p-0">
                                 <div class="head-container notification-head-container">
-                                    <div class="notification-message head-box">
-                                        <div class="message-images">
-                                            <span class="bg-secondary h-35 w-35 d-flex-center b-r-10 position-relative">
-                                                <img alt="avtar" class="img-fluid b-r-10"
-                                                    src="{{asset('assets/images/ai_avtar/6.jpg')}}">
-                                                <span
-                                                    class="position-absolute bottom-30 end-0 p-1 bg-secondary border border-light rounded-circle notification-avtar"></span>
-                                            </span>
-                                        </div>
-                                        <div class="message-content-box flex-grow-1 ps-2">
-
-                                            <a class="f-s-15 text-secondary mb-0" href="./read_email.html"
-                                                target="_blank"><span class="f-w-500 text-secondary">Gene Hart</span>
-                                                wants to
-                                                edit <span class="f-w-500 text-secondary">Report.doc</span></a>
-                                            <div>
-                                                <a class="d-inline-block f-w-500 text-success me-1" href="#">Approve</a>
-                                                <a class="d-inline-block f-w-500 text-danger" href="#">Deny</a>
-                                            </div>
-                                            <span class="badge text-light-primary mt-2"> sep 23 </span>
-
-                                        </div>
-                                        <div class="align-self-start text-end">
-                                            <i class="iconoir-xmark close-btn"></i>
-                                        </div>
-                                    </div>
-                                    <div class="hidden-massage py-4 px-3">
-                                        <img alt="" class="w-50 h-50 mb-3 mt-2"
+                                    <!-- Removed the existing notification message -->
+                                    <div class="hidden-massage py-4 px-3 text-center">
+                                        <img alt="Coming Soon" class="w-50 h-50 mb-3 mt-2"
                                             src="{{asset('assets/images/icons/bell.png')}}">
                                         <div>
-                                            <h6 class="mb-0">Notification Not Found</h6>
-                                            <p class="text-secondary">When you have any notifications added
-                                                here,will
-                                                appear here.
-                                            </p>
+                                            <h6 class="mb-0">Coming Soon</h6>
+                                            <p class="text-secondary">Notifications are coming soon! Stay tuned for updates.</p>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                     </li>
 
                     <li class="header-profile">
                         <a aria-controls="profilecanvasRight" class="d-block head-icon"
                             data-bs-target="#profilecanvasRight" data-bs-toggle="offcanvas" href="#" role="button">
                             <img alt="avtar" class="b-r-50 h-35 w-35 bg-dark"
-                                src="{{asset('assets/images/avtar/woman.jpg')}}">
+                                src="{{ isset($orgProfileImg['image_url']) ? $orgProfileImg['image_url'] : asset('assets/images/profile-app/scms.jpg') }}">
                         </a>
 
                         <div aria-labelledby="profilecanvasRight" class="offcanvas offcanvas-end header-profile-canvas"
@@ -139,7 +151,7 @@
                                         <div class="d-flex-center">
                                             <span class="h-45 w-45 d-flex-center b-r-10 position-relative">
                                                 <img alt="" class="img-fluid b-r-10"
-                                                    src="{{asset('assets/images/avtar/woman.jpg')}}">
+                                                    src="{{ isset($orgProfileImg['image_url']) ? $orgProfileImg['image_url'] : asset('assets/images/profile-app/scms.jpg') }}">
                                             </span>
                                         </div>
                                         <div class="text-center mt-2">

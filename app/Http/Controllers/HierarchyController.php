@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use App\Services\KpisApiService;
 use App\Models\FinancePermission;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
+use App\Models\JadwalAssign;
 use App\Models\JadwalAssignHierarchyDetail;
+use App\Models\User;
+use App\Services\KpisApiService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class HierarchyController extends Controller
 {
@@ -45,12 +46,7 @@ class HierarchyController extends Controller
     public function getClientDepartments(Request $request)
     {
         try {
-            $response = $this->kpisApiService->getClientDepartments($request->clientId);
-
-            Log::info('Controller received response for client departments', [
-                'clientId' => $request->clientId,
-                'response' => $response
-            ]);
+            $response = $this->kpisApiService->getClientDepartments($request->clientId);            
 
             $departments = [];
 
@@ -86,7 +82,7 @@ class HierarchyController extends Controller
             $response = $this->kpisApiService->getOrgHierarchyLevelChild($params);
 
             if ($response['status'] !== 'success') {
-                Log::error('Failed to fetch hierarchy levels', ['response' => $response]);
+                // Log::error('Failed to fetch hierarchy levels', ['response' => $response]);
                 return response()->json([
                     'success' => false,
                     'message' => $response['message'] ?? 'Failed to fetch hierarchy levels.',
@@ -101,7 +97,7 @@ class HierarchyController extends Controller
         } catch (\Exception $e) {
             Log::error('Error in getClientHierLevels', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                // 'trace' => $e->getTraceAsString()
             ]);
             return response()->json([
                 'success' => false,
@@ -138,30 +134,30 @@ class HierarchyController extends Controller
         }
     }
 
-
     public function searchHierarchy(Request $request)
     {
         try {
+            $levelId = $request->hl_id_limit;
+            $hierarchyLevels = $request->hd_id;
+            $hl_id = $request->hl_id;
             $clientId = $request->client_id;
-            $hlId = $request->hl_id;
-            $hierarchyLevels = $request->hierarchy_levels;
             $jadwalId = $request->jadwal_id;
-
-            if (!$clientId || !$hlId) {
+            if (!$clientId || !$levelId) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Client ID and Level ID are required.'
                 ]);
             }
-
-            // Fetch hierarchy details
             if (empty($hierarchyLevels) || !is_array($hierarchyLevels)) {
                 $params = [
-                    'hl_id' => $hlId,
+                    'hl_id' => $hl_id,
+                    'hd_id' => $hierarchyLevels,
+                    'hl_id_limit' => $levelId,
                     'client_id' => $clientId,
                     'activate' => 1
                 ];
-                $response = $this->kpisApiService->getOrgHierDetail($params);
+                $response = $this->kpisApiService->getSearchOrgHierDetail($params);
+
                 if ($response['status'] !== 'success') {
                     return response()->json([
                         'success' => false,
@@ -172,12 +168,13 @@ class HierarchyController extends Controller
             } else {
                 $lastHierarchyId = end($hierarchyLevels);
                 $params = [
-                    'hl_id' => $hlId,
-                    'parent_hd_id' => $lastHierarchyId,
+                    'hl_id' => $hl_id,
+                    'hd_id' => $lastHierarchyId,
+                    'hl_id_limit' => $levelId,
                     'client_id' => $clientId,
                     'activate' => 1
                 ];
-                $response = $this->kpisApiService->getOrgHierDetail($params);
+                $response = $this->kpisApiService->getSearchOrgHierDetail($params);
                 if ($response['status'] !== 'success') {
                     return response()->json([
                         'success' => false,
@@ -188,10 +185,22 @@ class HierarchyController extends Controller
             }
 
             $assignedHierarchyIds = [];
+
+            $assignedHierarchyIds = [];
+
             if ($jadwalId) {
-                $assignedHierarchyIds = JadwalAssignHierarchyDetail::whereHas('jadwalAssign', function ($query) use ($jadwalId) {
-                    $query->where('jadwal_id', $jadwalId);
-                })->pluck('hierarchy_detail_id')->toArray();
+                $assignedRows = JadwalAssign::where('jadwal_id', $jadwalId)->get();
+
+                foreach ($assignedRows as $row) {
+                    $decoded = json_decode($row->hierarchy_detail_id, true);
+                    if (is_array($decoded)) {
+                        foreach ($decoded as $id) {
+                            $assignedHierarchyIds[] = (int)$id;
+                        }
+                    }
+                }
+
+                $assignedHierarchyIds = array_unique($assignedHierarchyIds);
             }
 
             return response()->json([
@@ -202,12 +211,21 @@ class HierarchyController extends Controller
         } catch (\Exception $e) {
             Log::error('Error in searchHierarchy', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                // 'trace' => $e->getTraceAsString()
             ]);
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred: ' . $e->getMessage(),
             ]);
         }
+    }
+
+    public function getLanguages(Request $request)
+    {
+        $response = $this->kpisApiService->getLanguages();
+        return response()->json([
+            'success' => true,
+            'data' => $response,
+        ]);
     }
 }

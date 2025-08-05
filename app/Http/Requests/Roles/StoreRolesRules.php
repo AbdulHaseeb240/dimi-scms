@@ -25,13 +25,13 @@ class StoreRolesRules extends FormRequest
     public function messages()
     {
         return [
-            'role_name.required' => 'Role name dena zaroori hai.',
+            'role_name.required' => 'Role Name Required.',
             'role_name.max' => 'Role name 100 characters se zyada nahi ho sakta.',
-            'role_name.unique' => 'Role Name Already Addes',
+            'role_name.unique' => 'Role Name Already Added',
             'permission.required' => 'Minimum One permission Required.',
             'permission.array' => 'Permission  format Not Set.',
-            'client_id.required' => 'Client name dena zaroori hai.',
-            'department_id.required' => 'Department name dena zaroori hai.',
+            'client_id.required' => 'Client Name Required.',
+            'department_id.required' => 'Department Name Required.',
         ];
     }
 }

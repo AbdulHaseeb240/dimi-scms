@@ -30,7 +30,6 @@ class PetrolPriceController extends Controller
 
     public function create(Request $request)
     {
-
         $allowedMonths = \App\Helpers\Helper::getCurrentAndNextMonthOptions();
         $selectedMonth = $request->input('selected_month', array_key_first($allowedMonths));
         if (!array_key_exists($selectedMonth, $allowedMonths)) {
@@ -58,13 +57,12 @@ class PetrolPriceController extends Controller
                 'html' => $html
             ]);
         }
-    return view('petrol-price.create', [
+        return view('petrol-price.create', [
             'dates' => $dates,
             'petrol_prices' => $petrol_prices,
             'month_options' => $allowedMonths,
             'selected_month' => $selectedMonth
         ]);
-
     }
 
     public function store(StorePetrolPriceRequest $request)
@@ -99,10 +97,11 @@ class PetrolPriceController extends Controller
             return redirect()->route('petrol-price.create', [
                 'selected_month' => $selectedMonth
             ])->with('success', 'Prices saved successfully!');
-
         } catch (\Exception $e) {
             Log::error('Error in Petrol price store function: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Something went wrong');
+            return redirect()->route('petrol-price.create', [
+                'selected_month' => $selectedMonth
+            ])->with('error', 'Something went wrong')->withInput();
         }
     }
 

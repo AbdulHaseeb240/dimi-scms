@@ -2,11 +2,42 @@
 
 @section('title', 'Edit Jadwal Permission')
 @section('heading', 'Edit Jadwal Permission Form')
+@section('css')
+<style>
+    [dir="rtl"] .breadcrumb-button-row .text-md-end {
+            text-align: end !important;
+            /* Force left-align in RTL */
+            justify-content: flex-start;
+            /* Ensure flex content aligns left */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 767.98px) {
+            .breadcrumb-button-row .col-12:not(:last-child) {
+                margin-bottom: 0.5rem;
+            }
+
+            /* Ensure button alignment on mobile */
+            .breadcrumb-button-row .text-md-end {
+                text-align: end;
+                /* Maintain alignment */
+            }
+        }
+</style>
+@endsection
 
 @section('main-content')
     <main>
         <div class="container-fluid">
-            @include('partials.breadcrumb')
+            <!-- Breadcrumb and Button Row -->
+            <div class="row align-items-center mb-3 breadcrumb-button-row">
+                <div class="col-12 col-md-auto">
+                    @include('partials.breadcrumb')
+                </div>
+                <div class="col-12 col-md text-md-end">
+                    <a href="{{ route('jadwal-permission.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
+                </div>
+            </div>
             <div class="col-12">
                 <div class="card">
                     <div class="card-body">
@@ -69,8 +100,7 @@
                                 </div>
                             </div>
                             <div class="button-container">
-                                <button class="btn btn-outline-primary me-3 px-4" type="submit" id="saveButton">Update</button>
-                                <a href="{{ route('jadwal-permission.index') }}" class="btn btn-outline-primary b-r-22">Cancel</a>
+                                <button class="btn btn-outline-primary" type="submit" id="saveButton">Update</button>
                             </div>
                         </form>
                     </div>

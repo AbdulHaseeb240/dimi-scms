@@ -41,32 +41,25 @@
                     </div>
                 </div>
                 <!-- Welcome Modal -->
-                <div aria-hidden="true" aria-labelledby="welcomeCardLabel" class="modal fade" id="welcomeCardLg"
-                    tabindex="-1">
-                    <div class="modal-dialog modal-fullscreen-lg-down">
+                <div aria-hidden="true" aria-labelledby="welcomeCardLabel" class="modal fade" id="welcomeCardLg" tabindex="-1">
+                    <div class="modal-dialog modal-lg modal-dialog-centered ">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="welcomeCardLabel">{{ __('messages.important_message') }}</h5>
-                                <button aria-label="Close" class="btn-close m-0 fs-5" data-bs-dismiss="modal"
-                                    type="button"></button>
+                                <button aria-label="Close" class="btn-close m-0 fs-5" data-bs-dismiss="modal" type="button"></button>
                             </div>
-
                             <div class="modal-body">
                                 @if ($welcomeModal && !empty($welcomeModal->message))
-                                    <p class="text-secondary fw-600">
-                                        <span>{{ $welcomeModal->message }}</span>
-                                    </p>
+                                    <p class="text-secondary fw-semibold">{{ $welcomeModal->message }}</p>
                                 @endif
-
                                 @if ($welcomeModal && !empty($welcomeModal->image_path))
-                                    <p>
-                                        <img alt="img" class="img-fluid" src="{{ asset($welcomeModal->image_path) }}">
-                                    </p>
+                                    <div class="text-center">
+                                        <img alt="Important message image" class="img-fluid rounded" src="{{ asset($welcomeModal->image_path) }}" style=" ">
+                                    </div>
                                 @endif
                             </div>
                             <div class="modal-footer">
-                                <button class="btn btn-light-secondary btn-sm" data-bs-dismiss="modal"
-                                    type="button">Close</button>
+                                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" type="button">Close</button>
                             </div>
                         </div>
                     </div>
@@ -77,8 +70,9 @@
 @section('script')
     @if (isset($showWelcomeModal))
         <script>
-            document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('DOMContentLoaded', function () {
                 var showWelcomeModal = "{{ json_encode($showWelcomeModal) }}" === "true";
+                console.log(showWelcomeModal);
 
                 if (showWelcomeModal === true) {
                     try {
@@ -91,7 +85,7 @@
                             welcomeModal.show();
                             console.log('Welcome modal shown successfully');
 
-                            modalElement.addEventListener('hidden.bs.modal', function() {
+                            modalElement.addEventListener('hidden.bs.modal', function () {
                                 document.querySelector('.modal-backdrop')?.remove();
                                 document.body.classList.remove('modal-open');
                                 document.body.style.overflow = 'auto';
@@ -108,5 +102,7 @@
             });
         </script>
     @endif
+
+
 
 @endsection

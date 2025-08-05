@@ -18,11 +18,12 @@
                             @csrf
                             <div id="language-message-container">
                                 @php
-                                    $existingMessages = App\Models\WelcomeMessage::all();
+                                    $existingMessages = $welcomeMessages->flatMap->welcome_message_details;
                                     $index = 0;
                                 @endphp
+
                                 @if ($existingMessages->isNotEmpty())
-                                    @foreach ($existingMessages as $key => $message)
+                                    @foreach ($existingMessages as $key => $detail)
                                         <div class="language-message-row row mt-5" data-index="{{ $key }}">
                                             <div class="col-md-3">
                                                 <label class="form-label"
@@ -31,12 +32,11 @@
                                                     id="language_selection_{{ $key }}"
                                                     class="form-select language-selection">
                                                     <option value="">Select Language</option>
-                                                    <option value="en"
-                                                        {{ old('messages.' . $key . '.language', $message->language) == 'en' ? 'selected' : '' }}>
-                                                        English</option>
-                                                    <option value="ur"
-                                                        {{ old('messages.' . $key . '.language', $message->language) == 'ur' ? 'selected' : '' }}>
-                                                        Urdu</option>
+                                                    @foreach ($languages as $k => $lang)
+                                                        <option value="{{ $lang['lang'] }}"
+                                                            {{ $lang['lang'] == $detail->language ? 'selected' : '' }}>
+                                                            {{ $lang['name'] }}</option>
+                                                    @endforeach
                                                 </select>
                                                 @error('messages.' . $key . '.language')
                                                     <span class="text-danger">{{ $message }}</span>
@@ -45,10 +45,10 @@
                                                     id="language_error_{{ $key }}"></span>
                                             </div>
                                             <div class="col-md-8 message-textarea"
-                                                style="{{ old('messages.' . $key . '.language', $message->language) ? '' : 'display: none;' }}">
+                                                style="{{ old('messages.' . $key . '.language', $detail->language) ? '' : 'display: none;' }}">
                                                 <label for="message_{{ $key }}" class="form-label">Message</label>
                                                 <textarea class="form-control" id="message_{{ $key }}" name="messages[{{ $key }}][message]"
-                                                    placeholder="Write Your Message..." rows="4">{{ old('messages.' . $key . '.message', $message->message) }}</textarea>
+                                                    placeholder="Write Your Message..." rows="4">{{ old('messages.' . $key . '.message', $detail->message) }}</textarea>
                                                 @error('messages.' . $key . '.message')
                                                     <div class="text-danger">{{ $message }}</div>
                                                 @enderror
@@ -57,8 +57,8 @@
                                             </div>
                                             @if ($key > 0)
                                                 <div class="col-md-1 align-self-end">
-                                                    <span class="btn btn-sm btn-danger remove-row"
-                                                        style="{{ old('messages.' . $key . '.language', $message->language) ? '' : 'display: none;' }}">
+                                                    <span class="btn btn-sm btn-outline-danger remove-row"
+                                                        style="{{ old('messages.' . $key . '.language', $detail->language) ? '' : 'display: none;' }}">
                                                         <i class="ti ti-trash"></i>
                                                     </span>
                                                 </div>
@@ -73,12 +73,9 @@
                                             <select name="messages[0][language]" id="language_selection_0"
                                                 class="form-select language-selection">
                                                 <option value="">Select Language</option>
-                                                <option value="en"
-                                                    {{ old('messages.0.language') == 'en' ? 'selected' : '' }}>English
-                                                </option>
-                                                <option value="ur"
-                                                    {{ old('messages.0.language') == 'ur' ? 'selected' : '' }}>Urdu
-                                                </option>
+                                                @foreach ($languages as $k => $lang)
+                                                    <option value="{{ $lang['lang'] }}">{{ $lang['name'] }}</option>
+                                                @endforeach
                                             </select>
                                             @error('messages.0.language')
                                                 <span class="text-danger">{{ $message }}</span>
@@ -101,7 +98,7 @@
                             </div>
                             <div class="row mt-3">
                                 <div class="col-md-12">
-                                    <button type="button" class="btn btn-primary add-more">Add More <i
+                                    <button type="button" class="btn btn-outline-primary add-more">Add More <i
                                             class="ti ti-plus"></i></button>
                                 </div>
                             </div>
@@ -113,9 +110,9 @@
                                     @error('image')
                                         <div class="text-danger">{{ $message }}</div>
                                     @enderror
-                                    @if ($existingMessages->isNotEmpty() && $existingMessages->first()->image_path)
+                                    @if ($welcomeMessages->isNotEmpty() && $welcomeMessages->first()->image_path)
                                         <p class="mt-2">Current Image:
-                                            <img src="{{ asset($existingMessages->first()->image_path) }}"
+                                            <img src="{{ asset($welcomeMessages->first()->image_path) }}"
                                                 alt="Current Image" width="100">
                                         </p>
                                     @endif
@@ -125,15 +122,15 @@
                                 <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
                                     <input type="hidden" name="is_enable" value="0">
                                     <input class="toggle m-3" id="is_enable" type="checkbox" name="is_enable" value="1"
-                                        {{ old('is_enable', $existingMessages->isNotEmpty() ? $existingMessages->first()->is_enable : 1) == 1 ? 'checked' : '' }}>
+                                        {{ old('is_enable', $welcomeMessages->isNotEmpty() ? $welcomeMessages->first()->is_enable : 0) == 1 ? 'checked' : '' }}>
                                     <label for="is_enable" style="font-size: 15px;">Enable</label>
                                     @error('is_enable')
                                         <div class="text-danger">{{ $message }}</div>
                                     @enderror
                                 </div>
                             </div>
-                            <div class="d-flex justify-content-center mb-3">
-                                <button type="submit" class="btn btn-outline-primary px-5">Save</button>
+                            <div class="d-flex justify-content-center">
+                                <button type="submit" class="btn btn-outline-primary" id="saveButton">Save</button>
                             </div>
                         </form>
                     </div>
@@ -142,7 +139,6 @@
         </div>
     </main>
 @endsection
-
 @section('script')
     <script src="{{ asset('js/welcome-message/create.js') }}"></script>
 @endsection

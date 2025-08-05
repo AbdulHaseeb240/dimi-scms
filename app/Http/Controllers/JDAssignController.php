@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 
-use App\Models\{User, JadwalAssign, Jadwal, JadwalAssignHierarchyDetail};
+use App\Helpers\CommonHelper;
 use App\Helpers\Helper;
-use Illuminate\Http\Request;
+use App\Models\{User, JadwalAssign, Jadwal, JadwalAssignHierarchyDetail};
 use App\Services\KpisApiService;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 
 class JDAssignController  extends Controller
@@ -27,28 +28,22 @@ class JDAssignController  extends Controller
 
     public function create(Request $request)
     {
-        $selections = ['Nigran', 'Shuba Zimadar'];
+        $selections = config('constants.ROLE_SELECTIONS');
 
         $years = Helper::getYears();
         $months = Helper::getMonths();
         $users = User::all();
         $jadwal_list = Jadwal::all();
 
-        try {
-            $params = [
-                'activate' => 1,
-                'order_by' => 'id',
-                'order_type' => 'asc',
-            ];
-            $response = $this->kpisApiService->getCountries($params);
-            $countries = $response['status'] === 'success' ? $response['data'] : [];
-            Log::info('Countries fetched', ['countries' => $countries]);
+        try {       
 
-            return view('admin.jd.jd-assign.create', compact('years', 'months', 'countries', 'selections', 'users', 'jadwal_list'));
+            $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
+
+            return view('admin.jd.jd-assign.create', array_merge(['years' => $years, 'months' => $months, 'users' => $users, 'jadwal_list' => $jadwal_list], $getUserWiseHierarchyData));
+
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
             ]);
             $countries = [];
             return view('admin.jd.jd-assign.create', compact('countries', 'selections'))
@@ -57,6 +52,7 @@ class JDAssignController  extends Controller
     }
 
     public function store(Request $request)
+   
     {
         $validated = $request->validate([
             'year' => 'required|integer',
@@ -67,30 +63,49 @@ class JDAssignController  extends Controller
             'department_id' => 'nullable|integer',
             'level' => 'required|integer',
             'jadwal_id' => 'required|integer',
+            'hierarchy_ids' => 'required|array',
+            'hierarchy_levels' => 'required|array'
         ]);
 
         try {
             DB::beginTransaction();
 
             $adminId = Auth::id();
-            $hierarchyIds = $request->input('hierarchy_ids', []);
+            $hierarchyIds = array_filter($request->input('hierarchy_ids', []));
+            $sortedHierarchyIds = $hierarchyIds;
+            sort($sortedHierarchyIds);
+            $encodedHierarchyIds = json_encode($sortedHierarchyIds);
+
             $existingAssign = JadwalAssign::where([
                 'year' => $request->year,
                 'month' => $request->month,
                 'role_selection' => $request->role_selection,
                 'pms_country_id' => $request->pms_country_id,
                 'client_id' => $request->client_id,
-                'department_id' => $request->department_id,
+                'department_id' => $request->input('department_id', null),
                 'level' => $request->level,
-                'jadwal_id' => $request->jadwal_id,
-            ])->first();
+                'hierarchy_detail_id' => $encodedHierarchyIds,
+            ])->latest()->first();
 
             if ($existingAssign) {
-                $jadwalAssign = $existingAssign;
+                if ($existingAssign->jadwal_id == $request->jadwal_id) {
+                    $jadwalAssign = $existingAssign;
+                } else {
+                    $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
 
-                JadwalAssignHierarchyDetail::where('jadwal_assign_id', $jadwalAssign->id)
-                    ->update(['status' => 0]);
+                    $existingAssign->update([
+                        'jadwal_id' => $request->jadwal_id,
+                        'hierarchy_levels' => json_encode($hierarchy_levels),
+                        'admin_id' => $adminId,
+                        'status' => 1,
+                        'updated_at' => now(),
+                    ]);
+
+                    $jadwalAssign = $existingAssign;
+                }
             } else {
+                $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
+
                 $jadwalAssign = JadwalAssign::create([
                     'year' => $request->year,
                     'month' => $request->month,
@@ -99,26 +114,18 @@ class JDAssignController  extends Controller
                     'client_id' => $request->client_id,
                     'department_id' => $request->input('department_id', null),
                     'level' => $request->level,
+                    'hierarchy_levels' => json_encode($hierarchy_levels),
+                    'hierarchy_detail_id' => $encodedHierarchyIds,
                     'jadwal_id' => $request->jadwal_id,
-                    'admin_id' => Auth::id(),
+                    'admin_id' => $adminId,
+                    'status' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
 
-            $id = $jadwalAssign->id;
-
-            foreach ($hierarchyIds as $hierarchyId) {
-                JadwalAssignHierarchyDetail::create([
-                    'jadwal_assign_id' => $id,
-                    'hierarchy_detail_id' => $hierarchyId,
-                    'status' => 1,
-                    'created_at' => now(),
-                ]);
-            }
-
             DB::commit();
-            return redirect()->back()->with('success', 'Jadwal assign successfully');
+            return redirect()->back()->with('success', 'Jadwal assigned successfully');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Error: ' . $e->getMessage());

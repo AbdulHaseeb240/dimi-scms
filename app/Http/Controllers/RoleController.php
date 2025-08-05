@@ -3,21 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\Permission;
+use App\Models\{Permission, AuthUserPerms};
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\View\View;
 use App\Http\Requests\Roles\{StoreRolesRules, UpdateRoleRequest};
-
+use Illuminate\Support\Facades\Cache;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\{Auth, Session, Gate};
+use App\Services\KpisApiService;
 
 class RoleController extends Controller
 {
     protected $user_id;
-    public function __construct()
+    protected $kpisApiService;
+
+    public function __construct(KpisApiService $kpisApiService)
     {
+        $this->kpisApiService = $kpisApiService;
         $this->middleware(function ($request, $next) {
             $this->user_id = Auth::id();
             return $next($request);
@@ -71,8 +75,15 @@ class RoleController extends Controller
     public function create(): View
     {
         $permission = Permission::with('children')->whereNull('parent_id')->get();
+        $params = [
+            'activate' => 1,
+            'order_by' => 'id',
+            'order_type' => 'asc',
+        ];
 
-        return view('admin.roles.create', compact('permission'));
+        $response = $this->kpisApiService->getCountries($params);
+        $countries = $response['status'] === 'success' ? $response['data'] : [];
+        return view('admin.roles.create', compact('permission', 'countries'));
     }
 
     /**
@@ -87,6 +98,7 @@ class RoleController extends Controller
             $role = Role::create([
                 'name' => $request->input('role_name'),
                 'client_id' => $request->input('client_id'),
+                'country_id' => $request->input('pms_country_id'),
                 'department_id' => $request->input('department_id'),
                 'guard_name' => 'web'
             ]);
@@ -119,9 +131,17 @@ class RoleController extends Controller
         $rolePermissions = DB::table("role_has_permissions")->where("role_has_permissions.role_id", $id)
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
+        $countries = [];
+        $response = $this->kpisApiService->getCountries([
+            'activate' => 1,
+            'order_by' => 'id',
+            'order_type' => 'asc',
+        ]);
+        if ($response['status'] === 'success') {
+            $countries = $response['data'];
+        }
 
-
-        return view('admin.roles.edit', compact('role', 'permission', 'rolePermissions'));
+        return view('admin.roles.edit', compact('role', 'countries', 'permission', 'rolePermissions'));
     }
 
     /**
@@ -157,7 +177,6 @@ class RoleController extends Controller
 
         return redirect()->route('roles.index')
             ->with('success', 'Role updated successfully');
-
     }
 
 
@@ -180,9 +199,76 @@ class RoleController extends Controller
     public function showRoleSelection()
     {
         $user = Auth::user();
-        $roles = $user->roles;
 
-        return view('auth.select-role', compact('roles'));
+        $data['header_roles'] = $user->roles;
+
+        $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
+            ->latest('id')
+            ->get();
+
+        foreach ($data['authUserPerms'] as $permission) {
+                $permission->hierarchy_name = '';
+
+                if (!empty($permission->hierarchy_details)) {
+                    $dataArray = is_array($permission->hierarchy_details)
+                        ? $permission->hierarchy_details
+                        : json_decode($permission->hierarchy_details, true);
+
+                    $permission->hierarchy_name = '';
+
+                    if (!empty($permission->hierarchy_details)) {
+                        $dataArray = is_array($permission->hierarchy_details)
+                            ? $permission->hierarchy_details
+                            : json_decode($permission->hierarchy_details, true);
+
+                        try {
+                            $names = [];
+
+                            // Fetch hierarchy levels (you can remove this if unused)
+                            $request = Request::create('/hierLevels', 'GET', [
+                                'clientId' => $permission->client_id
+                            ]);
+                            $levels_response = app(HierarchyController::class)->getClientHierLevels($request)->getData(true);
+                            $levels = $levels_response['success'] ? $levels_response['data'] : [];
+
+                            foreach ($dataArray as $index => $level) {
+                                $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
+                                $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
+
+                                if (!$hd_id || !$hl_id) {
+                                    $names[] = 'Unknown (Missing ID)';
+                                    continue;
+                                }
+
+                                $parent_hd_id = $index > 0 && isset($dataArray[$index - 1]['org_hier_id'])
+                                    ? $dataArray[$index - 1]['org_hier_id']
+                                    : null;
+
+                                $request = Request::create('/orgHierDetail', 'GET', [
+                                    'hl_id' => $hl_id,
+                                    'parent_hd_id' => $parent_hd_id,
+                                    'clientId' => $permission->client_id,
+                                    'countryId' => $permission->pms_country_id,
+                                ]);
+
+                                $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
+
+                                $hd_key = (string) $hd_id;
+                                if ($response['success'] && isset($response['hlDetails'][$hd_key])) {
+                                    $names[] = $response['hlDetails'][$hd_key];
+                                } else {
+                                    $names[] = 'Unknown';
+                                }
+                            }
+
+                            $permission->hierarchy_name =  end( $names);
+                        } catch (\Exception $e) {
+                            $permission->hierarchy_name = 'Unknown';
+                        }
+                    }
+                }
+            }
+        return view('auth.select-role', compact('data'));
     }
     public function storeRoleSelection(Request $request)
     {
@@ -204,10 +290,20 @@ class RoleController extends Controller
         // 3️⃣ Sync only the selected role's permissions
         $user->syncPermissions($role->permissions);
 
+        $authUserPerms = AuthUserPerms::where('user_id', $user->id)
+            ->where('role_id', $request->role_id)
+            ->where('org_hier_level_id', $request->org_hier_level_id)
+            ->where('client_id', $request->client_id)
+            ->where('country_id', $request->country_id)
+            ->where('user_type', $request->user_type)
+            ->where('user_dept_id', $request->user_dept_id)
+            ->latest('id')
+            ->first();
         // 4️⃣ Store selected role in session
         session([
             'active_role_id' => $request->role_id,
-            'active_role_name' => $role->name
+            'active_role_name' => $role->name,
+            'user_role_levels' => $authUserPerms
         ]);
 
         // Set session flag for welcome modal
@@ -244,14 +340,10 @@ class RoleController extends Controller
     }
     public function clients_roles(Request $request)
     {
-        $role = Role::select('id','name','client_id','department_id')->with('permissions')->where('client_id', $request->clientId)->get();
+        $role = Role::select('id', 'name', 'client_id', 'department_id')->with('permissions')->where('client_id', $request->clientId)->get();
         return response()->json([
             'message' => 'Role switched successfully',
             'data' => $role,
         ]);
     }
-
-
-
-
 }

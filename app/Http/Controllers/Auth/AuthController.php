@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use App\Models\User;
+use Illuminate\Support\Facades\Session;
 
 class AuthController extends Controller
 {
@@ -91,7 +92,6 @@ class AuthController extends Controller
         $existingUser = User::where('keycloak_id', $user['sub'])
             ->with('roles') // This will fetch roles from Spatie's roles table
             ->first();
-
         // Log the user in
         Auth::login($existingUser);
         $roles = $existingUser->roles;
@@ -107,6 +107,7 @@ class AuthController extends Controller
             session(['active_role_id' => $roles->first()->id]);
         }
         // Add language in user session
+        Session::put('role_selected', true);
 
 
         // Redirect to the dashboard

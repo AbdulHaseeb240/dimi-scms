@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Role;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Cache;
@@ -20,9 +20,12 @@ use App\Models\{UserRoleLevelDetail, AuthUserPerms, User};
 class UserController extends Controller
 {
     protected $kpisApiService;
-    function __construct(KpisApiService $kpisApiService)
+    protected $hierarchyController;
+
+    function __construct(KpisApiService $kpisApiService, HierarchyController $hierarchyController)
     {
         $this->kpisApiService = $kpisApiService;
+        $this->hierarchyController = $hierarchyController;
 
         $this->middleware('permission:user-list', ['only' => ['index']]);
         $this->middleware('permission:user-create', ['only' => ['create']]);
@@ -39,23 +42,50 @@ class UserController extends Controller
         $data['roles'] = Role::pluck('id', 'name');
 
         if ($request->ajax()) {
-            $query = User::leftJoin('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
+            // 2) Keycloak users fetch
+            $token = $this->generate_keycloak_token();
+            $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
+
+            $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
+                'timeout' => 300,
+            ]);
+            $keycloakMap = collect(json_decode(
+                $user_list_response->getBody()->getContents(),
+                true               // decode as array
+            ))->pluck('username', 'id');
+            $builder = User::leftJoin('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
                 ->leftJoin('roles', 'roles.id', '=', 'model_has_roles.role_id')
                 ->select(
-                    'users.id as id',
-                    'users.keycloak_id as keycloak_id',
-                    'users.account_title as account_title',
+                    'users.id',
+                    'users.keycloak_id',
+                    'users.account_title',
                     'users.username as username',
-                    'roles.name as role_name',
-                    'users.province_title as province_title',
-                    'users.division_title as division_title',
-                    'users.district_title as district_title',
-                    'users.tehsil_title as tehsil_title',
-                    'users.city_title as city_title',
-                    'users.is_enable as is_enable'
+                    DB::raw('GROUP_CONCAT(CONCAT(roles.name, " (", model_has_roles.role_selection, ")") SEPARATOR ", ") as role_name'),
+                    'users.province_title',
+                    'users.division_title',
+                    'users.district_title',
+                    'users.tehsil_title',
+                    'users.city_title',
+                    'users.is_enable'
                 )
-                ->whereNotIn('users.id', [0]);
+                ->whereNotIn('users.id', [0])
+                ->groupBy(
+                    'users.id',
+                    'users.keycloak_id',
+                    'users.account_title',
+                    'users.username',
+                    'users.province_title',
+                    'users.division_title',
+                    'users.district_title',
+                    'users.tehsil_title',
+                    'users.city_title',
+                    'users.is_enable'
+                );
 
+            $query = $builder->get()->map(function ($row) use ($keycloakMap) {
+                $row->kc_username = $keycloakMap[$row->keycloak_id] ?? null;
+                return $row;
+            });
             // Filters
             if ($request->filled('account_title')) {
                 $query->where('users.account_title', 'like', '%' . $request->account_title . '%');
@@ -93,99 +123,208 @@ class UserController extends Controller
         return view('admin.users.index', $data);
     }
 
-    public function editFormHtml()
-    {
-        $data['selections'] = ['Nigran', 'Shuba Zimadar'];
-        $id = Auth::id();
-        $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
-        $data['user'] = User::find($id);
-        $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
-        $params = [
-            'activate' => 1,
-            'order_by' => 'id',
-            'order_type' => 'asc',
-        ];
-        $data['countries']['data'] = $this->kpisApiService->getCountries($params);
-        return view('admin.users.edit-form-html', compact('data'));
-    }
     public function edit($id)
     {
-        $selections = ['Nigran', 'Shuba Zimadar'];
-        $countries = [];
-        $authId = Auth::id();
+        // generate token
+        $token = $this->generate_keycloak_token();
 
+        // Get user by keycloak ID directly
+        $user = User::find($id);
+        $data['user'] = $user;
+
+        if ($user && isset($user->keycloak_id)) {
+            $KEYCLOAK_USER_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users/' . $user->keycloak_id;
+
+            $user_response = Http::withToken($token)->get($KEYCLOAK_USER_URL, [
+                'timeout' => 300,
+            ]);
+
+            if ($user_response->successful()) {
+                $keycloakUser = json_decode($user_response->getBody()->getContents(), true);
+                $data['user']->username = $keycloakUser['username'] ?? null;
+            } else {
+                $data['user']->username = null; // fallback in case of failure
+            }
+        }
+
+        // Roles and selections (unchanged)
         $data['roles'] = Role::orderBy('id', 'desc')->pluck('name', 'id');
-        $data['user'] = User::find($id);
+        $selections = config('constants.ROLE_SELECTIONS');
+        $countries = [];
+        $userId = $id;
+
         $data['userRole'] = $data['user']->roles->pluck('name', 'id')->all();
         $response = $this->kpisApiService->getCountries([
             'activate' => 1,
             'order_by' => 'id',
             'order_type' => 'asc',
         ]);
-
         if ($response['status'] === 'success') {
             $countries = $response['data'];
         }
-
+        // dd($data['user']);
         // Fetch the latest permissions, ensuring no caching issues
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
-            ->latest('id') // Ensure the latest records are fetched
+            ->latest('id')
             ->get();
 
-        return view('admin.users.edit', compact('data', 'countries', 'selections'));
+        foreach ($data['authUserPerms'] as $permission) {
+            $permission->hierarchy_name = '';
+
+            if (!empty($permission->hierarchy_details)) {
+                $dataArray = is_array($permission->hierarchy_details)
+                    ? $permission->hierarchy_details
+                    : json_decode($permission->hierarchy_details, true);
+
+                $permission->hierarchy_name = '';
+
+                if (!empty($permission->hierarchy_details)) {
+                    $dataArray = is_array($permission->hierarchy_details)
+                        ? $permission->hierarchy_details
+                        : json_decode($permission->hierarchy_details, true);
+
+                    try {
+                        $names = [];
+
+                        // Fetch hierarchy levels (you can remove this if unused)
+                        $request = Request::create('/hierLevels', 'GET', [
+                            'clientId' => $permission->client_id
+                        ]);
+                        $levels_response = app(HierarchyController::class)->getClientHierLevels($request)->getData(true);
+                        $levels = $levels_response['success'] ? $levels_response['data'] : [];
+
+                        foreach ($dataArray as $index => $level) {
+                            $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
+                            $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
+
+                            if (!$hd_id || !$hl_id) {
+                                $names[] = 'Unknown (Missing ID)';
+                                continue;
+                            }
+
+                            $parent_hd_id = $index > 0 && isset($dataArray[$index - 1]['org_hier_id'])
+                                ? $dataArray[$index - 1]['org_hier_id']
+                                : null;
+
+                            $request = Request::create('/orgHierDetail', 'GET', [
+                                'hl_id' => $hl_id,
+                                'parent_hd_id' => $parent_hd_id,
+                                'clientId' => $permission->client_id,
+                                'countryId' => $permission->pms_country_id,
+                            ]);
+
+                            $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
+
+                            $hd_key = (string) $hd_id;
+                            if ($response['success'] && isset($response['hlDetails'][$hd_key])) {
+                                $names[] = $response['hlDetails'][$hd_key];
+                            } else {
+                                $names[] = 'Unknown';
+                            }
+                        }
+
+                        $permission->hierarchy_name = implode(' ، ', $names);
+                    } catch (\Exception $e) {
+                        $permission->hierarchy_name = 'Unknown';
+                    }
+                }
+            }
+        }
+        return view('admin.users.edit', compact('data', 'countries', 'selections', 'userId'));
     }
+
     public function update(Request $request, $id)
     {
         DB::beginTransaction();
         try {
             $userId = $id;
-            $roleIds = [];
-
-            foreach ($request->permissions as $permission) {
-                $roleId = $permission['role'] ?? null;
-                $roleSelection = $permission['role_selection'] ?? null;
-                $countryId = $permission['pms_country_id'] ?? null;
-                $clientId = $permission['client_id'] ?? null;
-                $departmentId = $permission['department_id'] ?? null;
-                $hlId = $permission['level'] ?? null;
-                $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
-
-                if (!$roleId || !$hlId) {
-                    continue;
-                }
-
-                $userRoleLevel = AuthUserPerms::updateOrCreate(
-                    [
-                        'user_id' => $userId,
-                        'role_id' => $roleId
-                    ],
-                    [
-                        'client_id' => $clientId,
-                        'user_dept_id' => $departmentId,
-                        'user_type' => $roleSelection,
-                        'country_id' => $countryId,
-                        'org_hier_level_id' => $hlId,
-                        'hierarchy_details' => $hierarchyDetails
-                    ]
-                );
-
-                $roleIds[] = $roleId;
-            }
-
             $user = User::find($userId);
-            if ($user && count($roleIds) > 0) {
-                $user->roles()->sync($roleIds);
+            $user->account_title = $request->account_title;
+            $user->save();
+            $duplicateMessages = [];
+
+            if ($request->has('permissions') && is_array($request->permissions) && count($request->permissions)) {
+                foreach ($request->permissions as $permission) {
+                    $roleId = $permission['role'] ?? null;
+                    $roleSelection = $permission['role_selection'] ?? null;
+                    $countryId = $permission['pms_country_id'] ?? null;
+                    $clientId = $permission['client_id'] ?? null;
+                    $departmentId = $permission['department_id'] ?? null;
+                    $hlId = $permission['level'] ?? null;
+                    $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
+                    $duplicateMessages = [];
+                    if (!$roleId || !$hlId) {
+                        continue;
+                    }
+
+                    // ✅ Check for duplicate in AuthUserPerms
+                    $existsInAuthUserPerms = AuthUserPerms::where([
+                        'user_id'           => $userId,
+                        'role_id'           => $roleId,
+                        'client_id'         => $clientId,
+                        'user_dept_id'      => $departmentId,
+                        'user_type'         => $roleSelection,
+                        'country_id'        => $countryId,
+                        'org_hier_level_id' => $hlId,
+                    ])->where('hierarchy_details', json_encode($hierarchyDetails))->exists();
+
+                    if (!$existsInAuthUserPerms) {
+                        AuthUserPerms::create([
+                            'user_id'            => $userId,
+                            'role_id'            => $roleId,
+                            'client_id'          => $clientId,
+                            'user_dept_id'       => $departmentId,
+                            'user_type'          => $roleSelection,
+                            'country_id'         => $countryId,
+                            'org_hier_level_id'  => $hlId,
+                            'hierarchy_details'  => $hierarchyDetails,
+                        ]);
+                    } else {
+                        $duplicateMessages[] = "Already Added";
+                    }
+
+                    // ✅ Check for duplicate in model_has_roles
+                    $existsInModelHasRoles = DB::table('model_has_roles')->where([
+                        'role_id'           => $roleId,
+                        'model_type'        => User::class,
+                        'model_id'          => $userId,
+                        'role_selection'    => $roleSelection,
+                        'client_id'         => $clientId,
+                        'department_id'     => $departmentId,
+                        'country_id'        => $countryId,
+                        'org_hier_level_id' => $hlId,
+                    ])->exists();
+
+                    if (!$existsInModelHasRoles) {
+                        DB::table('model_has_roles')->insert([
+                            'role_id'           => $roleId,
+                            'model_type'        => User::class,
+                            'model_id'          => $userId,
+                            'role_selection'    => $roleSelection,
+                            'client_id'         => $clientId,
+                            'department_id'     => $departmentId,
+                            'country_id'        => $countryId,
+                            'org_hier_level_id' => $hlId,
+                        ]);
+                    } else {
+                        $duplicateMessages[] = "Already Added";
+                    }
+                }
             }
-
             DB::commit();
-
-            // Redirect to edit page to trigger prefilling
-            return redirect()->route('users.edit', $id)->with('success', 'User roles and hierarchy saved successfully.');
+            if (count($duplicateMessages)) {
+                return redirect()->route('users.edit', $id)->with([
+                    'success' => 'Already Added.'
+                ]);
+            }
+            return redirect()->route('users.edit', $id)->with('success', 'User roles and hierarchy updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Something went wrong: ' . $e->getMessage());
         }
     }
+
+
 
     public function generate_keycloak_token()
     {
@@ -193,7 +332,6 @@ class UserController extends Controller
         $KEYCLOAK_USERNAME = env('KEYCLOAK_USERNAME');
         $KEYCLOAK_PASSWORD = env('KEYCLOAK_PASSWORD');
         $KEYCLOAK_CLIENT_ID = env('KEYCLOAK_CLIENT_ID');
-
         if ($KEYCLOAK_URL && $KEYCLOAK_USERNAME && $KEYCLOAK_PASSWORD && $KEYCLOAK_CLIENT_ID) {
             // Generate keycloak token
             $response = Http::asForm()->post($KEYCLOAK_URL, [
@@ -225,7 +363,6 @@ class UserController extends Controller
         $user_list = Cache::get('user_list');
         $token = $this->generate_keycloak_token();
         $KEYCLOAK_URL = rtrim(env('KEYCLOAK_BASE_URL'), '/') . '/admin/realms/' . env('KEYCLOAK_REALM') . '/users';
-
         if ($is_fresh === "true") {
             $user_list_response = Http::withToken($token)->get($KEYCLOAK_URL, [
                 'timeout' => 300, // Response timeout
@@ -262,7 +399,6 @@ class UserController extends Controller
                     ];
                 }
             }
-
         }
 
         if ($request->ajax()) {
@@ -299,6 +435,7 @@ class UserController extends Controller
         // Insert new user
         DB::table('users')->insert([
             'keycloak_id' => $keycloakId,
+            'account_title' => $username,
             'username' => $username,
             'created_at' => now(),
             'updated_at' => now(),
@@ -312,27 +449,99 @@ class UserController extends Controller
     }
     public function users_remove_permissions(Request $request)
     {
+        $userId = $request->userId;
+
         // 1. Delete the specific permission record
         AuthUserPerms::where('id', $request->id)
             ->where('role_id', $request->role_id)
             ->delete();
 
-        // 2. Get remaining role_ids for the user
-        $remainingRoles = AuthUserPerms::where('user_id', Auth::id())
+        // 2. Also remove role from model_has_roles
+        DB::table('model_has_roles')
+            ->where('model_id', $userId)
+            ->where('role_id', $request->role_id)
+            ->where('model_type', User::class)
+            ->delete();
+
+        // 3. Get remaining role_ids for the user
+        $remainingRoles = AuthUserPerms::where('user_id', $userId)
             ->pluck('role_id')
             ->unique()
             ->toArray();
 
-        // 3. Sync remaining roles
-        $user = User::find(Auth::id());
+        // 4. Sync user roles
+        $user = User::find($userId);
         if ($user) {
             $user->roles()->sync($remainingRoles);
+
+            // Refresh the authenticated user instance
+            auth()->setUser($user->fresh());
         }
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Permission removed and roles synced successfully.'
+            'message' => 'Role and permission removed successfully.'
         ]);
     }
 
+    public function users_fetch_heierarchy(Request $request)
+    {
+        $id = $request->id;
+        $user = $request->users;
+
+        $permission = AuthUserPerms::where('id', $id)->latest('id')->firstOrFail();
+
+        $hierarchyNames = $user['hierarchy_details'] ? Cache::remember("hierarchy_names_{$permission->id}", now()->addHours(24), function () use ($permission) {
+            try {
+                // Ensure hierarchy_levels is parsed as array
+                $hierarchy_levels = is_array($permission['hierarchy_details'])
+                    ? $permission['hierarchy_details']
+                    : json_decode($permission['hierarchy_details'], true);
+                $names = [];
+
+                // Fetch hierarchy level IDs from controller
+                $request = Request::create('/hierLevels', 'GET', ['clientId' => $permission->client_id]);
+                $levels_response = app(HierarchyController::class)->getClientHierLevels($request)->getData(true);
+                $levels = $levels_response['success'] ? $levels_response['data'] : [];
+
+                foreach ($hierarchy_levels as $index => $level) {
+                    $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
+                    $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
+
+                    if (!$hd_id || !$hl_id) {
+                        $names[] = 'Unknown (Missing ID)';
+                        continue;
+                    }
+
+                    $parent_hd_id = $index > 0 && isset($hierarchy_levels[$index - 1]['org_hier_id'])
+                        ? $hierarchy_levels[$index - 1]['org_hier_id']
+                        : null;
+
+                    $request = Request::create('/orgHierDetail', 'GET', [
+                        'hl_id' => $hl_id,
+                        'parent_hd_id' => $parent_hd_id,
+                        'clientId' => $permission->client_id,
+                        'countryId' => $permission->pms_country_id,
+                    ]);
+
+                    $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
+
+                    if ($response['success'] && isset($response['hlDetails'][$hd_id])) {
+                        $names[] = $response['hlDetails'][$hd_id];
+                    } else {
+                        $names[] = 'Unknown';
+                    }
+                }
+                return implode(' ، ', $names);
+            } catch (\Exception $e) {
+                return 'Unknown';
+            }
+        }) : '';
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'hierarchy' => $hierarchyNames,
+            ]
+        ]);
+    }
 }

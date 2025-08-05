@@ -174,4 +174,12 @@ return [
         '11' => 'November',
         '12' => 'December'
     ],
+    'ROLE_SELECTIONS' => [
+        'Nigran' => 'Nigran',
+        'Shuba Zimadar' => 'Shuba Zimadar',
+    ],
+    'pak_auth_urls' => [
+        'local' => 'http://172.17.0.136:2222/api/auth/get_profile',
+        'stage' => 'https://aws-stage.dibaadm.com:9080/api/auth',
+    ],
 ];

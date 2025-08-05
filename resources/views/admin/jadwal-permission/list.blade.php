@@ -9,13 +9,39 @@
         height: 25px;
         margin-top: 0;
     }
+    [dir="rtl"] .breadcrumb-button-row .text-md-end {
+            text-align: end !important;
+            /* Force left-align in RTL */
+            justify-content: flex-start;
+            /* Ensure flex content aligns left */
+        }
 
+        /* Responsive adjustments */
+        @media (max-width: 767.98px) {
+            .breadcrumb-button-row .col-12:not(:last-child) {
+                margin-bottom: 0.5rem;
+            }
+
+            /* Ensure button alignment on mobile */
+            .breadcrumb-button-row .text-md-end {
+                text-align: end;
+                /* Maintain alignment */
+            }
+        }
 </style>
 @endsection
 @section('main-content')
 <main>
     <div class="container-fluid">
-        @include('partials.breadcrumb')
+        <!-- Breadcrumb and Button Row -->
+        <div class="row align-items-center mb-3 breadcrumb-button-row">
+            <div class="col-12 col-md-auto">
+                @include('partials.breadcrumb')
+            </div>
+            <div class="col-12 col-md text-md-end">
+                <a href="{{ route('jadwal-permission.create') }}" class="btn btn-outline-primary b-r-22">Add New</a>
+            </div>
+        </div>
         <div class="row m-1">
             <div class="col-12">
                 <div class="card">
@@ -69,7 +95,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-light-secondary btn-sm" data-bs-dismiss="modal" type="button">Close</button>
+                        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" type="button">Close</button>
                     </div>
                 </div>
             </div>
