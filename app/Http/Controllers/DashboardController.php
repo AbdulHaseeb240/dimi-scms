@@ -17,10 +17,10 @@ class DashboardController extends Controller
         $locale = session()->get('app_locale', 'ENG');
 
         $roleSelected = Session::has('role_selected');
-
-        if ($roleSelected) {
-            Session::forget('role_selected');
-        }
+        // dd($roleSelected);
+        // if ($roleSelected) {
+        //     Session::forget('role_selected');
+        // }
 
         $welcomeMessage = WelcomeMessage::where('is_enable', 1)->first();
         if ($welcomeMessage) {
@@ -28,14 +28,14 @@ class DashboardController extends Controller
                 ->where('language', $locale)
                 ->first();
 
-
             if ($welcomeDetail) {
-                $showWelcomeModal = $roleSelected && $welcomeMessage->is_enable === 1;
+                $showWelcomeModal = $roleSelected && $welcomeMessage->is_enable == 1;
 
                 $welcomeModal = (object) [
                     'message' => $welcomeDetail->message,
                     'image_path' => $welcomeMessage->image_path,
                 ];
+
             }
         } else {
             Log::warning('No active welcome message found in welcome_messages table');
