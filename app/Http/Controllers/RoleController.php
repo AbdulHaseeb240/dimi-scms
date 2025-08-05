@@ -198,77 +198,7 @@ class RoleController extends Controller
     }
     public function showRoleSelection()
     {
-        $user = Auth::user();
-
-        $data['header_roles'] = $user->roles;
-
-        $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
-            ->latest('id')
-            ->get();
-
-        foreach ($data['authUserPerms'] as $permission) {
-                $permission->hierarchy_name = '';
-
-                if (!empty($permission->hierarchy_details)) {
-                    $dataArray = is_array($permission->hierarchy_details)
-                        ? $permission->hierarchy_details
-                        : json_decode($permission->hierarchy_details, true);
-
-                    $permission->hierarchy_name = '';
-
-                    if (!empty($permission->hierarchy_details)) {
-                        $dataArray = is_array($permission->hierarchy_details)
-                            ? $permission->hierarchy_details
-                            : json_decode($permission->hierarchy_details, true);
-
-                        try {
-                            $names = [];
-
-                            // Fetch hierarchy levels (you can remove this if unused)
-                            $request = Request::create('/hierLevels', 'GET', [
-                                'clientId' => $permission->client_id
-                            ]);
-                            $levels_response = app(HierarchyController::class)->getClientHierLevels($request)->getData(true);
-                            $levels = $levels_response['success'] ? $levels_response['data'] : [];
-
-                            foreach ($dataArray as $index => $level) {
-                                $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
-                                $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
-
-                                if (!$hd_id || !$hl_id) {
-                                    $names[] = 'Unknown (Missing ID)';
-                                    continue;
-                                }
-
-                                $parent_hd_id = $index > 0 && isset($dataArray[$index - 1]['org_hier_id'])
-                                    ? $dataArray[$index - 1]['org_hier_id']
-                                    : null;
-
-                                $request = Request::create('/orgHierDetail', 'GET', [
-                                    'hl_id' => $hl_id,
-                                    'parent_hd_id' => $parent_hd_id,
-                                    'clientId' => $permission->client_id,
-                                    'countryId' => $permission->pms_country_id,
-                                ]);
-
-                                $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
-
-                                $hd_key = (string) $hd_id;
-                                if ($response['success'] && isset($response['hlDetails'][$hd_key])) {
-                                    $names[] = $response['hlDetails'][$hd_key];
-                                } else {
-                                    $names[] = 'Unknown';
-                                }
-                            }
-
-                            $permission->hierarchy_name =  end( $names);
-                        } catch (\Exception $e) {
-                            $permission->hierarchy_name = 'Unknown';
-                        }
-                    }
-                }
-            }
-        return view('auth.select-role', compact('data'));
+        return view('auth.select-role');
     }
     public function storeRoleSelection(Request $request)
     {
