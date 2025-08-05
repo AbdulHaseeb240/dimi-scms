@@ -11,13 +11,11 @@ return $path;
 }
 $currentRoute = Route::currentRouteName();
 $activePathIds = active_path_ids($menuItems, $currentRoute);
-
 if (!isset($GLOBALS['__uid'])) {
 $GLOBALS['__uid'] = 0;
 }
 @endphp
 @endonce
-
 @foreach ($menus as $k => $menu)
 @php
 $key = $k;
@@ -27,7 +25,6 @@ $isOpen = in_array($menu->id, $activePathIds, true);
 $isCurrent = $menu->route && $menu->route === $currentRoute;
 $menuUrl = $menu->route ? route($menu->route) : 'javascript:void(0)';
 @endphp
-
 @if ($children->count())
 <li data-index="{{ $key }}">
   <a href="#submenu-{{ $uid }}"
@@ -59,62 +56,31 @@ $menuUrl = $menu->route ? route($menu->route) : 'javascript:void(0)';
 @endif
 @endforeach
 
+
 <script>
-  window.onload = () => {
-    setTimeout(() => {
-      const currentUrl = window.location.origin + window.location.pathname;
-
-      // Step 1: Remove all active/expanded states
-      document.querySelectorAll('li[data-index], .no-sub').forEach(li => {
-        li.classList.remove('active', 'main-active-class');
-      });
-
-      document.querySelectorAll('.submenu').forEach(ul => {
-        ul.classList.remove('show');
-      });
-
-      document.querySelectorAll('a[data-bs-toggle="collapse"]').forEach(a => {
-        a.setAttribute('aria-expanded', 'false');
-      });
-
-      // Step 2: Find the matching <a> tag by URL
-      const activeLink = Array.from(document.querySelectorAll('a[href^="' + window.location.origin + '"]'))
-        .find(a => {
-          const href = a.getAttribute('href');
-          return !href.startsWith('#submenu-') && a.href.split(/[?#]/)[0] === currentUrl;
-        });
-
-      if (activeLink) {
-        const activeLi = activeLink.closest('li');
-        if (activeLi) {
-          activeLi.classList.add('active');
-
-          // 🔁 Traverse up and activate all parent menus
-          let currentUl = activeLi.closest('ul.submenu');
-          while (currentUl) {
-            const parentLi = currentUl.closest('li[data-index]');
-            if (parentLi) {
-              parentLi.classList.add('main-active-class');
-
-              // Expand submenu
-              currentUl.classList.add('show');
-
-              // Set aria-expanded to true
-              const toggleAnchor = parentLi.querySelector('a[data-bs-toggle="collapse"]');
-              if (toggleAnchor) {
-                toggleAnchor.setAttribute('aria-expanded', 'true');
-                toggleAnchor.classList.remove('collapsed');
-              }
-            }
-
-            // Move one level up
-            currentUl = parentLi?.closest('ul.submenu');
-          }
-        }
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('li[data-index]').forEach(li => {
+      const index = li.getAttribute('data-index');
+      const ul = document.querySelector(`ul[data-index="${index}"]`);
+      if (ul && ul.classList.contains('show')) {
+        li.classList.add('main-active-class');
       }
+    });
 
-      // Step 3: Collapse everything else
+    setTimeout(() => {
       document.querySelectorAll('li[data-index]').forEach(li => {
+        $('.no-sub').removeClass('active');
+        if (li.classList.contains('main-active-class')) {
+          return;
+        }
+        const index = li.getAttribute('data-index');
+        const ul = document.querySelector(`ul[data-index="${index}"]`);
+        if (ul && ul.classList.contains('collapse') && ul.classList.contains('show')) {
+          ul.classList.remove('show');
+          ul.querySelectorAll('li.active').forEach(innerLi => {
+            innerLi.classList.remove('active');
+          });
+        }
         if (!li.classList.contains('main-active-class')) {
           const submenu = li.querySelector('.submenu');
           const anchor = li.querySelector('a[data-bs-toggle="collapse"]');
@@ -122,6 +88,6 @@ $menuUrl = $menu->route ? route($menu->route) : 'javascript:void(0)';
           if (anchor) anchor.setAttribute('aria-expanded', 'false');
         }
       });
-    }, 500); // Delay of 500ms (you can adjust this value as needed)
-  };
+    }, 300);
+  });
 </script>
