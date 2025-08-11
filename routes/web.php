@@ -138,4 +138,9 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // JD Assign
     Route::resource('jd-assign', JDAssignController::class);
+
+    Route::get('advance-jadwal-entry', [JDController::class, 'create_advance_jadwal'])->name('advance.jadwal.entry');
+    Route::post('/advance-jadwal/get-dates', [JDController::class, 'getDates'])->name('advance.jadwal.getDates');
+    Route::post('/jadwal/store-advance', [JDController::class, 'storeAdvanceJadwal'])->name('jadwal.store.advance');
+    Route::post('/jadwal/delete-advance', [JDController::class, 'deleteAdvanceJadwal'])->name('jadwal.delete.advance');
 });

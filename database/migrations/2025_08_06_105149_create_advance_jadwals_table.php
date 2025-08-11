@@ -1,0 +1,33 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateAdvanceJadwalsTable extends Migration
+{
+    public function up()
+    {
+        Schema::create('advance_jadwals', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->date('date');
+            $table->string('work');
+            $table->string('place');
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
+            $table->text('more_info')->nullable();
+            $table->boolean('is_change')->default(0);
+            $table->text('history')->nullable();
+            $table->softDeletes();
+            $table->timestamps();
+
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+        });
+    }
+
+    public function down()
+    {
+        Schema::dropIfExists('advance_jadwals');
+    }
+}

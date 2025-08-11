@@ -374,4 +374,45 @@ class Helper
             'December'
         ];
     }
+
+    /**
+     * Get an array of the current month and the next 12 months.
+     *
+     * @return array
+     */
+    public static function getMonthOptions()
+    {
+        $months = [];
+        $currentMonth = Carbon::now();
+
+        for ($i = 0; $i < 13; $i++) {
+            $month = $currentMonth->copy()->addMonths($i);
+            $months[] = [
+                'value' => $month->format('Y-m'),
+                'label' => $month->format('F Y'),
+                'selected' => $i === 0 // Select current month by default
+            ];
+        }
+
+        return $months;
+    }
+
+    /**
+     * Get an array of dates for a given month.
+     *
+     * @param string $yearMonth Format: 'YYYY-MM'
+     * @return \Illuminate\Support\Collection
+     */
+    public static function getDatesInMonth($yearMonth)
+    {
+        $date = Carbon::createFromFormat('Y-m', $yearMonth)->startOfMonth();
+        $daysInMonth = $date->daysInMonth;
+        $dates = [];
+
+        for ($day = 1; $day <= $daysInMonth; $day++) {
+            $dates[] = $date->copy()->setDay($day);
+        }
+
+        return collect($dates);
+    }
 }
