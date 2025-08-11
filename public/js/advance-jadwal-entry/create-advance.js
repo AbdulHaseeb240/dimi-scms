@@ -45,11 +45,12 @@ $(document).ready(function () {
             const $dateHeader = $button.closest('.date-header');
             const $lastField = $dateHeader.next('.field-container');
             const date = $lastField.find('select[name^="work"]').attr('name').match(/\[(.*?)\]/)[1];
-
+        
             const workOptions = window.workTypes.map(type => 
-                `<option value="${type.heading}">${type.heading.charAt(0).toUpperCase() + type.heading.slice(1)} (Target: ${type.target})</option>`
+                `<option value="${type.heading}" data-id="${type.id}">${type.heading.charAt(0).toUpperCase() + type.heading.slice(1)} (Target: ${type.target})</option>`
             ).join('');
-
+            const defaultTaskId = window.workTypes.length > 0 ? window.workTypes[0].id : ''; // Pehla id default ke liye
+        
             const newIndex = $dateHeader.nextUntil('.date-header').length;
             const newField = `
                 <div class="col-12 field-container mt-2 animating" data-date="${date}" data-index="${newIndex}">
@@ -59,6 +60,7 @@ $(document).ready(function () {
                                 <option value="" disabled selected>Select the work</option>
                                 ${workOptions}
                             </select>
+                            <input type="hidden" name="task_id[${date}][${newIndex}]" id="task_id_${date}_${newIndex}" value="${defaultTaskId}"> 
                         </div>
                         <div class="col-md-4">
                             <input class="form-control" name="place[${date}][${newIndex}]" type="text" placeholder="Enter the place">
@@ -76,6 +78,14 @@ $(document).ready(function () {
                 $(this).removeClass('animating');
             });
             initializeButtons();
+        });
+        $('select[name^="work"]').on('change', function () {
+            const $select = $(this);
+            const $taskIdInput = $select.closest('.field-row').find('input[name^="task_id"]');
+            const selectedOption = $select.find('option:selected');
+            const taskId = selectedOption.data('id');
+            $taskIdInput.val(taskId);
+            console.log('Task ID set to:', taskId); // Add this for debugging
         });
         
     }

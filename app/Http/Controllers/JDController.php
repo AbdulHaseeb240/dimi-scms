@@ -303,11 +303,11 @@ class JDController extends Controller
 
         $workTypes = $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
             ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
-            ->select('jadwal_tasks.heading', 'jadwal_tasks.target')
+            ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id')
             ->distinct()
             ->get()
             ->map(function ($item) {
-                return ['heading' => $item->heading, 'target' => $item->target];
+                return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
             })
             ->toArray();
         $workTypes = !empty($workTypes) ? $workTypes : [];
@@ -335,6 +335,7 @@ class JDController extends Controller
                             'start_time' => $entry->start_time,
                             'end_time' => $entry->end_time,
                             'more_info' => $entry->more_info,
+                            'task_id' => $entry->task_id,
                         ];
                     })->values(); // Reset indices to avoid gaps
                 })
@@ -382,11 +383,11 @@ class JDController extends Controller
 
         $workTypes = $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
             ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
-            ->select('jadwal_tasks.heading', 'jadwal_tasks.target')
+            ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id')
             ->distinct()
             ->get()
             ->map(function ($item) {
-                return ['heading' => $item->heading, 'target' => $item->target];
+                return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
             })
             ->toArray();
         $workTypes = !empty($workTypes) ? $workTypes : [];
@@ -414,6 +415,7 @@ class JDController extends Controller
                             'start_time' => $entry->start_time,
                             'end_time' => $entry->end_time,
                             'more_info' => $entry->more_info,
+                            'task_id' => $entry->task_id,
                         ];
                     })->values(); // Reset indices to avoid gaps
                 })
@@ -434,6 +436,7 @@ class JDController extends Controller
 
     public function storeAdvanceJadwal(Request $request)
     {
+        // dd($request->input('task_id'));
         try {
             // Get user_id from Auth
             $user_id = Auth::id();
@@ -450,8 +453,8 @@ class JDController extends Controller
             $start_times = $request->input('start_time', []);
             $end_times = $request->input('end_time', []);
             $more_infos = $request->input('more_info', []);
+            $task_ids = $request->input('task_id', []);
             $selectedMonth = $request->input('selected_month', now()->format('Y-m')); // Get selected month from hidden input
-
             // Check if work array is empty or not set
             if (empty($works) || !is_array($works)) {
                 return redirect()->back()->withErrors(['error' => 'No work data provided. Please select at least one work item.']);
@@ -475,6 +478,7 @@ class JDController extends Controller
                         'start_time' => $start_times[$date][$index] ?? null,
                         'end_time' => $end_times[$date][$index] ?? null,
                         'more_info' => $more_infos[$date][$index] ?? null,
+                        'task_id' => $task_ids[$date][$index] ?? null,
                         'is_change' => isset($ids[$date][$index]) && $ids[$date][$index] ? 1 : 0
                     ];
 
@@ -483,6 +487,7 @@ class JDController extends Controller
 
                     if ($entryId) {
                         $existingEntry = AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->first();
+                        // dd($existingEntry);
                         if ($existingEntry) {
                             $history = $existingEntry->history ? json_decode($existingEntry->history, true) : [];
                             $history[] = ['work' => $existingEntry->work, 'updated_at' => now()->toDateTimeString()];

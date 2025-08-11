@@ -16,6 +16,7 @@ class AdvanceJadwal extends Model
         'user_id',
         'date',
         'work',
+        'task_id',
         'place',
         'start_time',
         'end_time',

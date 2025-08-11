@@ -295,8 +295,7 @@
                                                         @php
                                                             $isUsedInMonth = !empty($usedWorkTypes) && in_array($workType['heading'], $usedWorkTypes);
                                                         @endphp
-                                                        <option value="{{ $workType['heading'] }}" 
-                                                                {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
+                                                        <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}" {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
                                                             {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                                         </option>
                                                         <style>
@@ -304,8 +303,9 @@
                                                                 background-color: {{ $isUsedInMonth ? '#ffffff' : '#8C76F0' }};
                                                             }
                                                         </style>
-                                                    @endforeach
+                                                        @endforeach
                                                     </select>
+                                                    <input type="hidden" name="task_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_id'] ?? '' }}"> <!-- Add this -->
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input class="form-control" name="place[{{ $dateString }}][{{ $index }}]" type="text" placeholder="Enter the place" value="{{ $entry['place'] ?? '' }}">
@@ -346,11 +346,12 @@
                                                     <select class="form-control" name="work[{{ $dateString }}][0]">
                                                         <option value="" disabled selected>Select the work</option>
                                                         @foreach ($workTypes as $workType)
-                                                            <option value="{{ $workType['heading'] }}">
+                                                            <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}">
                                                                 {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                                             </option>
                                                         @endforeach
                                                     </select>
+                                                    <input type="hidden" name="task_id[{{ $dateString }}][0]" value=""> <!-- Add this -->
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input class="form-control" name="place[{{ $dateString }}][0]" type="text" placeholder="Enter the place">
