@@ -13,6 +13,7 @@ class CreateAdvanceJadwalsTable extends Migration
             $table->unsignedBigInteger('user_id');
             $table->date('date');
             $table->string('work');
+            $table->unsignedBigInteger('task_id')->nullable();
             $table->string('place');
             $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();
@@ -21,7 +22,6 @@ class CreateAdvanceJadwalsTable extends Migration
             $table->text('history')->nullable();
             $table->softDeletes();
             $table->timestamps();
-
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
