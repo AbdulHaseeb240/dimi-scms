@@ -435,93 +435,108 @@ class JDController extends Controller
     }
 
     public function storeAdvanceJadwal(Request $request)
-    {
-        // dd($request->input('task_id'));
-        try {
-            // Get user_id from Auth
-            $user_id = Auth::id();
+{
+    try {
+        // User ID Auth se lenge
+        $user_id = Auth::id();
 
-            // Check if user is authenticated
-            if (is_null($user_id)) {
-                return redirect()->back()->withErrors(['error' => 'User not authenticated. Please log in.']);
-            }
-
-            // Get form data
-            $works = $request->input('work', []);
-            $ids = $request->input('id', []);
-            $places = $request->input('place', []);
-            $start_times = $request->input('start_time', []);
-            $end_times = $request->input('end_time', []);
-            $more_infos = $request->input('more_info', []);
-            $task_ids = $request->input('task_id', []);
-            $selectedMonth = $request->input('selected_month', now()->format('Y-m')); // Get selected month from hidden input
-            // Check if work array is empty or not set
-            if (empty($works) || !is_array($works)) {
-                return redirect()->back()->withErrors(['error' => 'No work data provided. Please select at least one work item.']);
-            }
-
-            // Process entries
-            foreach ($works as $date => $workArray) {
-                if (!is_array($workArray) || empty($workArray)) {
-                    continue; // Skip if no work items for this date
-                }
-                foreach ($workArray as $index => $work) {
-                    if (empty($work)) {
-                        continue; // Skip if work is empty
-                    }
-
-                    $entryData = [
-                        'user_id' => $user_id,
-                        'date' => $date,
-                        'work' => $work,
-                        'place' => $places[$date][$index] ?? 'default_place',
-                        'start_time' => $start_times[$date][$index] ?? null,
-                        'end_time' => $end_times[$date][$index] ?? null,
-                        'more_info' => $more_infos[$date][$index] ?? null,
-                        'task_id' => $task_ids[$date][$index] ?? null,
-                        'is_change' => isset($ids[$date][$index]) && $ids[$date][$index] ? 1 : 0
-                    ];
-
-                    // Check if this is an existing entry (has id)
-                    $entryId = $ids[$date][$index] ?? null;
-
-                    if ($entryId) {
-                        $existingEntry = AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->first();
-                        // dd($existingEntry);
-                        if ($existingEntry) {
-                            $history = $existingEntry->history ? json_decode($existingEntry->history, true) : [];
-                            $history[] = ['work' => $existingEntry->work, 'updated_at' => now()->toDateTimeString()];
-                            $entryData['history'] = json_encode($history); // Save history as JSON
-                        }
-                        // Update existing entry
-                        AdvanceJadwal::where('id', $entryId)
-                            ->where('user_id', $user_id)
-                            ->update($entryData);
-                    } else {
-                        // Create new entry only if it doesn't exist with exact same data
-                        $existingEntry = AdvanceJadwal::where('user_id', $user_id)
-                            ->where('date', $date)
-                            ->where('work', $work)
-                            ->where('place', $entryData['place'])
-                            ->where('start_time', $entryData['start_time'])
-                            ->where('end_time', $entryData['end_time'])
-                            ->where('more_info', $entryData['more_info'])
-                            ->first();
-
-                        if (!$existingEntry) {
-                            AdvanceJadwal::create($entryData);
-                        }
-                    }
-                }
-            }
-
-            // Redirect with the selected month
-            $currentMonth = $request->input('selected_month', request()->query('month', now()->format('Y-m')));
-            return redirect()->route('advance.jadwal.entry', ['month' => $currentMonth])->with('success', 'Jadwal entries saved successfully!');
-        } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['error' => 'Failed to save entries: ' . $e->getMessage()]);
+        if (is_null($user_id)) {
+            return redirect()->back()->withErrors(['error' => 'User not authenticated. Please log in.']);
         }
+
+        // Form data lenge
+        $works = $request->input('work', []);
+        $ids = $request->input('id', []);
+        $places = $request->input('place', []);
+        $start_times = $request->input('start_time', []);
+        $end_times = $request->input('end_time', []);
+        $more_infos = $request->input('more_info', []);
+        $task_ids = $request->input('task_id', []);
+        $selectedMonth = $request->input('selected_month', now()->format('Y-m')); // Selected month lenge
+
+        if (empty($works) || !is_array($works)) {
+            return redirect()->back()->withErrors(['error' => 'No work data provided. Please select at least one work item.']);
+        }
+
+        // Entries process karenge
+        foreach ($works as $date => $workArray) {
+            if (!is_array($workArray) || empty($workArray)) {
+                continue;
+            }
+            foreach ($workArray as $index => $work) {
+                if (empty($work)) {
+                    continue;
+                }
+
+                $entryData = [
+                    'user_id' => $user_id,
+                    'date' => $date,
+                    'work' => $work,
+                    'place' => $places[$date][$index] ?? 'default_place',
+                    'start_time' => $start_times[$date][$index] ?? null,
+                    'end_time' => $end_times[$date][$index] ?? null,
+                    'more_info' => $more_infos[$date][$index] ?? null,
+                    'task_id' => $task_ids[$date][$index] ?? null,
+                    'is_change' => 0 
+                ];
+
+                // Check karenge ke yeh existing entry hai ya nahi
+                $entryId = $ids[$date][$index] ?? null;
+
+                if ($entryId) {
+                    $existingEntry = AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->first();
+                    if ($existingEntry) {
+
+                        $isChanged = (
+                            $existingEntry->work != $work ||
+                            // $existingEntry->place != ($places[$date][$index] ?? 'default_place') ||
+                            // $existingEntry->start_time != ($start_times[$date][$index] ?? null) ||
+                            // $existingEntry->end_time != ($end_times[$date][$index] ?? null) ||
+                            // $existingEntry->more_info != ($more_infos[$date][$index] ?? null) ||
+                            $existingEntry->task_id != ($task_ids[$date][$index] ?? null)
+                        );
+
+                        if ($isChanged) {
+                            $entryData['is_change'] = $existingEntry->is_change == 1 ? 1 : 1;
+
+                            // History ko overwrite karenge sirf purane work se
+                            $history = [
+                                'task_id' => $existingEntry->task_id,
+                                'work' => $existingEntry->work,
+                                'updated_at' => now()->toDateTimeString()
+                            ];
+                            $entryData['history'] = json_encode($history);
+                        } else {
+                            $entryData['is_change'] = $existingEntry->is_change;
+                            $entryData['history'] = $existingEntry->history;
+                        }
+
+                        AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->update($entryData);
+                    }
+                } else {
+                    $existingEntry = AdvanceJadwal::where('user_id', $user_id)
+                        ->where('date', $date)
+                        ->where('work', $work)
+                        ->where('place', $entryData['place'])
+                        ->where('start_time', $entryData['start_time'])
+                        ->where('end_time', $entryData['end_time'])
+                        ->where('more_info', $entryData['more_info'])
+                        ->where('task_id', $entryData['task_id'])
+                        ->first();
+
+                    if (!$existingEntry) {
+                        AdvanceJadwal::create($entryData);
+                    }
+                }
+            }
+        }
+
+        $currentMonth = $request->input('selected_month', request()->query('month', now()->format('Y-m')));
+        return redirect()->route('advance.jadwal.entry', ['month' => $currentMonth])->with('success', 'Jadwal entries saved successfully!');
+    } catch (\Exception $e) {
+        return redirect()->back()->withErrors(['error' => 'Failed to save entries: ' . $e->getMessage()]);
     }
+}
     public function deleteAdvanceJadwal(Request $request)
     {
         try{
