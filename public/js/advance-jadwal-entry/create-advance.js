@@ -94,31 +94,57 @@ $(document).ready(function () {
         const entryId = $button.data('id');
         const date = $button.data('date');
         const index = $button.data('index');
-    
-        if (confirm('Are you sure you want to delete this entry?')) {
-            $.ajax({
-                url: '/jadwal/delete-advance', // Adjust as per your app
-                method: 'POST',
-                data: {
-                    id: entryId,
-                    date: date,
-                    index: index,
-                    _token: window.csrfToken
-                },
-                success: function (response) {
-                    if (response.success) {
-                        alert('Entry deleted successfully!');
-                        location.reload();
-                    } else {
-                        alert('Failed to delete entry. Please try again.');
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to delete this entry?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '/jadwal/delete-advance', // Adjust as per your app
+                    method: 'POST',
+                    data: {
+                        id: entryId,
+                        date: date,
+                        index: index,
+                        _token: window.csrfToken
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                title: 'Deleted!',
+                                text: 'Entry deleted successfully!',
+                                icon: 'success',
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Failed!',
+                                text: 'Failed to delete entry. Please try again.',
+                                icon: 'error'
+                            });
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error:', status, error);
+                        Swal.fire({
+                            title: 'Error!',
+                            text: 'Error deleting entry. Please try again.',
+                            icon: 'error'
+                        });
                     }
-                },
-                error: function (xhr, status, error) {
-                    console.error('Error:', status, error);
-                    alert('Error deleting entry. Please try again.');
-                }
-            });
-        }
+                });
+            }
+        });
     });
     // Update save button handler to use is-invalid class
     $('#jadwalForm').on('submit', function (e) {
