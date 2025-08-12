@@ -437,14 +437,12 @@ class JDController extends Controller
     public function storeAdvanceJadwal(Request $request)
 {
     try {
-        // User ID Auth se lenge
         $user_id = Auth::id();
 
         if (is_null($user_id)) {
             return redirect()->back()->withErrors(['error' => 'User not authenticated. Please log in.']);
         }
 
-        // Form data lenge
         $works = $request->input('work', []);
         $ids = $request->input('id', []);
         $places = $request->input('place', []);
@@ -458,7 +456,6 @@ class JDController extends Controller
             return redirect()->back()->withErrors(['error' => 'No work data provided. Please select at least one work item.']);
         }
 
-        // Entries process karenge
         foreach ($works as $date => $workArray) {
             if (!is_array($workArray) || empty($workArray)) {
                 continue;
@@ -480,7 +477,7 @@ class JDController extends Controller
                     'is_change' => 0 
                 ];
 
-                // Check karenge ke yeh existing entry hai ya nahi
+                // check existing entry available or not available
                 $entryId = $ids[$date][$index] ?? null;
 
                 if ($entryId) {
