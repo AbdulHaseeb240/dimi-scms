@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
-use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail};
+use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail, TaskUpdateCount};
 
 
 class JDController extends Controller
@@ -503,6 +503,17 @@ class JDController extends Controller
                                 'updated_at' => now()->toDateTimeString()
                             ];
                             $entryData['history'] = json_encode($history);
+
+                                // task update counter logic
+                                $taskId = $entryData['task_id'];
+                                if ($taskId) {
+                                    $taskCount = TaskUpdateCount::firstOrCreate(
+                                        ['task_id' => $taskId, 'month' => $selectedMonth],
+                                        ['count' => 0]
+                                    );
+                                    $taskCount->increment('count');
+                                }
+
                         } else {
                             $entryData['is_change'] = $existingEntry->is_change;
                             $entryData['history'] = $existingEntry->history;
