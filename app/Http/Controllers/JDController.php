@@ -321,6 +321,7 @@ class JDController extends Controller
         $savedEntries = [];
         if ($user_id) {
             $savedEntries = AdvanceJadwal::where('user_id', $user_id)
+                ->where('org_hier_level_id',$org_hier_level_id)
                 ->whereYear('date', substr($month, 0, 4))
                 ->whereMonth('date', substr($month, 5, 2))
                 ->orderBy('id', 'asc')
@@ -401,6 +402,7 @@ class JDController extends Controller
         $savedEntries = [];
         if ($user_id) {
             $savedEntries = AdvanceJadwal::where('user_id', $user_id)
+                ->where('org_hier_level_id',$org_hier_level_id)    
                 ->whereYear('date', substr($month, 0, 4))
                 ->whereMonth('date', substr($month, 5, 2))
                 ->orderBy('id', 'asc')
@@ -435,76 +437,86 @@ class JDController extends Controller
     }
 
     public function storeAdvanceJadwal(Request $request)
-{
-    try {
-        $user_id = Auth::id();
+    {
+        $userRoleLevels = session('user_role_levels');
+        $role_id = $userRoleLevels['role_id'] ?? null;
+        $country_id = $userRoleLevels['country_id'] ?? null;
+        $client_id = $userRoleLevels['client_id'] ?? null;
+        $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
+        $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
 
-        if (is_null($user_id)) {
-            return redirect()->back()->withErrors(['error' => 'User not authenticated. Please log in.']);
-        }
+        $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+        $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null;
 
-        $works = $request->input('work', []);
-        $ids = $request->input('id', []);
-        $places = $request->input('place', []);
-        $start_times = $request->input('start_time', []);
-        $end_times = $request->input('end_time', []);
-        $more_infos = $request->input('more_info', []);
-        $task_ids = $request->input('task_id', []);
-        $selectedMonth = $request->input('selected_month', now()->format('Y-m')); // Selected month lenge
+        try {
+            $user_id = Auth::id();
 
-        if (empty($works) || !is_array($works)) {
-            return redirect()->back()->withErrors(['error' => 'No work data provided. Please select at least one work item.']);
-        }
-
-        foreach ($works as $date => $workArray) {
-            if (!is_array($workArray) || empty($workArray)) {
-                continue;
+            if (is_null($user_id)) {
+                return redirect()->back()->withErrors(['error' => 'User not authenticated. Please log in.']);
             }
-            foreach ($workArray as $index => $work) {
-                if (empty($work)) {
+
+            $works = $request->input('work', []);
+            $ids = $request->input('id', []);
+            $places = $request->input('place', []);
+            $start_times = $request->input('start_time', []);
+            $end_times = $request->input('end_time', []);
+            $more_infos = $request->input('more_info', []);
+            $task_ids = $request->input('task_id', []);
+            $selectedMonth = $request->input('selected_month', now()->format('Y-m'));
+
+            if (empty($works) || !is_array($works)) {
+                return redirect()->back()->withErrors(['error' => 'No work data provided. Please select at least one work item.']);
+            }
+
+            foreach ($works as $date => $workArray) {
+                if (!is_array($workArray) || empty($workArray)) {
                     continue;
                 }
+                foreach ($workArray as $index => $work) {
+                    if (empty($work)) {
+                        continue;
+                    }
 
-                $entryData = [
-                    'user_id' => $user_id,
-                    'date' => $date,
-                    'work' => $work,
-                    'place' => $places[$date][$index] ?? 'default_place',
-                    'start_time' => $start_times[$date][$index] ?? null,
-                    'end_time' => $end_times[$date][$index] ?? null,
-                    'more_info' => $more_infos[$date][$index] ?? null,
-                    'task_id' => $task_ids[$date][$index] ?? null,
-                    'is_change' => 0 
-                ];
+                    $entryData = [
+                        'user_id' => $user_id,
+                        'role_id' => $role_id,
+                        'country_id' => $country_id,
+                        'client_id' => $client_id,
+                        'user_dept_id' => $user_dept_id,
+                        'org_hier_level_id' => $org_hier_level_id,
+                        'hierarchy_details' => $lastOrgHierId,
+                        'date' => $date,
+                        'work' => $work,
+                        'place' => $places[$date][$index] ?? 'default_place',
+                        'start_time' => $start_times[$date][$index] ?? null,
+                        'end_time' => $end_times[$date][$index] ?? null,
+                        'more_info' => $more_infos[$date][$index] ?? null,
+                        'task_id' => $task_ids[$date][$index] ?? null,
+                        'is_change' => 0,
+                    ];
 
-                // check existing entry available or not available
-                $entryId = $ids[$date][$index] ?? null;
+                    $entryId = $ids[$date][$index] ?? null;
 
-                if ($entryId) {
-                    $existingEntry = AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->first();
-                    if ($existingEntry) {
+                    if ($entryId) {
+                        $existingEntry = AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->first();
+                        if ($existingEntry) {
+                            $isChanged = (
+                                $existingEntry->work != $work ||
+                                $existingEntry->task_id != ($task_ids[$date][$index] ?? null)
+                            );
 
-                        $isChanged = (
-                            $existingEntry->work != $work ||
-                            // $existingEntry->place != ($places[$date][$index] ?? 'default_place') ||
-                            // $existingEntry->start_time != ($start_times[$date][$index] ?? null) ||
-                            // $existingEntry->end_time != ($end_times[$date][$index] ?? null) ||
-                            // $existingEntry->more_info != ($more_infos[$date][$index] ?? null) ||
-                            $existingEntry->task_id != ($task_ids[$date][$index] ?? null)
-                        );
+                            if ($isChanged) {
+                                $entryData['is_change'] = $existingEntry->is_change == 1 ? 1 : 1;
 
-                        if ($isChanged) {
-                            $entryData['is_change'] = $existingEntry->is_change == 1 ? 1 : 1;
+                                // History ko overwrite karenge sirf purane work aur task_id se
+                                $history = [
+                                    'task_id' => $existingEntry->task_id,
+                                    'work' => $existingEntry->work,
+                                    'updated_at' => now()->toDateTimeString()
+                                ];
+                                $entryData['history'] = json_encode($history);
 
-                            // History ko overwrite karenge sirf purane work se
-                            $history = [
-                                'task_id' => $existingEntry->task_id,
-                                'work' => $existingEntry->work,
-                                'updated_at' => now()->toDateTimeString()
-                            ];
-                            $entryData['history'] = json_encode($history);
-
-                                // task update counter logic
+                                // Task update counter logic
                                 $taskId = $entryData['task_id'];
                                 if ($taskId) {
                                     $taskCount = TaskUpdateCount::firstOrCreate(
@@ -513,38 +525,44 @@ class JDController extends Controller
                                     );
                                     $taskCount->increment('count');
                                 }
+                            } else {
+                                $entryData['is_change'] = $existingEntry->is_change;
+                                $entryData['history'] = $existingEntry->history;
+                            }
 
-                        } else {
-                            $entryData['is_change'] = $existingEntry->is_change;
-                            $entryData['history'] = $existingEntry->history;
+                            AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->update($entryData);
                         }
+                    } else {
+                        // Duplicate check main session fields bhi include kiye taake uniqueness sahi ho
+                        $existingEntry = AdvanceJadwal::where('user_id', $user_id)
+                            ->where('role_id', $role_id)
+                            ->where('country_id', $country_id)
+                            ->where('client_id', $client_id)
+                            ->where('user_dept_id', $user_dept_id)
+                            ->where('org_hier_level_id', $org_hier_level_id)
+                            ->where('hierarchy_details', $lastOrgHierId)
+                            ->where('date', $date)
+                            ->where('work', $work)
+                            ->where('place', $entryData['place'])
+                            ->where('start_time', $entryData['start_time'])
+                            ->where('end_time', $entryData['end_time'])
+                            ->where('more_info', $entryData['more_info'])
+                            ->where('task_id', $entryData['task_id'])
+                            ->first();
 
-                        AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->update($entryData);
-                    }
-                } else {
-                    $existingEntry = AdvanceJadwal::where('user_id', $user_id)
-                        ->where('date', $date)
-                        ->where('work', $work)
-                        ->where('place', $entryData['place'])
-                        ->where('start_time', $entryData['start_time'])
-                        ->where('end_time', $entryData['end_time'])
-                        ->where('more_info', $entryData['more_info'])
-                        ->where('task_id', $entryData['task_id'])
-                        ->first();
-
-                    if (!$existingEntry) {
-                        AdvanceJadwal::create($entryData);
+                        if (!$existingEntry) {
+                            AdvanceJadwal::create($entryData);
+                        }
                     }
                 }
             }
-        }
 
-        $currentMonth = $request->input('selected_month', request()->query('month', now()->format('Y-m')));
-        return redirect()->route('advance.jadwal.entry', ['month' => $currentMonth])->with('success', 'Jadwal entries saved successfully!');
-    } catch (\Exception $e) {
-        return redirect()->back()->withErrors(['error' => 'Failed to save entries: ' . $e->getMessage()]);
+            $currentMonth = $request->input('selected_month', request()->query('month', now()->format('Y-m')));
+            return redirect()->route('advance.jadwal.entry', ['month' => $currentMonth])->with('success', 'Jadwal entries saved successfully!');
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['error' => 'Failed to save entries: ' . $e->getMessage()]);
+        }
     }
-}
     public function deleteAdvanceJadwal(Request $request)
     {
         try{

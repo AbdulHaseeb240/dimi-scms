@@ -11,6 +11,12 @@ class CreateAdvanceJadwalsTable extends Migration
         Schema::create('advance_jadwals', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
+            $table->integer('role_id')->nullable();
+            $table->integer('country_id')->nullable();
+            $table->integer('client_id')->nullable();
+            $table->integer('user_dept_id')->nullable();
+            $table->integer('org_hier_level_id')->nullable();
+            $table->integer('hierarchy_details')->nullable();
             $table->date('date');
             $table->string('work');
             $table->unsignedBigInteger('task_id')->nullable();
