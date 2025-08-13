@@ -517,10 +517,10 @@ class JDController extends Controller
                                 $entryData['history'] = json_encode($history);
 
                                 // Task update counter logic
-                                $taskId = $entryData['task_id'];
-                                if ($taskId) {
+                                $oldTaskId = $existingEntry->task_id;
+                                if ($oldTaskId) {
                                     $taskCount = TaskUpdateCount::firstOrCreate(
-                                        ['task_id' => $taskId, 'month' => $selectedMonth],
+                                        ['task_id' => $oldTaskId, 'month' => $selectedMonth],
                                         ['count' => 0]
                                     );
                                     $taskCount->increment('count');

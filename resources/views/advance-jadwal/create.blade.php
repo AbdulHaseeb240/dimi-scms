@@ -39,47 +39,6 @@
             z-index: 10;
         }
 
-        /* Animation for newly added block and field-container */
-        .additional-fields-group,
-        .field-container.animating {
-            animation: slideFadeIn 0.6s ease-in-out;
-            overflow: hidden;
-            position: relative;
-            z-index: 5;
-        }
-
-        @keyframes slideFadeIn {
-            0% {
-                max-height: 0;
-                opacity: 0;
-                transform: translateY(-10px) scale(0.98);
-            }
-            100% {
-                max-height: 500px;
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        /* Animation for hiding block */
-        .hiding {
-            animation: slideFadeOut 0.6s ease-in-out forwards;
-            overflow: hidden;
-        }
-
-        @keyframes slideFadeOut {
-            0% {
-                max-height: 500px;
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-            100% {
-                max-height: 0;
-                opacity: 0;
-                transform: translateY(-10px) scale(0.98);
-            }
-        }
-
         /* Ensure fields and button align properly */
         .field-row {
             display: flex;
