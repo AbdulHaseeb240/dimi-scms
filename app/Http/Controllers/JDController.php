@@ -581,5 +581,68 @@ class JDController extends Controller
             return response()->json(['success' => false, 'message' => 'Error deleting entry: ' . $e->getMessage()], 500);
         }
     }
+    public function practicalSchedule()
+    {
+        $userRoleLevels = session('user_role_levels');
+        $country_id = $userRoleLevels['country_id'] ?? null;
+        $client_id = $userRoleLevels['client_id'] ?? null;
+        $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
+        $user_type = $userRoleLevels['user_type'] ?? null;
+        $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
+        $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+        $hierarchyDetails = is_array($hierarchy_details) ? array_column($hierarchy_details, 'org_hier_id') : [];
+
+        $month = now()->format('Y-m');
+        $dates = Helper::getDatesInMonth($month);
+
+        $user_id = Auth::id();
+        $savedEntries = [];
+        if ($user_id) {
+            $savedEntries = AdvanceJadwal::where('user_id', $user_id)
+                ->where('org_hier_level_id',$org_hier_level_id)
+                ->whereYear('date', now()->year)
+                ->whereMonth('date', now()->month)
+                ->orderBy('date', 'asc')
+                ->get()
+                ->map(function ($entry) {
+                    return [
+                        'title' => $entry->work ?? 'No Work',
+                        'start' => $entry->date,
+                        'allDay' => true,
+                    ];
+                })
+                ->toArray();
+        }
+
+        return view('advance-jadwal.practical-schedule', compact('dates', 'savedEntries'));
+    }
+
+    public function getTasksByDate(Request $request)
+    {
+        $userRoleLevels = session('user_role_levels');
+        $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
+        $date = $request->input('date');
+        $user_id = Auth::id();
+
+        if (!$date || !$user_id) {
+            return response()->json(['success' => false, 'message' => 'Invalid request']);
+        }
+
+        $tasks = AdvanceJadwal::where('user_id', $user_id)
+            ->where('org_hier_level_id',$org_hier_level_id)
+            ->where('date', $date)
+            ->get()
+            ->map(function ($entry) {
+                return [
+                    'work' => $entry->work,
+                    'place' => $entry->place,
+                    'start_time' => $entry->start_time,
+                    'end_time' => $entry->end_time,
+                    'more_info' => $entry->more_info,
+                ];
+            })->toArray();
+
+        return response()->json(['success' => true, 'tasks' => $tasks]);
+    }
 
 }
