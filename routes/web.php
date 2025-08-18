@@ -20,7 +20,8 @@ use App\Http\Controllers\{
     JadwalPermissionController,
     JDController,
     QuestionController,
-    LanguageController
+    LanguageController,
+    ScheduleDocumentController
 };
 use Illuminate\Support\Facades\Http;
 
@@ -36,8 +37,8 @@ Route::get('/check-keycloak-session', function () {
 
     $response = Http::withToken($token)->get(
         config('services.keycloak.base_url') .
-        'realms/' . config('services.keycloak.realm') .
-        '/protocol/openid-connect/userinfo'
+            'realms/' . config('services.keycloak.realm') .
+            '/protocol/openid-connect/userinfo'
     );
 
     if ($response->successful()) {
@@ -138,4 +139,11 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // JD Assign
     Route::resource('jd-assign', JDAssignController::class);
+
+    Route::prefix('admin')->group(function () {
+        Route::resource('schedule-document', ScheduleDocumentController::class);
+        Route::get('schedule-document/show-list', [ScheduleDocumentController::class, 'show'])->name('schedule-document.show');
+        Route::post('schedule-document/update-status', [ScheduleDocumentController::class, 'update_status'])->name('schedule-document.update_status');
+        Route::post('/schedule-document-language-remove', [ScheduleDocumentController::class, 'deleteTranslation'])->name('schedule-document.language.destroy');
+    });
 });
