@@ -581,7 +581,7 @@ class JDController extends Controller
             return response()->json(['success' => false, 'message' => 'Error deleting entry: ' . $e->getMessage()], 500);
         }
     }
-    public function practicalSchedule()
+    public function practicalJadwal()
     {
         $userRoleLevels = session('user_role_levels');
         $country_id = $userRoleLevels['country_id'] ?? null;
@@ -614,7 +614,7 @@ class JDController extends Controller
                 ->toArray();
         }
 
-        return view('advance-jadwal.practical-schedule', compact('dates', 'savedEntries'));
+        return view('advance-jadwal.practical-jadwal', compact('dates', 'savedEntries'));
     }
 
     public function getTasksByDate(Request $request)
@@ -628,20 +628,34 @@ class JDController extends Controller
             return response()->json(['success' => false, 'message' => 'Invalid request']);
         }
 
-        $tasks = AdvanceJadwal::where('user_id', $user_id)
-            ->where('org_hier_level_id',$org_hier_level_id)
-            ->where('date', $date)
+        $tasks = AdvanceJadwal::where('advance_jadwals.user_id', $user_id)
+            ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id)
+            ->where('advance_jadwals.date', $date)
+            ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
+            ->select(
+                'advance_jadwals.id',
+                'advance_jadwals.work',
+                'advance_jadwals.place',
+                'advance_jadwals.start_time',
+                'advance_jadwals.end_time',
+                'advance_jadwals.more_info',
+                'advance_jadwals.task_id',
+                'jadwal_tasks.reply_option'
+            )
             ->get()
             ->map(function ($entry) {
                 return [
+                    'id' => $entry->id,
                     'work' => $entry->work,
                     'place' => $entry->place,
                     'start_time' => $entry->start_time,
                     'end_time' => $entry->end_time,
                     'more_info' => $entry->more_info,
+                    'task_id' => $entry->task_id,
+                    'reply_option' => $entry->reply_option,
+                    'reply_value' => null, // Placeholder for future save logic
                 ];
             })->toArray();
-
         return response()->json(['success' => true, 'tasks' => $tasks]);
     }
 
