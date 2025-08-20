@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
+use App\Http\Requests\PracticalJadwal\UpdatePracticalJadwal;
 use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail, TaskUpdateCount};
 
 
@@ -640,6 +641,7 @@ class JDController extends Controller
                 'advance_jadwals.end_time',
                 'advance_jadwals.more_info',
                 'advance_jadwals.task_id',
+                'advance_jadwals.reply_value',
                 'jadwal_tasks.reply_option'
             )
             ->get()
@@ -653,10 +655,38 @@ class JDController extends Controller
                     'more_info' => $entry->more_info,
                     'task_id' => $entry->task_id,
                     'reply_option' => $entry->reply_option,
-                    'reply_value' => null, // Placeholder for future save logic
+                    'reply_value' => $entry->reply_value,
                 ];
             })->toArray();
+
         return response()->json(['success' => true, 'tasks' => $tasks]);
     }
 
+    public function updatePracticalJadwal(UpdatePracticalJadwal $request)
+    {
+        $user_id = Auth::id();
+        $org_hier_level_id = session('user_role_levels')['org_hier_level_id'] ?? null;
+
+        foreach ($request->tasks as $taskData) {
+            $task = AdvanceJadwal::where('advance_jadwals.id', $taskData['task_id'])
+                ->where('user_id', $user_id)
+                ->where('org_hier_level_id', $org_hier_level_id)
+                ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
+                ->select('advance_jadwals.*', 'jadwal_tasks.reply_option')
+                ->first();
+
+            if (!$task) {
+                return response()->json(['success' => false, 'message' => "Task ID {$taskData['task_id']} not found or unauthorized"]);
+            }
+
+            $task->update([
+                'start_time' => $taskData['start_time'],
+                'end_time' => $taskData['end_time'],
+                'more_info' => $taskData['more_info'],
+                'reply_value' => $taskData['reply_value'],
+            ]);
+        }
+
+        return response()->json(['success' => true, 'message' => 'All tasks updated successfully']);
+    }
 }

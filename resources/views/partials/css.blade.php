@@ -36,6 +36,9 @@
     <!-- Responsive css-->
     <link href="{{ asset('assets/css/responsive.css') }}" rel=" stylesheet" type="text/css">
 
+    <!-- flatpickr calender-->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
     <!-- custom css-->
     <link href="{{ asset('css/custom-style.css') }}" rel=" stylesheet" type="text/css">
     

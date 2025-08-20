@@ -12,7 +12,7 @@ class AdvanceJadwal extends Model
     use SoftDeletes;
     protected $table = 'advance_jadwals';
     protected $dates = ['deleted_at'];
-    protected $fillable = ['user_id', 'role_id', 'country_id', 'client_id', 'user_dept_id', 'org_hier_level_id','hierarchy_details', 'date', 'work', 'place', 'start_time', 'end_time', 'more_info', 'task_id', 'is_change', 'history'];
+    protected $fillable = ['user_id', 'role_id', 'country_id', 'client_id', 'user_dept_id', 'org_hier_level_id','hierarchy_details', 'date', 'work', 'place', 'start_time', 'end_time', 'more_info', 'task_id','reply_value', 'is_change', 'history'];
 
     public function user()
     {

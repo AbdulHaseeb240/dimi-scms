@@ -47,6 +47,9 @@
 <!-- sweetalert js-->
 <script src="{{ asset('assets/vendor/sweetalert/sweetalert.js') }}"></script>
 
+<!-- flatpickr calender-->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
 <!-- custom js-->
 <script src="{{ asset('js/custom-script.js') }}"></script>
 

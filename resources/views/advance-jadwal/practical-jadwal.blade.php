@@ -1,10 +1,9 @@
 @extends('layout.master')
 
 @section('title', 'Practical Jadwal')
-@section('heading', 'Practical Schedule')
+@section('heading', 'Practical Jadwal')
 
 @section('css')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>
     .selected-date {
         padding: 10px;
@@ -123,13 +122,79 @@
         }
     }
 
-
     /* Loading state */
     .tasks-loading {
         text-align: center;
         padding: 40px;
         color: #666;
     }
+
+    /* Floating button */
+    .floating-save-btn {
+            position: fixed;
+            height: 60px;
+            width: 60px;
+            bottom: 45px;
+            left: 295px;
+            z-index: 2000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            border: 2px solid #8C76F0;
+            background-color: #8C76F0;
+            color: #fff;
+            font-weight: 500;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .floating-save-btn:hover {
+            background-color: #6f5bc0;
+            border-color: #6f5bc0;
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        /* RTL support for floating button */
+        [dir="rtl"] .floating-save-btn {
+            left: auto;
+            right: 300px;
+        }
+
+        /* Responsive adjustments for floating button */
+        @media (max-width: 767.98px) {
+            .floating-save-btn {
+                height: 50px;
+                width: 50px;
+                bottom: 45px;
+                left: 22px;
+                font-size: 12px;
+                border-radius: 50%;
+                background-color: #8C76F0;
+                color: #fff;
+            }
+            [dir="rtl"] .floating-save-btn {
+                left: auto;
+                right: 10px;
+            }
+        }
+
+        .error-message {
+            color: red;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        .error-message-more-info, .error-message-reply {
+            color: red;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
 </style>
 @endsection
 
@@ -145,7 +210,6 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
-
                     <div class="row">
                         <div class="col-md-2">
                             <div 
@@ -157,8 +221,14 @@
                         </div>
                     </div>
 
-                    <div class="tasks-table table-responsive">
-                        <table class="table table-bordered table-hover align-middle mb-0 mt-2" style="background-color: #F3F3F3; ">
+                    <div class="tasks-table table-responsive" 
+                        id="tasks-table"
+                        data-today="{{ now()->format('Y-m-d') }}"
+                        data-previous-month-start="{{ now()->subMonth()->startOfMonth()->format('Y-m-d') }}"
+                        data-get-tasks-url="{{ route('jadwal.get-tasks-by-date') }}"
+                        data-update-tasks-url="{{ route('jadwal.update-practical-jadwal') }}"
+                        data-csrf-token="{{ csrf_token() }}">
+                        <table class="table table-bordered table-hover align-middle mb-0 mt-2" style="background-color: #F3F3F3;">
                             <thead>
                                 <tr>
                                     <th>Work</th>
@@ -166,7 +236,7 @@
                                     <th>Start Time</th>
                                     <th>End Time</th>
                                     <th>More Info</th>
-                                    <th>reply</th>
+                                    <th>Reply</th>
                                 </tr>
                             </thead>
                             <tbody id="tasks-body">
@@ -178,91 +248,10 @@
             </div>
         </div>
     </div>
+    <button class="floating-save-btn save-all-btn" title="Save All Tasks">Save</button>
 </main>
 @endsection
 
 @section('script')
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script>
-    $(document).ready(function () {
-
-        let today = "{{ now()->format('Y-m-d') }}";
-        let selectedDate = localStorage.getItem('selectedDate') || today;
-        $("#selected-date").text(selectedDate);
-
-        // Previous month ka pehla din (Laravel se)
-        let previousMonthStart = "{{ now()->subMonth()->startOfMonth()->format('Y-m-d') }}";
-
-        let datePicker = flatpickr("#selected-date", {
-            dateFormat: "Y-m-d",
-            defaultDate: selectedDate,
-            minDate: previousMonthStart,  // restrict from previous month start
-            maxDate: today,               // restrict till today
-            onChange: function(dates, pickedDate, instance) {
-                if (dates.length > 0) {
-                    $("#selected-date").text(pickedDate);
-                    localStorage.setItem('selectedDate', pickedDate);
-                    loadTasks(pickedDate);
-                }
-            }
-        });
-
-        $("#selected-date").on("click", function() {
-            datePicker.open();
-        });
-
-        function loadTasks(date) {
-            $.ajax({
-                url: '{{ route("jadwal.get-tasks-by-date") }}',
-                method: 'POST',
-                data: {
-                    date: date,
-                    _token: '{{ csrf_token() }}'
-                },
-                success: function(res) {
-                    if (res.success && res.tasks.length > 0) {
-                        let rows = '';
-                        res.tasks.forEach(function(task) {
-                            let replyContent = '';
-                            if (task.reply_option == 1) {
-                                replyContent = `
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input f-s-18" id="yes_${task.id}" name="reply_${task.id}" type="radio" value="yes" ${task.reply_value === 'yes' ? 'checked' : ''}>
-                                        <label class="form-check-label" for="yes_${task.id}">Yes</label>
-                                    </div>
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input f-s-18" id="no_${task.id}" name="reply_${task.id}" type="radio" value="no" ${task.reply_value === 'no' ? 'checked' : ''}>
-                                        <label class="form-check-label" for="no_${task.id}">No</label>
-                                    </div>`;
-                            } else if (task.reply_option == 2){
-                                replyContent = `<input type="text" class="form-control reply-input" value="${task.reply_value || ''}" placeholder="Enter reply">`;
-                            } else if (task.reply_option == 3){
-                                replyContent = 'Comparison field';
-                            }
-                            rows += `
-                                <tr>
-                                    <td data-label="Work">${task.work ?? ''}</td>
-                                    <td data-label="Place">${task.place ?? ''}</td>
-                                    <td data-label="Start Time"><input type="time" class="form-control start-time" value="${task.start_time ?? ''}"></td>
-                                    <td data-label="End Time"><input type="time" class="form-control end-time" value="${task.end_time ?? ''}"></td>
-                                    <td data-label="More Info"><textarea rows="2" class="form-control more-info" placeholder="More Info">${task.more_info ?? ''}</textarea></td>
-                                    <td data-label="Reply">${replyContent}</td>
-                                </tr>
-                            `;
-                        });
-                        $('#tasks-body').html(rows);
-                    } else {
-                        $('#tasks-body').html('<tr><td colspan="6" class="no-tasks">No advance jadwal received on this date</td></tr>');
-                    }
-                },
-                error: function() {
-                    $('#tasks-body').html('<tr><td colspan="6" class="no-tasks">Error loading tasks</td></tr>');
-                }
-            });
-        }
-
-        // initial load
-        loadTasks(selectedDate);
-    });
-</script>
+<script src="{{ asset('js/practical-jadwal/practical-jadwal.js') }}"></script>
 @endsection
