@@ -59,7 +59,21 @@ $(document).ready(function () {
                                 <div class="error-message reply-error">Please enter a reply</div>
                                 <div class="error-message error-message-reply"></div>`;
                         } else if (task.reply_option == 3) {
-                            replyContent = 'Comparison field';
+                            replyContent = `
+                                <div class="d-flex gap-2 align-items-center">
+                                    <div class="form-group" style="width:120px;">
+                                        <label class="form-label">Total</label>
+                                        <input type="number" class="form-control form-control-sm total-input" 
+                                            placeholder="Total" value="${task.total || ''}">
+                                        <div class="error-message error-message-total"></div>
+                                    </div>
+                                    <div class="form-group" style="width:120px;">
+                                        <label class="form-label">Get</label>
+                                        <input type="number" class="form-control form-control-sm get-input" 
+                                            placeholder="Get" value="${task.get || ''}">
+                                        <div class="error-message error-message-get"></div>
+                                    </div>
+                                </div>`;
                         }
                         rows += `
                             <tr data-task-id="${task.id}" data-reply-option="${task.reply_option}">
@@ -103,6 +117,8 @@ $(document).ready(function () {
             let endTime = row.find('.end-time').val();
             let moreInfo = row.find('.more-info').val();
             let replyValue = null;
+            let total = null;
+            let get = null;
 
             // Validate reply
             if (replyOption == 1) {
@@ -121,7 +137,25 @@ $(document).ready(function () {
                     return;
                 }
             } else if (replyOption == 3) {
-                replyValue = null;
+                total = row.find('.total-input').val().trim();
+                get = row.find('.get-input').val().trim();
+                if (!total || isNaN(total) || parseFloat(total) <= 0) {
+                    row.find('.error-message-total').text('Total is required and must be a positive number').show();
+                    hasError = true;
+                    return;
+                }
+                if (!get || isNaN(get) || parseFloat(get) < 0) {
+                    row.find('.error-message-get').text('Get is required and must be a non-negative number').show();
+                    hasError = true;
+                    return;
+                }
+                if (parseFloat(get) > parseFloat(total)) {
+                    row.find('.error-message-get').text('Get cannot exceed Total').show();
+                    hasError = true;
+                    return;
+                }
+                total = parseFloat(total);
+                get = parseFloat(get);
             }
 
             tasks.push({
@@ -129,7 +163,9 @@ $(document).ready(function () {
                 start_time: startTime,
                 end_time: endTime,
                 more_info: moreInfo,
-                reply_value: replyValue
+                reply_value: replyValue,
+                total: total,
+                get: get,
             });
         });
 

@@ -323,6 +323,7 @@ class JDController extends Controller
         if ($user_id) {
             $savedEntries = AdvanceJadwal::where('user_id', $user_id)
                 ->where('org_hier_level_id',$org_hier_level_id)
+                ->where('is_practical',0)
                 ->whereYear('date', substr($month, 0, 4))
                 ->whereMonth('date', substr($month, 5, 2))
                 ->orderBy('id', 'asc')
@@ -404,6 +405,7 @@ class JDController extends Controller
         if ($user_id) {
             $savedEntries = AdvanceJadwal::where('user_id', $user_id)
                 ->where('org_hier_level_id',$org_hier_level_id)    
+                ->where('is_practical',0)
                 ->whereYear('date', substr($month, 0, 4))
                 ->whereMonth('date', substr($month, 5, 2))
                 ->orderBy('id', 'asc')
@@ -642,10 +644,12 @@ class JDController extends Controller
                 'advance_jadwals.more_info',
                 'advance_jadwals.task_id',
                 'advance_jadwals.reply_value',
+                'advance_jadwals.comparison_data',
                 'jadwal_tasks.reply_option'
             )
             ->get()
             ->map(function ($entry) {
+                $comparison_data = json_decode($entry->comparison_data, true);
                 return [
                     'id' => $entry->id,
                     'work' => $entry->work,
@@ -656,6 +660,8 @@ class JDController extends Controller
                     'task_id' => $entry->task_id,
                     'reply_option' => $entry->reply_option,
                     'reply_value' => $entry->reply_value,
+                    'total' => $comparison_data['total'] ?? null,
+                    'get' => $comparison_data['get'] ?? null,
                 ];
             })->toArray();
 
@@ -675,16 +681,26 @@ class JDController extends Controller
                 ->select('advance_jadwals.*', 'jadwal_tasks.reply_option')
                 ->first();
 
-            if (!$task) {
-                return response()->json(['success' => false, 'message' => "Task ID {$taskData['task_id']} not found or unauthorized"]);
-            }
+            $task->is_practical = 1;
+            $task->start_time = $taskData['start_time'];
+            $task->end_time = $taskData['end_time'];
+            $task->more_info = $taskData['more_info'];
 
-            $task->update([
-                'start_time' => $taskData['start_time'],
-                'end_time' => $taskData['end_time'],
-                'more_info' => $taskData['more_info'],
-                'reply_value' => $taskData['reply_value'],
-            ]);
+            if ($task->reply_option == 3) {
+                $total = !empty($taskData['total']) ? floatval($taskData['total']) : null;
+                $get = !empty($taskData['get']) ? floatval($taskData['get']) : null;
+                if ($total !== null && $get !== null && $total > 0) {
+                    $task->comparison_data = json_encode(['total' => $total, 'get' => $get]);
+                    $task->reply_value = number_format(($get / $total * 100), 2);
+                } else {
+                    $task->comparison_data = null;
+                    $task->reply_value = null;
+                }
+            } else {
+                $task->comparison_data = null;
+                $task->reply_value = $taskData['reply_value'];
+            }
+            $task->save();
         }
 
         return response()->json(['success' => true, 'message' => 'All tasks updated successfully']);

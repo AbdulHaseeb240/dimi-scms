@@ -23,7 +23,10 @@ class CreateAdvanceJadwalsTable extends Migration
             $table->string('place');
             $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();
-            $table->text('more_info')->nullable();
+            $table->text('more_info')->nullable();  
+            $table->string('reply_value');
+            $table->json('comparison_data');
+            $table->boolean('is_practical')->default(0);
             $table->boolean('is_change')->default(0);
             $table->text('history')->nullable();
             $table->softDeletes();

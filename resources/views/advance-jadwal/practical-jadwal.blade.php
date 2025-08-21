@@ -7,15 +7,9 @@
 <style>
     .selected-date {
         padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
         cursor: pointer;
-        background: #f7f7f7;
         text-align: center;
         margin-bottom: 20px;
-    }
-    .selected-date:hover {
-        background: #e9e9e9;
     }
     .tasks-table {
         margin-top: 20px;
@@ -130,71 +124,25 @@
     }
 
     /* Floating button */
-    .floating-save-btn {
-            position: fixed;
-            height: 60px;
-            width: 60px;
-            bottom: 45px;
-            left: 295px;
-            z-index: 2000;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 50%;
-            border: 2px solid #8C76F0;
-            background-color: #8C76F0;
-            color: #fff;
-            font-weight: 500;
-            font-size: 14px;
-            text-align: center;
-            line-height: 1;
-        }
+    
 
-        .floating-save-btn:hover {
-            background-color: #6f5bc0;
-            border-color: #6f5bc0;
-            color: #fff;
-            transform: scale(1.1);
-        }
+    /* RTL support for floating button */
+    
 
-        /* RTL support for floating button */
-        [dir="rtl"] .floating-save-btn {
-            left: auto;
-            right: 300px;
-        }
-
-        /* Responsive adjustments for floating button */
-        @media (max-width: 767.98px) {
-            .floating-save-btn {
-                height: 50px;
-                width: 50px;
-                bottom: 45px;
-                left: 22px;
-                font-size: 12px;
-                border-radius: 50%;
-                background-color: #8C76F0;
-                color: #fff;
-            }
-            [dir="rtl"] .floating-save-btn {
-                left: auto;
-                right: 10px;
-            }
-        }
-
-        .error-message {
-            color: red;
-            font-size: 12px;
-            margin-top: 5px;
-            display: none;
-        }
-        .error-message-more-info, .error-message-reply {
-            color: red;
-            font-size: 12px;
-            margin-top: 5px;
-            display: none;
-        }
+    /* Responsive adjustments for floating button */
+    
+    .error-message {
+        color: red;
+        font-size: 12px;
+        margin-top: 5px;
+        display: none;
+    }
+    .error-message-more-info, .error-message-reply {
+        color: red;
+        font-size: 12px;
+        margin-top: 5px;
+        display: none;
+    }
 </style>
 @endsection
 
@@ -214,9 +162,8 @@
                         <div class="col-md-2">
                             <div 
                                 id="selected-date" 
-                                class="selected-date" 
-                                style="background:#8C76F0; color:#fff; font-weight:bold;">
-                                {{ now()->format('Y-m-d') }}
+                                class="selected-date btn-outline-primary b-r-22 fw-bolder" 
+                                {{ now()->format('Y-m-d') }}>
                             </div>
                         </div>
                     </div>
@@ -248,7 +195,9 @@
             </div>
         </div>
     </div>
-    <button class="floating-save-btn save-all-btn" title="Save All Tasks">Save</button>
+    <div class="col-12 d-flex justify-content-center">
+        <button class="btn btn-outline-primary save-all-btn b-r-22" title="Save All Tasks">Save</button>
+    </div>
 </main>
 @endsection
 
