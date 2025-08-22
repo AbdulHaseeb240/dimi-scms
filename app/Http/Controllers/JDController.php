@@ -560,6 +560,34 @@ class JDController extends Controller
                 }
             }
 
+            // Check days condition for current month
+            $month = substr($selectedMonth, 5, 2);
+            $year = substr($selectedMonth, 0, 4);
+            $days_in_month = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+            $required_days = ($days_in_month == 31) ? 26 : 25;
+
+            $submitted_days = AdvanceJadwal::where('user_id', $user_id)
+                ->where('org_hier_level_id', $org_hier_level_id)
+                ->where('is_practical', 0)
+                ->whereYear('date', $year)
+                ->whereMonth('date', $month)
+                ->distinct('date')
+                ->count('date');
+
+            if ($submitted_days >= $required_days) {
+                DB::table('jadwal_submission_details')->insert([
+                    'jadwal_type' => 1,
+                    'month' => $month,
+                    'year' => $year,
+                    'ym_index' => $year . str_pad($month, 2, '0', STR_PAD_LEFT),
+                    'numbers' => 3,
+                    'submission_date' => now()->toDateString(),
+                    'created_by' => $user_id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
             $currentMonth = $request->input('selected_month', request()->query('month', now()->format('Y-m')));
             return redirect()->route('advance.jadwal.entry', ['month' => $currentMonth])->with('success', 'Jadwal entries saved successfully!');
         } catch (\Exception $e) {
@@ -704,5 +732,43 @@ class JDController extends Controller
         }
 
         return response()->json(['success' => true, 'message' => 'All tasks updated successfully']);
+    }
+
+    public function submitPracticalJadwal(Request $request)
+    {
+        $user_id = Auth::id();
+        $org_hier_level_id = session('user_role_levels')['org_hier_level_id'] ?? null;
+        $month = $request->input('month');
+        $year = substr($month, 0, 4);
+        $month_number = substr($month, 5, 2);
+
+        $days_in_month = cal_days_in_month(CAL_GREGORIAN, $month_number, $year);
+        $required_days = ($days_in_month == 31) ? 26 : 25;
+        $submitted_days = AdvanceJadwal::where('user_id', $user_id)
+            ->where('org_hier_level_id', $org_hier_level_id)
+            ->where('is_practical', 1)
+            ->whereYear('date', $year)
+            ->whereMonth('date', $month_number)
+            ->distinct('date')
+            ->count('date');
+
+        if($submitted_days >= $required_days){
+            DB::table('jadwal_submission_details')->insert([
+                'jadwal_type' =>2,
+                'month' => $month_number,
+                'year' => $year,
+                'ym_index' => $year . str_pad($month_number, 2, '0', STR_PAD_LEFT),
+                'numbers' => 3,
+                'submission_date' => now()->toDateString(),
+                'created_by' => $user_id,
+                'created_at' => now(), 
+                'updated_at' => now(), 
+            ]);
+
+            return response()->json(['success' => true, 'message' => 'Practical Jadwal submitted successfully.']);
+        } else {
+            $pending_days = $required_days - $submitted_days;
+            return response()->json(['success' => false, 'message' => "Your jadwal for $pending_days days is still pending."]);
+        }
     }
 }

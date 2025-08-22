@@ -147,4 +147,5 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('practical-jadwal', [JDController::class, 'practicalJadwal'])->name('practical.jadwal');
     Route::post('/jadwal/get-tasks-by-date', [JDController::class, 'getTasksByDate'])->name('jadwal.get-tasks-by-date');
     Route::post('/jadwal/update-practical-jadwal', [JDController::class, 'updatePracticalJadwal'])->name('jadwal.update-practical-jadwal');
+    Route::post('/jadwal/submit-practical-jadwal', [JDController::class, 'submitPracticalJadwal'])->name('jadwal.submit-practical-jadwal');
 });

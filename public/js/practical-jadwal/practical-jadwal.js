@@ -225,4 +225,75 @@ $(document).ready(function () {
 
     // Initial load
     loadTasks(selectedDate);
+
+    // Inside $(document).ready, after existing code, add this
+    const submitUrl = $('#tasks-table').data('submit-url');
+    const now = new Date();
+    const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+
+    $(document).on('click', '.submit-jadwal-btn', function() {
+        Swal.fire({
+            title: 'Follow',
+            text: 'Stop! Please confirm your practice Jadwal. Editing will not be possible after uploading.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            cancelButtonText: 'No',
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: submitUrl,
+                    method: 'POST',
+                    data: {
+                        month: currentMonth,
+                        _token: csrfToken
+                    },
+                    success: function(res) {
+                        if (res.success) {
+                            const Toast = Swal.mixin({
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timer: 2000,
+                                timerProgressBar: true,
+                                didOpen: (toast) => {
+                                    toast.addEventListener('mouseenter', Swal.stopTimer);
+                                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                                }
+                            });
+                            Toast.fire({
+                                icon: 'success',
+                                title: res.message || 'Practical Jadwal submitted successfully!'
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Incomplete Jadwal',
+                                text: res.message,
+                                icon: 'error',
+                                confirmButtonText: 'OK',
+                                buttonsStyling: false,
+                                customClass: {
+                                    confirmButton: 'btn btn-primary b-r-22'
+                                }
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Failed to submit Practical Jadwal.',
+                            icon: 'error',
+                            confirmButtonText: 'OK',
+                            buttonsStyling: false,
+                            customClass: {
+                                confirmButton: 'btn btn-primary b-r-22'
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    });
 });
