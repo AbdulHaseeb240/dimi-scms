@@ -99,6 +99,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/users-fetch-heierarchy', [UserController::class, 'users_fetch_heierarchy'])->name('users.fetchHierarchyName');
     Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
     Route::post('/keycloak-users-list/update', [UserController::class, 'keycloak_users_list_update'])->name('users.keycloak_users_list_update');
+    Route::post('/update-schedule-delay', [UserController::class, 'updateScheduleDelay'])->name('users.update_schedule_delay');
 
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
