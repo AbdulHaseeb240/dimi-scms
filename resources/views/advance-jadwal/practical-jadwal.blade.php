@@ -56,6 +56,14 @@
             line-height: 1.5;
             color: #333;
             margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .questions-list li .question-text {
+            width: 400px;
+            display: inline-block;
         }
         .questions-list .form-check {
             margin: 0 10px;
