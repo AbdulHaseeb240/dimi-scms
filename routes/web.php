@@ -140,10 +140,13 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // JD Assign
     Route::resource('jd-assign', JDAssignController::class);
 
-    Route::prefix('admin')->group(function () {
-        Route::resource('schedule-document', ScheduleDocumentController::class);
-        Route::get('schedule-document/show-list', [ScheduleDocumentController::class, 'show'])->name('schedule-document.show');
-        Route::post('schedule-document/update-status', [ScheduleDocumentController::class, 'update_status'])->name('schedule-document.update_status');
-        Route::post('/schedule-document-language-remove', [ScheduleDocumentController::class, 'deleteTranslation'])->name('schedule-document.language.destroy');
-    });
+    Route::get('advance-jadwal-entry', [JDController::class, 'create_advance_jadwal'])->name('advance.jadwal.entry');
+    Route::post('/advance-jadwal/get-dates', [JDController::class, 'getDates'])->name('advance.jadwal.getDates');
+    Route::post('/jadwal/store-advance', [JDController::class, 'storeAdvanceJadwal'])->name('jadwal.store.advance');
+    Route::post('/jadwal/delete-advance', [JDController::class, 'deleteAdvanceJadwal'])->name('jadwal.delete.advance');
+
+    Route::get('practical-jadwal', [JDController::class, 'practicalJadwal'])->name('practical.jadwal');
+    Route::post('/jadwal/get-tasks-by-date', [JDController::class, 'getTasksByDate'])->name('jadwal.get-tasks-by-date');
+    Route::post('/jadwal/update-practical-jadwal', [JDController::class, 'updatePracticalJadwal'])->name('jadwal.update-practical-jadwal');
+    Route::post('/jadwal/submit-practical-jadwal', [JDController::class, 'submitPracticalJadwal'])->name('jadwal.submit-practical-jadwal');
 });

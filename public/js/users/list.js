@@ -79,15 +79,14 @@ $(document).ready(function () {
         bDestroy: true,
         searching: false,
         ajax: {
-            url: "/keycloak-users-list", // Your controller URL
+            url: "/keycloak-users-list", 
             type: "GET",
             data: function (d) {
-                // Adding extra parameters to send in the AJAX request
-                d.username = $("#username-search").val(); // Search value
+                d.username = $("#username-search").val(); 
             },
         },
         columns: [
-            { data: "id" }, // ID column
+            { data: "id" },
             { data: "username" },
             {
                 data: "action",
