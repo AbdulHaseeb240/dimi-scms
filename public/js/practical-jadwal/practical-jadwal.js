@@ -1,10 +1,14 @@
 $(document).ready(function () {
-    // Get Laravel values from data attributes
+    const tasksTable = $('#tasks-table');
+    const tasksBody = $('#tasks-body');
     const today = $('#tasks-table').data('today');
     const previousMonthStart = $('#tasks-table').data('previous-month-start');
     const getTasksUrl = $('#tasks-table').data('get-tasks-url');
     const updateTasksUrl = $('#tasks-table').data('update-tasks-url');
+    const submitUrl = $('#tasks-table').data('submit-url');
     const csrfToken = $('#tasks-table').data('csrf-token');
+    const now = new Date();
+    const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 
     let selectedDate = localStorage.getItem('selectedDate') || today;
     $("#selected-date").text(selectedDate);
@@ -16,7 +20,7 @@ $(document).ready(function () {
         maxDate: today,
         onChange: function(dates, pickedDate, instance) {
             if (dates.length > 0) {
-                selectedDate = pickedDate; // Update selectedDate
+                selectedDate = pickedDate;
                 $("#selected-date").text(pickedDate);
                 localStorage.setItem('selectedDate', pickedDate);
                 loadTasks(pickedDate);
@@ -41,6 +45,8 @@ $(document).ready(function () {
                     let rows = '';
                     res.tasks.forEach(function(task) {
                         let replyContent = '';
+                        let showQuestions = false;
+
                         if (task.reply_option == 1) {
                             replyContent = `
                                 <div class="form-check form-check-inline">
@@ -53,11 +59,13 @@ $(document).ready(function () {
                                 </div>
                                 <div class="error-message reply-error">Please select a reply</div>
                                 <div class="error-message error-message-reply"></div>`;
+                            showQuestions = task.reply_value === '1';
                         } else if (task.reply_option == 2) {
                             replyContent = `
                                 <input type="text" class="form-control reply-input" value="${task.reply_value || ''}" placeholder="Enter reply">
                                 <div class="error-message reply-error">Please enter a reply</div>
                                 <div class="error-message error-message-reply"></div>`;
+                            showQuestions = task.reply_value && !isNaN(task.reply_value) && parseFloat(task.reply_value) > 0;
                         } else if (task.reply_option == 3) {
                             replyContent = `
                                 <div class="d-flex gap-2 align-items-center">
@@ -74,7 +82,9 @@ $(document).ready(function () {
                                         <div class="error-message error-message-get"></div>
                                     </div>
                                 </div>`;
+                            showQuestions = task.total && task.get && !isNaN(task.total) && !isNaN(task.get) && parseFloat(task.total) > 0 && parseFloat(task.get) > 0;
                         }
+
                         rows += `
                             <tr data-task-id="${task.id}" data-reply-option="${task.reply_option}">
                                 <td data-label="Work">${task.work ?? ''}</td>
@@ -88,6 +98,41 @@ $(document).ready(function () {
                                 <td data-label="Reply">${replyContent}</td>
                             </tr>
                         `;
+
+                        let hasQuestions = task.questions && task.questions.length > 0;
+
+                        if (hasQuestions) {
+                            let questionsContent = `<ul class="list-unstyled questions-list">` + 
+                                task.questions.map((q, qIndex) => `
+                                    <li class="d-flex align-items-center gap-2">
+                                        <span>${q}</span>
+                                        <div class="form-check form-check-inline ms-3">
+                                            <input class="form-check-input question-radio" type="radio" name="question_${task.id}_${qIndex}" value="1" ${task.question_answers && task.question_answers[qIndex] === '1' ? 'checked' : ''}>
+                                            <label class="form-check-label">Yes</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input question-radio" type="radio" name="question_${task.id}_${qIndex}" value="0" ${task.question_answers && task.question_answers[qIndex] === '0' ? 'checked' : ''}>
+                                            <label class="form-check-label">No</label>
+                                        </div>
+                                        <div class="error-message error-message-question-${task.id}-${qIndex}" style="display: none;">Please select an answer</div>
+                                    </li>`).join('') + 
+                            `</ul>`;
+
+                            rows += `
+                                <tr class="questions-row ${!showQuestions ? 'hidden' : ''}" data-task-id="${task.id}">
+                                    <td colspan="6">
+                                        <button class="btn btn-link p-0 text-decoration-none" type="button" 
+                                                data-bs-toggle="collapse" data-bs-target="#questions-row-${task.id}" 
+                                                aria-expanded="false" aria-controls="questions-row-${task.id}">
+                                            View Questions
+                                        </button>
+                                        <div class="collapse questions-list-container" id="questions-row-${task.id}">
+                                            ${questionsContent}
+                                        </div>
+                                    </td>
+                                </tr>`;
+                        }
+
                     });
                     $('#tasks-body').html(rows);
                 } else {
@@ -100,16 +145,51 @@ $(document).ready(function () {
         });
     }
 
-    // Save All handler
+    $(document).on('change', '.reply-radio', function() {
+        let taskId = $(this).closest('tr').data('task-id');
+        let replyValue = $(this).val();
+        let questionsRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
+        if (replyValue === 'yes') {
+            questionsRow.removeClass('hidden');
+        } else {
+            questionsRow.addClass('hidden');
+            questionsRow.find('.question-radio').prop('checked', false);
+        }
+    });
+
+    $(document).on('input', '.reply-input', function() {
+        let taskId = $(this).closest('tr').data('task-id');
+        let replyValue = $(this).val().trim();
+        let questionsRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
+        if (!isNaN(replyValue) && parseFloat(replyValue) > 0) {
+            questionsRow.removeClass('hidden');
+        } else {
+            questionsRow.addClass('hidden');
+            questionsRow.find('.question-radio').prop('checked', false);
+        }
+    });
+
+    $(document).on('input', '.total-input, .get-input', function() {
+        let taskId = $(this).closest('tr').data('task-id');
+        let row = $(this).closest('tr');
+        let total = row.find('.total-input').val().trim();
+        let get = row.find('.get-input').val().trim();
+        let questionsRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
+        if (!isNaN(total) && parseFloat(total) > 0 && !isNaN(get) && parseFloat(get) > 0) {
+            questionsRow.removeClass('hidden');
+        } else {
+            questionsRow.addClass('hidden');
+            questionsRow.find('.question-radio').prop('checked', false);
+        }
+    });
+
     $(document).on('click', '.save-all-btn', function() {
         let tasks = [];
         let hasError = false;
 
-        // Reset all error messages
-        $('.reply-error').hide();
+        $('.reply-error, .error-message-total, .error-message-get, .error-message-more-info, .error-message-reply, [class*="error-message-question"]').hide().text('');
 
-        // Collect data from all rows
-        $('#tasks-body tr').each(function() {
+        $('#tasks-body tr[data-task-id]').each(function() {
             let row = $(this);
             let taskId = row.data('task-id');
             let replyOption = row.data('reply-option');
@@ -119,12 +199,12 @@ $(document).ready(function () {
             let replyValue = null;
             let total = null;
             let get = null;
+            let questions = [];
 
-            // Validate reply
             if (replyOption == 1) {
                 replyValue = row.find('.reply-radio:checked').val();
                 if (!replyValue) {
-                    row.find('.reply-error').show();
+                    row.find('.reply-error').text('Please select a reply').show();
                     hasError = true;
                     return;
                 }
@@ -132,7 +212,7 @@ $(document).ready(function () {
             } else if (replyOption == 2) {
                 replyValue = row.find('.reply-input').val().trim();
                 if (!replyValue) {
-                    row.find('.reply-error').show();
+                    row.find('.reply-error').text('Please enter a reply').show();
                     hasError = true;
                     return;
                 }
@@ -158,14 +238,45 @@ $(document).ready(function () {
                 get = parseFloat(get);
             }
 
+            let showQuestions = false;
+            if (replyOption == 1 && replyValue === '1') {
+                showQuestions = true;
+            } else if (replyOption == 2 && !isNaN(replyValue) && parseFloat(replyValue) > 0) {
+                showQuestions = true;
+            } else if (replyOption == 3 && !isNaN(total) && total > 0 && !isNaN(get) && get > 0) {
+                showQuestions = true;
+            }
+
+            if (showQuestions) {
+                let questionRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
+                questionRow.find('.question-radio:checked').each(function() {
+                    let name = $(this).attr('name');
+                    let qIndex = parseInt(name.split('_')[2]);
+                    let answer = $(this).val();
+                    questions.push({
+                        question_index: qIndex,
+                        answer: answer
+                    });
+                });
+
+                questionRow.find('.questions-list li').each(function(index) {
+                    let name = `question_${taskId}_${index}`;
+                    if (!questionRow.find(`input[name="${name}"]:checked`).length) {
+                        questionRow.find(`.error-message-question-${taskId}-${index}`).text('Please select an answer').show();
+                        hasError = true;
+                    }
+                });
+            }
+
             tasks.push({
                 task_id: taskId,
-                start_time: startTime,
-                end_time: endTime,
-                more_info: moreInfo,
+                start_time: startTime || null,
+                end_time: endTime || null,
+                more_info: moreInfo || null,
                 reply_value: replyValue,
                 total: total,
                 get: get,
+                questions: questions
             });
         });
 
@@ -197,39 +308,66 @@ $(document).ready(function () {
                         icon: 'success',
                         title: res.message || 'All tasks updated successfully!'
                     });
-                    loadTasks(selectedDate); // Refresh table with current selected date
+                    loadTasks(selectedDate);
                 } else {
-                    alert('Error: ' + res.message);
+                    Swal.fire({
+                        title: 'Error',
+                        text: res.message || 'Failed to update tasks',
+                        icon: 'error',
+                        confirmButtonText: 'OK',
+                        buttonsStyling: false,
+                        customClass: {
+                            confirmButton: 'btn btn-primary b-r-22'
+                        }
+                    });
                 }
             },
             error: function(xhr) {
-                $('.error-message-more-info, .error-message-reply').hide().text('');
+                $('.error-message-more-info, .error-message-reply, .error-message-total, .error-message-get, [class*="error-message-question"]').hide().text('');
                 if (xhr.responseJSON && xhr.responseJSON.errors) {
                     let errors = xhr.responseJSON.errors;
                     Object.keys(errors).forEach(function(taskId) {
                         let taskErrors = errors[taskId];
                         let row = $(`tr[data-task-id="${taskId}"]`);
+                        if (taskErrors.start_time) {
+                            row.find('.error-message-start-time').text(taskErrors.start_time).show();
+                        }
+                        if (taskErrors.end_time) {
+                            row.find('.error-message-end-time').text(taskErrors.end_time).show();
+                        }
                         if (taskErrors.more_info) {
                             row.find('.error-message-more-info').text(taskErrors.more_info).show();
                         }
                         if (taskErrors.reply_value) {
                             row.find('.error-message-reply').text(taskErrors.reply_value).show();
                         }
+                        if (taskErrors.total) {
+                            row.find('.error-message-total').text(taskErrors.total).show();
+                        }
+                        if (taskErrors.get) {
+                            row.find('.error-message-get').text(taskErrors.get).show();
+                        }
+                        if (taskErrors.questions) {
+                            Object.keys(taskErrors.questions).forEach(function(qIndex) {
+                                $(`tr .error-message-question-${taskId}-${qIndex}`).text(taskErrors.questions[qIndex]).show();
+                            });
+                        }
                     });
                 } else {
-                    alert('Error updating tasks');
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Failed to update tasks: ' + (xhr.responseJSON?.message || 'Unknown error'),
+                        icon: 'error',
+                        confirmButtonText: 'OK',
+                        buttonsStyling: false,
+                        customClass: {
+                            confirmButton: 'btn btn-primary b-r-22'
+                        }
+                    });
                 }
             }
         });
     });
-
-    // Initial load
-    loadTasks(selectedDate);
-
-    // Inside $(document).ready, after existing code, add this
-    const submitUrl = $('#tasks-table').data('submit-url');
-    const now = new Date();
-    const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 
     $(document).on('click', '.submit-jadwal-btn', function() {
         Swal.fire({
@@ -296,4 +434,6 @@ $(document).ready(function () {
             }
         });
     });
+
+    loadTasks(selectedDate);
 });

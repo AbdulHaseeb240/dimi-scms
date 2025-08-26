@@ -17,6 +17,9 @@
         text-align: center;
         color: #888;
     }
+    .hidden {
+        display: none !important;
+    }
 
     /* Desktop and tablet styles */
     @media (min-width: 769px) {
@@ -42,6 +45,43 @@
         .submit-jadwal-btn {
             padding: 8px 16px;
             font-size: 14px;
+        }
+        /* Questions row styling */
+        .questions-row {
+            background-color: #f8f9fa;
+        }
+
+        .questions-list li {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .questions-list .form-check {
+            margin: 0 10px;
+        }
+        .questions-list .form-check-label {
+            font-size: 14px;
+        }
+        .questions-list .text-muted {
+            font-style: italic;
+            font-size: 14px;
+        }
+        .btn-link {
+            color: #0d6efd;
+            font-size: 14px;
+        }
+        /* Existing editable fields styling */
+        .start-time, .end-time {
+            width: 100%;
+            padding: 4px;
+            font-size: 14px;
+        }
+        .more-info {
+            width: 100%;
+            font-size: 14px;
+            padding: 6px;
+            resize: vertical;
         }
     }
 
@@ -134,6 +174,42 @@
             padding: 10px;
             font-size: 16px;
         }
+
+        /* Questions row styling for mobile */
+        .questions-row {
+            background-color: #f8f9fa;
+            padding: 10px;
+        }
+        .questions-list li {
+            font-size: 13px;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        .questions-list .form-check {
+            margin: 0 8px;
+        }
+        .questions-list .form-check-label {
+            font-size: 13px;
+        }
+        .questions-list .text-muted {
+            font-size: 12px;
+        }
+        .btn-link {
+            font-size: 13px;
+        }
+
+        /* Existing editable fields styling for mobile */
+        .start-time, .end-time {
+            width: 100%;
+            font-size: 13px;
+            padding: 4px;
+        }
+        .more-info {
+            width: 100%;
+            font-size: 13px;
+            padding: 6px;
+            min-height: 50px;
+        }
     }
 
     /* Loading state */
@@ -149,7 +225,7 @@
         margin-top: 5px;
         display: none;
     }
-    .error-message-more-info, .error-message-reply {
+    .error-message-more-info, .error-message-reply, .error-message-start-time, .error-message-end-time, .error-message-total, .error-message-get, [class*="error-message-question"] {
         color: red;
         font-size: 12px;
         margin-top: 5px;
