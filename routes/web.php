@@ -20,7 +20,8 @@ use App\Http\Controllers\{
     JadwalPermissionController,
     JDController,
     QuestionController,
-    LanguageController
+    LanguageController,
+    ScheduleDocumentController
 };
 use Illuminate\Support\Facades\Http;
 
@@ -36,8 +37,8 @@ Route::get('/check-keycloak-session', function () {
 
     $response = Http::withToken($token)->get(
         config('services.keycloak.base_url') .
-        'realms/' . config('services.keycloak.realm') .
-        '/protocol/openid-connect/userinfo'
+            'realms/' . config('services.keycloak.realm') .
+            '/protocol/openid-connect/userinfo'
     );
 
     if ($response->successful()) {
