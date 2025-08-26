@@ -15,8 +15,8 @@ use Spatie\Permission\Models\Role;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Cache;
 use App\Services\KpisApiService;
-use App\Models\{UserRoleLevelDetail, AuthUserPerms, User};
-
+use App\Models\{ScheduleDelay, AuthUserPerms, User};
+use Carbon\Carbon;
 class UserController extends Controller
 {
     protected $kpisApiService;
@@ -55,8 +55,12 @@ class UserController extends Controller
             ))->pluck('username', 'id');
             $builder = User::leftJoin('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
                 ->leftJoin('roles', 'roles.id', '=', 'model_has_roles.role_id')
+                ->leftJoin('schedule_delay', 'users.id', '=', 'schedule_delay.user_id')
                 ->select(
                     'users.id',
+                    'schedule_delay',
+                    'activated_at',
+                    'deactivated_at',
                     'users.keycloak_id',
                     'users.account_title',
                     'users.username as username',
@@ -71,6 +75,9 @@ class UserController extends Controller
                 ->whereNotIn('users.id', [0])
                 ->groupBy(
                     'users.id',
+                    'schedule_delay',
+                    'activated_at',
+                    'deactivated_at',
                     'users.keycloak_id',
                     'users.account_title',
                     'users.username',
@@ -259,25 +266,25 @@ class UserController extends Controller
 
                     // ✅ Check for duplicate in AuthUserPerms
                     $existsInAuthUserPerms = AuthUserPerms::where([
-                        'user_id'           => $userId,
-                        'role_id'           => $roleId,
-                        'client_id'         => $clientId,
-                        'user_dept_id'      => $departmentId,
-                        'user_type'         => $roleSelection,
-                        'country_id'        => $countryId,
+                        'user_id' => $userId,
+                        'role_id' => $roleId,
+                        'client_id' => $clientId,
+                        'user_dept_id' => $departmentId,
+                        'user_type' => $roleSelection,
+                        'country_id' => $countryId,
                         'org_hier_level_id' => $hlId,
                     ])->where('hierarchy_details', json_encode($hierarchyDetails))->exists();
 
                     if (!$existsInAuthUserPerms) {
                         AuthUserPerms::create([
-                            'user_id'            => $userId,
-                            'role_id'            => $roleId,
-                            'client_id'          => $clientId,
-                            'user_dept_id'       => $departmentId,
-                            'user_type'          => $roleSelection,
-                            'country_id'         => $countryId,
-                            'org_hier_level_id'  => $hlId,
-                            'hierarchy_details'  => $hierarchyDetails,
+                            'user_id' => $userId,
+                            'role_id' => $roleId,
+                            'client_id' => $clientId,
+                            'user_dept_id' => $departmentId,
+                            'user_type' => $roleSelection,
+                            'country_id' => $countryId,
+                            'org_hier_level_id' => $hlId,
+                            'hierarchy_details' => $hierarchyDetails,
                         ]);
                     } else {
                         $duplicateMessages[] = "Already Added";
@@ -285,25 +292,25 @@ class UserController extends Controller
 
                     // ✅ Check for duplicate in model_has_roles
                     $existsInModelHasRoles = DB::table('model_has_roles')->where([
-                        'role_id'           => $roleId,
-                        'model_type'        => User::class,
-                        'model_id'          => $userId,
-                        'role_selection'    => $roleSelection,
-                        'client_id'         => $clientId,
-                        'department_id'     => $departmentId,
-                        'country_id'        => $countryId,
+                        'role_id' => $roleId,
+                        'model_type' => User::class,
+                        'model_id' => $userId,
+                        'role_selection' => $roleSelection,
+                        'client_id' => $clientId,
+                        'department_id' => $departmentId,
+                        'country_id' => $countryId,
                         'org_hier_level_id' => $hlId,
                     ])->exists();
 
                     if (!$existsInModelHasRoles) {
                         DB::table('model_has_roles')->insert([
-                            'role_id'           => $roleId,
-                            'model_type'        => User::class,
-                            'model_id'          => $userId,
-                            'role_selection'    => $roleSelection,
-                            'client_id'         => $clientId,
-                            'department_id'     => $departmentId,
-                            'country_id'        => $countryId,
+                            'role_id' => $roleId,
+                            'model_type' => User::class,
+                            'model_id' => $userId,
+                            'role_selection' => $roleSelection,
+                            'client_id' => $clientId,
+                            'department_id' => $departmentId,
+                            'country_id' => $countryId,
                             'org_hier_level_id' => $hlId,
                         ]);
                     } else {
@@ -544,4 +551,42 @@ class UserController extends Controller
             ]
         ]);
     }
+
+
+    public function updateScheduleDelay(Request $request)
+    {
+        $schedule = ScheduleDelay::where('user_id', $request->id)->first();
+
+        if ($schedule) {
+            if ($request->status == 1) {
+                // Activate
+                $schedule->update([
+                    'schedule_delay' => 1,
+                    'activated_at' => Carbon::parse($request->changed_at)->format('Y-m-d H:i:s'),
+                    'deactivated_at' => null, // Reset on activate
+                ]);
+            } else {
+                // Deactivate -> activated_at purana hi rahega
+                $schedule->update([
+                    'deactivated_at' => Carbon::parse($request->changed_at)->format('Y-m-d H:i:s'),
+                ]);
+            }
+        } else {
+            // Agar pehli dafa create karna ho
+            $schedule = ScheduleDelay::create([
+                'user_id' => $request->id,
+                'schedule_delay' => $request->status,
+                'activated_at' => $request->status == 1
+                    ? Carbon::parse($request->changed_at)->format('Y-m-d H:i:s')
+                    : null,
+                'deactivated_at' => $request->status == 0
+                    ? Carbon::parse($request->changed_at)->format('Y-m-d H:i:s')
+                    : null,
+            ]);
+        }
+
+        return response()->json(['success' => true, 'data' => $schedule]);
+    }
+
+
 }
