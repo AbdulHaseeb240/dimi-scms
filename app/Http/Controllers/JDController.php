@@ -659,10 +659,12 @@ class JDController extends Controller
             return response()->json(['success' => false, 'message' => 'Invalid request']);
         }
 
-        $tasks = AdvanceJadwal::where('advance_jadwals.user_id', $user_id)
+        $rawTasks = AdvanceJadwal::where('advance_jadwals.user_id', $user_id)
             ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id)
             ->where('advance_jadwals.date', $date)
             ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
+            ->leftJoin('task_questions', 'jadwal_tasks.id', '=', 'task_questions.jadwal_task_id')
+            ->leftJoin('jadwal_questions', 'task_questions.question_id', '=', 'jadwal_questions.id')
             ->select(
                 'advance_jadwals.id',
                 'advance_jadwals.work',
@@ -672,67 +674,93 @@ class JDController extends Controller
                 'advance_jadwals.more_info',
                 'advance_jadwals.task_id',
                 'advance_jadwals.reply_value',
+                'advance_jadwals.question_answers',
                 'advance_jadwals.comparison_data',
-                'jadwal_tasks.reply_option'
+                'jadwal_tasks.reply_option',
+                'jadwal_questions.question'
             )
-            ->get()
-            ->map(function ($entry) {
-                $comparison_data = json_decode($entry->comparison_data, true);
-                return [
-                    'id' => $entry->id,
-                    'work' => $entry->work,
-                    'place' => $entry->place,
-                    'start_time' => $entry->start_time,
-                    'end_time' => $entry->end_time,
-                    'more_info' => $entry->more_info,
-                    'task_id' => $entry->task_id,
-                    'reply_option' => $entry->reply_option,
-                    'reply_value' => $entry->reply_value,
-                    'total' => $comparison_data['total'] ?? null,
-                    'get' => $comparison_data['get'] ?? null,
-                ];
-            })->toArray();
-
+            ->get();
+        $tasks = $rawTasks->groupBy('id')->map(function ($group) {
+            $first = $group->first();
+            $comparison_data = json_decode($first->comparison_data, true);
+            return [
+                'id' => $first->id,
+                'work' => $first->work,
+                'place' => $first->place,
+                'start_time' => $first->start_time,
+                'end_time' => $first->end_time,
+                'more_info' => $first->more_info,
+                'task_id' => $first->task_id,
+                'reply_option' => $first->reply_option,
+                'reply_value' => $first->reply_value,
+                'total' => $comparison_data['total'] ?? null,
+                'get' => $comparison_data['get'] ?? null,
+                'question_answers' => $first->question_answers ? json_decode($first->question_answers, true) : [],
+                'questions' => $group->pluck('question')->filter()->unique()->values()->toArray(),
+            ];
+        })->values()->toArray();
+        // dd($tasks);
         return response()->json(['success' => true, 'tasks' => $tasks]);
     }
 
     public function updatePracticalJadwal(UpdatePracticalJadwal $request)
     {
-        $user_id = Auth::id();
-        $org_hier_level_id = session('user_role_levels')['org_hier_level_id'] ?? null;
+        $userId     = Auth::id();
+        $orgLevelId = session('user_role_levels')['org_hier_level_id'] ?? null;
+        $doneTasks  = [];
 
-        foreach ($request->tasks as $taskData) {
-            $task = AdvanceJadwal::where('advance_jadwals.id', $taskData['task_id'])
-                ->where('user_id', $user_id)
-                ->where('org_hier_level_id', $org_hier_level_id)
+        foreach ($request->tasks as $data) {
+            $taskId = $data['task_id'];
+            if (in_array($taskId, $doneTasks)) continue;
+
+            $task = AdvanceJadwal::where('advance_jadwals.id', $taskId)
+                ->where('user_id', $userId)
+                ->where('org_hier_level_id', $orgLevelId)
                 ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
                 ->select('advance_jadwals.*', 'jadwal_tasks.reply_option')
                 ->first();
 
-            $task->is_practical = 1;
-            $task->start_time = $taskData['start_time'];
-            $task->end_time = $taskData['end_time'];
-            $task->more_info = $taskData['more_info'];
+            if (!$task) continue;
+
+            $task->fill([
+                'is_practical' => 1,
+                'start_time'   => $data['start_time'] ?? null,
+                'end_time'     => $data['end_time'] ?? null,
+                'more_info'    => $data['more_info'] ?? null,
+            ]);
 
             if ($task->reply_option == 3) {
-                $total = !empty($taskData['total']) ? floatval($taskData['total']) : null;
-                $get = !empty($taskData['get']) ? floatval($taskData['get']) : null;
-                if ($total !== null && $get !== null && $total > 0) {
+                $total = $data['total'] ?? null;
+                $get   = $data['get'] ?? null;
+
+                if ($total > 0 && $get >= 0) {
                     $task->comparison_data = json_encode(['total' => $total, 'get' => $get]);
-                    $task->reply_value = number_format(($get / $total * 100), 2);
-                } else {
-                    $task->comparison_data = null;
-                    $task->reply_value = null;
+                    $task->reply_value     = number_format(($get / $total) * 100, 2);
                 }
             } else {
+                $task->reply_value     = $data['reply_value'] ?? null;
                 $task->comparison_data = null;
-                $task->reply_value = $taskData['reply_value'];
             }
-            $task->save();
+
+            $showQ = ($task->reply_option == 1 && $data['reply_value'] === '1')
+                || ($task->reply_option == 2 && ($data['reply_value'] ?? 0) > 0)
+                || ($task->reply_option == 3 && ($data['total'] ?? 0) > 0);
+
+            $task->question_answers = $showQ && !empty($data['questions'])
+                ? json_encode(array_column(collect($data['questions'])->sortBy('question_index')->toArray(), 'answer'))
+                : null;
+
+            try {
+                $task->save();
+                $doneTasks[] = $taskId;
+            } catch (\Exception $e) {
+                Log::error("Task save failed", ['task_id' => $taskId, 'error' => $e->getMessage()]);
+            }
         }
 
         return response()->json(['success' => true, 'message' => 'All tasks updated successfully']);
     }
+
 
     public function submitPracticalJadwal(Request $request)
     {
