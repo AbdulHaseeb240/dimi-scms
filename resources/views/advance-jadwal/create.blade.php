@@ -15,6 +15,7 @@
             .breadcrumb-button-row .col-12:not(:last-child) {
                 margin-bottom: 0.5rem;
             }
+
             .breadcrumb-button-row .text-md-end {
                 text-align: end;
             }
@@ -67,21 +68,26 @@
             margin: 1rem 0 0.5rem;
             color: #333;
             position: relative;
-            text-align: center; /* Center the button */
-            height: 28px; /* Match button height */
-            line-height: 28px; /* Vertical alignment */
+            text-align: center;
+            /* Center the button */
+            height: 28px;
+            /* Match button height */
+            line-height: 28px;
+            /* Vertical alignment */
         }
 
         .date-header span {
             position: absolute;
-            left: 0; /* Date text on left */
+            left: 0;
+            /* Date text on left */
             top: 50%;
             transform: translateY(-50%);
         }
 
         [dir="rtl"] .date-header span {
             left: auto;
-            right: 0; /* Date text on right in RTL */
+            right: 0;
+            /* Date text on right in RTL */
         }
 
         /* Plus button styling */
@@ -94,7 +100,8 @@
             position: absolute;
             left: 50%;
             top: 50%;
-            transform: translate(-50%, -50%); /* Exact center */
+            transform: translate(-50%, -50%);
+            /* Exact center */
         }
 
         .plus-icon {
@@ -102,14 +109,16 @@
             height: 28px;
             position: relative;
             display: block;
-            filter: drop-shadow(0 0 2px rgba(140, 118, 240, 0.3)); /* Static soft shadow */
+            filter: drop-shadow(0 0 2px rgba(140, 118, 240, 0.3));
+            /* Static soft shadow */
         }
 
         .plus-icon::before,
         .plus-icon::after {
             content: '';
             position: absolute;
-            background: linear-gradient(45deg, #8C76F0, #A89EDB); /* Lighter gradient */
+            background: linear-gradient(45deg, #8C76F0, #A89EDB);
+            /* Lighter gradient */
             border-radius: 2px;
         }
 
@@ -182,13 +191,12 @@
                 background-color: #8C76F0;
                 color: #fff;
             }
+
             [dir="rtl"] .floating-save-btn {
                 left: auto;
                 right: 10px;
             }
         }
-        
-
     </style>
 @endsection
 
@@ -215,9 +223,9 @@
                         <!-- Month Dropdown -->
                         <div class="row month-select">
                             <div class="col-md-2 app-form rounded-control">
-                                <select class="form-select" id="monthSelect" name="selected_month">
-                                    @foreach (\App\Helpers\Helper::getMonthOptions() as $month)
-                                        <option value="{{ $month['value'] }}" {{ request()->query('month', now()->format('Y-m')) == $month['value'] ? 'selected' : '' }}>
+                               <select class="form-select" id="monthSelect" name="selected_month">
+                                    @foreach (\App\Helpers\Helper::getMonthOptions(Auth::id()) as $month)
+                                        <option value="{{ $month['value'] }}" {{ $month['selected'] ? 'selected' : '' }}>
                                             {{ $month['label'] }}
                                         </option>
                                     @endforeach
@@ -226,10 +234,12 @@
                         </div>
 
                         <!-- Single Form with Dynamic Fields -->
-                        <form method="POST" action="{{ route('jadwal.store.advance') }}" id="jadwalForm" class="app-form rounded-control row g-3">
+                        <form method="POST" action="{{ route('jadwal.store.advance') }}" id="jadwalForm"
+                            class="app-form rounded-control row g-3">
                             @csrf
                             <!-- Hidden input to pass selected month -->
-                            <input type="hidden" name="selected_month" value="{{ request()->query('month', now()->format('Y-m')) }}">
+                            <input type="hidden" name="selected_month"
+                                value="{{ request()->query('month', now()->format('Y-m')) }}">
                             <div id="formsContainer">
                                 @foreach ($dates as $date)
                                     <div class="date-header">
@@ -242,57 +252,75 @@
                                         $entryCount = count($entries);
                                     @endphp
                                     @foreach ($entries as $index => $entry)
-                                        <div class="col-12 field-container mt-2" data-index="{{ $index }}" data-date="{{ $dateString }}">
+                                        <div class="col-12 field-container mt-2" data-index="{{ $index }}"
+                                            data-date="{{ $dateString }}">
                                             @if (!empty($entry['id']))
-                                                <input type="hidden" name="id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['id'] }}">
+                                                <input type="hidden" name="id[{{ $dateString }}][{{ $index }}]"
+                                                    value="{{ $entry['id'] }}">
                                             @endif
                                             <div class="row g-3 field-row">
                                                 <div class="col-md-4">
                                                     <select class="form-control" name="work[{{ $dateString }}][{{ $index }}]">
-                                                        <option value="" disabled {{ empty($entry['work']) ? 'selected' : '' }}>Select the work</option>
+                                                        <option value="" disabled {{ empty($entry['work']) ? 'selected' : '' }}>
+                                                            Select the work</option>
                                                         @foreach ($workTypes as $workType)
-                                                        @php
-                                                            $isUsedInMonth = !empty($usedWorkTypes) && in_array($workType['heading'], $usedWorkTypes);
-                                                        @endphp
-                                                        <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}" {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
-                                                            {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
-                                                        </option>
-                                                        <style>
-                                                            option[value="{{ $workType['heading'] }}"] {
-                                                                background-color: {{ $isUsedInMonth ? '#ffffff' : '#8C76F0' }};
-                                                            }
-                                                        </style>
+                                                            @php
+                                                                $isUsedInMonth = !empty($usedWorkTypes) && in_array($workType['heading'], $usedWorkTypes);
+                                                            @endphp
+                                                            <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}"
+                                                                {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
+                                                                {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
+                                                            </option>
+                                                            <style>
+                                                                option[value="{{ $workType['heading'] }}"] {
+                                                                    background-color:
+                                                                        {{ $isUsedInMonth ? '#ffffff' : '#8C76F0' }}
+                                                                    ;
+                                                                }
+                                                            </style>
                                                         @endforeach
                                                     </select>
-                                                    <input type="hidden" name="task_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_id'] ?? '' }}"> <!-- Add this -->
+                                                    <input type="hidden" name="task_id[{{ $dateString }}][{{ $index }}]"
+                                                        value="{{ $entry['task_id'] ?? '' }}"> <!-- Add this -->
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <input class="form-control" name="place[{{ $dateString }}][{{ $index }}]" type="text" placeholder="Enter the place" value="{{ $entry['place'] ?? '' }}">
+                                                    <input class="form-control" name="place[{{ $dateString }}][{{ $index }}]"
+                                                        type="text" placeholder="Enter the place"
+                                                        value="{{ $entry['place'] ?? '' }}">
                                                 </div>
                                                 <div class="col-md-2">
-                                                    <button type="button" class="btn btn-outline-secondary b-r-22 toggle-btn">More Information</button>
+                                                    <button type="button" class="btn btn-outline-secondary b-r-22 toggle-btn">More
+                                                        Information</button>
                                                 </div>
                                                 @if (substr($dateString, 0, 7) !== now()->format('Y-m'))
                                                     <div class="col-md-2">
-                                                        <button type="button" class="btn btn-danger delete-entry" data-id="{{ $entry['id'] }}" data-date="{{ $dateString }}" data-index="{{ $index }}">
+                                                        <button type="button" class="btn btn-danger delete-entry"
+                                                            data-id="{{ $entry['id'] }}" data-date="{{ $dateString }}"
+                                                            data-index="{{ $index }}">
                                                             <span class="text-white">&times;</span>
                                                         </button>
                                                     </div>
                                                 @endif
                                             </div>
-                                            <div class="additional-fields" style="{{ !empty($entry['start_time']) || !empty($entry['end_time']) || !empty($entry['more_info']) ? 'display: block;' : 'display: none;' }}">
+                                            <div class="additional-fields"
+                                                style="{{ !empty($entry['start_time']) || !empty($entry['end_time']) || !empty($entry['more_info']) ? 'display: block;' : 'display: none;' }}">
                                                 <div class="row g-3 additional-fields-group">
                                                     <div class="col-md-4">
                                                         <label class="form-label">Start Time</label>
-                                                        <input class="form-control" name="start_time[{{ $dateString }}][{{ $index }}]" type="time" value="{{ $entry['start_time'] ?? '' }}">
+                                                        <input class="form-control"
+                                                            name="start_time[{{ $dateString }}][{{ $index }}]" type="time"
+                                                            value="{{ $entry['start_time'] ?? '' }}">
                                                     </div>
                                                     <div class="col-md-4">
                                                         <label class="form-label">End Time</label>
-                                                        <input class="form-control" name="end_time[{{ $dateString }}][{{ $index }}]" type="time" value="{{ $entry['end_time'] ?? '' }}">
+                                                        <input class="form-control" name="end_time[{{ $dateString }}][{{ $index }}]"
+                                                            type="time" value="{{ $entry['end_time'] ?? '' }}">
                                                     </div>
                                                     <div class="col-md-4">
                                                         <label class="form-label">More Information</label>
-                                                        <input class="form-control" name="more_info[{{ $dateString }}][{{ $index }}]" type="text" placeholder="More Information" value="{{ $entry['more_info'] ?? '' }}">
+                                                        <input class="form-control"
+                                                            name="more_info[{{ $dateString }}][{{ $index }}]" type="text"
+                                                            placeholder="More Information" value="{{ $entry['more_info'] ?? '' }}">
                                                     </div>
                                                 </div>
                                             </div>
@@ -310,28 +338,34 @@
                                                             </option>
                                                         @endforeach
                                                     </select>
-                                                    <input type="hidden" name="task_id[{{ $dateString }}][0]" value=""> <!-- Add this -->
+                                                    <input type="hidden" name="task_id[{{ $dateString }}][0]" value="">
+                                                    <!-- Add this -->
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <input class="form-control" name="place[{{ $dateString }}][0]" type="text" placeholder="Enter the place">
+                                                    <input class="form-control" name="place[{{ $dateString }}][0]" type="text"
+                                                        placeholder="Enter the place">
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <button type="button" class="btn btn-outline-secondary b-r-22 toggle-btn">More Information</button>
+                                                    <button type="button" class="btn btn-outline-secondary b-r-22 toggle-btn">More
+                                                        Information</button>
                                                 </div>
                                             </div>
                                             <div class="additional-fields" style="display: none;">
                                                 <div class="row g-3 additional-fields-group">
                                                     <div class="col-md-4">
                                                         <label class="form-label">Start Time</label>
-                                                        <input class="form-control" name="start_time[{{ $dateString }}][0]" type="time">
+                                                        <input class="form-control" name="start_time[{{ $dateString }}][0]"
+                                                            type="time">
                                                     </div>
                                                     <div class="col-md-4">
                                                         <label class="form-label">End Time</label>
-                                                        <input class="form-control" name="end_time[{{ $dateString }}][0]" type="time">
+                                                        <input class="form-control" name="end_time[{{ $dateString }}][0]"
+                                                            type="time">
                                                     </div>
                                                     <div class="col-md-4">
                                                         <label class="form-label">More Information</label>
-                                                        <input class="form-control" name="more_info[{{ $dateString }}][0]" type="text" placeholder="More Information">
+                                                        <input class="form-control" name="more_info[{{ $dateString }}][0]"
+                                                            type="text" placeholder="More Information">
                                                     </div>
                                                 </div>
                                             </div>

@@ -311,19 +311,20 @@ class JDController extends Controller
                 return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
             })
             ->toArray();
-        $workTypes = !empty($workTypes) ? $workTypes : [];
-            
-        // Get dates for the selected month
-        $month = request()->query('month', now()->format('Y-m'));
-        $dates = Helper::getDatesInMonth($month);
 
-        // Fetch saved entries for the current user and selected month
         $user_id = Auth::id();
+
+        $workTypes = !empty($workTypes) ? $workTypes : [];
+
+        $monthOptions = Helper::getMonthOptions($user_id);
+        $selectedMonth = collect($monthOptions)->firstWhere('selected', true);
+        $month = $selectedMonth ? $selectedMonth['value'] : now()->format('Y-m');
+        $dates = Helper::getDatesInMonth($month);
         $savedEntries = [];
         if ($user_id) {
             $savedEntries = AdvanceJadwal::where('user_id', $user_id)
-                ->where('org_hier_level_id',$org_hier_level_id)
-                ->where('is_practical',0)
+                ->where('org_hier_level_id', $org_hier_level_id)
+                ->where('is_practical', 0)
                 ->whereYear('date', substr($month, 0, 4))
                 ->whereMonth('date', substr($month, 5, 2))
                 ->orderBy('id', 'asc')
@@ -354,14 +355,14 @@ class JDController extends Controller
             }
         }
         $usedWorkTypes = array_unique($usedWorkTypes);
-        return view('advance-jadwal.create', compact('workTypes', 'dates', 'savedEntries','usedWorkTypes'));
+        return view('advance-jadwal.create', compact('workTypes', 'dates', 'savedEntries', 'usedWorkTypes'));
     }
 
     public function getDates(Request $request)
     {
         // Get session data
         $userRoleLevels = session('user_role_levels');
-    
+
         $country_id = $userRoleLevels['country_id'] ?? null;
         $client_id = $userRoleLevels['client_id'] ?? null;
         $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
@@ -404,8 +405,8 @@ class JDController extends Controller
         $savedEntries = [];
         if ($user_id) {
             $savedEntries = AdvanceJadwal::where('user_id', $user_id)
-                ->where('org_hier_level_id',$org_hier_level_id)    
-                ->where('is_practical',0)
+                ->where('org_hier_level_id', $org_hier_level_id)
+                ->where('is_practical', 0)
                 ->whereYear('date', substr($month, 0, 4))
                 ->whereMonth('date', substr($month, 5, 2))
                 ->orderBy('id', 'asc')
@@ -436,7 +437,7 @@ class JDController extends Controller
             }
         }
 
-        return view('advance-jadwal.create-advance-jadwal-partial', compact('dates', 'workTypes', 'savedEntries','usedWorkTypes'));
+        return view('advance-jadwal.create-advance-jadwal-partial', compact('dates', 'workTypes', 'savedEntries', 'usedWorkTypes'));
     }
 
     public function storeAdvanceJadwal(Request $request)
@@ -596,19 +597,19 @@ class JDController extends Controller
     }
     public function deleteAdvanceJadwal(Request $request)
     {
-        try{
+        try {
             $entryId = $request->input('id');
             $userId = Auth::id();
 
-            if($entryId && $userId){
+            if ($entryId && $userId) {
                 $entry = AdvanceJadwal::where('id', $entryId)->where('user_id', $userId)->first();
-                if($entry){
+                if ($entry) {
                     $entry->delete();
                     return response()->json(['success' => true, 'message' => 'Entry Deleted Successfully']);
                 }
             }
             return response()->json(['success' => false, 'message' => 'Entry not found or unauthorized'], 404);
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Error deleting entry: ' . $e->getMessage()], 500);
         }
     }
@@ -630,7 +631,7 @@ class JDController extends Controller
         $savedEntries = [];
         if ($user_id) {
             $savedEntries = AdvanceJadwal::where('user_id', $user_id)
-                ->where('org_hier_level_id',$org_hier_level_id)
+                ->where('org_hier_level_id', $org_hier_level_id)
                 ->whereYear('date', now()->year)
                 ->whereMonth('date', now()->month)
                 ->orderBy('date', 'asc')
@@ -752,17 +753,17 @@ class JDController extends Controller
             ->distinct('date')
             ->count('date');
 
-        if($submitted_days >= $required_days){
+        if ($submitted_days >= $required_days) {
             DB::table('jadwal_submission_details')->insert([
-                'jadwal_type' =>2,
+                'jadwal_type' => 2,
                 'month' => $month_number,
                 'year' => $year,
                 'ym_index' => $year . str_pad($month_number, 2, '0', STR_PAD_LEFT),
                 'numbers' => 3,
                 'submission_date' => now()->toDateString(),
                 'created_by' => $user_id,
-                'created_at' => now(), 
-                'updated_at' => now(), 
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
 
             return response()->json(['success' => true, 'message' => 'Practical Jadwal submitted successfully.']);

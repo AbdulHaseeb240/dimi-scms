@@ -334,7 +334,8 @@ class Helper
         ];
     }
 
-    public static function getCurrentAndPreviousYears() {
+    public static function getCurrentAndPreviousYears()
+    {
         $currentYear = date('Y');
         $years = [];
 
@@ -345,18 +346,19 @@ class Helper
 
         return $years;
     }
-    public static function getCurrentAndNextYears() {
+    public static function getCurrentAndNextYears()
+    {
         $currentYear = date('Y');
         $years = [];
-    
+
         // Add current year and next year
         for ($i = 0; $i <= 1; $i++) {
             $years[] = $currentYear + $i;
         }
-    
+
         return $years;
     }
-    
+
     public static function getMonths()
     {
         return [
@@ -380,22 +382,49 @@ class Helper
      *
      * @return array
      */
-    public static function getMonthOptions()
+    public static function getMonthOptions($userId = null)
     {
         $months = [];
+        $today = Carbon::today();
         $currentMonth = Carbon::now();
 
-        for ($i = 0; $i < 13; $i++) {
+        $defaultSelectedMonth = $currentMonth->format('Y-m');
+
+        if ($userId) {
+            $schedule = \App\Models\ScheduleDelay::where('user_id', $userId)->first();
+
+            if ($schedule && $schedule->schedule_delay == 1) {
+                $activatedAt = Carbon::parse($schedule->activated_at);
+
+                if ($activatedAt->gte($today)) {
+                    $defaultSelectedMonth = $currentMonth->copy()->subMonth()->format('Y-m');
+                }
+            }
+        }
+
+        for ($i = -1; $i < 13; $i++) {
             $month = $currentMonth->copy()->addMonths($i);
+            $value = $month->format('Y-m');
+
+            if ($i === -1 && $userId && isset($schedule)) {
+                $activatedAt = Carbon::parse($schedule->activated_at);
+                if ($activatedAt->lt($today) || $schedule->deactivated_at) {
+                    continue; 
+                }
+            }
+
             $months[] = [
-                'value' => $month->format('Y-m'),
+                'value' => $value,
                 'label' => $month->format('F Y'),
-                'selected' => $i === 0 // Select current month by default
+                'selected' => $value === $defaultSelectedMonth
             ];
         }
 
         return $months;
     }
+
+
+
 
     /**
      * Get an array of dates for a given month.
