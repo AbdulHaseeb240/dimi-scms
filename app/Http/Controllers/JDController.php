@@ -730,8 +730,38 @@ class JDController extends Controller
                 ->toArray();
         }
 
-        return view('advance-jadwal.practical-jadwal', compact('dates', 'savedEntries'));
-    }
+        // Query to fetch heading and target from jadwal_tasks
+        $query = JadwalAssign::where('jadwal_assigns.pms_country_id', $country_id)
+            ->where('jadwal_assigns.client_id', $client_id)
+            ->where('jadwal_assigns.level', $org_hier_level_id)
+            ->where('jadwal_assigns.role_selection', $user_type)
+            ->whereJsonContains('jadwal_assigns.hierarchy_levels', $hierarchyDetails);
+
+        // Handle department_id null case
+        if (is_null($user_dept_id)) {
+            $query->whereNull('jadwal_assigns.department_id');
+        } else {
+            $query->where('jadwal_assigns.department_id', $user_dept_id);
+        }
+
+        $workTypes = $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
+            ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
+            ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id')
+            ->distinct()
+            ->get()
+            ->map(function ($item) {
+                return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
+            })
+            ->toArray();
+        $workTypes = !empty($workTypes) ? $workTypes : [];
+       
+        $dates = []; 
+       
+        $usedWorkTypes = []; 
+
+        return view('advance-jadwal.practical-jadwal', compact('dates', 'savedEntries', 'workTypes', 'usedWorkTypes'));
+    }   
+
 
     public function getTasksByDate(Request $request)
     {
@@ -848,7 +878,6 @@ class JDController extends Controller
         return response()->json(['success' => true, 'message' => 'All tasks updated successfully']);
     }
 
-
     public function submitPracticalJadwal(Request $request)
     {
         $user_id = Auth::id();
@@ -885,5 +914,91 @@ class JDController extends Controller
             $pending_days = $required_days - $submitted_days;
             return response()->json(['success' => false, 'message' => "Your jadwal for $pending_days days is still pending."]);
         }
+    }    
+
+    public function storeSingleTask(Request $request)
+    {
+        $userRoleLevels = session('user_role_levels');
+        $role_id = $userRoleLevels['role_id'] ?? null;
+        $country_id = $userRoleLevels['country_id'] ?? null;
+        $client_id = $userRoleLevels['client_id'] ?? null;
+        $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
+        $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
+        $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+        $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null;
+
+        try {
+            $user_id = Auth::id();
+
+            if (is_null($user_id)) {
+                return response()->json(['errors' => ['error' => 'User not authenticated. Please log in.']], 401);
+            }
+
+            $validated = $request->validate([
+                'work' => 'required|string',
+                'place' => 'required|string',
+                'task_id' => 'nullable|integer',
+                'more_info' => 'nullable|string|max:1000',
+                'date' => 'required|date',
+                'start_time' => 'nullable',
+                'end_time' => 'nullable',
+                'reply_value' => 'nullable|string',
+                'comparison_data' => 'nullable|string',
+                'question_answers' => 'nullable|string',
+                'is_practical' => 'nullable|integer',
+            ]);
+
+            $start_time = $request->input('start_time');
+            $end_time   = $request->input('end_time');
+       
+            $entryData = [
+                'user_id' => $user_id,
+                'role_id' => $role_id,
+                'country_id' => $country_id,
+                'client_id' => $client_id,
+                'user_dept_id' => $user_dept_id,
+                'org_hier_level_id' => $org_hier_level_id,
+                'hierarchy_details' => $lastOrgHierId,
+                'date' => $validated['date'],
+                'work' => $validated['work'],
+                'place' => $validated['place'],
+                'start_time' =>  $start_time,
+                'end_time'   => $end_time ,
+                'more_info' => $validated['more_info'] ?? null,
+                'task_id' => $validated['task_id'] ?? null,
+                'is_change' => 0,
+                'reply_value' => $validated['reply_value'] ?? null,
+                'comparison_data' => $validated['comparison_data'] ?? null,
+                'question_answers' => $validated['question_answers'] ?? null,
+                'is_practical' => 1,
+            ];
+
+            $existingEntry = AdvanceJadwal::where('user_id', $user_id)
+                ->where('date', $validated['date'])
+                ->where('work', $validated['work'])
+                ->where('place', $validated['place'])
+                ->first();
+
+            if (!$existingEntry) {
+                $savedEntry = AdvanceJadwal::create($entryData);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Task added successfully',                   
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This task already exists for the selected date.'
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error in storeSingleTask: ' . $e->getMessage());
+            return response()->json(['errors' => ['error' => ['Failed to save task: ' . $e->getMessage()]]], 500);
+        }
     }
 }
+
+
+
+
