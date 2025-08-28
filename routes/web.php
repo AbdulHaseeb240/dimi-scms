@@ -36,8 +36,8 @@ Route::get('/check-keycloak-session', function () {
 
     $response = Http::withToken($token)->get(
         config('services.keycloak.base_url') .
-        'realms/' . config('services.keycloak.realm') .
-        '/protocol/openid-connect/userinfo'
+            'realms/' . config('services.keycloak.realm') .
+            '/protocol/openid-connect/userinfo'
     );
 
     if ($response->successful()) {
@@ -111,6 +111,8 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Finance Permission
 
     Route::resource('finance-permission', FinanceController::class);
+    Route::resource('madani-mashwara', FinanceController::class);
+
 
 
     // Welcome Message
@@ -148,4 +150,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/get-tasks-by-date', [JDController::class, 'getTasksByDate'])->name('jadwal.get-tasks-by-date');
     Route::post('/jadwal/update-practical-jadwal', [JDController::class, 'updatePracticalJadwal'])->name('jadwal.update-practical-jadwal');
     Route::post('/jadwal/submit-practical-jadwal', [JDController::class, 'submitPracticalJadwal'])->name('jadwal.submit-practical-jadwal');
+
+
+    Route::post('jadwal/tasks/store', [JDController::class, 'storeSingleTask'])->name('jadwal.tasks.store');
 });

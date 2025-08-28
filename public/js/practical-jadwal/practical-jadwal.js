@@ -9,6 +9,9 @@ $(document).ready(function () {
     const csrfToken = $('#tasks-table').data('csrf-token');
     const now = new Date();
     const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    $('#work').select2({
+        dropdownParent: $('#addTaskModal')
+    });
 
     let selectedDate = localStorage.getItem('selectedDate') || today;
     $("#selected-date").text(selectedDate);
@@ -18,7 +21,7 @@ $(document).ready(function () {
         defaultDate: selectedDate,
         minDate: previousMonthStart,
         maxDate: today,
-        onChange: function(dates, pickedDate, instance) {
+        onChange: function (dates, pickedDate, instance) {
             if (dates.length > 0) {
                 selectedDate = pickedDate;
                 $("#selected-date").text(pickedDate);
@@ -28,7 +31,7 @@ $(document).ready(function () {
         }
     });
 
-    $("#selected-date").on("click", function() {
+    $("#selected-date").on("click", function () {
         datePicker.open();
     });
 
@@ -40,10 +43,10 @@ $(document).ready(function () {
                 date: date,
                 _token: csrfToken
             },
-            success: function(res) {
+            success: function (res) {
                 if (res.success && res.tasks.length > 0) {
                     let rows = '';
-                    res.tasks.forEach(function(task) {
+                    res.tasks.forEach(function (task) {
                         let replyContent = '';
                         let showQuestions = false;
 
@@ -102,7 +105,7 @@ $(document).ready(function () {
                         let hasQuestions = task.questions && task.questions.length > 0;
 
                         if (hasQuestions) {
-                            let questionsContent = `<ul class="list-unstyled questions-list">` + 
+                            let questionsContent = `<ul class="list-unstyled questions-list">` +
                                 task.questions.map((q, qIndex) => `
                                     <li class="d-flex align-items-center gap-2">
                                         <span>${q}</span>
@@ -115,8 +118,8 @@ $(document).ready(function () {
                                             <label class="form-check-label">No</label>
                                         </div>
                                         <div class="error-message error-message-question-${task.id}-${qIndex}" style="display: none;">Please select an answer</div>
-                                    </li>`).join('') + 
-                            `</ul>`;
+                                    </li>`).join('') +
+                                `</ul>`;
 
                             rows += `
                                 <tr class="questions-row ${!showQuestions ? 'hidden' : ''}" data-task-id="${task.id}">
@@ -139,13 +142,126 @@ $(document).ready(function () {
                     $('#tasks-body').html('<tr><td colspan="6" class="no-tasks">No advance jadwal received on this date</td></tr>');
                 }
             },
-            error: function() {
+            error: function () {
                 $('#tasks-body').html('<tr><td colspan="6" class="no-tasks">Error loading tasks</td></tr>');
             }
         });
     }
 
-    $(document).on('change', '.reply-radio', function() {
+    $('#addTaskModal').on('show.bs.modal', function () {
+        console.log('Selected date from calendar:', selectedDate);
+        $('#selectedDateInput').val(selectedDate);
+        console.log("Hidden input set on modal open:", $('#selectedDateInput').val());
+    });
+
+    $('#addTaskForm').submit(function (e) {
+        e.preventDefault();
+
+        $('#selectedDateInput').val(selectedDate);
+
+        var valid = true;
+        $('#work-error').hide();
+        $('#place-error').hide();
+
+        if ($('#work').val() === '') {
+            $('#work-error').show();
+            valid = false;
+        }
+        if ($('#place').val() === '') {
+            $('#place-error').show();
+            valid = false;
+        }
+        if (!valid) return;
+
+        var formData = new FormData(this);
+
+        $.ajax({
+            type: 'POST',
+            url: $(this).attr('action'),
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                location.reload();
+
+                if (response.success) {
+                    loadTasks(selectedDate);
+
+                    var tbody = $('.tasks-table tbody');
+                    var newRow = `
+                    <tr>
+                        <td data-label="Work">${response.work}</td>
+                        <td data-label="Place">${response.place}</td>
+                        <td data-label="Start Time">${response.start_time || ''}</td>
+                        <td data-label="End Time">${response.end_time || ''}</td>
+                        <td data-label="More Info">${response.more_info || ''}</td>
+                        <td data-label="Reply">${response.reply_value || ''}</td>
+                    </tr>
+                `;
+                    tbody.append(newRow);
+                    $('#addTaskModal').modal('hide');
+                    $('#addTaskForm')[0].reset();
+                    $('#task_id').val('');
+
+                    const Toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 2000,
+                        timerProgressBar: true,
+                        didOpen: (toast) => {
+                            toast.addEventListener('mouseenter', Swal.stopTimer);
+                            toast.addEventListener('mouseleave', Swal.resumeTimer);
+                        }
+                    });
+                    Toast.fire({
+                        icon: 'success',
+                        title: 'Task added successfully'
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Error',
+                        text: response.message || 'This task already exists for the selected date.',
+                        icon: 'error',
+                        confirmButtonText: 'OK',
+                        buttonsStyling: false,
+                        customClass: {
+                            confirmButton: 'btn btn-primary b-r-22'
+                        }
+                    });
+                }
+            },
+            error: function (xhr) {
+                console.error('Error:', xhr.responseJSON);
+                var errors = xhr.responseJSON.errors || {
+                };
+
+                //  error toaster
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                });
+                Toast.fire({
+                    icon: 'error',
+                    title: Object.values(errors)[0][0]
+                });
+            }
+        });
+    });
+
+
+    $('#work').on('change', function () {
+        $('#task_id').val($(this).find('option:selected').data('task-id'));
+    });
+
+    $(document).on('change', '.reply-radio', function () {
         let taskId = $(this).closest('tr').data('task-id');
         let replyValue = $(this).val();
         let questionsRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
@@ -157,7 +273,7 @@ $(document).ready(function () {
         }
     });
 
-    $(document).on('input', '.reply-input', function() {
+    $(document).on('input', '.reply-input', function () {
         let taskId = $(this).closest('tr').data('task-id');
         let replyValue = $(this).val().trim();
         let questionsRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
@@ -169,7 +285,7 @@ $(document).ready(function () {
         }
     });
 
-    $(document).on('input', '.total-input, .get-input', function() {
+    $(document).on('input', '.total-input, .get-input', function () {
         let taskId = $(this).closest('tr').data('task-id');
         let row = $(this).closest('tr');
         let total = row.find('.total-input').val().trim();
@@ -183,13 +299,13 @@ $(document).ready(function () {
         }
     });
 
-    $(document).on('click', '.save-all-btn', function() {
+    $(document).on('click', '.save-all-btn', function () {
         let tasks = [];
         let hasError = false;
 
         $('.reply-error, .error-message-total, .error-message-get, .error-message-more-info, .error-message-reply, [class*="error-message-question"]').hide().text('');
 
-        $('#tasks-body tr[data-task-id]').each(function() {
+        $('#tasks-body tr[data-task-id]').each(function () {
             let row = $(this);
             let taskId = row.data('task-id');
             let replyOption = row.data('reply-option');
@@ -249,7 +365,7 @@ $(document).ready(function () {
 
             if (showQuestions) {
                 let questionRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
-                questionRow.find('.question-radio:checked').each(function() {
+                questionRow.find('.question-radio:checked').each(function () {
                     let name = $(this).attr('name');
                     let qIndex = parseInt(name.split('_')[2]);
                     let answer = $(this).val();
@@ -259,7 +375,7 @@ $(document).ready(function () {
                     });
                 });
 
-                questionRow.find('.questions-list li').each(function(index) {
+                questionRow.find('.questions-list li').each(function (index) {
                     let name = `question_${taskId}_${index}`;
                     if (!questionRow.find(`input[name="${name}"]:checked`).length) {
                         questionRow.find(`.error-message-question-${taskId}-${index}`).text('Please select an answer').show();
@@ -291,7 +407,7 @@ $(document).ready(function () {
                 tasks: tasks,
                 _token: csrfToken
             },
-            success: function(res) {
+            success: function (res) {
                 if (res.success) {
                     const Toast = Swal.mixin({
                         toast: true,
@@ -322,11 +438,11 @@ $(document).ready(function () {
                     });
                 }
             },
-            error: function(xhr) {
+            error: function (xhr) {
                 $('.error-message-more-info, .error-message-reply, .error-message-total, .error-message-get, [class*="error-message-question"]').hide().text('');
                 if (xhr.responseJSON && xhr.responseJSON.errors) {
                     let errors = xhr.responseJSON.errors;
-                    Object.keys(errors).forEach(function(taskId) {
+                    Object.keys(errors).forEach(function (taskId) {
                         let taskErrors = errors[taskId];
                         let row = $(`tr[data-task-id="${taskId}"]`);
                         if (taskErrors.start_time) {
@@ -348,7 +464,7 @@ $(document).ready(function () {
                             row.find('.error-message-get').text(taskErrors.get).show();
                         }
                         if (taskErrors.questions) {
-                            Object.keys(taskErrors.questions).forEach(function(qIndex) {
+                            Object.keys(taskErrors.questions).forEach(function (qIndex) {
                                 $(`tr .error-message-question-${taskId}-${qIndex}`).text(taskErrors.questions[qIndex]).show();
                             });
                         }
@@ -369,7 +485,7 @@ $(document).ready(function () {
         });
     });
 
-    $(document).on('click', '.submit-jadwal-btn', function() {
+    $(document).on('click', '.submit-jadwal-btn', function () {
         Swal.fire({
             title: 'Follow',
             text: 'Stop! Please confirm your practice Jadwal. Editing will not be possible after uploading.',
@@ -388,7 +504,7 @@ $(document).ready(function () {
                         month: currentMonth,
                         _token: csrfToken
                     },
-                    success: function(res) {
+                    success: function (res) {
                         if (res.success) {
                             const Toast = Swal.mixin({
                                 toast: true,
@@ -418,7 +534,7 @@ $(document).ready(function () {
                             });
                         }
                     },
-                    error: function() {
+                    error: function () {
                         Swal.fire({
                             title: 'Error',
                             text: 'Failed to submit Practical Jadwal.',
@@ -436,4 +552,9 @@ $(document).ready(function () {
     });
 
     loadTasks(selectedDate);
+});
+
+document.getElementById('addTaskForm').addEventListener('submit', function () {
+    document.getElementById('addwork').disabled = true;
+    document.getElementById('addwork').innerText = 'Submitting...';
 });
