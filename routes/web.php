@@ -20,7 +20,8 @@ use App\Http\Controllers\{
     JadwalPermissionController,
     JDController,
     QuestionController,
-    LanguageController
+    LanguageController,
+    ScheduleDocumentController
 };
 use Illuminate\Support\Facades\Http;
 

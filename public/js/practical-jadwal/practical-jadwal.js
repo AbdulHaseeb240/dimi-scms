@@ -107,8 +107,8 @@ $(document).ready(function () {
                         if (hasQuestions) {
                             let questionsContent = `<ul class="list-unstyled questions-list">` +
                                 task.questions.map((q, qIndex) => `
-                                    <li class="d-flex align-items-center gap-2">
-                                        <span>${q}</span>
+                                    <li class="d-flex align-items-center gap-2 ">
+                                        <span class="question-text">${q}</span>
                                         <div class="form-check form-check-inline ms-3">
                                             <input class="form-check-input question-radio" type="radio" name="question_${task.id}_${qIndex}" value="1" ${task.question_answers && task.question_answers[qIndex] === '1' ? 'checked' : ''}>
                                             <label class="form-check-label">Yes</label>
