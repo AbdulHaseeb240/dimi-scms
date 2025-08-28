@@ -148,115 +148,6 @@ $(document).ready(function () {
         });
     }
 
-    $('#addTaskModal').on('show.bs.modal', function () {
-        console.log('Selected date from calendar:', selectedDate);
-        $('#selectedDateInput').val(selectedDate);
-        console.log("Hidden input set on modal open:", $('#selectedDateInput').val());
-    });
-
-    $('#addTaskForm').submit(function (e) {
-        e.preventDefault();
-
-        $('#selectedDateInput').val(selectedDate);
-
-        var valid = true;
-        $('#work-error').hide();
-        $('#place-error').hide();
-
-        if ($('#work').val() === '') {
-            $('#work-error').show();
-            valid = false;
-        }
-        if ($('#place').val() === '') {
-            $('#place-error').show();
-            valid = false;
-        }
-        if (!valid) return;
-
-        var formData = new FormData(this);
-
-        $.ajax({
-            type: 'POST',
-            url: $(this).attr('action'),
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function (response) {
-                location.reload();
-
-                if (response.success) {
-                    loadTasks(selectedDate);
-
-                    var tbody = $('.tasks-table tbody');
-                    var newRow = `
-                    <tr>
-                        <td data-label="Work">${response.work}</td>
-                        <td data-label="Place">${response.place}</td>
-                        <td data-label="Start Time">${response.start_time || ''}</td>
-                        <td data-label="End Time">${response.end_time || ''}</td>
-                        <td data-label="More Info">${response.more_info || ''}</td>
-                        <td data-label="Reply">${response.reply_value || ''}</td>
-                    </tr>
-                `;
-                    tbody.append(newRow);
-                    $('#addTaskModal').modal('hide');
-                    $('#addTaskForm')[0].reset();
-                    $('#task_id').val('');
-
-                    const Toast = Swal.mixin({
-                        toast: true,
-                        position: 'top-end',
-                        showConfirmButton: false,
-                        timer: 2000,
-                        timerProgressBar: true,
-                        didOpen: (toast) => {
-                            toast.addEventListener('mouseenter', Swal.stopTimer);
-                            toast.addEventListener('mouseleave', Swal.resumeTimer);
-                        }
-                    });
-                    Toast.fire({
-                        icon: 'success',
-                        title: 'Task added successfully'
-                    });
-                } else {
-                    Swal.fire({
-                        title: 'Error',
-                        text: response.message || 'This task already exists for the selected date.',
-                        icon: 'error',
-                        confirmButtonText: 'OK',
-                        buttonsStyling: false,
-                        customClass: {
-                            confirmButton: 'btn btn-primary b-r-22'
-                        }
-                    });
-                }
-            },
-            error: function (xhr) {
-                console.error('Error:', xhr.responseJSON);
-                var errors = xhr.responseJSON.errors || {
-                };
-
-                //  error toaster
-                const Toast = Swal.mixin({
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true,
-                    didOpen: (toast) => {
-                        toast.addEventListener('mouseenter', Swal.stopTimer);
-                        toast.addEventListener('mouseleave', Swal.resumeTimer);
-                    }
-                });
-                Toast.fire({
-                    icon: 'error',
-                    title: Object.values(errors)[0][0]
-                });
-            }
-        });
-    });
-
-
     $('#work').on('change', function () {
         $('#task_id').val($(this).find('option:selected').data('task-id'));
     });
@@ -552,6 +443,114 @@ $(document).ready(function () {
     });
 
     loadTasks(selectedDate);
+
+    $('#addTaskModal').on('show.bs.modal', function () {
+        console.log('Selected date from calendar:', selectedDate);
+        $('#selectedDateInput').val(selectedDate);
+        console.log("Hidden input set on modal open:", $('#selectedDateInput').val());
+    });
+
+    $('#addTaskForm').submit(function (e) {
+        e.preventDefault();
+
+        $('#selectedDateInput').val(selectedDate);
+
+        var valid = true;
+        $('#work-error').hide();
+        $('#place-error').hide();
+
+        if ($('#work').val() === '') {
+            $('#work-error').show();
+            valid = false;
+        }
+        if ($('#place').val() === '') {
+            $('#place-error').show();
+            valid = false;
+        }
+        if (!valid) return;
+
+        var formData = new FormData(this);
+
+        $.ajax({
+            type: 'POST',
+            url: $(this).attr('action'),
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                location.reload();
+
+                if (response.success) {
+                    loadTasks(selectedDate);
+
+                    var tbody = $('.tasks-table tbody');
+                    var newRow = `
+                    <tr>
+                        <td data-label="Work">${response.work}</td>
+                        <td data-label="Place">${response.place}</td>
+                        <td data-label="Start Time">${response.start_time || ''}</td>
+                        <td data-label="End Time">${response.end_time || ''}</td>
+                        <td data-label="More Info">${response.more_info || ''}</td>
+                        <td data-label="Reply">${response.reply_value || ''}</td>
+                    </tr>
+                `;
+                    tbody.append(newRow);
+                    $('#addTaskModal').modal('hide');
+                    $('#addTaskForm')[0].reset();
+                    $('#task_id').val('');
+
+                    const Toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 2000,
+                        timerProgressBar: true,
+                        didOpen: (toast) => {
+                            toast.addEventListener('mouseenter', Swal.stopTimer);
+                            toast.addEventListener('mouseleave', Swal.resumeTimer);
+                        }
+                    });
+                    Toast.fire({
+                        icon: 'success',
+                        title: 'Task added successfully'
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Error',
+                        text: response.message || 'This task already exists for the selected date.',
+                        icon: 'error',
+                        confirmButtonText: 'OK',
+                        buttonsStyling: false,
+                        customClass: {
+                            confirmButton: 'btn btn-primary b-r-22'
+                        }
+                    });
+                }
+            },
+            error: function (xhr) {
+                console.error('Error:', xhr.responseJSON);
+                var errors = xhr.responseJSON.errors || {
+                };
+
+                //  error toaster
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                });
+                Toast.fire({
+                    icon: 'error',
+                    title: Object.values(errors)[0][0]
+                });
+            }
+        });
+    });
 });
 
 document.getElementById('addTaskForm').addEventListener('submit', function () {
