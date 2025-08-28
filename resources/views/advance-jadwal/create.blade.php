@@ -225,7 +225,8 @@
                             <div class="col-md-2 app-form rounded-control">
                                <select class="form-select" id="monthSelect" name="selected_month">
                                     @foreach (\App\Helpers\Helper::getMonthOptions(Auth::id()) as $month)
-                                        <option value="{{ $month['value'] }}" {{ $month['selected'] ? 'selected' : '' }}>
+                                        <option value="{{ $month['value'] }}" 
+                                            {{ request()->get('month') == $month['value'] ? 'selected' : ($month['selected'] ? 'selected' : '') }}>
                                             {{ $month['label'] }}
                                         </option>
                                     @endforeach
@@ -390,5 +391,22 @@
         window.csrfToken = '{{ csrf_token() }}';
         window.workTypes = @json($workTypes);
     </script>
+    @if (!empty($error))
+        <script>
+        Swal.fire({
+            title: "",
+            text: @json($error), 
+            icon: "error",
+            toast: false,       
+            position: "center",   
+            allowOutsideClick: false,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "OK!"
+        });
+        </script>
+    @endif
+
+
     <script src="{{ asset('js/advance-jadwal-entry/create-advance.js') }}"></script>
 @endsection
