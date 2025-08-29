@@ -21,7 +21,8 @@ use App\Http\Controllers\{
     JDController,
     QuestionController,
     LanguageController,
-    ScheduleDocumentController
+    ScheduleDocumentController,
+    RukneShuraJDAssignController
 };
 use Illuminate\Support\Facades\Http;
 
@@ -160,4 +161,8 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
 
     Route::post('jadwal/tasks/store', [JDController::class, 'storeSingleTask'])->name('jadwal.tasks.store');
+
+
+    Route::resource('rukne-shura-jd-assign', RukneShuraJDAssignController::class);
+    
 });
