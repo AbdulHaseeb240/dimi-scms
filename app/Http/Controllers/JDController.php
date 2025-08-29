@@ -643,7 +643,7 @@ class JDController extends Controller
                 }
             }
 
-            // ✅ Minimum days condition check
+            // Minimum days condition check
             $month = substr($selectedMonth, 5, 2);
             $year = substr($selectedMonth, 0, 4);
             $days_in_month = cal_days_in_month(CAL_GREGORIAN, $month, $year);
@@ -802,7 +802,9 @@ class JDController extends Controller
 
     public function updatePracticalJadwal(UpdatePracticalJadwal $request)
     {
+        $tasks = $request->input('tasks');
         $userId = Auth::id();
+        $selectedMonth = now()->format('Y-m');
         $orgLevelId = session('user_role_levels')['org_hier_level_id'] ?? null;
         $doneTasks = [];
 
@@ -821,33 +823,73 @@ class JDController extends Controller
             if (!$task)
                 continue;
 
-            $task->fill([
-                'is_practical' => 1,
-                'start_time' => $data['start_time'] ?? null,
-                'end_time' => $data['end_time'] ?? null,
-                'more_info' => $data['more_info'] ?? null,
-            ]);
+            // Alternate Work Case
+            if (isset($data['alternate_work']) && ($data['reply_value'] ?? null) === '0') {
+                $alt = $data['alternate_work'];
 
-            if ($task->reply_option == 3) {
-                $total = $data['total'] ?? null;
-                $get = $data['get'] ?? null;
+                $isChanged = (
+                    $task->work != ($alt['work'] ?? null) ||
+                    $task->task_id != ($alt['task_id'] ?? null)
+                );
 
-                if ($total > 0 && $get >= 0) {
-                    $task->comparison_data = json_encode(['total' => $total, 'get' => $get]);
-                    $task->reply_value = number_format(($get / $total) * 100, 2);
+                $task->fill([
+                    'work'       => $alt['work'] ?? null,
+                    'task_id'    => $alt['task_id'] ?? null,
+                    'place'      => $alt['place'] ?? null,
+                    'start_time' => $alt['start_time'] ?? null,
+                    'end_time'   => $alt['end_time'] ?? null,
+                    'more_info'  => $alt['more_info'] ?? null,
+                    'is_change'  => $isChanged ? 1 : ($task->is_change ?? 0),
+                    'history'    => $isChanged ? json_encode([
+                        'task_id' => $task->task_id,
+                        'work' => $task->work,
+                        'updated_at' => now()->toDateTimeString()
+                    ]) : $task->history,
+                    'reply_value'      => null,
+                    'comparison_data'  => null,
+                    'question_answers' => null,
+                    'is_practical'     => 0,
+                ]);
+
+                if ($isChanged && $task->task_id) {
+                    $taskCount = TaskUpdateCount::firstOrCreate(
+                        ['task_id' => $task->task_id, 'month' => $selectedMonth],
+                        ['count' => 0]
+                    );
+                    $taskCount->increment('count');
                 }
             } else {
-                $task->reply_value = $data['reply_value'] ?? null;
-                $task->comparison_data = null;
+                // Normal Task Fill
+                $task->fill([
+                    'is_practical' => 1,
+                    'start_time'   => $data['start_time'] ?? null,
+                    'end_time'     => $data['end_time'] ?? null,
+                    'more_info'    => $data['more_info'] ?? null,
+                ]);
+
+                // Reply Option Handling
+                if ($task->reply_option == 3) {
+                    $total = $data['total'] ?? null;
+                    $get = $data['get'] ?? null;
+
+                    if ($total > 0 && $get >= 0) {
+                        $task->comparison_data = json_encode(['total' => $total, 'get' => $get]);
+                        $task->reply_value = number_format(($get / $total) * 100, 2);
+                    }
+                } else {
+                    $task->reply_value = $data['reply_value'] ?? null;
+                    $task->comparison_data = null;
+                }
+
+                // Question Handling
+                $showQ = ($task->reply_option == 1 && $data['reply_value'] === '1')
+                    || ($task->reply_option == 2 && ($data['reply_value'] ?? 0) > 0)
+                    || ($task->reply_option == 3 && ($data['total'] ?? 0) > 0);
+
+                $task->question_answers = $showQ && !empty($data['questions'])
+                    ? json_encode(array_column(collect($data['questions'])->sortBy('question_index')->toArray(), 'answer'))
+                    : null;
             }
-
-            $showQ = ($task->reply_option == 1 && $data['reply_value'] === '1')
-                || ($task->reply_option == 2 && ($data['reply_value'] ?? 0) > 0)
-                || ($task->reply_option == 3 && ($data['total'] ?? 0) > 0);
-
-            $task->question_answers = $showQ && !empty($data['questions'])
-                ? json_encode(array_column(collect($data['questions'])->sortBy('question_index')->toArray(), 'answer'))
-                : null;
 
             try {
                 $task->save();
@@ -859,6 +901,7 @@ class JDController extends Controller
 
         return response()->json(['success' => true, 'message' => 'All tasks updated successfully']);
     }
+
 
     public function submitPracticalJadwal(Request $request)
     {
@@ -952,7 +995,6 @@ class JDController extends Controller
                 'reply_value' => $validated['reply_value'] ?? null,
                 'comparison_data' => $validated['comparison_data'] ?? null,
                 'question_answers' => $validated['question_answers'] ?? null,
-                'is_practical' => 1,
             ];
 
             $existingEntry = AdvanceJadwal::where('user_id', $user_id)
