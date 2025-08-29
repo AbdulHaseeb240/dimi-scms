@@ -711,25 +711,7 @@ class JDController extends Controller
         $month = now()->format('Y-m');
         $dates = Helper::getDatesInMonth($month);
 
-        $user_id = Auth::id();
-        $savedEntries = [];
-        if ($user_id) {
-            $savedEntries = AdvanceJadwal::where('user_id', $user_id)
-                ->where('org_hier_level_id', $org_hier_level_id)
-                ->whereYear('date', now()->year)
-                ->whereMonth('date', now()->month)
-                ->orderBy('date', 'asc')
-                ->get()
-                ->map(function ($entry) {
-                    return [
-                        'title' => $entry->work ?? 'No Work',
-                        'start' => $entry->date,
-                        'allDay' => true,
-                    ];
-                })
-                ->toArray();
-        }
-
+        
         // Query to fetch heading and target from jadwal_tasks
         $query = JadwalAssign::where('jadwal_assigns.pms_country_id', $country_id)
             ->where('jadwal_assigns.client_id', $client_id)
@@ -759,7 +741,7 @@ class JDController extends Controller
        
         $usedWorkTypes = []; 
 
-        return view('advance-jadwal.practical-jadwal', compact('dates', 'savedEntries', 'workTypes', 'usedWorkTypes'));
+        return view('advance-jadwal.practical-jadwal', compact('dates',  'workTypes', 'usedWorkTypes'));
     }   
 
 

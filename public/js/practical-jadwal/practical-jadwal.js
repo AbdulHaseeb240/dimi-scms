@@ -9,10 +9,7 @@ $(document).ready(function () {
     const csrfToken = $('#tasks-table').data('csrf-token');
     const now = new Date();
     const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-    $('#work').select2({
-        dropdownParent: $('#addTaskModal')
-    });
-
+    
     let selectedDate = localStorage.getItem('selectedDate') || today;
     $("#selected-date").text(selectedDate);
 
@@ -36,6 +33,7 @@ $(document).ready(function () {
     });
 
     function loadTasks(date) {
+        console.log('Loading tasks for date:', date);
         $.ajax({
             url: getTasksUrl,
             method: 'POST',
@@ -44,12 +42,13 @@ $(document).ready(function () {
                 _token: csrfToken
             },
             success: function (res) {
+                console.log('Tasks response:', res);
                 if (res.success && res.tasks.length > 0) {
                     let rows = '';
                     res.tasks.forEach(function (task) {
                         let replyContent = '';
                         let showQuestions = false;
-
+    
                         if (task.reply_option == 1) {
                             replyContent = `
                                 <div class="form-check form-check-inline">
@@ -61,7 +60,13 @@ $(document).ready(function () {
                                     <label class="form-check-label" for="no_${task.id}">No</label>
                                 </div>
                                 <div class="error-message reply-error">Please select a reply</div>
-                                <div class="error-message error-message-reply"></div>`;
+                                <div class="error-message error-message-reply"></div>
+                                <div class="switch-container ${task.reply_value === '0' ? '' : 'hidden'} mt-2">
+                                    <div class="form-switch">
+                                        <input class="form-check-input switch-toggle" type="checkbox" id="switch_${task.id}">
+                                        <label class="form-check-label" for="switch_${task.id}">Add Alternate Work</label>
+                                    </div>
+                                </div>`;
                             showQuestions = task.reply_value === '1';
                         } else if (task.reply_option == 2) {
                             replyContent = `
@@ -87,7 +92,7 @@ $(document).ready(function () {
                                 </div>`;
                             showQuestions = task.total && task.get && !isNaN(task.total) && !isNaN(task.get) && parseFloat(task.total) > 0 && parseFloat(task.get) > 0;
                         }
-
+    
                         rows += `
                             <tr data-task-id="${task.id}" data-reply-option="${task.reply_option}">
                                 <td data-label="Work">${task.work ?? ''}</td>
@@ -101,13 +106,44 @@ $(document).ready(function () {
                                 <td data-label="Reply">${replyContent}</td>
                             </tr>
                         `;
-
+    
+                        // New row for alternate work using Bootstrap row and columns
+                        if (task.reply_option == 1) {
+                            rows += `
+                                <tr class="alternate-row hidden" data-task-id="${task.id}">
+                                    <td colspan="6">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <select class="form-control select-work" name="select_work_${task.id}" data-task-id="${task.id}">
+                                                    <option value="">Select the Work</option>
+                                                    ${window.workTypes ? window.workTypes.map(work => `<option value="${work.heading}" data-task-id="${work.id}">${work.heading} (Target: ${work.target})</option>`).join('') : ''}
+                                                </select>
+                                                <div class="error-message error-message-select-work-${task.id}"></div>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <input type="text" class="form-control place-name" name="place_name_${task.id}" placeholder="Place name">
+                                                <div class="error-message error-message-place-name-${task.id}"></div>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <input type="time" class="form-control start-time-new" name="start_time_new_${task.id}" placeholder="Start Time">
+                                            </div>
+                                            <div class="col-md-2">
+                                                <input type="time" class="form-control end-time-new" name="end_time_new_${task.id}" placeholder="End Time">
+                                            </div>
+                                            <div class="col-md-2">
+                                                <textarea class="form-control more-info-new" name="more_info_new_${task.id}" placeholder="More Info"></textarea>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>`;
+                        }
+    
                         let hasQuestions = task.questions && task.questions.length > 0;
-
+    
                         if (hasQuestions) {
                             let questionsContent = `<ul class="list-unstyled questions-list">` +
                                 task.questions.map((q, qIndex) => `
-                                    <li class="d-flex align-items-center gap-2 ">
+                                    <li class="d-flex align-items-center gap-2">
                                         <span class="question-text">${q}</span>
                                         <div class="form-check form-check-inline ms-3">
                                             <input class="form-check-input question-radio" type="radio" name="question_${task.id}_${qIndex}" value="1" ${task.question_answers && task.question_answers[qIndex] === '1' ? 'checked' : ''}>
@@ -120,7 +156,7 @@ $(document).ready(function () {
                                         <div class="error-message error-message-question-${task.id}-${qIndex}" style="display: none;">Please select an answer</div>
                                     </li>`).join('') +
                                 `</ul>`;
-
+    
                             rows += `
                                 <tr class="questions-row ${!showQuestions ? 'hidden' : ''}" data-task-id="${task.id}">
                                     <td colspan="6">
@@ -135,14 +171,14 @@ $(document).ready(function () {
                                     </td>
                                 </tr>`;
                         }
-
                     });
                     $('#tasks-body').html(rows);
                 } else {
                     $('#tasks-body').html('<tr><td colspan="6" class="no-tasks">No advance jadwal received on this date</td></tr>');
                 }
             },
-            error: function () {
+            error: function (xhr) {
+                console.error('Error loading tasks:', xhr.responseJSON);
                 $('#tasks-body').html('<tr><td colspan="6" class="no-tasks">Error loading tasks</td></tr>');
             }
         });
@@ -156,11 +192,29 @@ $(document).ready(function () {
         let taskId = $(this).closest('tr').data('task-id');
         let replyValue = $(this).val();
         let questionsRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
+        let switchContainer = $(this).closest('tr').find('.switch-container');
+        let alternateRow = $(`tr.alternate-row[data-task-id="${taskId}"]`);
         if (replyValue === 'yes') {
             questionsRow.removeClass('hidden');
+            switchContainer.addClass('hidden');
+            alternateRow.addClass('hidden');
+            alternateRow.find('.select-work, .place-name, .start-time-new, .end-time-new, .more-info-new').val('');
+            $(`#switch_${taskId}`).prop('checked', false); // Reset switch
         } else {
             questionsRow.addClass('hidden');
+            switchContainer.removeClass('hidden');
             questionsRow.find('.question-radio').prop('checked', false);
+        }
+    });
+
+    $(document).on('change', '.switch-toggle', function () {
+        let taskId = $(this).closest('tr').data('task-id');
+        let alternateRow = $(`tr.alternate-row[data-task-id="${taskId}"]`);
+        if ($(this).prop('checked')) {
+            alternateRow.removeClass('hidden');
+        } else {
+            alternateRow.addClass('hidden');
+            alternateRow.find('.select-work, .place-name, .start-time-new, .end-time-new, .more-info-new').val('');
         }
     });
 
@@ -193,9 +247,9 @@ $(document).ready(function () {
     $(document).on('click', '.save-all-btn', function () {
         let tasks = [];
         let hasError = false;
-
-        $('.reply-error, .error-message-total, .error-message-get, .error-message-more-info, .error-message-reply, [class*="error-message-question"]').hide().text('');
-
+    
+        $('.reply-error, .error-message-total, .error-message-get, .error-message-more-info, .error-message-reply, [class*="error-message-question"], [class*="error-message-select-work"], [class*="error-message-place-name"]').hide().text('');
+    
         $('#tasks-body tr[data-task-id]').each(function () {
             let row = $(this);
             let taskId = row.data('task-id');
@@ -207,7 +261,8 @@ $(document).ready(function () {
             let total = null;
             let get = null;
             let questions = [];
-
+            let alternateWork = null;
+    
             if (replyOption == 1) {
                 replyValue = row.find('.reply-radio:checked').val();
                 if (!replyValue) {
@@ -216,6 +271,33 @@ $(document).ready(function () {
                     return;
                 }
                 replyValue = replyValue === 'yes' ? '1' : '0';
+    
+                if (replyValue === '0' && row.find('.switch-toggle').prop('checked')) {
+                    let alternateRow = $(`tr.alternate-row[data-task-id="${taskId}"]`);
+                    let selectWork = alternateRow.find('.select-work').val();
+                    let placeName = alternateRow.find('.place-name').val().trim();
+                    let startTimeNew = alternateRow.find('.start-time-new').val();
+                    let endTimeNew = alternateRow.find('.end-time-new').val();
+                    let moreInfoNew = alternateRow.find('.more-info-new').val();
+                    if (!selectWork) {
+                        alternateRow.find(`.error-message-select-work-${taskId}`).text('Please select a work').show();
+                        hasError = true;
+                    }
+                    if (!placeName) {
+                        alternateRow.find(`.error-message-place-name-${taskId}`).text('Please enter a place').show();
+                        hasError = true;
+                    }
+                    if (!hasError) {
+                        alternateWork = {
+                            work: selectWork,
+                            task_id: alternateRow.find('.select-work option:selected').data('task-id'),
+                            place: placeName,
+                            start_time: startTimeNew || null,
+                            end_time: endTimeNew || null,
+                            more_info: moreInfoNew || null
+                        };
+                    }
+                }
             } else if (replyOption == 2) {
                 replyValue = row.find('.reply-input').val().trim();
                 if (!replyValue) {
@@ -244,7 +326,7 @@ $(document).ready(function () {
                 total = parseFloat(total);
                 get = parseFloat(get);
             }
-
+    
             let showQuestions = false;
             if (replyOption == 1 && replyValue === '1') {
                 showQuestions = true;
@@ -253,7 +335,7 @@ $(document).ready(function () {
             } else if (replyOption == 3 && !isNaN(total) && total > 0 && !isNaN(get) && get > 0) {
                 showQuestions = true;
             }
-
+    
             if (showQuestions) {
                 let questionRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
                 questionRow.find('.question-radio:checked').each(function () {
@@ -265,7 +347,7 @@ $(document).ready(function () {
                         answer: answer
                     });
                 });
-
+    
                 questionRow.find('.questions-list li').each(function (index) {
                     let name = `question_${taskId}_${index}`;
                     if (!questionRow.find(`input[name="${name}"]:checked`).length) {
@@ -274,7 +356,7 @@ $(document).ready(function () {
                     }
                 });
             }
-
+    
             tasks.push({
                 task_id: taskId,
                 start_time: startTime || null,
@@ -283,14 +365,15 @@ $(document).ready(function () {
                 reply_value: replyValue,
                 total: total,
                 get: get,
-                questions: questions
+                questions: questions,
+                alternate_work: alternateWork
             });
         });
-
+    
         if (hasError) {
             return;
         }
-
+    
         $.ajax({
             url: updateTasksUrl,
             method: 'POST',
@@ -330,7 +413,7 @@ $(document).ready(function () {
                 }
             },
             error: function (xhr) {
-                $('.error-message-more-info, .error-message-reply, .error-message-total, .error-message-get, [class*="error-message-question"]').hide().text('');
+                $('.error-message-more-info, .error-message-reply, .error-message-total, .error-message-get, [class*="error-message-question"], [class*="error-message-select-work"], [class*="error-message-place-name"]').hide().text('');
                 if (xhr.responseJSON && xhr.responseJSON.errors) {
                     let errors = xhr.responseJSON.errors;
                     Object.keys(errors).forEach(function (taskId) {
@@ -358,6 +441,15 @@ $(document).ready(function () {
                             Object.keys(taskErrors.questions).forEach(function (qIndex) {
                                 $(`tr .error-message-question-${taskId}-${qIndex}`).text(taskErrors.questions[qIndex]).show();
                             });
+                        }
+                        if (taskErrors.alternate_work) {
+                            let alternateRow = $(`tr.alternate-row[data-task-id="${taskId}"]`);
+                            if (taskErrors.alternate_work.work) {
+                                alternateRow.find(`.error-message-select-work-${taskId}`).text(taskErrors.alternate_work.work).show();
+                            }
+                            if (taskErrors.alternate_work.place) {
+                                alternateRow.find(`.error-message-place-name-${taskId}`).text(taskErrors.alternate_work.place).show();
+                            }
                         }
                     });
                 } else {
@@ -441,8 +533,6 @@ $(document).ready(function () {
             }
         });
     });
-
-    loadTasks(selectedDate);
 
     $('#addTaskModal').on('show.bs.modal', function () {
         console.log('Selected date from calendar:', selectedDate);
@@ -529,10 +619,8 @@ $(document).ready(function () {
             },
             error: function (xhr) {
                 console.error('Error:', xhr.responseJSON);
-                var errors = xhr.responseJSON.errors || {
-                };
+                var errors = xhr.responseJSON.errors || {};
 
-                //  error toaster
                 const Toast = Swal.mixin({
                     toast: true,
                     position: 'top-end',
@@ -551,6 +639,9 @@ $(document).ready(function () {
             }
         });
     });
+
+    // Ensure tasks load on page refresh
+    loadTasks(selectedDate);
 });
 
 document.getElementById('addTaskForm').addEventListener('submit', function () {
