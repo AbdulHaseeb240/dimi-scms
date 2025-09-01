@@ -21,7 +21,8 @@ use App\Http\Controllers\{
     JDController,
     QuestionController,
     LanguageController,
-    ScheduleDocumentController
+    ScheduleDocumentController,
+    MadaniMashwaraController
 };
 use Illuminate\Support\Facades\Http;
 
@@ -37,8 +38,8 @@ Route::get('/check-keycloak-session', function () {
 
     $response = Http::withToken($token)->get(
         config('services.keycloak.base_url') .
-        'realms/' . config('services.keycloak.realm') .
-        '/protocol/openid-connect/userinfo'
+            'realms/' . config('services.keycloak.realm') .
+            '/protocol/openid-connect/userinfo'
     );
 
     if ($response->successful()) {
@@ -111,11 +112,10 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/training-language-remove', [TrainingController::class, 'deleteTranslation'])->name('training.language.destroy');
 
     // Finance Permission
-
     Route::resource('finance-permission', FinanceController::class);
-    Route::resource('madani-mashwara', FinanceController::class);
 
-
+    // Madani Mashwara
+    Route::resource('madani-mashwara', MadaniMashwaraController::class);
 
     // Welcome Message
     Route::resource('welcome-message', WelcomeMessageController::class);
