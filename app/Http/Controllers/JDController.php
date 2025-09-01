@@ -17,7 +17,6 @@ use Yajra\DataTables\Facades\DataTables;
 use App\Http\Requests\PracticalJadwal\UpdatePracticalJadwal;
 use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail, TaskUpdateCount};
 
-
 class JDController extends Controller
 {
     protected $kpisApiService;
@@ -276,9 +275,9 @@ class JDController extends Controller
         return view('admin.jd.jd-list.edit', compact('jadwal', 'jadwalTasks', 'selectedWorks'));
     }
 
-    public function create_advance_jadwal()
+   
+    public function create_advance_jadwal(Request $request)
     {
-        // Get session data
         $userRoleLevels = session('user_role_levels');
         $country_id = $userRoleLevels['country_id'] ?? null;
         $client_id = $userRoleLevels['client_id'] ?? null;
@@ -288,81 +287,53 @@ class JDController extends Controller
         $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
         $hierarchyDetails = is_array($hierarchy_details) ? array_column($hierarchy_details, 'org_hier_id') : [];
 
-        // Query to fetch heading and target from jadwal_tasks
-        $query = JadwalAssign::where('jadwal_assigns.pms_country_id', $country_id)
-            ->where('jadwal_assigns.client_id', $client_id)
-            ->where('jadwal_assigns.level', $org_hier_level_id)
-            ->where('jadwal_assigns.role_selection', $user_type)
-            ->whereJsonContains('jadwal_assigns.hierarchy_levels', $hierarchyDetails);
+        $selectedMonth = $request->input('month', now()->format('Y-m'));
+        $ad_month = substr($selectedMonth, 5, 2);
+        $ad_year = substr($selectedMonth, 0, 4);
 
-        // Handle department_id null case
-        if (is_null($user_dept_id)) {
-            $query->whereNull('jadwal_assigns.department_id');
-        } else {
-            $query->where('jadwal_assigns.department_id', $user_dept_id);
+        // 🔹 Permission check
+        $result = $this->checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year);
+        // dd($result);
+
+        if (empty($result)) {
+            return view('advance-jadwal.create', [
+                'workTypes' => [],
+                'dates' => [],
+                'savedEntries' => [],
+                'usedWorkTypes' => [],
+            ])->with('error', 'Your schedule has not been set. Please contact the admin!');
         }
 
-        $workTypes = $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
-            ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
-            ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id')
-            ->distinct()
-            ->get()
-            ->map(function ($item) {
-                return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
-            })
-            ->toArray();
+        if ($result->jadwal_permission == 2) {
+            return view('advance-jadwal.create', [
+                'workTypes' => [],
+                'dates' => [],
+                'savedEntries' => [],
+                'usedWorkTypes' => [],
+            ])->with('error', 'You don’t have permission to fill this!');
+        }
 
+        // 🔹 WorkTypes load
+        $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
+
+        // 🔹 Month + Dates + Saved Entries
         $user_id = Auth::id();
-
-        $workTypes = !empty($workTypes) ? $workTypes : [];
-
         $monthOptions = Helper::getMonthOptions($user_id);
         $selectedMonth = collect($monthOptions)->firstWhere('selected', true);
         $month = $selectedMonth ? $selectedMonth['value'] : now()->format('Y-m');
         $dates = Helper::getDatesInMonth($month);
-        $savedEntries = [];
-        if ($user_id) {
-            $savedEntries = AdvanceJadwal::where('user_id', $user_id)
-                ->where('org_hier_level_id', $org_hier_level_id)
-                ->where('is_practical', 0)
-                ->whereYear('date', substr($month, 0, 4))
-                ->whereMonth('date', substr($month, 5, 2))
-                ->orderBy('id', 'asc')
-                ->get()
-                ->groupBy('date')
-                ->map(function ($group) {
-                    return $group->map(function ($entry) {
-                        return [
-                            'id' => $entry->id,
-                            'work' => $entry->work,
-                            'place' => $entry->place,
-                            'start_time' => $entry->start_time,
-                            'end_time' => $entry->end_time,
-                            'more_info' => $entry->more_info,
-                            'task_id' => $entry->task_id,
-                        ];
-                    })->values(); // Reset indices to avoid gaps
-                })
-                ->toArray();
-        }
-        // Extract used work types from saved entries
-        $usedWorkTypes = [];
-        foreach ($savedEntries as $dateEntries) {
-            foreach ($dateEntries as $entry) {
-                if (!empty($entry['work'])) {
-                    $usedWorkTypes[] = $entry['work'];
-                }
-            }
-        }
-        $usedWorkTypes = array_unique($usedWorkTypes);
+        $savedEntries = $this->getSavedEntries($user_id, $org_hier_level_id, $month);
+
+        // Extract used work types
+        $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
+
         return view('advance-jadwal.create', compact('workTypes', 'dates', 'savedEntries', 'usedWorkTypes'));
     }
 
+
     public function getDates(Request $request)
     {
-        // Get session data
         $userRoleLevels = session('user_role_levels');
-
         $country_id = $userRoleLevels['country_id'] ?? null;
         $client_id = $userRoleLevels['client_id'] ?? null;
         $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
@@ -371,21 +342,93 @@ class JDController extends Controller
         $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
         $hierarchyDetails = is_array($hierarchy_details) ? array_column($hierarchy_details, 'org_hier_id') : [];
 
-        // Query to fetch heading and target from jadwal_tasks
+        $selectedMonth = $request->input('month', now()->format('Y-m'));
+        $ad_month = substr($selectedMonth, 5, 2);
+        $ad_year = substr($selectedMonth, 0, 4);
+
+        // 🔹 Permission check
+        $result = $this->checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year);
+
+
+        // 🔹 WorkTypes load
+        $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
+
+        // 🔹 Dates + Saved Entries
+        $user_id = Auth::id();
+        $dates = Helper::getDatesInMonth($selectedMonth);
+        $savedEntries = $this->getSavedEntries($user_id, $org_hier_level_id, $selectedMonth);
+
+        // Extract used work types
+        $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
+        if (empty($result)) {
+            return view('advance-jadwal.create-advance-jadwal-partial', [
+                'workTypes' => $workTypes,
+                'dates' => $dates,
+                'savedEntries' => $savedEntries,
+                'usedWorkTypes' => $usedWorkTypes,
+            ])->with('error', 'Your schedule has not been set. Please contact the admin!');
+        }
+
+        if ($result->jadwal_permission == 2) {
+            return view('advance-jadwal.create-advance-jadwal-partial', [
+                'workTypes' => $workTypes,
+                'dates' => $dates,
+                'savedEntries' => $savedEntries,
+                'usedWorkTypes' => $usedWorkTypes,
+            ])->with('error', 'You don’t have permission to fill this!');
+        }
+        return view('advance-jadwal.create-advance-jadwal-partial', compact('dates', 'workTypes', 'savedEntries', 'usedWorkTypes'));
+    }
+
+    private function checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year)
+    {
+        $query = DB::table('jadwal_permissions')
+            ->where('pms_country_id', $country_id)
+            ->where('client_id', $client_id)
+            ->where('ad_month', $ad_month)
+            ->where('ad_year', $ad_year);
+
+        if ($user_dept_id) {
+            $query->where(function ($q) use ($user_dept_id) {
+                $q->where('department_id', $user_dept_id)
+                    ->orWhereNull('department_id');
+            });
+        }
+
+        if ($user_type) {
+            $query->where('role_selection', $user_type);
+        }
+
+        if ($org_hier_level_id) {
+            $query->where('level', $org_hier_level_id);
+        }
+
+        if (!empty($hierarchyDetails)) {
+            $query->where(function ($q) use ($hierarchyDetails) {
+                foreach ($hierarchyDetails as $hier) {
+                    $q->orWhereJsonContains('hierarchy_levels', $hier);
+                }
+            });
+        }
+
+        return $query->first();
+    }
+
+    private function getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id)
+    {
         $query = JadwalAssign::where('jadwal_assigns.pms_country_id', $country_id)
             ->where('jadwal_assigns.client_id', $client_id)
             ->where('jadwal_assigns.level', $org_hier_level_id)
             ->where('jadwal_assigns.role_selection', $user_type)
             ->whereJsonContains('jadwal_assigns.hierarchy_levels', $hierarchyDetails);
 
-        // Handle department_id null case
         if (is_null($user_dept_id)) {
             $query->whereNull('jadwal_assigns.department_id');
         } else {
             $query->where('jadwal_assigns.department_id', $user_dept_id);
         }
 
-        $workTypes = $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
+        return $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
             ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
             ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id')
             ->distinct()
@@ -394,40 +437,39 @@ class JDController extends Controller
                 return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
             })
             ->toArray();
-        $workTypes = !empty($workTypes) ? $workTypes : [];
+    }
 
-        // Get dates for the selected month
-        $month = $request->input('month', now()->format('Y-m'));
-        $dates = Helper::getDatesInMonth($month);
+    private function getSavedEntries($user_id, $org_hier_level_id, $month)
+    {
+        if (!$user_id)
+            return [];
 
-        // Fetch saved entries for the current user and selected month
-        $user_id = Auth::id();
-        $savedEntries = [];
-        if ($user_id) {
-            $savedEntries = AdvanceJadwal::where('user_id', $user_id)
-                ->where('org_hier_level_id', $org_hier_level_id)
-                ->where('is_practical', 0)
-                ->whereYear('date', substr($month, 0, 4))
-                ->whereMonth('date', substr($month, 5, 2))
-                ->orderBy('id', 'asc')
-                ->get()
-                ->groupBy('date')
-                ->map(function ($group) {
-                    return $group->map(function ($entry) {
-                        return [
-                            'id' => $entry->id,
-                            'work' => $entry->work,
-                            'place' => $entry->place,
-                            'start_time' => $entry->start_time,
-                            'end_time' => $entry->end_time,
-                            'more_info' => $entry->more_info,
-                            'task_id' => $entry->task_id,
-                        ];
-                    })->values(); // Reset indices to avoid gaps
-                })
-                ->toArray();
-        }
-        // Extract used work types from saved entries
+        return AdvanceJadwal::where('user_id', $user_id)
+            ->where('org_hier_level_id', $org_hier_level_id)
+            ->where('is_practical', 0)
+            ->whereYear('date', substr($month, 0, 4))
+            ->whereMonth('date', substr($month, 5, 2))
+            ->orderBy('id', 'asc')
+            ->get()
+            ->groupBy('date')
+            ->map(function ($group) {
+                return $group->map(function ($entry) {
+                    return [
+                        'id' => $entry->id,
+                        'work' => $entry->work,
+                        'place' => $entry->place,
+                        'start_time' => $entry->start_time,
+                        'end_time' => $entry->end_time,
+                        'more_info' => $entry->more_info,
+                        'task_id' => $entry->task_id,
+                    ];
+                })->values();
+            })
+            ->toArray();
+    }
+
+    private function extractUsedWorkTypes($savedEntries)
+    {
         $usedWorkTypes = [];
         foreach ($savedEntries as $dateEntries) {
             foreach ($dateEntries as $entry) {
@@ -436,20 +478,67 @@ class JDController extends Controller
                 }
             }
         }
-
-        return view('advance-jadwal.create-advance-jadwal-partial', compact('dates', 'workTypes', 'savedEntries', 'usedWorkTypes'));
+        return array_unique($usedWorkTypes);
     }
 
+    
     public function storeAdvanceJadwal(Request $request)
     {
         $userRoleLevels = session('user_role_levels');
-        $role_id = $userRoleLevels['role_id'] ?? null;
         $country_id = $userRoleLevels['country_id'] ?? null;
         $client_id = $userRoleLevels['client_id'] ?? null;
         $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
+        $user_type = $userRoleLevels['user_type'] ?? null;
         $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
-
         $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+        $hierarchyDetails = is_array($hierarchy_details) ? array_column($hierarchy_details, 'org_hier_id') : [];
+        $role_id = $userRoleLevels['role_id'] ?? null;
+
+        $selectedMonth = $request->input('selected_month', now()->format('Y-m'));
+        $ad_month = substr($selectedMonth, 5, 2);
+        $ad_year = substr($selectedMonth, 0, 4);
+
+        // Jadwal Permission Check
+        $query = DB::table('jadwal_permissions')
+            ->where('pms_country_id', $country_id)
+            ->where('client_id', $client_id)
+            ->where('ad_month', $ad_month)
+            ->where('ad_year', $ad_year);
+
+        if ($user_dept_id) {
+            $query->where(function ($q) use ($user_dept_id) {
+                $q->where('department_id', $user_dept_id)
+                    ->orWhereNull('department_id');
+            });
+        }
+
+        if ($user_type) {
+            $query->where('role_selection', $user_type);
+        }
+        if ($org_hier_level_id) {
+            $query->where('level', $org_hier_level_id);
+        }
+
+        if (!empty($hierarchyDetails)) {
+            $query->where(function ($q) use ($hierarchyDetails) {
+                foreach ($hierarchyDetails as $hier) {
+                    $q->orWhereJsonContains('hierarchy_levels', $hier);
+                }
+            });
+        }
+
+        $result = $query->first();
+
+        if (empty($result)) {
+            return redirect()->back()->with('error', 'Your schedule has not been set. Please contact the admin!');
+        }
+        if ($result->jadwal_permission == 2) {
+            return redirect()->back()->with('error', 'You don’t have permission to fill this!');
+        }
+
+
+
+
         $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null;
 
         try {
@@ -466,7 +555,6 @@ class JDController extends Controller
             $end_times = $request->input('end_time', []);
             $more_infos = $request->input('more_info', []);
             $task_ids = $request->input('task_id', []);
-            $selectedMonth = $request->input('selected_month', now()->format('Y-m'));
 
             if (empty($works) || !is_array($works)) {
                 return redirect()->back()->withErrors(['error' => 'No work data provided. Please select at least one work item.']);
@@ -510,21 +598,16 @@ class JDController extends Controller
                             );
 
                             if ($isChanged) {
-                                $entryData['is_change'] = $existingEntry->is_change == 1 ? 1 : 1;
-
-                                // History ko overwrite karenge sirf purane work aur task_id se
-                                $history = [
+                                $entryData['is_change'] = 1;
+                                $entryData['history'] = json_encode([
                                     'task_id' => $existingEntry->task_id,
                                     'work' => $existingEntry->work,
                                     'updated_at' => now()->toDateTimeString()
-                                ];
-                                $entryData['history'] = json_encode($history);
+                                ]);
 
-                                // Task update counter logic
-                                $oldTaskId = $existingEntry->task_id;
-                                if ($oldTaskId) {
+                                if ($existingEntry->task_id) {
                                     $taskCount = TaskUpdateCount::firstOrCreate(
-                                        ['task_id' => $oldTaskId, 'month' => $selectedMonth],
+                                        ['task_id' => $existingEntry->task_id, 'month' => $selectedMonth],
                                         ['count' => 0]
                                     );
                                     $taskCount->increment('count');
@@ -537,7 +620,6 @@ class JDController extends Controller
                             AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->update($entryData);
                         }
                     } else {
-                        // Duplicate check main session fields bhi include kiye taake uniqueness sahi ho
                         $existingEntry = AdvanceJadwal::where('user_id', $user_id)
                             ->where('role_id', $role_id)
                             ->where('country_id', $country_id)
@@ -561,7 +643,7 @@ class JDController extends Controller
                 }
             }
 
-            // Check days condition for current month
+            // ✅ Minimum days condition check
             $month = substr($selectedMonth, 5, 2);
             $year = substr($selectedMonth, 0, 4);
             $days_in_month = cal_days_in_month(CAL_GREGORIAN, $month, $year);
@@ -589,12 +671,14 @@ class JDController extends Controller
                 ]);
             }
 
-            $currentMonth = $request->input('selected_month', request()->query('month', now()->format('Y-m')));
-            return redirect()->route('advance.jadwal.entry', ['month' => $currentMonth])->with('success', 'Jadwal entries saved successfully!');
+            return redirect()->route('advance.jadwal.entry', ['month' => $selectedMonth])
+                ->with('success', 'Jadwal entries saved successfully!');
+
         } catch (\Exception $e) {
             return redirect()->back()->withErrors(['error' => 'Failed to save entries: ' . $e->getMessage()]);
         }
     }
+
     public function deleteAdvanceJadwal(Request $request)
     {
         try {
@@ -646,8 +730,38 @@ class JDController extends Controller
                 ->toArray();
         }
 
-        return view('advance-jadwal.practical-jadwal', compact('dates', 'savedEntries'));
-    }
+        // Query to fetch heading and target from jadwal_tasks
+        $query = JadwalAssign::where('jadwal_assigns.pms_country_id', $country_id)
+            ->where('jadwal_assigns.client_id', $client_id)
+            ->where('jadwal_assigns.level', $org_hier_level_id)
+            ->where('jadwal_assigns.role_selection', $user_type)
+            ->whereJsonContains('jadwal_assigns.hierarchy_levels', $hierarchyDetails);
+
+        // Handle department_id null case
+        if (is_null($user_dept_id)) {
+            $query->whereNull('jadwal_assigns.department_id');
+        } else {
+            $query->where('jadwal_assigns.department_id', $user_dept_id);
+        }
+
+        $workTypes = $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
+            ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
+            ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id')
+            ->distinct()
+            ->get()
+            ->map(function ($item) {
+                return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
+            })
+            ->toArray();
+        $workTypes = !empty($workTypes) ? $workTypes : [];
+       
+        $dates = []; 
+       
+        $usedWorkTypes = []; 
+
+        return view('advance-jadwal.practical-jadwal', compact('dates', 'savedEntries', 'workTypes', 'usedWorkTypes'));
+    }   
+
 
     public function getTasksByDate(Request $request)
     {
@@ -706,13 +820,14 @@ class JDController extends Controller
 
     public function updatePracticalJadwal(UpdatePracticalJadwal $request)
     {
-        $userId     = Auth::id();
+        $userId = Auth::id();
         $orgLevelId = session('user_role_levels')['org_hier_level_id'] ?? null;
-        $doneTasks  = [];
+        $doneTasks = [];
 
         foreach ($request->tasks as $data) {
             $taskId = $data['task_id'];
-            if (in_array($taskId, $doneTasks)) continue;
+            if (in_array($taskId, $doneTasks))
+                continue;
 
             $task = AdvanceJadwal::where('advance_jadwals.id', $taskId)
                 ->where('user_id', $userId)
@@ -721,25 +836,26 @@ class JDController extends Controller
                 ->select('advance_jadwals.*', 'jadwal_tasks.reply_option')
                 ->first();
 
-            if (!$task) continue;
+            if (!$task)
+                continue;
 
             $task->fill([
                 'is_practical' => 1,
-                'start_time'   => $data['start_time'] ?? null,
-                'end_time'     => $data['end_time'] ?? null,
-                'more_info'    => $data['more_info'] ?? null,
+                'start_time' => $data['start_time'] ?? null,
+                'end_time' => $data['end_time'] ?? null,
+                'more_info' => $data['more_info'] ?? null,
             ]);
 
             if ($task->reply_option == 3) {
                 $total = $data['total'] ?? null;
-                $get   = $data['get'] ?? null;
+                $get = $data['get'] ?? null;
 
                 if ($total > 0 && $get >= 0) {
                     $task->comparison_data = json_encode(['total' => $total, 'get' => $get]);
-                    $task->reply_value     = number_format(($get / $total) * 100, 2);
+                    $task->reply_value = number_format(($get / $total) * 100, 2);
                 }
             } else {
-                $task->reply_value     = $data['reply_value'] ?? null;
+                $task->reply_value = $data['reply_value'] ?? null;
                 $task->comparison_data = null;
             }
 
@@ -761,7 +877,6 @@ class JDController extends Controller
 
         return response()->json(['success' => true, 'message' => 'All tasks updated successfully']);
     }
-
 
     public function submitPracticalJadwal(Request $request)
     {
@@ -799,5 +914,91 @@ class JDController extends Controller
             $pending_days = $required_days - $submitted_days;
             return response()->json(['success' => false, 'message' => "Your jadwal for $pending_days days is still pending."]);
         }
+    }    
+
+    public function storeSingleTask(Request $request)
+    {
+        $userRoleLevels = session('user_role_levels');
+        $role_id = $userRoleLevels['role_id'] ?? null;
+        $country_id = $userRoleLevels['country_id'] ?? null;
+        $client_id = $userRoleLevels['client_id'] ?? null;
+        $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
+        $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
+        $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+        $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null;
+
+        try {
+            $user_id = Auth::id();
+
+            if (is_null($user_id)) {
+                return response()->json(['errors' => ['error' => 'User not authenticated. Please log in.']], 401);
+            }
+
+            $validated = $request->validate([
+                'work' => 'required|string',
+                'place' => 'required|string',
+                'task_id' => 'nullable|integer',
+                'more_info' => 'nullable|string|max:1000',
+                'date' => 'required|date',
+                'start_time' => 'nullable',
+                'end_time' => 'nullable',
+                'reply_value' => 'nullable|string',
+                'comparison_data' => 'nullable|string',
+                'question_answers' => 'nullable|string',
+                'is_practical' => 'nullable|integer',
+            ]);
+
+            $start_time = $request->input('start_time');
+            $end_time   = $request->input('end_time');
+       
+            $entryData = [
+                'user_id' => $user_id,
+                'role_id' => $role_id,
+                'country_id' => $country_id,
+                'client_id' => $client_id,
+                'user_dept_id' => $user_dept_id,
+                'org_hier_level_id' => $org_hier_level_id,
+                'hierarchy_details' => $lastOrgHierId,
+                'date' => $validated['date'],
+                'work' => $validated['work'],
+                'place' => $validated['place'],
+                'start_time' =>  $start_time,
+                'end_time'   => $end_time ,
+                'more_info' => $validated['more_info'] ?? null,
+                'task_id' => $validated['task_id'] ?? null,
+                'is_change' => 0,
+                'reply_value' => $validated['reply_value'] ?? null,
+                'comparison_data' => $validated['comparison_data'] ?? null,
+                'question_answers' => $validated['question_answers'] ?? null,
+                'is_practical' => 1,
+            ];
+
+            $existingEntry = AdvanceJadwal::where('user_id', $user_id)
+                ->where('date', $validated['date'])
+                ->where('work', $validated['work'])
+                ->where('place', $validated['place'])
+                ->first();
+
+            if (!$existingEntry) {
+                $savedEntry = AdvanceJadwal::create($entryData);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Task added successfully',                   
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This task already exists for the selected date.'
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error in storeSingleTask: ' . $e->getMessage());
+            return response()->json(['errors' => ['error' => ['Failed to save task: ' . $e->getMessage()]]], 500);
+        }
     }
 }
+
+
+
+

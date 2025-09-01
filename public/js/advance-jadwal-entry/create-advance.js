@@ -1,5 +1,5 @@
 $(function () {
-
+  
     // Buttons / Events init
     function initUI() {
 
@@ -27,7 +27,7 @@ $(function () {
             const index = header.nextUntil('.date-header').length;
             const newRow = $(newFieldHTML(date, index)).hide();
             header.nextUntil('.date-header').last().after(newRow);
-            newRow.css({opacity: 0}).slideDown(300).animate({opacity: 1}, {queue: false, duration: 500});
+            newRow.css({ opacity: 0 }).slideDown(300).animate({ opacity: 1 }, { queue: false, duration: 500 });
             initUI();
         });
 

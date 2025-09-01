@@ -21,7 +21,8 @@ use App\Http\Controllers\{
     JDController,
     QuestionController,
     LanguageController,
-    ScheduleDocumentController
+    ScheduleDocumentController,
+    RukneShuraJDAssignController
 };
 use Illuminate\Support\Facades\Http;
 
@@ -113,6 +114,8 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Finance Permission
 
     Route::resource('finance-permission', FinanceController::class);
+    Route::resource('madani-mashwara', FinanceController::class);
+
 
 
     // Welcome Message
@@ -155,4 +158,11 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/get-tasks-by-date', [JDController::class, 'getTasksByDate'])->name('jadwal.get-tasks-by-date');
     Route::post('/jadwal/update-practical-jadwal', [JDController::class, 'updatePracticalJadwal'])->name('jadwal.update-practical-jadwal');
     Route::post('/jadwal/submit-practical-jadwal', [JDController::class, 'submitPracticalJadwal'])->name('jadwal.submit-practical-jadwal');
+
+
+    Route::post('jadwal/tasks/store', [JDController::class, 'storeSingleTask'])->name('jadwal.tasks.store');
+
+
+    Route::resource('rukne-shura-jd-assign', RukneShuraJDAssignController::class);
+    
 });
