@@ -117,6 +117,9 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Madani Mashwara
     Route::resource('madani-mashwara', MadaniMashwaraController::class);
 
+    Route::post('madani-mashwara/update-status', [MadaniMashwaraController::class, 'update_status'])->name('madani-mashwara.update_status');
+
+
     // Welcome Message
     Route::resource('welcome-message', WelcomeMessageController::class);
 
@@ -157,7 +160,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/get-tasks-by-date', [JDController::class, 'getTasksByDate'])->name('jadwal.get-tasks-by-date');
     Route::post('/jadwal/update-practical-jadwal', [JDController::class, 'updatePracticalJadwal'])->name('jadwal.update-practical-jadwal');
     Route::post('/jadwal/submit-practical-jadwal', [JDController::class, 'submitPracticalJadwal'])->name('jadwal.submit-practical-jadwal');
-
 
     Route::post('jadwal/tasks/store', [JDController::class, 'storeSingleTask'])->name('jadwal.tasks.store');
 });
