@@ -58,7 +58,6 @@
 @endsection
 
 @section('script')
-    <script src="{{asset('assets/vendor/datatable/jquery.dataTables.min.js')}}"></script>
     <script src="{{asset('js/users/list.js')}}"></script>
     <script src="{{asset('assets/vendor/animated_icon/iconify-icon.min.js')}}"></script>
     <script src="{{asset('assets/js/animated_icon.js')}}"></script>

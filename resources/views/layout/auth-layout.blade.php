@@ -56,7 +56,6 @@
         <!-- Body main section ends -->
     </div>
     <!-- latest jquery-->
-    <script src="../assets/js/jquery-3.6.3.min.js"></script>
 
     <!-- Bootstrap js-->
     <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
