@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Madani Mashwara')
-@section('heading', 'Madani Mashwara')
+@section('title', 'Madani Mashwara Create')
+@section('heading', 'Madani Mashwara Create')
 @section('css')
     <style>
         /* Responsive adjustments for breadcrumb and button */
@@ -22,7 +22,10 @@
             <!-- Breadcrumb and Button Row -->
             <div class="row align-items-center mb-3 breadcrumb-button-row">
                 <div class="col-12 col-md-auto">
-                    @include('partials.breadcrumb')
+                    @include('partials.breadcrumb')                     
+                </div>
+                  <div class="col-12 col-md text-md-end">
+                    <a href="{{ route('madani-mashwara.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
                     @if ($errors->any())
                         <div class="alert alert-danger dark alert-dismissible fade show" role="alert" id="flashmessage">
                             <ul class="mb-0">

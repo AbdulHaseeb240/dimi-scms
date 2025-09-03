@@ -17,9 +17,18 @@ class MadaniMashwara extends Model
         'department_id',
         'level',
         'hierarchy_levels',
-        'hierarchy_detail_id',      
+        'hierarchy_detail_id',
         'admin_id',
         'created_at',
         'updated_at',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'admin_id', 'id');
+    }
+
+    protected $casts = [
+        'time_date' => 'datetime',
     ];
 }
