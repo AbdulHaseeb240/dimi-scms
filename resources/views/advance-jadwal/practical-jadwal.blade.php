@@ -5,12 +5,68 @@
 
 @section('css')
     <style>
-        .selected-date {
-            padding: 10px;
-            cursor: pointer;
-            text-align: center;
+        .calendar-button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
         }
 
+        .calendar-button-row .btn {
+            height: 40px;
+            min-width: 120px;
+            font-size: 14px;
+            padding: 0 16px;
+            border-radius: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+        }
+
+        .calendar-button-row .btn svg {
+            flex-shrink: 0;
+        }
+
+        /* Desktop and Tablet (min-width: 769px) */
+        @media (min-width: 769px) {
+            .calendar-button-row {
+                flex-wrap: nowrap;
+            }
+
+            .calendar-button-row .col-md-4 {
+                flex: 1;
+                display: flex;
+                justify-content: center;
+            }
+
+            .calendar-button-row .btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+
+        /* Mobile (max-width: 768px) */
+        @media (max-width: 768px) {
+            .calendar-button-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .calendar-button-row .col-md-4 {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .calendar-button-row .btn {
+                width: 100%;
+                max-width: 100%;
+                font-size: 13px;
+                padding: 0 12px;
+            }
+        }
         .tasks-table {
             margin-top: 20px;
         }
@@ -68,54 +124,60 @@
                 margin-bottom: 10px;
             }
 
-            .add-task-btn {
-                margin-top: 20px;
-            }
-
-            /* Ensure Submit Jadwal button aligns properly with calendar */
-            .submit-jadwal-btn {
-                padding: 8px 16px;
-                font-size: 14px;
-            }
 
             /* Questions row styling */
             .questions-row {
                 background-color: #f8f9fa;
             }
 
-        .questions-list li {
-            font-size: 14px;
-            line-height: 1.5;
-            color: #333;
-            margin-bottom: 8px;
+            .questions-list li {
+                font-size: 14px;
+                line-height: 1.5;
+                color: #333;
+                margin-bottom: 8px;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .questions-list li .question-text {
+                width: 400px;
+                display: inline-block;
+            }
+
+            .questions-list .form-check {
+                margin: 0 10px;
+            }
+
+            .questions-list .form-check-label {
+                font-size: 14px;
+            }
+
+            .questions-list .text-muted {
+                font-style: italic;
+                font-size: 14px;
+            }
+
+            .btn-link {
+                color: #0d6efd;
+                font-size: 14px;
+            }
+
+            /* Existing editable fields styling */
+            .start-time,
+            .end-time {
+                width: 100%;
+                padding: 4px;
+                font-size: 14px;
+            }
+
+            .more-info {
+                width: 100%;
+                font-size: 14px;
+                padding: 6px;
+                resize: vertical;
+            }
         }
-        .questions-list .form-check {
-            margin: 0 10px;
-        }
-        .questions-list .form-check-label {
-            font-size: 14px;
-        }
-        .questions-list .text-muted {
-            font-style: italic;
-            font-size: 14px;
-        }
-        .btn-link {
-            color: #0d6efd;
-            font-size: 14px;
-        }
-        /* Existing editable fields styling */
-        .start-time, .end-time {
-            width: 100%;
-            padding: 4px;
-            font-size: 14px;
-        }
-        .more-info {
-            width: 100%;
-            font-size: 14px;
-            padding: 6px;
-            resize: vertical;
-        }
-    }
 
         /* Mobile responsive styles */
         @media (max-width: 768px) {
@@ -191,23 +253,10 @@
                 margin-right: 8px;
             }
 
-            /* Responsive adjustments for calendar and submit button */
-            .calendar-button-row {
-                flex-direction: column;
-                align-items: stretch;
-            }
 
-            .selected-date {
-                margin-bottom: 10px;
-                width: 100%;
-            }
 
-            .submit-jadwal-btn {
-                width: 100%;
-                justify-content: center;
-                padding: 10px;
-                font-size: 16px;
-            }
+
+
 
             /* Questions row styling for mobile */
             .questions-row {
@@ -287,6 +336,65 @@
         #addmorework:hover {
             text-decoration: underline;
         }
+
+        .switch-container {
+            margin-top: 10px;
+        }
+
+        .alternate-row {
+            background-color: #f9f9f9;
+            padding: 10px;
+        }
+
+        .alternate-row .row {
+            margin: 0;
+        }
+
+        .alternate-row .select-work,
+        .alternate-row .place-name,
+        .alternate-row .start-time-new,
+        .alternate-row .end-time-new,
+        .alternate-row .more-info-new {
+            width: 100%;
+            padding: 6px;
+            font-size: 14px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+        }
+
+        .alternate-row .more-info-new {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .alternate-row .error-message {
+            font-size: 12px;
+            color: #dc3545;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .alternate-row {
+                padding: 8px;
+            }
+
+            .alternate-row .select-work,
+            .alternate-row .place-name,
+            .alternate-row .start-time-new,
+            .alternate-row .end-time-new,
+            .alternate-row .more-info-new {
+                font-size: 13px;
+            }
+
+            .alternate-row .more-info-new {
+                min-height: 50px;
+            }
+
+            .alternate-row .col-md-4,
+            .alternate-row .col-md-2 {
+                margin-bottom: 8px;
+            }
+        }
     </style>
 @endsection
 
@@ -302,34 +410,35 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-body">
-                        <div class="row calendar-button-row align-items-center mb-4">
+                        <div class="row calendar-button-row align-items-center mb-4 text-center text-md-start">
                             <!-- Selected Date -->
-                            <div class="col-md-2 col-12">
-                                <div id="selected-date" class="selected-date btn-outline-primary b-r-22 fw-bolder"
-                                    {{ now()->format('Y-m-d') }}>
+                            <div class="col-md-4 col-12 mb-3 mb-md-0 d-flex justify-content-md-start justify-content-center">
+                                <div id="selected-date" class="btn btn-outline-primary b-r-22 fw-bolder px-4">
+                                    {{ now()->format('Y-m-d') }}
                                 </div>
                             </div>
 
                             <!-- New Work Add Button -->
-                            <div class="col-md-6 col-12 text-center ">
+                            <div class="col-md-4 col-12 mb-3 mb-md-0 d-flex justify-content-center">
                                 <a href="#" data-bs-toggle="modal" data-bs-target="#addTaskModal"
-                                    class="btn btn-outline-primary  b-r-22 d-inline-flex align-items-center gap-2">
-                                    + Add New Work
+                                    class="btn btn-outline-primary b-r-22 d-inline-flex align-items-center gap-2 px-4">
+                                    + Add New
                                 </a>
                             </div>
+
                             <!-- Submit Jadwal Button -->
-                            <div class="col-md-4 col-12 text-end">
+                            <div class="col-md-4 col-12 d-flex justify-content-md-end justify-content-center">
                                 <button
-                                    class="btn btn-outline-primary submit-jadwal-btn b-r-22 d-inline-flex align-items-center gap-2"
+                                    class="btn btn-outline-primary submit-jadwal-btn b-r-22 d-inline-flex align-items-center gap-2 px-4"
                                     title="Submit the Practical Jadwal">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                                         fill="currentColor" class="bi bi-send-check" viewBox="0 0 16 16">
                                         <path
-                                            d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855a.75.75 0 0 0-.124 1.329l4.995 3.178 1.531 2.406a.5.5 0 0 0 .844-.536L6.637 10.07l7.494-7.494-1.895 4.738a.5.5 0 1 0 .928.372l2.8-7Zm-2.54 1.183L5.93 9.363 1.591 6.602l11.833-4.733Z" />
+                                            d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855a.75.75 0 0 0-.124 1.329l4.995 3.178 1.531 2.406a.5.5 0 0 0 .844-.536L6.637 10.07l7.494-7.494-1.895 4.738a.5.5 0 1 0 .928.372l2.8-7Z" />
                                         <path
                                             d="M16 12.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Zm-1.993-1.679a.5.5 0 0 0-.705.708l.007.007 1.062 1.068-2.475 2.476a.5.5 0 0 0-.706-.708l-.008-.008-1.06-1.062a.5.5 0 1 0-.708.706l1.767 1.765a.5.5 0 0 0 .707 0l3.182-3.182a.5.5 0 0 0-.708-.708l-.008.007Z" />
                                     </svg>
-                                    Submit Jadwal
+                                    Submit
                                 </button>
                             </div>
                         </div>
@@ -416,5 +525,8 @@
 @endsection
 
 @section('script')
+    <script>
+        window.workTypes = @json($workTypes);
+    </script>
     <script src="{{ asset('js/practical-jadwal/practical-jadwal.js') }}"></script>
 @endsection

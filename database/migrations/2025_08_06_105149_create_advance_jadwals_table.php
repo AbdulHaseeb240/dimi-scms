@@ -26,6 +26,7 @@ class CreateAdvanceJadwalsTable extends Migration
             $table->text('more_info')->nullable();  
             $table->string('reply_value');
             $table->json('comparison_data');
+            $table->json('question_answers');
             $table->boolean('is_practical')->default(0);
             $table->boolean('is_change')->default(0);
             $table->text('history')->nullable();
