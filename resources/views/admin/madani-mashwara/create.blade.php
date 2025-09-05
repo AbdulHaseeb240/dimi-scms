@@ -22,9 +22,9 @@
             <!-- Breadcrumb and Button Row -->
             <div class="row align-items-center mb-3 breadcrumb-button-row">
                 <div class="col-12 col-md-auto">
-                    @include('partials.breadcrumb')                     
+                    @include('partials.breadcrumb')
                 </div>
-                  <div class="col-12 col-md text-md-end">
+                <div class="col-12 col-md text-md-end">
                     <a href="{{ route('madani-mashwara.index') }}" class="btn btn-outline-primary b-r-22">List View</a>
                     @if ($errors->any())
                         <div class="alert alert-danger dark alert-dismissible fade show" role="alert" id="flashmessage">
@@ -126,7 +126,7 @@
     </main>
 @endsection
 @section('script')
-    <script>        
+    <script>
         window.hierarchyDetails = @json($hierarchyDetails);
     </script>
     @if (session('user_role_levels.user_type') === 'Nigran')

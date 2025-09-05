@@ -2,23 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\CommonHelper;
-use App\Models\Jadwal;
-use App\Models\MadaniMashwara;
 use App\Models\User;
-use App\Services\KpisApiService;
+use App\Models\Jadwal;
 use Illuminate\Http\Request;
+use App\Helpers\CommonHelper;
+use App\Models\MadaniMashwara;
+use App\Services\KpisApiService;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Yajra\DataTables\Facades\DataTables;
+use SimpleSoftwareIO\QrCode\Generator;
+use chillerlan\QRCode\QRCode;
+use chillerlan\QRCode\QROptions;
+
 
 class MadaniMashwaraController extends Controller
 {
     protected $kpisApiService;
-
     public function __construct(KpisApiService $kpisApiService)
     {
         $this->kpisApiService = $kpisApiService;
@@ -27,7 +31,7 @@ class MadaniMashwaraController extends Controller
         $this->middleware('permission:madani-mashwara-store', ['only' => ['store']]);
         $this->middleware('permission:update-status-madani-mashwara', ['only' => ['update']]);
         $this->middleware('permission:madani-mashwara-edit', ['only' => ['edit', 'store']]);
-        $this->middleware('permission:madani-mashwara-update', ['only' => [ 'update']]);
+        $this->middleware('permission:madani-mashwara-update', ['only' => ['update']]);
     }
 
     public function index(Request $request)
@@ -36,7 +40,6 @@ class MadaniMashwaraController extends Controller
             $query = MadaniMashwara::select('id', 'subject', 'location', 'is_enable', 'time_date', 'admin_id')
                 ->with('user')
                 ->orderBy('created_at', 'desc');
-
             return DataTables::of($query)
                 ->addColumn('user_name', function ($madanimashwara) {
                     return $madanimashwara->user
@@ -73,14 +76,12 @@ class MadaniMashwaraController extends Controller
                 ->rawColumns(['is_enable', 'action'])
                 ->make(true);
         }
-
         return view('admin.madani-mashwara.list');
     }
 
     public function create(Request $request)
     {
         $selections = config('constants.ROLE_SELECTIONS');
-
         try {
             $params = [
                 'activate' => 1,
@@ -88,7 +89,6 @@ class MadaniMashwaraController extends Controller
                 'order_type' => 'asc',
             ];
             $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
-
             $response = $this->kpisApiService->getCountries($params);
             $countries = $response['status'] === 'success' ? $response['data'] : [];
             return view('admin.madani-mashwara.create', array_merge([
@@ -109,7 +109,6 @@ class MadaniMashwaraController extends Controller
     public function store(Request $request)
     {
         try {
-
             $validated = $request->validate(
                 [
                     'subject' => 'required|string|max:255',
@@ -123,18 +122,15 @@ class MadaniMashwaraController extends Controller
                     'level' => 'required|integer',
                     'hierarchy_ids' => 'required|array',
                     'hierarchy_levels' => 'required|array'
-                ]                
+                ]
             );
-
             DB::beginTransaction();
             $adminId = Auth::id();
             $hierarchyIds = array_filter($request->input('hierarchy_ids', []));
             $sortedHierarchyIds = $hierarchyIds;
             sort($sortedHierarchyIds);
             $encodedHierarchyIds = json_encode($sortedHierarchyIds);
-
             $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
-
             $madanimashwara = MadaniMashwara::create([
                 'subject' => $request->subject,
                 'work_details' => $request->work_details,
@@ -151,9 +147,25 @@ class MadaniMashwaraController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-
+            $options = new \chillerlan\QRCode\QROptions([
+                'outputType' => \chillerlan\QRCode\QRCode::OUTPUT_IMAGE_PNG,
+                'eccLevel'   => \chillerlan\QRCode\QRCode::ECC_L,
+                'scale'      => 5,
+            ]);
+            $dataString = $madanimashwara->id . '-' . implode('-', $sortedHierarchyIds);
+            $fileName = 'qr_' . $madanimashwara->id . '.png';
+            $qrPath   = public_path('qr_codes/' . $fileName);
+            if (!file_exists(public_path('qr_codes'))) {
+                File::makeDirectory(public_path('qr_codes'), 0755, true);
+            }
+            if (!file_exists($qrPath)) {
+                (new \chillerlan\QRCode\QRCode($options))->render($dataString, $qrPath);
+            }
+            $qrUrl = asset('qr_codes/' . $fileName);
+            $madanimashwara->update([
+                'qr_code_url' => $qrUrl
+            ]);
             DB::commit();
-
             return redirect()->back()->with('success', 'Madani Mashwara created successfully');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -165,26 +177,19 @@ class MadaniMashwaraController extends Controller
     {
         $id = $request->input('id');
         $status = $request->input('status');
-
         $madanimashwara = MadaniMashwara::find($id);
         if ($madanimashwara) {
             $madanimashwara->is_enable = $status;
             $madanimashwara->save();
-
             return response()->json(['message' => 'Status updated successfully']);
         }
-
         return response()->json(['message' => 'Madani Mashwara not found'], 404);
     }
-
 
     public function edit($id)
     {
         $madanimashwara = MadaniMashwara::findOrFail($id);
-
-
         $selections = config('constants.ROLE_SELECTIONS');
-
         try {
             $params = [
                 'activate' => 1,
@@ -192,7 +197,6 @@ class MadaniMashwaraController extends Controller
                 'order_type' => 'asc',
             ];
             $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
-
             $response = $this->kpisApiService->getCountries($params);
             $countries = $response['status'] === 'success' ? $response['data'] : [];
             return view('admin.madani-mashwara.edit', array_merge([
@@ -210,74 +214,6 @@ class MadaniMashwaraController extends Controller
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }
-
-
-    // public function update(Request $request, $id)
-    // {
-    //     try {
-    //         $madanimashwara = MadaniMashwara::findOrFail($id);
-
-    //         $validated = $request->validate(
-    //             [
-    //                 'subject' => 'required|string|max:255',
-    //                 'work_details' => 'required|string|max:255',
-    //                 'location' => 'required|string|max:255',
-    //                 'time_date' => 'required|date',
-    //                 'role_selection' => 'required|string',
-    //                 'pms_country_id' => 'required|integer',
-    //                 'client_id' => 'required|integer',
-    //                 'department_id' => 'nullable|integer',
-    //                 'level' => 'required|integer',
-    //                 'hierarchy_ids' => 'required|array',
-    //                 'hierarchy_levels' => 'required|array'
-    //             ]
-    //         );
-
-    //         $exists = MadaniMashwara::where('subject', $request->subject)
-    //             ->where('location', $request->location)
-    //             ->where('work_details', $request->work_details)
-    //             ->where('time_date', $request->time_date)
-    //             ->where('id', '!=', $id) 
-    //             ->exists();
-
-    //         if ($exists) {
-    //             return redirect()->back()->with('error', 'Record already exists');
-    //         }
-
-    //         DB::beginTransaction();
-
-    //         $adminId = Auth::id();
-    //         $hierarchyIds = array_filter($request->input('hierarchy_ids', []));
-    //         $sortedHierarchyIds = $hierarchyIds;
-    //         sort($sortedHierarchyIds);
-    //         $encodedHierarchyIds = json_encode($sortedHierarchyIds);
-
-    //         $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
-
-    //         $madanimashwara->update([
-    //             'subject' => $request->subject,
-    //             'work_details' => $request->work_details,
-    //             'location' => $request->location,
-    //             'time_date' => $request->time_date,
-    //             'role_selection' => $request->role_selection,
-    //             'pms_country_id' => $request->pms_country_id,
-    //             'client_id' => $request->client_id,
-    //             'department_id' => $request->input('department_id', null),
-    //             'level' => $request->level,
-    //             'hierarchy_levels' => json_encode($hierarchy_levels),
-    //             'hierarchy_detail_id' => $encodedHierarchyIds,
-    //             'admin_id' => $adminId,
-    //             'updated_at' => now(),
-    //         ]);
-
-    //         DB::commit();
-
-    //         return redirect()->back()->with('success', 'Madani Mashwara updated successfully');
-    //     } catch (\Exception $e) {
-    //         DB::rollBack();
-    //         return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
-    //     }
-    // }
 
     public function update(Request $request, $id)
     {
@@ -299,7 +235,6 @@ class MadaniMashwaraController extends Controller
                     'hierarchy_levels' => 'required|array'
                 ]
             );
-
             $exists = MadaniMashwara::where('subject', $request->subject)
                 ->where('work_details', $request->work_details)
                 ->where('location', $request->location)
@@ -317,23 +252,18 @@ class MadaniMashwaraController extends Controller
                 ->where('level', $request->level)
                 ->where('hierarchy_levels', json_encode(array_filter($request->hierarchy_levels)))
                 ->where('hierarchy_detail_id', json_encode(array_values($request->hierarchy_ids)))
-                // ->where('id', '!=', $id)
                 ->exists();
 
             if ($exists) {
                 return redirect()->back()->with('error', 'Record already exists with the same details');
             }
-
             DB::beginTransaction();
-
             $adminId = Auth::id();
             $hierarchyIds = array_filter($request->input('hierarchy_ids', []));
             $sortedHierarchyIds = $hierarchyIds;
             sort($sortedHierarchyIds);
             $encodedHierarchyIds = json_encode($sortedHierarchyIds);
-
             $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
-
             $madanimashwara->update([
                 'subject' => $request->subject,
                 'work_details' => $request->work_details,
@@ -349,9 +279,25 @@ class MadaniMashwaraController extends Controller
                 'admin_id' => $adminId,
                 'updated_at' => now(),
             ]);
+            $options = new \chillerlan\QRCode\QROptions([
+                'outputType' => \chillerlan\QRCode\QRCode::OUTPUT_IMAGE_PNG,
+                'eccLevel'   => \chillerlan\QRCode\QRCode::ECC_L,
+                'scale'      => 5,
+            ]);
+            $dataString = $madanimashwara->id . '-' . implode('-', $sortedHierarchyIds);
+            $fileName = 'qr_' . $madanimashwara->id . '.png';
+            $qrPath   = public_path('qr_codes/' . $fileName);
 
+            if (!file_exists(public_path('qr_codes'))) {
+                File::makeDirectory(public_path('qr_codes'), 0755, true);
+            }
+
+            (new \chillerlan\QRCode\QRCode($options))->render($dataString, $qrPath);
+            $qrUrl = asset('qr_codes/' . $fileName);
+            $madanimashwara->update([
+                'qr_code_url' => $qrUrl
+            ]);
             DB::commit();
-
             return redirect()->back()->with('success', 'Madani Mashwara updated successfully');
         } catch (\Exception $e) {
             DB::rollBack();

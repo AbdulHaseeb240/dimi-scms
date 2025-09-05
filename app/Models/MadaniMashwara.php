@@ -21,6 +21,7 @@ class MadaniMashwara extends Model
         'admin_id',
         'created_at',
         'updated_at',
+        'qr_code_url',
     ];
 
     public function user()
