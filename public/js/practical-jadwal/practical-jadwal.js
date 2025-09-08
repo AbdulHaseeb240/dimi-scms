@@ -48,7 +48,6 @@ $(document).ready(function () {
                     res.tasks.forEach(function (task) {
                         let replyContent = '';
                         let showQuestions = false;
-    
                         if (task.reply_option == 1) {
                             replyContent = `
                                 <div class="form-check form-check-inline">
@@ -95,7 +94,7 @@ $(document).ready(function () {
     
                         rows += `
                             <tr data-task-id="${task.id}" data-reply-option="${task.reply_option}">
-                                <td data-label="Work">${task.work ?? ''}</td>
+                                <td data-label="Work">${task.work ?? task.mashwara_subject}</td>
                                 <td data-label="Place">${task.place ?? ''}</td>
                                 <td data-label="Start Time"><input type="time" class="form-control start-time" value="${task.start_time ?? ''}"></td>
                                 <td data-label="End Time"><input type="time" class="form-control end-time" value="${task.end_time ?? ''}"></td>
@@ -253,6 +252,7 @@ $(document).ready(function () {
     $('#tasks-body tr[data-task-id]').each(function () {
         let row = $(this);
         let taskId = row.data('task-id');
+        // console.log(taskId);
         let replyOption = row.data('reply-option');
 
         // Skip if task_id already processed
@@ -653,6 +653,52 @@ $(document).ready(function () {
     // Ensure tasks load on page refresh
     loadTasks(selectedDate);
 });
+
+// $(document).on('change', '.attendance-radio', function () {
+//     console.log(csrfToken);
+//     let taskId = $(this).data('task-id');
+//     let mashwaraId = $(this).data('mashwara-id');
+//     let status = $(this).val(); 
+//     let reasonBox = $(this).closest('td').find('.reason-box');
+//     if (status === '0') {
+//         reasonBox.removeClass('hidden');
+//     } else {
+//         reasonBox.addClass('hidden');
+//         reasonBox.find('.reason-input').val('');
+//         saveAttendance(taskId, mashwaraId, status, null,csrfToken);
+//     }
+// });
+// $(document).on('blur', '.reason-input', function () {
+//     let reason = $(this).val().trim();
+//     let td = $(this).closest('td');
+//     let taskId = td.find('.attendance-radio').data('task-id');
+//     let mashwaraId = td.find('.attendance-radio').data('mashwara-id');
+
+//     if (reason) {
+//         saveAttendance(taskId, mashwaraId, '0', reason,csrfToken);
+//     } else {
+//         td.find('.reason-error').text('Reason is required').show();
+//     }
+// });
+// function saveAttendance(taskId, mashwaraId, status, reason , csrfToken) {
+//     $.ajax({
+//         url: '/attendance-practicalJadwal',
+//         method: 'POST',
+//         data: {
+//             _token: csrfToken,
+//             task_id: taskId,
+//             madni_mashwara_id: mashwaraId,
+//             status: status,   // now 1 or 0
+//             reason: reason
+//         },
+//         success: function (res) {
+//             console.log('Attendance saved:', res);
+//         },
+//         error: function (xhr) {
+//             console.error('Error saving attendance:', xhr.responseJSON);
+//         }
+//     });
+// }
 
 document.getElementById('addTaskForm').addEventListener('submit', function () {
     document.getElementById('addwork').disabled = true;

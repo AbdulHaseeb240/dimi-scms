@@ -1,21 +1,24 @@
 $(function () {
-  
     // Buttons / Events init
     function initUI() {
-
         // Toggle extra fields
         $('.toggle-btn').off('click').on('click', function () {
             const btn = $(this);
-            const container = btn.closest('.field-container');
+            const container = btn.closest('.field-container, .madani-mashwara');
             const extra = container.find('.additional-fields');
             const date = container.data('date');
             const index = container.data('index');
 
             if (extra.is(':visible')) {
-                extra.slideUp().empty();
+                extra.slideUp().empty(); // Clear content and hide
                 btn.text('More Information');
             } else {
-                extra.html(extraFieldsHTML(date, index)).slideDown();
+                if (container.hasClass('madani-mashwara')) {
+                    extra.show();
+                } else { 
+                    extra.html(extraFieldsHTML(date, index)).slideDown();
+                }
+                
                 btn.text('Hide More Information');
             }
         });
@@ -31,7 +34,6 @@ $(function () {
             initUI();
         });
 
-
         // Work change → update hidden task_id
         $('select[name^="work"]').off('change').on('change', function () {
             const taskId = $(this).find('option:selected').data('id');
@@ -41,21 +43,25 @@ $(function () {
 
     // Extra fields HTML
     function extraFieldsHTML(date, index) {
+        const existingStartTime = $('input[name="start_time[' + date + '][' + index + ']"]').val() || '';
+        const existingEndTime   = $('input[name="end_time[' + date + '][' + index + ']"]').val() || '';
+        const existingMoreInfo  = $('input[name="more_info[' + date + '][' + index + ']"]').val() || '';
+    
         return `
-        <div class="row g-3">
-            <div class="col-md-4">
-                <label>Start Time</label>
-                <input class="form-control" name="start_time[${date}][${index}]" type="time">
-            </div>
-            <div class="col-md-4">
-                <label>End Time</label>
-                <input class="form-control" name="end_time[${date}][${index}]" type="time">
-            </div>
-            <div class="col-md-4">
-                <label>More Information</label>
-                <input class="form-control" name="more_info[${date}][${index}]" type="text" placeholder="More Information">
-            </div>
-        </div>`;
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label>Start Time</label>
+                    <input class="form-control" name="start_time[${date}][${index}]" type="time" value="${existingStartTime}">
+                </div>
+                <div class="col-md-4">
+                    <label>End Time</label>
+                    <input class="form-control" name="end_time[${date}][${index}]" type="time" value="${existingEndTime}">
+                </div>
+                <div class="col-md-4">
+                    <label>More Information</label>
+                    <input class="form-control" name="more_info[${date}][${index}]" type="text" placeholder="More Information" value="${existingMoreInfo}">
+                </div>
+            </div>`;
     }
 
     // New row HTML
