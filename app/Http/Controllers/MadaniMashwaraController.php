@@ -147,24 +147,6 @@ class MadaniMashwaraController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            $options = new \chillerlan\QRCode\QROptions([
-                'outputType' => \chillerlan\QRCode\QRCode::OUTPUT_IMAGE_PNG,
-                'eccLevel'   => \chillerlan\QRCode\QRCode::ECC_L,
-                'scale'      => 5,
-            ]);
-            $dataString = $madanimashwara->id . '-' . implode('-', $sortedHierarchyIds);
-            $fileName = 'qr_' . $madanimashwara->id . '.png';
-            $qrPath   = public_path('qr_codes/' . $fileName);
-            if (!file_exists(public_path('qr_codes'))) {
-                File::makeDirectory(public_path('qr_codes'), 0755, true);
-            }
-            if (!file_exists($qrPath)) {
-                (new \chillerlan\QRCode\QRCode($options))->render($dataString, $qrPath);
-            }
-            $qrUrl = asset('qr_codes/' . $fileName);
-            $madanimashwara->update([
-                'qr_code_url' => $qrUrl
-            ]);
             DB::commit();
             return redirect()->back()->with('success', 'Madani Mashwara created successfully');
         } catch (\Exception $e) {
@@ -278,24 +260,6 @@ class MadaniMashwaraController extends Controller
                 'hierarchy_detail_id' => $encodedHierarchyIds,
                 'admin_id' => $adminId,
                 'updated_at' => now(),
-            ]);
-            $options = new \chillerlan\QRCode\QROptions([
-                'outputType' => \chillerlan\QRCode\QRCode::OUTPUT_IMAGE_PNG,
-                'eccLevel'   => \chillerlan\QRCode\QRCode::ECC_L,
-                'scale'      => 5,
-            ]);
-            $dataString = $madanimashwara->id . '-' . implode('-', $sortedHierarchyIds);
-            $fileName = 'qr_' . $madanimashwara->id . '.png';
-            $qrPath   = public_path('qr_codes/' . $fileName);
-
-            if (!file_exists(public_path('qr_codes'))) {
-                File::makeDirectory(public_path('qr_codes'), 0755, true);
-            }
-
-            (new \chillerlan\QRCode\QRCode($options))->render($dataString, $qrPath);
-            $qrUrl = asset('qr_codes/' . $fileName);
-            $madanimashwara->update([
-                'qr_code_url' => $qrUrl
             ]);
             DB::commit();
             return redirect()->back()->with('success', 'Madani Mashwara updated successfully');
