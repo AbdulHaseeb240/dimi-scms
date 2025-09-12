@@ -53,7 +53,6 @@
         }
     </style>
 @endsection
-
 @section('main-content')
     <main>
         <div class="container-fluid">
@@ -99,20 +98,14 @@
         </div>
     </main>
 @endsection
-
 @section('script')
     <script>
         window.AppRoutes = {
             "madaniMashwaraIndex": "{{ route('madani-mashwara.index') }}",
-
         };
     </script>
-
     <script>
         window.csrfToken = "{{ csrf_token() }}";
     </script>
-
-
-
     <script src="{{ asset('js/madani-mashwara/mm-list.js') }}"></script>
 @endsection

@@ -34,6 +34,7 @@ $(document).ready(function () {
             { data: 'user_name', name: 'user_name', width: '15%' },
             { data: 'time_date', name: 'time_date', width: '15%' },
             { data: 'is_enable', name: 'is_enable', width: '15%' },
+
             {
                 data: 'action',
                 name: 'action',

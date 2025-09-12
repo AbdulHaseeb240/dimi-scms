@@ -42,9 +42,9 @@
                 <div class="card">
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" id="searchForm" method="POST"
-                            action="{{ route('madani-mashwara.update',$madanimashwara->id) }}">
+                            action="{{ route('madani-mashwara.update', $madanimashwara->id) }}">
                             @csrf
-                               @method('PUT') 
+                            @method('PUT')
                             <div class="row g-3 first-row">
                                 <div class="row g-3 first-row">
                                     <div class="col-md-3">
