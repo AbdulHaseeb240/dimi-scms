@@ -10,10 +10,13 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "chillerlan/php-qrcode": "^5.0",
+        "endroid/qr-code": "*",
         "laravel/framework": "^11.31",
         "laravel/socialite": "^5.19",
         "laravel/tinker": "^2.9",
         "mpdf/mpdf": "^8.2",
+        "simplesoftwareio/simple-qrcode": "*",
         "spatie/laravel-permission": "^6.16",
         "yajra/laravel-datatables": "^11.0"
     },

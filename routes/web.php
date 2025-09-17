@@ -83,7 +83,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-
     // Roles
     Route::resource('roles', RoleController::class);
     Route::post('/clients-roles', [RoleController::class, 'clients_roles'])->name('roles.clients_roles');
@@ -117,9 +116,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Madani Mashwara
     Route::resource('madani-mashwara', MadaniMashwaraController::class);
-
     Route::post('madani-mashwara/update-status', [MadaniMashwaraController::class, 'update_status'])->name('madani-mashwara.update_status');
-
 
     // Welcome Message
     Route::resource('welcome-message', WelcomeMessageController::class);
@@ -127,8 +124,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Jadwal key kaam
     Route::resource('task', JadwalTaskController::class);
     Route::post('task/update-status/{id}', [jadwalTaskController::class, 'taskUpdateStatus'])->name('task.update-status');
-
-
     Route::resource('question', QuestionController::class);
     Route::post('question/update-status/{id}', [QuestionController::class, 'questionUpdateStatus'])->name('question.update.status');
 
