@@ -36,10 +36,26 @@ class MadaniMashwaraController extends Controller
 
     public function index(Request $request)
     {
+        $userRoleLevels = session('user_role_levels');
+        $user_type = $userRoleLevels['user_type'] ?? null;
+        $hierarchyDetails = $userRoleLevels->hierarchy_details;
+        $last = collect($hierarchyDetails)->last();
+        $lastOrgHierId = $last['org_hier_id'] ?? null;
+        $userDeptId = $userRoleLevels['user_dept_id'] ?? null;
         if ($request->ajax() || $request->wantsJson()) {
             $query = MadaniMashwara::select('id', 'subject', 'location', 'is_enable', 'time_date', 'admin_id')
                 ->with('user')
                 ->orderBy('created_at', 'desc');
+            if ($user_type === 'Shuba Zimadar') {
+                $query->where('role_selection', $user_type);
+
+                if ($lastOrgHierId) {
+                    $query->whereJsonContains('hierarchy_detail_id', (string) $lastOrgHierId);
+                }
+                if ($userDeptId) {
+                    $query->where('department_id', $userDeptId);
+                }
+            }
             return DataTables::of($query)
                 ->addColumn('user_name', function ($madanimashwara) {
                     return $madanimashwara->user
