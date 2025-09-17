@@ -6,6 +6,7 @@ $(document).ready(function () {
     const getTasksUrl = $('#tasks-table').data('get-tasks-url');
     const updateTasksUrl = $('#tasks-table').data('update-tasks-url');
     const submitUrl = $('#tasks-table').data('submit-url');
+    const eventAttendanceUrl = $('#tasks-table').data('event-attendance-url');
     const csrfToken = $('#tasks-table').data('csrf-token');
     const now = new Date();
     const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
@@ -48,14 +49,49 @@ $(document).ready(function () {
                     res.tasks.forEach(function (task) {
                         let replyContent = '';
                         let showQuestions = false;
-                        if (task.reply_option == 1) {
+                        let isReadonly = '';
+                        if (task.madni_mashwara_id) {
+                            isReadonly = task.event_attendance_status !== null ? 'disabled' : '';
+                            const hasReason = task.event_attendance_status === '0' && task.reason;
                             replyContent = `
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input f-s-18 reply-radio" id="yes_${task.id}" name="reply_${task.id}" type="radio" value="yes" ${task.reply_value === '1' ? 'checked' : ''}>
+                                    <input class="form-check-input f-s-18 reply-radio attendance-radio"
+                                           id="yes_${task.id}"
+                                           name="attendance_${task.id}"
+                                           data-advance-jd-id="${task.id}" 
+                                           data-mashwara-id="${task.madni_mashwara_id}"
+                                           data-hierarchy-detail-id = "${task.hierarchy_details}"
+                                           type="radio" value="yes" ${task.event_attendance_status === '1' ? 'checked' : ''} ${isReadonly}>
                                     <label class="form-check-label" for="yes_${task.id}">Yes</label>
                                 </div>
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input f-s-18 reply-radio" id="no_${task.id}" name="reply_${task.id}" type="radio" value="no" ${task.reply_value === '0' ? 'checked' : ''}>
+                                    <input class="form-check-input f-s-18 reply-radio attendance-radio"
+                                           id="no_${task.id}"
+                                           name="attendance_${task.id}"
+                                           data-advance-jd-id="${task.id}" 
+                                           data-mashwara-id="${task.madni_mashwara_id}"
+                                           data-hierarchy-detail-id = "${task.hierarchy_details}"
+                                           type="radio" value="no" ${task.event_attendance_status === '0' ? 'checked' : ''} ${isReadonly}>
+                                   <label class="form-check-label" for="no_${task.id}">
+                                        No ${task.event_attendance_status === '0' && task.reason ? `(${task.reason})` : ''}
+                                    </label>
+
+                                </div>
+                               <div class="reason-box mt-2 hidden">
+                                <textarea class="form-control reason-input" placeholder="Enter reason" ${isReadonly}></textarea>
+                                <div class="error-message reason-error text-danger"></div>
+                                <button class="btn btn-outline-primary btn-no-reason b-r-22 my-3" title="Save Reason">Save</button>
+                               </div>`;
+                        } else if (task.reply_option == 1) {
+                            isReadonly = task.event_attendance_status !== null ? 'disabled' : '';
+                            replyContent = `
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input f-s-18 reply-radio task-attendance-radio" id="yes_${task.id}" name="reply_${task.id}" type="radio" value="yes" ${task.reply_value === '1' ? 'checked' : ''}  data-advance-jd-id="${task.id}" data-mashwara-id="${task.madni_mashwara_id}"
+                                    data-hierarchy-detail-id = "${task.hierarchy_details}" ${task.event_attendance_status === '1' ? 'checked' : ''} ${isReadonly}>
+                                    <label class="form-check-label" for="yes_${task.id}">Yes</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input f-s-18 reply-radio" id="no_${task.id}" name="reply_${task.id}" type="radio" value="no" ${task.reply_value === '0' ? 'checked' : ''} ${isReadonly}>
                                     <label class="form-check-label" for="no_${task.id}">No</label>
                                 </div>
                                 <div class="error-message reply-error">Please select a reply</div>
@@ -93,7 +129,7 @@ $(document).ready(function () {
                         }
     
                         rows += `
-                            <tr data-task-id="${task.id}" data-reply-option="${task.reply_option}">
+                            <tr class="${task.mashwara_subject ? 'table-secondary' : ''}" data-task-id="${task.id}" data-reply-option="${task.reply_option}">
                                 <td data-label="Work">${task.work ?? task.mashwara_subject}</td>
                                 <td data-label="Place">${task.place ?? ''}</td>
                                 <td data-label="Start Time"><input type="time" class="form-control start-time" value="${task.start_time ?? ''}"></td>
@@ -549,7 +585,7 @@ $(document).ready(function () {
         $('#selectedDateInput').val(selectedDate);
         console.log("Hidden input set on modal open:", $('#selectedDateInput').val());
     });
-
+    
     $('#addTaskForm').submit(function (e) {
         e.preventDefault();
 
@@ -652,53 +688,115 @@ $(document).ready(function () {
 
     // Ensure tasks load on page refresh
     loadTasks(selectedDate);
+    $(document).on('change', '.attendance-radio, .task-attendance-radio', function () {
+        let $this = $(this);
+        let advanceJdId   = $this.data('advance-jd-id');
+        let mashwaraId    = $this.data('mashwara-id');
+        let hierarchyDtl  = $this.data('hierarchy-detail-id');
+        let status        = $this.val() === "yes" ? 1 : 0;
+        let reasonBox     = $this.closest('td').find('.reason-box');
+    
+        // For "attendance-radio"
+        if ($this.hasClass('attendance-radio')) {
+            if (status === 0) {
+                reasonBox.removeClass('hidden');
+            } else {
+                reasonBox.addClass('hidden');
+                reasonBox.find('.reason-input').val('');
+                saveAttendance(advanceJdId, mashwaraId, hierarchyDtl, status, null, csrfToken);
+            }
+        }
+    
+        // For "task-attendance-radio"
+        if ($this.hasClass('task-attendance-radio')) {
+            if (status === 1) {
+                reasonBox.addClass('hidden');
+                reasonBox.find('.reason-input').val('');
+                saveAttendance(advanceJdId, mashwaraId, hierarchyDtl, status, null, csrfToken);
+            }
+        }
+    });
+    $(document).on('click', '.btn-no-reason', function () {
+        
+        // let reason = $(this).val().trim();
+        
+        let td = $(this).closest('td');
+        let advanceJdId = td.find('.attendance-radio').data('advance-jd-id');
+        let mashwaraId = td.find('.attendance-radio').data('mashwara-id');
+        let hierarchyDtl = td.find('.attendance-radio').data('hierarchy-detail-id');
+        let reason = td.find('.reason-input').val();
+        console.log(reason);
+        if (reason) {
+            saveAttendance(advanceJdId, mashwaraId,hierarchyDtl,'0', reason,csrfToken);
+        } else {
+            td.find('.reason-error').text('Reason is required').show();
+        }
+    });
+    function saveAttendance(advanceJdId, mashwaraId, hierarchyDtl, status, reason, csrfToken) {
+        $.ajax({
+            url: eventAttendanceUrl,
+            method: 'POST',
+            data: {
+                _token: csrfToken,
+                advance_jd_id: advanceJdId,
+                madni_mashwara_id: mashwaraId,
+                hierarchy_detail_id : hierarchyDtl,
+                status: status,
+                reason: reason
+            },
+            success: function (response) {
+                if (response.success) {
+                    loadTasks(selectedDate);
+        
+                    const Toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 2000,
+                        timerProgressBar: true,
+                        didOpen: (toast) => {
+                            toast.addEventListener('mouseenter', Swal.stopTimer);
+                            toast.addEventListener('mouseleave', Swal.resumeTimer);
+                        }
+                    });
+                    Toast.fire({
+                        icon: 'success',
+                        title: response.message || 'Attendance saved successfully'
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Error',
+                        text: response.message || 'An error occurred while saving attendance.',
+                        icon: 'error',
+                        confirmButtonText: 'OK',
+                        buttonsStyling: false,
+                        customClass: {
+                            confirmButton: 'btn btn-primary b-r-22'
+                        }
+                    });
+                }
+            },
+            error: function (xhr) {
+                console.error('Error saving attendance:', xhr.responseJSON);
+                $('.attendance-error').remove();
+                if (xhr.status === 422) { 
+                    let errors = xhr.responseJSON.errors;
+                    $.each(errors, function (field, messages) {
+                        let errorMessage = messages[0];
+                        let input = $('[name="' + field + '"]');
+                        if (input.length > 0) {
+                            input.after('<span class="text-danger attendance-error">' + errorMessage + '</span>');
+                        } else {
+                            alert(errorMessage);
+                        }
+                    });
+                } else {
+                    alert('Something went wrong. Please try again.');
+                }
+            }
+        });
+    }
 });
-
-// $(document).on('change', '.attendance-radio', function () {
-//     console.log(csrfToken);
-//     let taskId = $(this).data('task-id');
-//     let mashwaraId = $(this).data('mashwara-id');
-//     let status = $(this).val(); 
-//     let reasonBox = $(this).closest('td').find('.reason-box');
-//     if (status === '0') {
-//         reasonBox.removeClass('hidden');
-//     } else {
-//         reasonBox.addClass('hidden');
-//         reasonBox.find('.reason-input').val('');
-//         saveAttendance(taskId, mashwaraId, status, null,csrfToken);
-//     }
-// });
-// $(document).on('blur', '.reason-input', function () {
-//     let reason = $(this).val().trim();
-//     let td = $(this).closest('td');
-//     let taskId = td.find('.attendance-radio').data('task-id');
-//     let mashwaraId = td.find('.attendance-radio').data('mashwara-id');
-
-//     if (reason) {
-//         saveAttendance(taskId, mashwaraId, '0', reason,csrfToken);
-//     } else {
-//         td.find('.reason-error').text('Reason is required').show();
-//     }
-// });
-// function saveAttendance(taskId, mashwaraId, status, reason , csrfToken) {
-//     $.ajax({
-//         url: '/attendance-practicalJadwal',
-//         method: 'POST',
-//         data: {
-//             _token: csrfToken,
-//             task_id: taskId,
-//             madni_mashwara_id: mashwaraId,
-//             status: status,   // now 1 or 0
-//             reason: reason
-//         },
-//         success: function (res) {
-//             console.log('Attendance saved:', res);
-//         },
-//         error: function (xhr) {
-//             console.error('Error saving attendance:', xhr.responseJSON);
-//         }
-//     });
-// }
 
 document.getElementById('addTaskForm').addEventListener('submit', function () {
     document.getElementById('addwork').disabled = true;

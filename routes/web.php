@@ -164,6 +164,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     Route::post('jadwal/tasks/store', [JDController::class, 'storeSingleTask'])->name('jadwal.tasks.store');
 
-    Route::post('/attendance-practicalJadwal', [EventAttendanceController::class, 'saveAttendancePracticalJadwal']);
+    Route::post('/attendance-practicalJadwal', [EventAttendanceController::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.practicalJadwal');
 
 });

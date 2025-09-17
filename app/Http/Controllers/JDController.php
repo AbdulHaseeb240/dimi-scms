@@ -326,7 +326,7 @@ class JDController extends Controller
 
         // Extract used work types
         $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
-        $madaniMashwaraEntries = $this->getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails);
+        $madaniMashwaraEntries = $this->getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails,$user_type);
         return view('advance-jadwal.create', compact('workTypes', 'dates', 'savedEntries', 'usedWorkTypes','madaniMashwaraEntries'));
     }
 
@@ -481,15 +481,16 @@ class JDController extends Controller
         }
         return array_unique($usedWorkTypes);
     }
-    private function getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails) 
+    private function getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails,$user_type) 
     {
         if (!$user_id) return [];
         $lastId = end($hierarchyDetails);
         return MadaniMashwara::where('is_enable', 1)
         ->where(function ($q) use ($lastId) {
-            $q->whereJsonContains('hierarchy_levels', $lastId)
-              ->orWhereJsonContains('hierarchy_detail_id', $lastId);
+            // $q->whereJsonContains('hierarchy_levels', $lastId)
+              $q->WhereJsonContains('hierarchy_detail_id', $lastId);
         })
+        ->where('role_selection', $user_type)
         ->whereYear('time_date', substr($month, 0, 4))
         ->whereMonth('time_date', substr($month, 5, 2))
         ->orderBy('id', 'asc')
@@ -709,7 +710,7 @@ class JDController extends Controller
 
                         $entryId = $madani_ids[$date][$index] ?? null;
                         if ($entryId) {
-                            $existingEntry = AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->first();
+                            $existingEntry = AdvanceJadwal::where('id', $entryId)->where('user_id', operator: $user_id)->first();
                             if ($existingEntry) {
                                 $isChanged = (
                                     $existingEntry->start_time != ($madani_start_times[$date][$index] ?? null) ||
@@ -734,29 +735,20 @@ class JDController extends Controller
                                 }
     
                                 AdvanceJadwal::where('id', $entryId)->where('user_id', $user_id)->update($entryData);
+                            }else{
+                                if (!$existingEntry) {
+                                    $alreadyExists = AdvanceJadwal::where('user_id', $user_id)
+                                        ->where('date', $date)
+                                        ->where('madni_mashwara_id', $madni_mashwara_id)
+                                        ->where('start_time', $madani_start_times[$date][$index] ?? null)
+                                        ->exists();
+                            
+                                    if (!$alreadyExists) {
+                                        AdvanceJadwal::create($entryData);
+                                    }
+                                }
                             }
-                        } else {
-                            $existingEntry = AdvanceJadwal::where('user_id', $user_id)
-                                ->where('role_id', $role_id)
-                                ->where('country_id', $country_id)
-                                ->where('client_id', $client_id)
-                                ->where('user_dept_id', $user_dept_id)
-                                ->where('org_hier_level_id', $org_hier_level_id)
-                                ->where('hierarchy_details', $lastOrgHierId)
-                                ->where('date', $date)
-                                ->where('place', $entryData['place'])
-                                ->where('start_time', $entryData['start_time'])
-                                ->where('end_time', $entryData['end_time'])
-                                ->where('more_info', $entryData['more_info'])
-                                ->where('madni_mashwara_id', $madni_mashwara_id)
-                                ->whereNull('work')
-                                ->whereNull('task_id')
-                                ->first();
-    
-                            if (!$existingEntry) {
-                                AdvanceJadwal::create($entryData);
-                            }
-                        }
+                        } 
                     }
                 }
             }
@@ -882,6 +874,7 @@ class JDController extends Controller
             ->leftJoin('task_questions', 'jadwal_tasks.id', '=', 'task_questions.jadwal_task_id')
             ->leftJoin('jadwal_questions', 'task_questions.question_id', '=', 'jadwal_questions.id')
             ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
+            ->leftJoin('event_attendance', 'advance_jadwals.id', '=', 'event_attendance.advance_jd_id')
             ->select(
                 'advance_jadwals.id',
                 'advance_jadwals.work',
@@ -896,7 +889,10 @@ class JDController extends Controller
                 'advance_jadwals.madni_mashwara_id',
                 'jadwal_tasks.reply_option',
                 'jadwal_questions.question',
-                'madani_mashwaras.subject as mashwara_subject'
+                'advance_jadwals.hierarchy_details',
+                'madani_mashwaras.subject as mashwara_subject',
+                'event_attendance.status as event_attendance_status',
+                'event_attendance.reason'
             )
             ->get();
         $tasks = $rawTasks->groupBy('id')->map(function ($group) {
@@ -917,7 +913,10 @@ class JDController extends Controller
                 'question_answers' => $first->question_answers ? json_decode($first->question_answers, true) : [],
                 'questions' => $group->pluck('question')->filter()->unique()->values()->toArray(),
                 'madni_mashwara_id' => $first->madni_mashwara_id, 
-                'mashwara_subject' => $first->mashwara_subject, 
+                'mashwara_subject' => $first->mashwara_subject,
+                'hierarchy_details' => $first->hierarchy_details,
+                'event_attendance_status' => $first->event_attendance_status,
+                'reason' => $first->reason 
             ];
         })->values()->toArray();
         // dd($tasks);

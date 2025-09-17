@@ -14,7 +14,7 @@ $(function () {
                 btn.text('More Information');
             } else {
                 if (container.hasClass('madani-mashwara')) {
-                    extra.show();
+                    extra.html(madaniExtraFieldsHTML(date, index)).slideDown();
                 } else { 
                     extra.html(extraFieldsHTML(date, index)).slideDown();
                 }
@@ -60,6 +60,33 @@ $(function () {
                 <div class="col-md-4">
                     <label>More Information</label>
                     <input class="form-control" name="more_info[${date}][${index}]" type="text" placeholder="More Information" value="${existingMoreInfo}">
+                </div>
+            </div>`;
+    }
+    // Extra fields HTML for Madani Mashwara
+    function madaniExtraFieldsHTML(date, index) {
+        const existingPlace     = $('input[name="madani_place[' + date + '][' + index + ']"]').val() || '';
+        const existingStartTime = $('input[name="madani_start_time[' + date + '][' + index + ']"]').val() || '';
+        const existingEndTime   = $('input[name="madani_end_time[' + date + '][' + index + ']"]').val() || '';
+        const existingMoreInfo  = $('input[name="madani_more_info[' + date + '][' + index + ']"]').val() || '';
+
+        return `
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label>Place</label>
+                    <input class="form-control" name="madani_place[${date}][${index}]" type="text" value="${existingPlace}">
+                </div>
+                <div class="col-md-3">
+                    <label>Start Time</label>
+                    <input class="form-control" name="madani_start_time[${date}][${index}]" type="time" value="${existingStartTime}">
+                </div>
+                <div class="col-md-3">
+                    <label>End Time</label>
+                    <input class="form-control" name="madani_end_time[${date}][${index}]" type="time" value="${existingEndTime}">
+                </div>
+                <div class="col-md-3">
+                    <label>More Info</label>
+                    <input class="form-control" name="madani_more_info[${date}][${index}]" type="text" value="${existingMoreInfo}">
                 </div>
             </div>`;
     }
