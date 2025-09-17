@@ -448,6 +448,7 @@
                             data-get-tasks-url="{{ route('jadwal.get-tasks-by-date') }}"
                             data-update-tasks-url="{{ route('jadwal.update-practical-jadwal') }}"
                             data-submit-url="{{ route('jadwal.submit-practical-jadwal') }}"
+                           data-event-attendance-url = "{{ route('event-attendance.practicalJadwal') }}"
                             data-csrf-token="{{ csrf_token() }}">
                             <table class="table table-bordered table-hover align-middle mb-0 mt-2"
                                 style="background-color: #F3F3F3;">
