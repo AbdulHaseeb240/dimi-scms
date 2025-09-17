@@ -23,6 +23,7 @@ use App\Http\Controllers\{
     LanguageController,
     ScheduleDocumentController,
     MadaniMashwaraController,
+    EventAttendanceController
 };
 use Illuminate\Support\Facades\Http;
 
@@ -157,5 +158,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/submit-practical-jadwal', [JDController::class, 'submitPracticalJadwal'])->name('jadwal.submit-practical-jadwal');
 
     Route::post('jadwal/tasks/store', [JDController::class, 'storeSingleTask'])->name('jadwal.tasks.store');
-  
+
+    Route::post('/attendance-practicalJadwal', [EventAttendanceController::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.practicalJadwal');
+
 });
