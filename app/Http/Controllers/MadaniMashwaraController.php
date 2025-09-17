@@ -66,7 +66,7 @@ class MadaniMashwaraController extends Controller
                 })
                 ->addColumn('action', function ($madanimashwara) {
                     return '
-                    <a href="' . route('madani-mashwara.show', $madanimashwara->id) . '" class="btn btn-light-info icon-btn b-r-4 mr-1" >
+                    <a href="' . route('event-attendance.show', $madanimashwara->id) . '" class="btn btn-light-info icon-btn b-r-4 mr-1" >
                         <i class="ti ti-eye text-info"></i>
                     </a>
                     <a href="' . route('madani-mashwara.edit', $madanimashwara->id) . '" class="btn btn-light-success icon-btn b-r-4">
@@ -114,7 +114,7 @@ class MadaniMashwaraController extends Controller
                     'subject' => 'required|string|max:255',
                     'work_details' => 'required|string|max:255',
                     'location' => 'required|string|max:255',
-                    'time_date' => 'required|date',
+                    'time_date' => 'required|date|after_or_equal:now',
                     'role_selection' => 'required|string',
                     'pms_country_id' => 'required|integer',
                     'client_id' => 'required|integer',
@@ -207,7 +207,7 @@ class MadaniMashwaraController extends Controller
                     'subject' => 'required|string|max:255',
                     'work_details' => 'required|string|max:255',
                     'location' => 'required|string|max:255',
-                    'time_date' => 'required|date',
+                    'time_date' => 'required|date|after_or_equal:now',
                     'role_selection' => 'required|string',
                     'pms_country_id' => 'required|integer',
                     'client_id' => 'required|integer',

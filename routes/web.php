@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\App;
 use App\Http\Controllers\Auth\{AuthController, ForgotPasswordController};
 use App\Http\Controllers\{
     DashboardController,
+    EventAttendanceController,
     UserController,
     RoleController,
     PermissionController,
@@ -28,6 +29,9 @@ use Illuminate\Support\Facades\Http;
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
+// Attendance QR Code Scan
+Route::get('/event-attendance/{mashwara_id}/{responsibility_id}/scan', [EventAttendanceController::class, 'scanAttendance'])
+    ->name('event-attendance.scan');
 
 Route::get('/check-keycloak-session', function () {
     $token = session('keycloak_access_token');
@@ -48,7 +52,6 @@ Route::get('/check-keycloak-session', function () {
         return response()->json(['valid' => false], 401);
     }
 });
-
 
 // Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
 Route::get('/', [AuthController::class, 'sign_in']);
@@ -116,6 +119,10 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Madani Mashwara
     Route::resource('madani-mashwara', MadaniMashwaraController::class);
     Route::post('madani-mashwara/update-status', [MadaniMashwaraController::class, 'update_status'])->name('madani-mashwara.update_status');
+
+    // Event Attendance 
+    Route::resource('event-attendance', EventAttendanceController::class);    
+    Route::post('/event-attendance/update-attendance', [EventAttendanceController::class, 'updateAttendance'])->name('event-attendance.update-attendance');
 
     // Welcome Message
     Route::resource('welcome-message', WelcomeMessageController::class);

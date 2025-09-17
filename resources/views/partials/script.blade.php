@@ -49,6 +49,7 @@
 
 <!-- flatpickr calender-->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
 <!-- custom js-->
 <script src="{{ asset('js/custom-script.js') }}"></script>

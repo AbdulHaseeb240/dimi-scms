@@ -75,9 +75,8 @@
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label" for="time_date">Date and Time:</label>
-
                                         <input type="datetime-local" name="time_date" id="time_date" class="form-control"
-                                            value="{{ old('time_date') }}">
+                                            value="{{ old('time_date') }}" min="{{ now()->format('Y-m-d\TH:i') }}">
                                         <span class="text-danger error-message" id="time_date_error"></span>
                                         @error('time_date')
                                             <span class="text-danger">{{ $message }}</span>
