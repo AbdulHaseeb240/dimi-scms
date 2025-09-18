@@ -73,7 +73,7 @@ Route::get('taqaruri', [HierarchyController::class, 'countryTaqaruri'])->middlew
 Route::post('/search-hierarchy', [HierarchyController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
 Route::post('/get-selected-jd', [JDController::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd');
 Route::post('/languages', [HierarchyController::class, 'getLanguages'])->middleware('auth')->name('getLanguages');
-
+Route::post('/get-multiple-client-departs', [HierarchyController::class, 'getMultipleClientsDepts'])->middleware('auth')->name('getMultipleClientsDepts');
 Route::post('/check-jadwal-title', [JDController::class, 'checkJadwalTitle'])->name('check.jadwal.title');
 Route::post('/jadwal-task-selected', [JDController::class, 'getSelectedJadwalTasks'])->name('jadwal.task.selected');
 
@@ -101,7 +101,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
     Route::post('/keycloak-users-list/update', [UserController::class, 'keycloak_users_list_update'])->name('users.keycloak_users_list_update');
     Route::post('/update-schedule-delay', [UserController::class, 'updateScheduleDelay'])->name('users.update_schedule_delay');
-
+    
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
 
