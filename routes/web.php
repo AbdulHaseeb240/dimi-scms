@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\App;
 use App\Http\Controllers\Auth\{AuthController, ForgotPasswordController};
 use App\Http\Controllers\{
     DashboardController,
-    EventAttendanceController,
     UserController,
     RoleController,
     PermissionController,
