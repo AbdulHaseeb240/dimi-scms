@@ -12,19 +12,19 @@ const ATTACHMENT_TABLE = 'attachments';
 
 // USER ROLE // user_role
 const ROLE_SUPER_ADMIN = 1;
-const ROLE_PROVINCE    = 2;
-const ROLE_DIVISION    = 3;
-const ROLE_CITY        = 4;
-const ROLE_ENTRY       = 5;
-const ROLE_COUNTRY     = 6;
-const ROLE_DISTRICT    = 7;
-const ROLE_TEHSIL      = 8;
+const ROLE_PROVINCE = 2;
+const ROLE_DIVISION = 3;
+const ROLE_CITY = 4;
+const ROLE_ENTRY = 5;
+const ROLE_COUNTRY = 6;
+const ROLE_DISTRICT = 7;
+const ROLE_TEHSIL = 8;
 
 // KPIS Software Hierarchy Levels
-const KPI_PROVINCE    = 35;
-const KPI_DIVISION    = 36;
-const KPI_DISTRICT    = 37;
-const KPI_TEHSIL      = 45;
+const KPI_PROVINCE = 35;
+const KPI_DIVISION = 36;
+const KPI_DISTRICT = 37;
+const KPI_TEHSIL = 45;
 
 const ABAD = 1;
 const UNDER_DEVELOPMENT = 2;
@@ -43,29 +43,29 @@ const COUNTRY_ID = '4837';
 const COUNTRY_TITLE = 'پاکستان';
 
 const SIDEBAR = [
-    'dashboard'         => 'ڈیش بورڈ',
-    'session-create'    => 'سیشن فارم',
-    'role'              => 'رول',
-    'role-list'         => 'رول لسٹ',
-    'role-create'       => 'رول فارم',
-    'role-edit'         => 'رول ایڈٹ',
-    'user'              => 'یوزر',
-    'user-list'         => 'یوزر لسٹ',
-    'user-create'       => 'یوزر فارم',
-    'user-profile'      => 'یوزر پروفائل',
-    'city'              => 'شہر',
-    'city-list'         => 'شہر لسٹ',
-    'city-create'       => 'شہر فارم',
-    'society'           => 'سوسائٹی',
-    'society-list'      => 'سوسائٹی لسٹ',
-    'society-create'    => 'سوسائٹی فارم',
-    'survey'            => 'سروے',
-    'survey-list'       => 'سروے لسٹ',
-    'survey-create'     => 'سروے فارم',
-    'reports'           => 'رپورٹس',
-    'report-view'       => 'مجموعی رپورٹ',
-    'session-list'      => 'سیشن لسٹ',
-    'transfer-society'  => 'ٹرانسفر سوسائٹی',
+    'dashboard' => 'ڈیش بورڈ',
+    'session-create' => 'سیشن فارم',
+    'role' => 'رول',
+    'role-list' => 'رول لسٹ',
+    'role-create' => 'رول فارم',
+    'role-edit' => 'رول ایڈٹ',
+    'user' => 'یوزر',
+    'user-list' => 'یوزر لسٹ',
+    'user-create' => 'یوزر فارم',
+    'user-profile' => 'یوزر پروفائل',
+    'city' => 'شہر',
+    'city-list' => 'شہر لسٹ',
+    'city-create' => 'شہر فارم',
+    'society' => 'سوسائٹی',
+    'society-list' => 'سوسائٹی لسٹ',
+    'society-create' => 'سوسائٹی فارم',
+    'survey' => 'سروے',
+    'survey-list' => 'سروے لسٹ',
+    'survey-create' => 'سروے فارم',
+    'reports' => 'رپورٹس',
+    'report-view' => 'مجموعی رپورٹ',
+    'session-list' => 'سیشن لسٹ',
+    'transfer-society' => 'ٹرانسفر سوسائٹی',
 ];
 
 return [
@@ -90,21 +90,21 @@ return [
         2 => 'پرائیویٹ',
     ],
     'ROLE_LIST' => [
-        ROLE_PROVINCE      => 'صوبائی ذمہ دار',
-        ROLE_DIVISION      => 'ڈویژن ذمہ دار',
-        ROLE_DISTRICT      => 'ڈسٹرکٹ ذمہ دار',
-        ROLE_TEHSIL      => 'تحصیل/ٹاؤن ذمہ دار',
-        ROLE_CITY          => 'شہر ذمہ دار',
-        ROLE_ENTRY         => 'سروے انٹری ذمہ دار',
+        ROLE_PROVINCE => 'صوبائی ذمہ دار',
+        ROLE_DIVISION => 'ڈویژن ذمہ دار',
+        ROLE_DISTRICT => 'ڈسٹرکٹ ذمہ دار',
+        ROLE_TEHSIL => 'تحصیل/ٹاؤن ذمہ دار',
+        ROLE_CITY => 'شہر ذمہ دار',
+        ROLE_ENTRY => 'سروے انٹری ذمہ دار',
     ],
     'REPORT_ROLES' => [
-        ROLE_COUNTRY       => 'ملک سطح',
-        ROLE_PROVINCE      => 'صوبہ سطح',
-        ROLE_DIVISION      => 'ڈویژن سطح',
-        ROLE_DISTRICT      => 'ڈسٹرکٹ سطح',
-        ROLE_TEHSIL        => 'تحصیل/ٹاؤن سطح',
-        ROLE_CITY          => 'شہر سطح',
-        ROLE_ENTRY         => 'سروے سطح',
+        ROLE_COUNTRY => 'ملک سطح',
+        ROLE_PROVINCE => 'صوبہ سطح',
+        ROLE_DIVISION => 'ڈویژن سطح',
+        ROLE_DISTRICT => 'ڈسٹرکٹ سطح',
+        ROLE_TEHSIL => 'تحصیل/ٹاؤن سطح',
+        ROLE_CITY => 'شہر سطح',
+        ROLE_ENTRY => 'سروے سطح',
     ],
     'WORK_TYPE_OPTIONS' => [
         '1' => 'Madani Mashwara',
@@ -161,15 +161,15 @@ return [
         '2' => 'Not Decided to Provide Schedule',
     ],
     'AD_MONTHS' => [
-        '1'  =>  'January',
-        '2'  =>  'February',
-        '3'  =>  'March',
-        '4'  =>  'April',
-        '5'  =>  'May',
-        '6'  =>  'June',
-        '7'  =>  'July',
-        '8'  =>  'August',
-        '9'  =>  'September',
+        '1' => 'January',
+        '2' => 'February',
+        '3' => 'March',
+        '4' => 'April',
+        '5' => 'May',
+        '6' => 'June',
+        '7' => 'July',
+        '8' => 'August',
+        '9' => 'September',
         '10' => 'October',
         '11' => 'November',
         '12' => 'December'
@@ -181,5 +181,6 @@ return [
     'pak_auth_urls' => [
         'local' => 'http://172.17.0.136:2222/api/auth/get_profile',
         'stage' => 'https://aws-stage.dibaadm.com:9080/api/auth',
+        'live' => 'https://pak-panel.dibaadm.com:9080/api/auth',
     ],
 ];
