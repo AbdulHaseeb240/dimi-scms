@@ -4,7 +4,7 @@
 @include('partials.loader')
 
 <!-- latest jquery-->
-<script src="{{ asset('assets/js/jquery-3.6.3.min.js') }}"></script>
+<script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}"></script>
 
 <script>
     $.ajaxSetup({
