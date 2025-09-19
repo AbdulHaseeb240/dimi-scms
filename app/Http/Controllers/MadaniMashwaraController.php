@@ -26,7 +26,7 @@ class MadaniMashwaraController extends Controller
     public function __construct(KpisApiService $kpisApiService)
     {
         $this->kpisApiService = $kpisApiService;
-        // $this->middleware('permission:madani-mashwara-list', ['only' => ['index']]);
+        $this->middleware('permission:madani-mashwara-list', ['only' => ['index']]);
         $this->middleware('permission:madani-mashwara-create', ['only' => ['create']]);
         $this->middleware('permission:madani-mashwara-store', ['only' => ['store']]);
         $this->middleware('permission:update-status-madani-mashwara', ['only' => ['update']]);

@@ -31,6 +31,7 @@ class JDController extends Controller
         $this->middleware('permission:jadwal-edit', ['only' => ['edit', 'store']]);
         $this->middleware('permission:check-jd', ['only' => ['check_jd', 'searchSelectedJd']]);
         $this->middleware('permission:jadwal-task-search', ['only' => ['searchJadwalTask']]);
+        $this->middleware('permission:jadwal-task-store', ['only' => ['storeSingleTask']]);
     }
     public function index(Request $request)
     {
