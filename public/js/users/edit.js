@@ -50,6 +50,7 @@ $(document).ready(function () {
         permissionIndex++;
     });
 
+
     // Remove Permission button handler
     $(document).on('click', '.remove-permission', function () {
         let button = $(this);
@@ -296,7 +297,6 @@ function loadClients(index) {
         $(`#hierarchyRow_${index}`).find(".hierarchy-dropdown").remove();
 
         if (!countryId) return resolve();
-
         $.ajax({
             url: window.AppRoutes.clients,
             type: "GET",
@@ -682,7 +682,110 @@ function updateHierarchyDetails(index) {
     // Fixed typo: .horsepower-details to .hierarchy-details
     $(`.permission-set[data-index="${index}"] .hierarchy-details`).val(JSON.stringify(hierarchyDetails));
 }
-// document.getElementById('userEditForm').addEventListener('submit', function () {
-//     document.getElementById('update').disabled = true;
-//     document.getElementById('update').innerText = 'Updating...';
-// });
+
+
+let addRukneShuraPermissionIndex = 0;
+
+// CLICK EVENT
+$('#add_rukne_shura').on('click', function () {
+    addRukneShuraPermissionSet(addRukneShuraPermissionIndex);
+    addRukneShuraPermissionIndex++;
+});
+
+function addRukneShuraPermissionSet(index) {
+    let rolesOptions = window.AppRoles ? Object.entries(window.AppRoles).map(([key, val]) =>
+        `<option value="${key}">${val}</option>`
+    ).join('') : '';
+
+    let selectionsOptions = window.AppSelections ? Object.entries(window.AppSelections).map(([key, selection]) =>
+        `<option value="${key}">${selection}</option>`
+    ).join('') : '';
+
+    let countriesOptions = window.AppCountries ? window.AppCountries.map(country =>
+        `<option value="${country.id}">${country.name}</option>`
+    ).join('') : '';
+
+    let permissionHtml = `
+        <div class="permission-set row g-3 mt-3" data-index="${index}">
+            <input type="hidden" name="permissions[${index}][hierarchy_details]" class="hierarchy-details" value="[]">
+
+            <!-- MULTIPLE COUNTRIES -->
+            <div class="col-md-3">
+                <label for="pms_country_id_${index}" class="form-label">Country:</label>
+                <select name="permissions[${index}][pms_country_id][]" id="pms_country_id_${index}" 
+                        class="form-select select2-icons" multiple required
+                        onchange="loadClients(${index})">
+                    ${countriesOptions}
+                </select>
+                <div class="invalid-feedback">Please select at least one country.</div>
+            </div>
+
+            <!-- MULTIPLE CLIENTS -->
+            <div class="col-md-3">
+                <label for="client_id_${index}" class="form-label">Client:</label>
+                <select name="permissions[${index}][client_id][]" id="client_id_${index}" 
+                        class="form-select select2-icons" multiple required
+                        onchange="loadHierarchyLevels(${index})">
+                </select>
+                <div class="invalid-feedback">Please select at least one client.</div>
+            </div>
+
+            <!-- SINGLE ROLE -->
+            <div class="col-md-3">
+                <label class="form-label" for="role_${index}">Role</label>
+                <select name="permissions[${index}][role]" id="role_${index}" class="form-select role">
+                    <option value="" disabled selected>Select Role</option>
+                    ${rolesOptions}
+                </select>
+                <div class="invalid-feedback">Please select a valid role.</div>
+            </div>
+
+            <!-- SELECTION -->
+            <div class="col-md-3">
+                <label class="form-label" for="role_selection_${index}">Selection:</label>
+                <select name="permissions[${index}][role_selection]" id="role_selection_${index}" 
+                        class="form-select" onchange="toggleDropdowns(${index})" required>
+                    <option value="" disabled selected>Select Role</option>
+                    ${selectionsOptions}
+                </select>
+                <div class="invalid-feedback">Please select a valid role.</div>
+            </div>
+
+            <!-- MULTIPLE DEPARTMENTS -->
+            <div class="col-md-3" id="department_container_${index}">
+                <label for="department_id_${index}" class="form-label">Department:</label>
+                <select name="permissions[${index}][department_id][]" id="department_id_${index}" 
+                        class="form-select select2-icons" multiple>
+                    <option value="" disabled>Select Department</option>
+                </select>
+                <div class="invalid-feedback">Please select at least one department.</div>
+            </div>
+
+            <!-- LEVEL -->
+            <div class="row g-3" id="hierarchyRow_${index}">
+                <div class="col-md-3" id="level_container_${index}">
+                    <label class="form-label" for="level_${index}">Level:</label>
+                    <select name="permissions[${index}][level]" id="level_${index}" 
+                            class="form-select select2-icons" onchange="loadDependentHierarchies(${index})" required>
+                        <option value="" disabled selected>Select Level</option>
+                    </select>
+                    <div class="invalid-feedback">Please select a valid level.</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <button type="button" class="btn btn-danger remove-permission" data-index="${index}">Remove</button>
+            </div>
+        </div>
+    `;
+
+    $('#permissionsContainer').prepend(permissionHtml);
+    initializeSelect2(index);
+}
+
+// OPTIONAL: Initialize select2 for better multiple select
+function initializeSelect2(index) {
+    $(`#pms_country_id_${index}, #client_id_${index}, #department_id_${index}, #level_${index}, #role_${index}, #role_selection_${index}`).select2({
+        placeholder: "Select option"
+    });
+}

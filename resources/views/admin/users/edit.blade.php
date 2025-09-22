@@ -1,8 +1,8 @@
-    @extends('layout.master')
+@extends('layout.master')
 
-    @section('title', 'Users Edit')
-    @section('heading', 'User Edit')
-    @section('css')
+@section('title', 'Users Edit')
+@section('heading', 'User Edit')
+@section('css')
     <style>
         [dir="rtl"] .breadcrumb-button-row .text-md-end {
             text-align: end !important;
@@ -25,9 +25,9 @@
         }
     </style>
 
-    @endsection
+@endsection
 
-    @section('main-content')
+@section('main-content')
 
     <main>
         <div class="container-fluid">
@@ -53,23 +53,16 @@
                                     <!-- Username -->
                                     <div class="col-md-4">
                                         <label class="form-label" for="username">Username</label><br>
-                                        <input class="form-control"
-                                            value="{{ $data['user']->username }}"
-                                            placeholder="Account Title"
-                                            readonly disabled>
+                                        <input class="form-control" value="{{ $data['user']->username }}"
+                                            placeholder="Account Title" readonly disabled>
                                     </div>
 
                                     <!-- Account Title -->
                                     <div class="col-md-4">
                                         <label class="col-form-label pt-0" for="account_title">Account Title</label>
-                                        <input class="form-control account_title"
-                                            id="account_title"
-                                            name="account_title"
-                                            type="text"
-                                            value="{{ $data['user']->account_title }}"
-                                            aria-describedby="account_title Help"
-                                            placeholder="Account Title"
-                                            required>
+                                        <input class="form-control account_title" id="account_title" name="account_title"
+                                            type="text" value="{{ $data['user']->account_title }}"
+                                            aria-describedby="account_title Help" placeholder="Account Title" required>
                                         <div class="invalid-feedback">Please Enter a Title.</div>
                                     </div>
 
@@ -77,13 +70,21 @@
                                     <div class="col-md-4 d-flex align-items-end">
                                         <div class="w-100">
                                             <div class="row">
-                                                <div class="col-md-6">
-                                                    <button type="button" class="btn btn-outline-primary w-100" id="addPermission">Add Permission</button>
+                                                <div class="col-md-4">
+                                                    <button type="button" class="btn btn-outline-primary w-100"
+                                                        id="addPermission">Add Permission</button>
                                                 </div>
                                                 @can('user-update')
-                                                <div class="col-md-6">
-                                                    <button type="submit" class="btn btn-outline-primary b-r-22 w-100" id="update">Update</button>
-                                                </div>
+                                                    <div class="col-md-4">
+                                                        <button type="submit" class="btn btn-outline-primary b-r-22 w-100"
+                                                            id="update">Update</button>
+                                                    </div>
+                                                @endcan
+                                                @can('user-update')
+                                                    <div class="col-md-4">
+                                                        <button type="button" class="btn btn-outline-primary w-100"
+                                                            id="add_rukne_shura">Add Rukne Shura</button>
+                                                    </div>
                                                 @endcan
                                             </div>
                                         </div>
@@ -108,51 +109,57 @@
                                         </thead>
                                         <tbody>
                                             @foreach($data['authUserPerms'] as $index => $perm)
-                                            <tr>
-                                                <input type="hidden" value="{{ json_encode($perm->hierarchy_details ?? []) }}">
-                                                <td>{{ $index + 1 }}</td>
+                                                <tr>
+                                                    <input type="hidden"
+                                                        value="{{ json_encode($perm->hierarchy_details ?? []) }}">
+                                                    <td>{{ $index + 1 }}</td>
 
-                                                <td>
-                                                    <span class="country-name" data-id="{{ $perm->country_id }}" data-index="{{ $index }}">{{ collect($countries)->firstWhere('id', $perm->country_id)['name'] ?? '' }}</span>
-                                                </td>
+                                                    <td>
+                                                        <span class="country-name" data-id="{{ $perm->country_id }}"
+                                                            data-index="{{ $index }}">{{ collect($countries)->firstWhere('id', $perm->country_id)['name'] ?? '' }}</span>
+                                                    </td>
 
-                                                <td>
-                                                    <span class="client-name" data-id="{{ $perm->client_id }}" data-index="{{ $index }}"></span>
-                                                </td>
+                                                    <td>
+                                                        <span class="client-name" data-id="{{ $perm->client_id }}"
+                                                            data-index="{{ $index }}"></span>
+                                                    </td>
 
-                                                <td>
-                                                    <span class="role-name" data-id="{{ $perm->role_id }}" data-index="{{ $index }}">
+                                                    <td>
+                                                        <span class="role-name" data-id="{{ $perm->role_id }}"
+                                                            data-index="{{ $index }}">
 
-                                                    </span>
-                                                </td>
+                                                        </span>
+                                                    </td>
 
-                                                <td class="hide" style="display: none;">
-                                                    <span class="selection-name hide" data-id="{{ $perm->user_type }}" data-index="{{ $index }}">{{ $perm->user_type }}</span>
-                                                </td>
-                                                <td>
-                                                    <span class="level-name" data-id="{{ $perm->org_hier_level_id }}" data-index="{{ $index }}"> </span> <span>
-                                                        ( {{ $perm->user_type }} )
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <span class="department-name" data-id="{{ $perm->user_dept_id }}" data-index="{{ $index }}"></span>
-                                                </td>
+                                                    <td class="hide" style="display: none;">
+                                                        <span class="selection-name hide" data-id="{{ $perm->user_type }}"
+                                                            data-index="{{ $index }}">{{ $perm->user_type }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="level-name" data-id="{{ $perm->org_hier_level_id }}"
+                                                            data-index="{{ $index }}"> </span> <span>
+                                                            ( {{ $perm->user_type }} )
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="department-name" data-id="{{ $perm->user_dept_id }}"
+                                                            data-index="{{ $index }}"></span>
+                                                    </td>
 
-                                                <td>
-                                                    {{ $perm->hierarchy_name ?? 'N/A' }}
-                                                </td>
+                                                    <td>
+                                                        {{ $perm->hierarchy_name ?? 'N/A' }}
+                                                    </td>
 
-                                                <!-- Remove Button -->
-                                                <td>
-                                                    <button type="button" class="btn btn-light-danger icon-btn b-r-4 remove-permission"
-                                                        data-user_id="{{ $userId }}"
-                                                        data-role_id="{{ $perm->role_id }}"
-                                                        data-id="{{ $perm->id }}"
-                                                        data-index="{{ $index }}">
-                                                        <i class="ti ti-trash text-danger"></i>
-                                                    </button>
-                                                </td>
-                                            </tr>
+                                                    <!-- Remove Button -->
+                                                    <td>
+                                                        <button type="button"
+                                                            class="btn btn-light-danger icon-btn b-r-4 remove-permission"
+                                                            data-user_id="{{ $userId }}" data-role_id="{{ $perm->role_id }}"
+                                                            data-id="{{ $perm->id }}" data-index="{{ $index }}">
+                                                            <i class="ti ti-trash text-danger"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
                                             @endforeach
                                         </tbody>
                                     </table>
@@ -166,9 +173,9 @@
     </main>
 
 
-    @endsection
+@endsection
 
-    @section('script')
+@section('script')
     <script src="{{asset('assets/vendor/select/select2.min.js')}}"></script>
     <script src="{{asset('assets/js/select.js')}}"></script>
     <script src="{{asset('assets/js/formvalidation.js')}}"></script>
@@ -187,7 +194,7 @@
         window.AppCountries = @json($countries);
     </script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             fetchAndReplaceNames();
         });
 
@@ -212,49 +219,49 @@
             }
 
             Promise.all([
-                    // GET clients
-                    fetch(`{{ route('clients') }}?countryId=${countryId}`, {
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        }
-                    }).then(res => res.json()),
+                // GET clients
+                fetch(`{{ route('clients') }}?countryId=${countryId}`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                }).then(res => res.json()),
 
-                    // POST roles
-                    fetch(`{{ route('roles.clients_roles') }}`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        body: JSON.stringify({
-                            clientId: clientId,
-                        })
-                    }).then(res => res.json()),
+                // POST roles
+                fetch(`{{ route('roles.clients_roles') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        clientId: clientId,
+                    })
+                }).then(res => res.json()),
 
-                    // GET departments
-                    fetch(`{{ route('client.departments') }}`)
+                // GET departments
+                fetch(`{{ route('client.departments') }}`)
                     .then(res => res.json()),
 
-                    // GET levels
-                    fetch(`{{ route('hier.levels') }}?clientId=${clientId}`, {
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        }
-                    }).then(res => res.json()),
+                // GET levels
+                fetch(`{{ route('hier.levels') }}?clientId=${clientId}`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                }).then(res => res.json()),
 
-                    fetch(`{{ route('users.fetchHierarchyName') }}`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        body: JSON.stringify({
-                            id: "{{ @$perm->id }}",
-                            users: @json(@$perm) // ✅ No quotes here!
-                        })
+                fetch(`{{ route('users.fetchHierarchyName') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        id: "{{ @$perm->id }}",
+                        users: @json(@$perm) // ✅ No quotes here!
                     })
+                })
                     .then(res => res.json())
                     .then(res => {
                         console.log('res:', res);
@@ -263,7 +270,7 @@
                     .catch(err => console.error('Fetch error:', err))
 
 
-                ])
+            ])
                 .then(([clients, roles, departments, levels, fetchHierarchyName]) => {
                     console.log(fetchHierarchyName);
 
@@ -321,4 +328,4 @@
 
     <script src="{{asset('js/users/edit.js')}}"></script>
 
-    @endsection
+@endsection
