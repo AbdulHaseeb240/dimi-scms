@@ -14,16 +14,8 @@ class AuthUserPerms extends Model
 
     public $timestamps = false;
 
-    protected $fillable = [
-        'id',
-        'user_id',
-        'client_id',
-        'user_dept_id',
-        'user_type',
-        'role_id',
-        'org_hier_level_id',
-        'hierarchy_details',
-        'country_id'
+    protected $guarded = [
+        'id'
     ];
 
     protected $casts = [

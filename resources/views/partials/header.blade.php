@@ -12,7 +12,7 @@
                         <select name="header_role_id" id="header_role_id" class="form-control mt-2" required>
                             @php
                             $userRoleLevel = session('user_role_levels') ?? [];
-
+    print_r($userRoleLevel);
                             $selectedRoleId = $userRoleLevel['role_id'] ?? null;
                             $selectedOrgHierLevelId = $userRoleLevel['org_hier_level_id'] ?? null;
                             $selectedClientId = $userRoleLevel['client_id'] ?? null;
@@ -27,6 +27,14 @@
                             @php
                             @endphp
                             @foreach($data['header_roles'] as $id => $role)
+                             @php
+                                $pivot = $role->pivot;
+                                $org_hier_level_id = $pivot->org_hier_level_id ?? '';
+                                $client_id = $pivot->client_id ?? '';
+                                $country_id = $pivot->country_id ?? '';
+                                $user_type = $pivot->user_type ?? '';
+                                $user_dept_id = $pivot->department_id ?? '';
+                            @endphp
                             @php
                             // print_r($role);exit;
                             $pivot = is_object($role) && isset($role->pivot) ? $role->pivot : null;
@@ -40,19 +48,25 @@
                             $client_id = $matchedPerm->client_id ?? '';
                             $country_id = $matchedPerm->country_id ?? '';
                             $user_type = $matchedPerm->user_type ?? '';
-                            $user_dept_id = $matchedPerm->user_dept_id ?? '';
+                              //   $user_dept_id = $matchedPerm->user_dept_id ?? '';
                             $rawHierarchyDetails = $matchedPerm && isset($matchedPerm->hierarchy_details)
                             ? json_encode($matchedPerm->hierarchy_details)
                             : '';
-
+print_r($selectedhierarchyDetails);
                             $isSelected =
-                            $selectedRoleId == $role->id &&
-                            $selectedOrgHierLevelId == $org_hier_level_id &&
-                            $selectedClientId == $client_id &&
-                            $selectedCountryId == $country_id &&
-                            $selectedUserType == $user_type &&
-                            $selectedUserDeptId == $user_dept_id &&
-                            $selectedhierarchyDetails == $rawHierarchyDetails;
+                            $selectedRoleId == $role->id 
+                            &&
+                            $selectedOrgHierLevelId == $org_hier_level_id 
+                            &&
+                            $selectedClientId == $client_id 
+                            &&
+                            $selectedCountryId == $country_id 
+                            &&
+                            $selectedUserType == $user_type 
+                            &&
+                            $selectedUserDeptId == $user_dept_id 
+                            //&&
+                            // $selectedhierarchyDetails == $rawHierarchyDetails;
                             @endphp
                             <option value="{{ $role->id }}"
                                 data-org-hier-level-id="{{ $org_hier_level_id }}"
@@ -65,6 +79,10 @@
                                 {{ $role->name }} ({{ $pivot->role_selection ?? '' }}) - ({{ $hierarchy }})
                             </option>
                             @endforeach
+                            @php
+                            
+                         // exit;
+                            @endphp
                         </select>
                     </li>
                     <li class="header-language">
