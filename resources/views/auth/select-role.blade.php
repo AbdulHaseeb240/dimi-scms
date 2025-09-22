@@ -145,7 +145,7 @@
                             $client_id = $matchedPerm->client_id ?? '';
                             $country_id = $matchedPerm->country_id ?? '';
                             $user_type = $matchedPerm->user_type ?? '';
-                            $user_dept_id = $matchedPerm->user_dept_id ?? '';
+                         //   $user_dept_id = $matchedPerm->user_dept_id ?? '';
                             @endphp
                             <option value="{{ $role->id }}"
                                 data-org-hier-level-id="{{ $org_hier_level_id }}"
