@@ -196,4 +196,27 @@ class KpisApiService
             return $this->formatResponse('error', 'Service unavailable. Please try again later.');
         }
     }
+    public function getPlacementTransactions(array $params = [])
+    {
+        try {
+            if (isset($params['org_detail_id']) && is_array($params['org_detail_id'])) {
+                $params['org_detail_id'] = implode(',', $params['org_detail_id']);
+            }
+
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'placementTransactionscms', $params);
+
+            if ($response->successful()) {
+                return $this->formatResponse('success', 'Placement transactions fetched successfully', $response->json()['data'] ?? []);
+            }
+
+            return $this->handleErrorResponse($response);
+        } catch (\Exception $e) {
+            Log::error('Error fetching placement transactions', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
+        }
+    }
 }

@@ -45,7 +45,8 @@
     @yield('css')
 </head>
 
-<body class="sign-in-bg" style="background-image: url('{{ asset('assets/images/background/06.jpg') }}'); background-size: cover; background-position: center; min-height: 100vh;">
+<body class="sign-in-bg"
+    style="background-image: url('{{ asset('assets/images/background/06.jpg') }}'); background-size: cover; background-position: center; min-height: 100vh;">
     <div class="app-wrapper d-block">
         <div class="main-container">
             <!-- Body main section starts -->
@@ -56,8 +57,7 @@
         <!-- Body main section ends -->
     </div>
     <!-- latest jquery-->
-    <script src="../assets/js/jquery-3.6.3.min.js"></script>
-
+    <script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}"></script>
     <!-- Bootstrap js-->
     <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     @yield('auth-scripts')

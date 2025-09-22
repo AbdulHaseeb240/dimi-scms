@@ -22,12 +22,16 @@ use App\Http\Controllers\{
     QuestionController,
     LanguageController,
     ScheduleDocumentController,
-    RukneShuraJDAssignController
+    MadaniMashwaraController,
+    EventAttendanceController
 };
 use Illuminate\Support\Facades\Http;
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
+// Attendance QR Code Scan
+Route::get('/event-attendance/{mashwara_id}/{responsibility_id}/scan', [EventAttendanceController::class, 'scanAttendance'])
+    ->name('event-attendance.scan');
 
 Route::get('/check-keycloak-session', function () {
     $token = session('keycloak_access_token');
@@ -38,8 +42,8 @@ Route::get('/check-keycloak-session', function () {
 
     $response = Http::withToken($token)->get(
         config('services.keycloak.base_url') .
-        'realms/' . config('services.keycloak.realm') .
-        '/protocol/openid-connect/userinfo'
+            'realms/' . config('services.keycloak.realm') .
+            '/protocol/openid-connect/userinfo'
     );
 
     if ($response->successful()) {
@@ -48,7 +52,6 @@ Route::get('/check-keycloak-session', function () {
         return response()->json(['valid' => false], 401);
     }
 });
-
 
 // Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
 Route::get('/', [AuthController::class, 'sign_in']);
@@ -82,7 +85,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-
     // Roles
     Route::resource('roles', RoleController::class);
     Route::post('/clients-roles', [RoleController::class, 'clients_roles'])->name('roles.clients_roles');
@@ -112,11 +114,15 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/training-language-remove', [TrainingController::class, 'deleteTranslation'])->name('training.language.destroy');
 
     // Finance Permission
-
     Route::resource('finance-permission', FinanceController::class);
-    Route::resource('madani-mashwara', FinanceController::class);
 
+    // Madani Mashwara
+    Route::resource('madani-mashwara', MadaniMashwaraController::class);
+    Route::post('madani-mashwara/update-status', [MadaniMashwaraController::class, 'update_status'])->name('madani-mashwara.update_status');
 
+    // Event Attendance 
+    Route::resource('event-attendance', EventAttendanceController::class);    
+    Route::post('/event-attendance/update-attendance', [EventAttendanceController::class, 'updateAttendance'])->name('event-attendance.update-attendance');
 
     // Welcome Message
     Route::resource('welcome-message', WelcomeMessageController::class);
@@ -124,8 +130,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Jadwal key kaam
     Route::resource('task', JadwalTaskController::class);
     Route::post('task/update-status/{id}', [jadwalTaskController::class, 'taskUpdateStatus'])->name('task.update-status');
-
-
     Route::resource('question', QuestionController::class);
     Route::post('question/update-status/{id}', [QuestionController::class, 'questionUpdateStatus'])->name('question.update.status');
 
@@ -159,10 +163,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/update-practical-jadwal', [JDController::class, 'updatePracticalJadwal'])->name('jadwal.update-practical-jadwal');
     Route::post('/jadwal/submit-practical-jadwal', [JDController::class, 'submitPracticalJadwal'])->name('jadwal.submit-practical-jadwal');
 
-
     Route::post('jadwal/tasks/store', [JDController::class, 'storeSingleTask'])->name('jadwal.tasks.store');
+    Route::post('/attendance-practicalJadwal', [EventAttendanceController::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.practicalJadwal');
 
-
-    Route::resource('rukne-shura-jd-assign', RukneShuraJDAssignController::class);
-    
 });
