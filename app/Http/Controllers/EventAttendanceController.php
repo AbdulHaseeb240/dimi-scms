@@ -23,6 +23,7 @@ class EventAttendanceController extends Controller
 
         $this->middleware('permission:event-attendance-show', ['only' => ['show']]);
         $this->middleware('permission:event-attendance-update-attendance', ['only' => ['update']]);
+        $this->middleware('attendance-practical-jadwal', ['only' => ['saveAttendancePracticalJadwal']]);
     }
 
     private function getHierarchyNames($mashwara, $responsibilityIds = null): array|string

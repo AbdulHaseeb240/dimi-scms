@@ -32,6 +32,14 @@ class JDController extends Controller
         $this->middleware('permission:check-jd', ['only' => ['check_jd', 'searchSelectedJd']]);
         $this->middleware('permission:jadwal-task-search', ['only' => ['searchJadwalTask']]);
         $this->middleware('permission:jadwal-task-store', ['only' => ['storeSingleTask']]);
+        $this->middleware('advance-jadwal-entry', ['only' => ['create_advance_jadwal']]);
+        $this->middleware('advance-jadwal-get-dates', ['only' => ['getDates']]);
+        $this->middleware('jadwal-store-advance', ['only' => ['storeAdvanceJadwal']]);
+        $this->middleware('jadwal-delete-advance', ['only' => ['deleteAdvanceJadwal']]);
+        $this->middleware('practical-jadwal', ['only' => ['practical.jadwal']]);
+        $this->middleware('jadwal-get-tasks-by-date', ['only' => ['getTasksByDate']]);
+        $this->middleware('jadwal-update-practical-jadwal', ['only' => ['updatePracticalJadwal']]);
+        $this->middleware('jadwal-submit-practical-jadwal', ['only' => ['submitPracticalJadwal']]);
     }
     public function index(Request $request)
     {
