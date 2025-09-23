@@ -173,9 +173,6 @@ class UserController extends Controller
         // Fetch the latest permissions, ensuring no caching issues
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
             ->latest('id')
-            ->get();
-        $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
-            ->latest('id')
             ->get()
             ->map(function ($perm) {
                 // Decode JSON fields if stored as JSON
@@ -268,7 +265,7 @@ class UserController extends Controller
 
             if ($request->has('permissions') && is_array($request->permissions) && count($request->permissions)) {
                 foreach ($request->permissions as $permission) {
-                    $is_rukny_shura = $permission['is_rukny_shura'];
+                    $is_rukny_shura = $permission['is_rukny_shura'] ?? '';
                     $roleId = $permission['role'] ?? null;
                     $roleSelection = $permission['role_selection'] ?? null;
                     $countryId = $permission['pms_country_id'] ?? null;
@@ -340,13 +337,24 @@ class UserController extends Controller
                     $clientId     = isset($permission['client_id']) ? $permission['client_id'] : [];
                     $departmentId = isset($permission['department_id']) ? $permission['department_id'] : [];
                     
-                    $hierarchyDetails = null; // no hierarchy in Rukny Shura
                     $existsInAuthUserPerms = AuthUserPerms::where('user_id', $userId)
-                        ->where('role_id', $roleId)
-                        ->where('country_id', json_encode($countryId))
-                        ->where('client_id', json_encode($clientId))
-                        ->where('user_dept_id', json_encode($departmentId))
-                        ->exists();
+                    ->where('role_id', $roleId)
+                    ->where(function ($q) use ($countryId) {
+                        foreach ($countryId as $c) {
+                            $q->orWhereJsonContains('country_id', $c);
+                        }
+                    })
+                    ->where(function ($q) use ($clientId) {
+                        foreach ($clientId as $c) {
+                            $q->orWhereJsonContains('client_id', $c);
+                        }
+                    })
+                    ->where(function ($q) use ($departmentId) {
+                        foreach ($departmentId as $d) {
+                            $q->orWhereJsonContains('user_dept_id', $d);
+                        }
+                    })
+                    ->exists();
                     if (!$existsInAuthUserPerms) {
                         AuthUserPerms::create([
                             'user_id'           => $userId,
@@ -356,7 +364,7 @@ class UserController extends Controller
                             'client_id'         => json_encode($clientId),
                             'user_dept_id'      => json_encode($departmentId),
                             'org_hier_level_id' => null,
-                            'hierarchy_details' => $hierarchyDetails,
+                            'hierarchy_details' => null,
                         ]);
                     } else {
                         $duplicateMessages[] = "Already Added (AuthUserPerms)";

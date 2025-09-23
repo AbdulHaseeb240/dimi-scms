@@ -119,22 +119,46 @@
                                                  
                                                     <td>
                                                     @if(is_array($perm->country_id))
-                                                        @foreach($perm->country_id as $cId)
-                                                            <span class="badge bg-primary">{{ collect($countries)->firstWhere('id', $cId)['name'] ?? $cId }}</span>
-                                                        @endforeach
+                                                        @php
+                                                            $countryNames = collect($perm->country_id)
+                                                                ->map(function($cId) use ($countries) {
+                                                                    return collect($countries)->firstWhere('id', $cId)['name'] ?? $cId;
+                                                                })
+                                                                ->implode(', ');
+                                                        @endphp
+                                                        <span class="country-name" data-index="{{ $index }}" data-country-id="{{ implode(',', $perm->country_id) }}">
+                                                            {{ $countryNames }}
+                                                        </span>
                                                     @elseif(!empty($perm->country_id))
-                                                        <span>{{ collect($countries)->firstWhere('id', $perm->country_id)['name'] ?? $perm->country_id }}</span>
+                                                        <span class="country-name" data-index="{{ $index }}" data-country-id="{{ $perm->country_id }}">
+                                                            {{ collect($countries)->firstWhere('id', $perm->country_id)['name'] ?? $perm->country_id }}
+                                                        </span>
                                                     @else
                                                         <span>N/A</span>
                                                     @endif
                                                    </td>
-                                                   <td><span class="client-name" data-id='@json($perm->client_id)' data-index="{{ $index }}"></span></td>
+                                                   <td>
+                                                    @if(is_array($perm->client_id))
+                                                        {!! collect($perm->client_id)->map(function($cId) {
+                                                            return '<span class="client-name" data-id="'.$cId.'">'.$cId.'</span>';
+                                                        })->implode(', ') !!}
+                                                    @elseif(!empty($perm->client_id))
+                                                        <span class="client-name" data-index="{{ $index }}" data-id="{{ $perm->client_id }}">{{ $perm->client_id }}</span>
+                                                    @else
+                                                        N/A
+                                                    @endif
+                                                   </td>
                                                     
                                                     <td>
-                                                        <span class="role-name" data-id="{{ $perm->role_id }}"
-                                                            data-index="{{ $index }}">
-
-                                                        </span>
+                                                    @if(is_array($perm->role_id))
+                                                    {!! collect($perm->role_id)->map(function($cId) {
+                                                        return '<span class="role-name" data-id="'.$cId.'">'.$cId.'</span>';
+                                                    })->implode(', ') !!}
+                                                    @elseif(!empty($perm->role_id))
+                                                        <span class="role-name" data-id="{{ $perm->role_id }}">{{ $perm->role_id }}</span>
+                                                    @else
+                                                        N/A
+                                                    @endif
                                                     </td>
 
                                                     <td class="hide" style="display: none;">
@@ -147,8 +171,18 @@
                                                             ( {{ $perm->user_type }} )
                                                         </span>
                                                     </td>
-                                                    <td>
-                                                    <td><span class="department-name" data-id='@json($perm->user_dept_id)' data-index="{{ $index }}"></span></td>
+                                                  
+                                                    <td> 
+                                                    @if(is_array($perm->user_dept_id))
+                                                        {!! collect($perm->user_dept_id)->map(function($dId) {
+                                                            return '<span class="department-name" data-index="{{ $index }}" data-id="'.$dId.'">'.$dId.'</span>';
+                                                        })->implode(', ') !!}
+                                                    @elseif(!empty($perm->user_dept_id))
+                                                        <span class="department-name" data-index="{{ $index }}" data-id="{{ $perm->user_dept_id }}">{{ $perm->user_dept_id }}</span>
+                                                    @else
+                                                        N/A
+                                                    @endif
+                                                    </td>
 
                                                     <td>
                                                         {{ $perm->hierarchy_name ?? 'N/A' }}
@@ -203,217 +237,85 @@
             fetchAndReplaceNames();
         });
 
-        // function fetchAndReplaceNames() {
-        //     const countryElement = document.querySelector('.country-name');
-        //     const clientElement = document.querySelector('.client-name');
-        //     const roleElement = document.querySelector('.role-name');
-        //     const departmentElement = document.querySelector('.department-name');
-        //     const levelElement = document.querySelector('.level-name');
-
-        //     const countryId = countryElement ? countryElement.dataset.id : null;
-        //     const clientId = clientElement ? clientElement.dataset.id : null;
-        //     const roleId = roleElement ? roleElement.dataset.id : null;
-        //     const departmentId = departmentElement ? departmentElement.dataset.id : null;
-
-        //     const levelId = levelElement ? levelElement.dataset.id : null;
-
-
-        //     if (!countryId) {
-        //         console.error("No country ID found.");
-        //         return;
-        //     }
-
-        //     Promise.all([
-        //         // GET clients
-        //         fetch(`{{ route('clients') }}?countryId=${countryId}`, {
-        //             headers: {
-        //                 'Content-Type': 'application/json',
-        //                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        //             }
-        //         }).then(res => res.json()),
-
-        //         // POST roles
-        //         fetch(`{{ route('roles.clients_roles') }}`, {
-        //             method: 'POST',
-        //             headers: {
-        //                 'Content-Type': 'application/json',
-        //                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        //             },
-        //             body: JSON.stringify({
-        //                 clientId: clientId,
-        //             })
-        //         }).then(res => res.json()),
-
-        //         // GET departments
-        //         fetch(`{{ route('client.departments') }}`)
-        //             .then(res => res.json()),
-
-        //         // GET levels
-        //         fetch(`{{ route('hier.levels') }}?clientId=${clientId}`, {
-        //             headers: {
-        //                 'Content-Type': 'application/json',
-        //                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        //             }
-        //         }).then(res => res.json()),
-
-        //         fetch(`{{ route('users.fetchHierarchyName') }}`, {
-        //             method: 'POST',
-        //             headers: {
-        //                 'Content-Type': 'application/json',
-        //                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        //             },
-        //             body: JSON.stringify({
-        //                 id: "{{ @$perm->id }}",
-        //                 users: @json(@$perm) // ✅ No quotes here!
-        //             })
-        //         })
-        //             .then(res => res.json())
-        //             .then(res => {
-        //                 console.log('res:', res);
-        //                 // Handle response here
-        //             })
-        //             .catch(err => console.error('Fetch error:', err))
-
-
-        //     ])
-        //         .then(([clients, roles, departments, levels, fetchHierarchyName]) => {
-        //             console.log(fetchHierarchyName);
-
-        //             // --- Clients ---
-        //             let clientsList = [];
-        //             if (Array.isArray(clients)) {
-        //                 clientsList = clients;
-        //             } else if (Array.isArray(clients.data)) {
-        //                 clientsList = clients.data;
-        //             } else if (typeof clients === 'object') {
-        //                 clientsList = Object.values(clients);
-        //             }
-
-        //             document.querySelectorAll('.client-name').forEach(span => {
-        //                 const id = span.dataset.id;
-        //                 const name = clientsList[1][id] ?? '';
-        //                 span.textContent = name;
-        //             });
-
-        //             // --- Roles ---
-        //             const rolesList = Array.isArray(roles.data) ? roles.data : [];
-
-        //             document.querySelectorAll('.role-name').forEach(span => {
-        //                 const id = span.dataset.id;
-        //                 const role = rolesList.find(r => r.id == id);
-        //                 span.textContent = role ? role.name : '';
-        //             });
-
-
-        //             // --- Departments ---
-
-        //             const departmentsArray = Array.isArray(departments.data) ? departments.data : Object.values(departments.data ?? {});
-        //             document.querySelectorAll('.department-name').forEach(span => {
-        //                 const id = span.dataset.id;
-        //                 const name = departmentsArray[id] ?? '';
-        //                 span.textContent = name;
-        //             });
-
-        //             // --- Levels ---
-        //             const levelsArray = Array.isArray(levels.data) ? levels.data : Object.values(levels.data ?? {});
-
-        //             document.querySelectorAll('.level-name').forEach(span => {
-        //                 const id = span.dataset.id;
-        //                 const name = levelsArray.find(item => item.id == id)?.hl_name ?? '';
-        //                 span.textContent = name;
-        //             });
-
-
-        //         })
-        //         .catch(err => {
-        //             console.error('Error fetching entity names:', err);
-        //         });
-        // }
-               
         function fetchAndReplaceNames() {
-    // --- Collect all spans ---
-    const countryElements = document.querySelectorAll('.country-name');
-    const clientElements = document.querySelectorAll('.client-name');
-    const roleElements = document.querySelectorAll('.role-name');
-    const departmentElements = document.querySelectorAll('.department-name');
-    const levelElements = document.querySelectorAll('.level-name');
+        const countryEls = document.querySelectorAll('.country-name');
+        const clientEls = document.querySelectorAll('.client-name');
+        const deptEls   = document.querySelectorAll('.department-name');
+        const roleEls   = document.querySelectorAll('.role-name');
+        const levelEls  = document.querySelectorAll('.level-name');
 
-    // --- Collect all IDs ---
-    let countryIds = Array.from(countryElements).map(e => e.dataset.id).filter(Boolean);
-    let clientIds = Array.from(clientElements).map(e => e.dataset.id).filter(Boolean);
-    let departmentIds = Array.from(departmentElements).map(e => e.dataset.id).filter(Boolean);
-    let levelIds = Array.from(levelElements).map(e => e.dataset.id).filter(Boolean);
-    console.log(clientIds);
-    if (countryIds.length === 0) {
-        console.error("No country IDs found.");
-        return;
-    }
-
-    Promise.all([
-        // GET clients by country
-        fetch(`{{ route('clients') }}?countryId=${countryIds.join(',')}`, {
+        // Collect IDs (may be single or multiple)
+        const countryIds = [...countryEls].map(el => el.dataset.countryId);
+        const clientIds  = [...clientEls].map(el => el.dataset.id);
+        const deptIds    = [...deptEls].map(el => el.dataset.id);
+        const roleIds    = [...roleEls].map(el => el.dataset.id);
+        const levelIds   = [...levelEls].map(el => el.dataset.id);
+    
+        let params = new URLSearchParams();
+        countryIds.forEach(id => params.append('countryId[]', id));
+        params.append('isRukneShura', true);
+        if (!countryIds.length && !clientIds.length && !deptIds.length) {
+            console.error("No IDs found in DOM.");
+            return;
+        }
+        Promise.all([
+            // GET clients
+            fetch(`{{ route('clients') }}?${params.toString()}`, {
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
-        }).then(res => res.json()),
+            }).then(res => res.json()),
+            // POST roles
+            fetch(`{{ route('roles.clients_roles') }}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                body: JSON.stringify({ clientId: clientIds })
+            }).then(res => res.json()),
 
-        // POST roles
-        fetch(`{{ route('roles.clients_roles') }}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-            body: JSON.stringify({ clientId: clientIds })
-        }).then(res => res.json()),
+            // GET departments
+            fetch(`{{ route('client.departments') }}`).then(res => res.json()),
 
-        // GET departments
-        fetch(`{{ route('client.departments') }}`, {
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
-        }).then(res => res.json()),
+            // GET levels
+            fetch(`{{ route('hier.levels') }}?clientId=${clientIds.join(',')}`, {
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+            }).then(res => res.json())
+        ])
+        .then(([clients, roles, departments, levels]) => {
+            console.log(roles,clientIds);
+            // --- Clients ---
+            let clientMap = clients?.data ?? '';
+            document.querySelectorAll('.client-name').forEach(span => {
+                const id = span.dataset.id;
+                const name = clientMap[id] ?? '';
+                span.textContent = name;
+            });
 
-        // GET levels
-        fetch(`{{ route('hier.levels') }}?clientId=${clientIds.join(',')}`, {
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
-        }).then(res => res.json()),
+            // --- Departments ---
+            let deptMap = departments?.data ?? {};
+            document.querySelectorAll('.department-name').forEach(span => {
+                const id = span.dataset.id;
+                const name = deptMap[id] ?? '';
+                span.textContent = name;
+            });
 
-    ])
-    .then(([clients, roles, departments, levels]) => {
-        // --- Clients ---
-        const clientsList = Array.isArray(clients.data) ? clients.data : Object.values(clients.data ?? {});
-        clientElements.forEach(span => {
-            let ids = JSON.parse(span.dataset.id);
-            if (!Array.isArray(ids)) ids = [ids];
-            span.innerHTML = ids.map(id => {
-                const client = clientsList.find(c => c.id == id);
-                return `<span class="badge bg-info">${client ? client.name : id}</span>`;
-            }).join(' ');
+            // --- Roles ---
+            let rolesList = Array.isArray(roles?.data) ? roles.data : [];
+            document.querySelectorAll('.role-name').forEach(span => {
+                const id = span.dataset.id;
+                const found = rolesList.find(item => item.id == id);
+                span.textContent = found ? found.name : '';
+            });
+
+            // --- Levels ---
+            let levelsList = Array.isArray(levels?.data) ? levels.data : Object.values(levels?.data ?? {});
+            document.querySelectorAll('.level-name').forEach(span => {
+                const id = span.dataset.id;
+                const found = levelsList.find(item => item.id == id);
+                span.textContent = found ? found.hl_name : '';
+            });
+        })
+        .catch(err => {
+            console.error("Error in fetchAndReplaceNames:", err);
         });
-
-        // --- Departments ---
-        const departmentsList = Array.isArray(departments.data) ? departments.data : Object.values(departments.data ?? {});
-        departmentElements.forEach(span => {
-            let ids = JSON.parse(span.dataset.id);
-            if (!Array.isArray(ids)) ids = [ids];
-            span.innerHTML = ids.map(id => {
-                const dept = departmentsList.find(d => d.id == id);
-                return `<span class="badge bg-success">${dept ? dept.dept_name : id}</span>`;
-            }).join(' ');
-        });
-
-        // --- Roles ---
-        const rolesList = Array.isArray(roles.data) ? roles.data : [];
-        roleElements.forEach(span => {
-            const id = span.dataset.id;
-            const role = rolesList.find(r => r.id == id);
-            span.textContent = role ? role.name : '';
-        });
-
-        // --- Levels ---
-        const levelsList = Array.isArray(levels.data) ? levels.data : Object.values(levels.data ?? {});
-        levelElements.forEach(span => {
-            const id = span.dataset.id;
-            const level = levelsList.find(l => l.id == id);
-            span.textContent = level ? level.hl_name : '';
-        });
-    })
-    .catch(err => console.error('Error fetching entity names:', err));
-}
+        }
     </script>
 
     <script src="{{asset('js/users/edit.js')}}"></script>

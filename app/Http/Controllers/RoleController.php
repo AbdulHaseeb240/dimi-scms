@@ -223,10 +223,10 @@ class RoleController extends Controller
         $authUserPerms = AuthUserPerms::where('user_id', $user->id)
             ->where('role_id', $request->role_id)
             ->where('org_hier_level_id', $request->org_hier_level_id)
-            ->where('client_id', $request->client_id)
-            ->where('country_id', $request->country_id)
+            ->whereJsonContains('client_id', (int) $request->client_id) 
+            ->whereJsonContains('country_id', (int) $request->country_id)
             ->where('user_type', $request->user_type)
-            ->where('user_dept_id', $request->user_dept_id)
+            ->whereJsonContains('user_dept_id', (int) $request->user_dept_id)
             ->latest('id')
             ->first();
         // 4️⃣ Store selected role in session
@@ -270,7 +270,8 @@ class RoleController extends Controller
     }
     public function clients_roles(Request $request)
     {
-        $role = Role::select('id', 'name', 'client_id', 'department_id')->with('permissions')->where('client_id', $request->clientId)->get();
+        $clientIds = is_array($request->clientId) ? $request->clientId : [$request->clientId];
+        $role = Role::select('id', 'name', 'client_id', 'department_id')->with('permissions')->whereIn('client_id', $clientIds)->get();
         return response()->json([
             'message' => 'Role switched successfully',
             'data' => $role,

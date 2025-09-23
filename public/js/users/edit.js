@@ -85,19 +85,9 @@ $(document).ready(function () {
         $('#validationError').addClass("d-none");
     });
 
-    // Form submit handler
-    // $("#userEditForm").on("submit", function (e) {
-    //     e.preventDefault();
-
-    //     if (validateSaveForm()) {
-    //         this.submit();
-    //     } else {
-    //         $('#update').prop('disabled', false).text('Update');
-    //     }
-    // });
     function validateRukneShuraForm() {
-        $(".form-select, .form-control").removeClass("is-invalid");
-        $(".invalid-feedback").text("");
+        $(".rukne-shura-set .form-select, .rukne-shura-set .form-control").removeClass("is-invalid");
+        $(".rukne-shura-set .invalid-feedback").text("");
         $("#validationError").addClass("d-none");
         let isValid = true;
     
@@ -108,19 +98,22 @@ $(document).ready(function () {
         }
     
         $('.rukne-shura-set').each(function () {
-            let index = $(this).data('index');
+            let $container = $(this);
+            let index = $container.data('index');
             let fields = [
-                { id: `pms_country_id_${index}`, message: "Please select a valid country." },
-                { id: `client_id_${index}`, message: "Please select a valid client." },
+                { id: `pms_country_id_${index}`, message: "Please select at least one country." },
+                { id: `client_id_${index}`, message: "Please select at least one client." },
                 { id: `role_${index}`, message: "Please select a valid role." },
-                { id: `department_id_${index}`, message: "Please select a valid department." },
-                // { id: `is_rukny_shura_${index}`, message: "Please select a valid Rukny shura." }
+                { id: `department_id_${index}`, message: "Please select at least one department." },
             ];
     
             fields.forEach((field) => {
-                if (!$(`#${field.id}`).val()) {
-                    $(`#${field.id}`).addClass("is-invalid");
-                    $(`#${field.id}`).closest(".col-md-3").find(".invalid-feedback").text(field.message);
+                let $el = $container.find(`#${field.id}`);
+                let val = $el.val();
+                let empty = (val === null) || (Array.isArray(val) && val.length === 0) || (typeof val === 'string' && val.trim() === '');
+                if (empty) {
+                    $el.addClass("is-invalid");
+                    $el.closest('.col-md-3').find('.invalid-feedback').text(field.message);
                     isValid = false;
                 }
             });
@@ -133,7 +126,6 @@ $(document).ready(function () {
         e.preventDefault();
         let isValid;
         if ($(".rukne-shura-set").length > 0) {
-            console.log("1");
             isValid = validateRukneShuraForm();
         } else {
             isValid = validateSaveForm();
@@ -193,15 +185,11 @@ function initializeRukneShuraSelect2(index) {
         }
     });
 }
-$(document).on('change', '#add_rukne_shura', function () {
-    const index = $('.permission-set').length - 1;
-   
-    if ($(this).is(':checked')) {
-        initializeRukneShuraSelect2(index);
-    } else {
-        isRukneShura = false;
-        $('.permission-set').remove();
-    }
+let permissionIndex = $(".permission-set").length;
+$('#add_rukne_shura').on('click', function () {
+    const idx = permissionIndex;  
+    initializeRukneShuraSelect2(idx);
+    permissionIndex++;            
 });
 
 // Add new permission set
@@ -220,7 +208,7 @@ function addPermissionSet(index) {
     ).join('') : '';
 
     let permissionHtml = `
-        <div class="permission-set row g-3 mt-3" data-index="${index}">
+        <div class="permission-set not-rukny-shura row g-3 mt-3" data-index="${index}">
             <input type="hidden" name="permissions[${index}][hierarchy_details]" class="hierarchy-details" value="[]">
             <div class="col-md-3">
                 <label for="pms_country_id_${index}" class="form-label">Country:</label>
@@ -282,8 +270,8 @@ function addPermissionSet(index) {
 
 // Form validation
 function validateSaveForm() {
-    $(".form-select, .form-control").removeClass("is-invalid");
-    $(".invalid-feedback").text("");
+    $(".permission-set.not-rukny-shura .form-select, .permission-set.not-rukny-shura .form-control").removeClass("is-invalid");
+    $(".permission-set.not-rukny-shura .invalid-feedback").text("");
     $("#validationError").addClass("d-none");
     let isValid = true;
 
@@ -293,7 +281,7 @@ function validateSaveForm() {
         isValid = false;
     }
 
-    $('.permission-set').each(function () {
+    $('.permission-set.not-rukny-shura').each(function () {
         let index = $(this).data('index');
         let fields = [
             { id: `role_${index}`, message: "Please select a valid role." },
@@ -787,7 +775,7 @@ $('#add_rukne_shura').on('click', function () {
 function addRukneShuraPermissionSet(index) {
  
     let rolesOptions = window.AppRoles ? Object.entries(window.AppRoles)
-    .filter(([key, _]) => key === '30' || key === '31')
+    .filter(([key, _]) => key === '29' || key === '30')
     .map(([key, val]) => `<option value="${key}">${val}</option>`)
     .join('') : '';
 
@@ -833,17 +821,6 @@ function addRukneShuraPermissionSet(index) {
                 <div class="invalid-feedback">Please select a valid role.</div>
             </div>
 
-            <!-- SELECTION -->
-            <div class="col-md-3">
-                <label class="form-label" for="role_selection_${index}">Selection:</label>
-                <select name="permissions[${index}][role_selection]" id="role_selection_${index}" 
-                        class="form-select" onchange="toggleDropdowns(${index})" required>
-                    <option value="" disabled selected>Select Role</option>
-                    ${selectionsOptions}
-                </select>
-                <div class="invalid-feedback">Please select a valid role.</div>
-            </div>
-
             <!-- MULTIPLE DEPARTMENTS -->
             <div class="col-md-3" id="department_container_${index}">
                 <label for="department_id_${index}" class="form-label">Department:</label>
@@ -854,18 +831,6 @@ function addRukneShuraPermissionSet(index) {
                 <div class="invalid-feedback">Please select at least one department.</div>
             </div>
 
-            <!-- LEVEL -->
-            <div class="row g-3" id="hierarchyRow_${index}">
-                <div class="col-md-3" id="level_container_${index}">
-                    <label class="form-label" for="level_${index}">Level:</label>
-                    <select name="permissions[${index}][level]" id="level_${index}" 
-                            class="form-select select2-icons" onchange="loadDependentHierarchies(${index})" required>
-                        <option value="" disabled selected>Select Level</option>
-                    </select>
-                    <div class="invalid-feedback">Please select a valid level.</div>
-                </div>
-            </div>
-
             <div class="col-md-3">
                 <button type="button" class="btn btn-danger remove-permission" data-index="${index}">Remove</button>
             </div>
@@ -873,7 +838,7 @@ function addRukneShuraPermissionSet(index) {
     `;
 
     $('#permissionsContainer').prepend(permissionHtml);
-    initializeSelect2(index);
+    initializeRukneShuraSelect2(index);
 }
 
 // OPTIONAL: Initialize select2 for better multiple select
