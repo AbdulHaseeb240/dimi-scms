@@ -37,11 +37,16 @@ class MadaniMashwaraController extends Controller
     public function index(Request $request)
     {
         $userRoleLevels = session('user_role_levels');
-        $user_type = $userRoleLevels['user_type'] ?? null;
-        $hierarchyDetails = $userRoleLevels->hierarchy_details;
-        $last = collect($hierarchyDetails)->last();
-        $lastOrgHierId = $last['org_hier_id'] ?? null;
+        $user_type = $userRoleLevels['user_type'] ?? null;    
+        $hierarchyDetails = $userRoleLevels->hierarchy_details ?? [];
         $userDeptId = $userRoleLevels['user_dept_id'] ?? null;
+
+        $hierarchyIds = collect($hierarchyDetails)
+            ->pluck('org_hier_id')
+            ->filter()
+            ->map(fn($id) => (string) $id)
+            ->toArray();
+
         if ($request->ajax() || $request->wantsJson()) {
             $query = MadaniMashwara::select('id', 'subject', 'location', 'is_enable', 'time_date', 'admin_id')
                 ->with('user')
@@ -49,9 +54,14 @@ class MadaniMashwaraController extends Controller
             if ($user_type === 'Shuba Zimadar') {
                 $query->where('role_selection', $user_type);
 
-                if ($lastOrgHierId) {
-                    $query->whereJsonContains('hierarchy_detail_id', (string) $lastOrgHierId);
+                if (!empty($hierarchyIds)) {
+                    $query->where(function ($q) use ($hierarchyIds) {
+                        foreach ($hierarchyIds as $id) {
+                            $q->orWhereJsonContains('hierarchy_detail_id', $id);
+                        }
+                    });
                 }
+
                 if ($userDeptId) {
                     $query->where('department_id', $userDeptId);
                 }
@@ -94,6 +104,7 @@ class MadaniMashwaraController extends Controller
         }
         return view('admin.madani-mashwara.list');
     }
+
 
     public function create(Request $request)
     {
