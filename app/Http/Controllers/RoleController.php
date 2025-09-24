@@ -225,9 +225,12 @@ class RoleController extends Controller
             ->where('client_id', (int) $request->client_id)
             ->where('country_id', (int) $request->country_id)
             ->where('user_type', $request->user_type)
-            // ->where('user_dept_id', (int) $request->user_dept_id)
+            ->when($request->filled('user_dept_id'), function ($query) use ($request) {
+                $query->where('user_dept_id', (int) $request->user_dept_id);
+            })
             ->latest('id')
             ->first();
+
         // 4️⃣ Store selected role in session
         session([
             'active_role_id' => $request->role_id,
