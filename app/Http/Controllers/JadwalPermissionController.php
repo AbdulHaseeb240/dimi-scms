@@ -34,11 +34,10 @@ class JadwalPermissionController extends Controller
 
     public function index(Request $request)
     {
-        
+
         if ($request->ajax()) {
             $userSession = session('user_role_levels');
             $hierarchyDetails = $userSession['hierarchy_details'];
-
             // Check if hierarchy_details is a string (JSON) or already an array
             if (is_string($hierarchyDetails)) {
                 $hierarchyDetails = json_decode($hierarchyDetails, true); // Decode JSON string to array
@@ -46,7 +45,6 @@ class JadwalPermissionController extends Controller
 
             $orgHierIds = array_column($hierarchyDetails, 'org_hier_id'); // Extract org_hier_id values
             $orgHierIdsJson = json_encode($orgHierIds); // Convert to JSON array format: ["29681", "29784"]
-
             $query = JadwalPermission::select(
                 'id',
                 'pms_country_id',
@@ -60,19 +58,22 @@ class JadwalPermissionController extends Controller
                 'hierarchy_levels',
                 'created_at'
             )
-            ->whereRaw('JSON_CONTAINS(hierarchy_levels, ?)', [$orgHierIdsJson]) // Ensure session org_hier_ids are in hierarchy_levels
-            ->orderBy('created_at', 'desc');
+                ->whereRaw('JSON_CONTAINS(hierarchy_levels, ?)', [$orgHierIdsJson]) // Ensure session org_hier_ids are in hierarchy_levels
+                ->orderBy('created_at', 'desc');
 
             return DataTables::of($query)
                 ->editColumn('department_id', function ($permission) {
-                    if (!$permission->department_id) return '';
+                    if (!$permission->department_id)
+                        return '';
                     return Cache::remember("department_name_{$permission->client_id}_{$permission->department_id}", now()->addHours(24), function () use ($permission) {
                         try {
                             $request = Request::create('/client-departments', 'GET', ['clientId' => $permission->client_id]);
                             $response = $this->hierarchyController->getClientDepartments($request)->getData(true);
-                            return $response['success'] && isset($response['data'][$permission->department_id])
-                                ? $response['data'][$permission->department_id]
-                                : 'Unknown';
+
+                            if (is_array($response) && ($response['success'] ?? false)) {
+                                return $response['data'][$permission->department_id] ?? 'Unknown';
+                            }
+                            return 'Unknown';
                         } catch (\Exception $e) {
                             Log::error('Failed to fetch department name: ' . $e->getMessage());
                             return 'Unknown';
@@ -83,9 +84,10 @@ class JadwalPermissionController extends Controller
                     return Cache::remember("country_name_{$permission->pms_country_id}", now()->addHours(24), function () use ($permission) {
                         try {
                             $response = $this->kpisApiService->getOneCountry($permission->pms_country_id);
-                            return $response['status'] === 'success' && isset($response['data']['name'])
-                                ? $response['data']['name']
-                                : 'Unknown';
+                            if (is_array($response) && ($response['status'] ?? null) === 'success') {
+                                return $response['data']['name'] ?? 'Unknown';
+                            }
+                            return 'Unknown';
                         } catch (\Exception $e) {
                             Log::error('Failed to fetch country name: ' . $e->getMessage());
                             return 'Unknown';
@@ -97,9 +99,11 @@ class JadwalPermissionController extends Controller
                         try {
                             $request = Request::create('/clients', 'GET', ['countryId' => $permission->pms_country_id]);
                             $response = $this->hierarchyController->getCountryClients($request)->getData(true);
-                            return $response['success'] && isset($response['data'][$permission->client_id])
-                                ? $response['data'][$permission->client_id]
-                                : 'Unknown';
+
+                            if (is_array($response) && ($response['success'] ?? false)) {
+                                return $response['data'][$permission->client_id] ?? 'Unknown';
+                            }
+                            return 'Unknown';
                         } catch (\Exception $e) {
                             Log::error('Failed to fetch client name: ' . $e->getMessage());
                             return 'Unknown';
@@ -111,10 +115,11 @@ class JadwalPermissionController extends Controller
                         try {
                             $request = Request::create('/hierLevels', 'GET', ['clientId' => $permission->client_id]);
                             $response = $this->hierarchyController->getClientHierLevels($request)->getData(true);
-                            if ($response['success'] && is_array($response['data'])) {
+
+                            if (is_array($response) && ($response['success'] ?? false) && is_array($response['data'] ?? null)) {
                                 foreach ($response['data'] as $level) {
-                                    if ($level['id'] == $permission->level) {
-                                        return $level['hl_name'];
+                                    if (($level['id'] ?? null) == $permission->level) {
+                                        return $level['hl_name'] ?? 'Unknown';
                                     }
                                 }
                             }
@@ -139,24 +144,25 @@ class JadwalPermissionController extends Controller
                 })
                 ->addColumn('action', function ($permission) {
                     return '<button type="button" 
-                            class="btn btn-light-primary  icon-btn b-r-4 view-btn" 
-                            data-id="' . $permission->id . '"
-                            style="margin:2px;"
-                            data-bs-toggle="modal" 
-                            data-bs-target="#showPermissionDetail">
-                            <i class="ti ti-eye text-primary"></i>
-                        </button>
-                        <a href="' . route('jadwal-permission.edit', $permission->id) . '" 
-                            class="btn btn-light-success icon-btn b-r-4 edit-btn" style="margin:2px;"> 
-                            <i class="ti ti-edit text-success"></i>
-                        </a>
-                        <a href="' . route('jadwal.permission.duplicate', $permission->id) . '" 
-                            class="btn btn-light-secondary icon-btn b-r-4 duplicate-btn" style="margin:2px;">
-                            <i class="ti ti-copy text-secondary"></i>
-                        </a>';
+                class="btn btn-light-primary icon-btn b-r-4 view-btn" 
+                data-id="' . $permission->id . '"
+                style="margin:2px;"
+                data-bs-toggle="modal" 
+                data-bs-target="#showPermissionDetail">
+                <i class="ti ti-eye text-primary"></i>
+            </button>
+            <a href="' . route('jadwal-permission.edit', $permission->id) . '" 
+                class="btn btn-light-success icon-btn b-r-4 edit-btn" style="margin:2px;"> 
+                <i class="ti ti-edit text-success"></i>
+            </a>
+            <a href="' . route('jadwal.permission.duplicate', $permission->id) . '" 
+                class="btn btn-light-secondary icon-btn b-r-4 duplicate-btn" style="margin:2px;">
+                <i class="ti ti-copy text-secondary"></i>
+            </a>';
                 })
                 ->rawColumns(['action'])
                 ->make(true);
+
         }
         return view('admin.jadwal-permission.list');
     }

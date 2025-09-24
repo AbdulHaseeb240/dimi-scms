@@ -562,13 +562,13 @@ class UserController extends Controller
                 // Activate
                 $schedule->update([
                     'schedule_delay' => 1,
-                    'activated_at' => Carbon::parse($request->changed_at)->format('Y-m-d H:i:s'),
+                    'activated_at' => Carbon::parse($request->activated_at)->format('Y-m-d H:i:s'),
                     'deactivated_at' => null, // Reset on activate
                 ]);
             } else {
                 // Deactivate -> activated_at purana hi rahega
                 $schedule->update([
-                    'deactivated_at' => Carbon::parse($request->changed_at)->format('Y-m-d H:i:s'),
+                    'deactivated_at' => Carbon::parse($request->deactivated_at)->format('Y-m-d H:i:s'),
                 ]);
             }
         } else {
@@ -577,10 +577,10 @@ class UserController extends Controller
                 'user_id' => $request->id,
                 'schedule_delay' => $request->status,
                 'activated_at' => $request->status == 1
-                    ? Carbon::parse($request->changed_at)->format('Y-m-d H:i:s')
+                    ? Carbon::parse($request->activated_at)->format('Y-m-d H:i:s')
                     : null,
                 'deactivated_at' => $request->status == 0
-                    ? Carbon::parse($request->changed_at)->format('Y-m-d H:i:s')
+                    ? Carbon::parse($request->deactivated_at)->format('Y-m-d H:i:s')
                     : null,
             ]);
         }
