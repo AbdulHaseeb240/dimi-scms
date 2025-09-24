@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
-use App\Models\User;
+use App\Models\{User, AuthUserPerms};
 use Illuminate\Support\Facades\Session;
 
 class AuthController extends Controller
@@ -104,7 +104,23 @@ class AuthController extends Controller
             return redirect()->route('select.role');
         }
         if ($roles->count() == 1) {
-            session(['active_role_id' => $roles->first()->id]);
+
+            $role = $roles->first();
+
+
+            $authUserPerms = AuthUserPerms::where('user_id', $existingUser->id)
+                ->where('role_id', $role->id)
+                ->latest('id')
+                ->first();
+
+
+            session([
+                'active_role_id' => $role->id,
+                'active_role_name' => $role->name,
+                'user_role_levels' => $authUserPerms,
+            ]);
+
+
         }
         // Add language in user session
         Session::put('role_selected', true);
