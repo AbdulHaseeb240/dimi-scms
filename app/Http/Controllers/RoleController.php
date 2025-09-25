@@ -217,14 +217,7 @@ class RoleController extends Controller
         // Clear direct permissions
         $user->permissions()->detach();
 
-<<<<<<< HEAD
-        // 3️⃣ Sync only the selected role's permissions
-	
-=======
-        // Sync only selected role permissions
->>>>>>> 21ea9785d0d69c8d43f5a4ff24c63f6658aba52d
         $user->syncPermissions($role->permissions);
-
         $authUserPerms = AuthUserPerms::where('user_id', $user->id)
             ->where('role_id', $request->role_id)
             ->where('org_hier_level_id', $request->org_hier_level_id)
@@ -236,13 +229,7 @@ class RoleController extends Controller
             })
             ->latest('id')
             ->first();
-<<<<<<< HEAD
-	//dd($authUserPerms);
-        // 4️⃣ Store selected role in session
-=======
 
-        // Save session
->>>>>>> 21ea9785d0d69c8d43f5a4ff24c63f6658aba52d
         session([
             'active_role_id'   => $request->role_id,
             'active_role_name' => $role->name,
@@ -257,13 +244,6 @@ class RoleController extends Controller
             'redirect_url' => route('dashboard'),
         ]);
     }
-
-
-
-
-
-
-
 
     public function switchRole(Request $request)
     {
