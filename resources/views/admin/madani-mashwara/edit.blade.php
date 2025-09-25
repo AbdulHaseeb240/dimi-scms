@@ -130,11 +130,6 @@
     <script>
         window.hierarchyDetails = @json($hierarchyDetails);
     </script>
-    @if (session('user_role_levels.user_type') === 'Nigran')
-        <script src="{{ asset('js/madani-mashwara/edit.js') }}"></script>
-        <script src="{{ asset('js/custom/no_hierarchi_wise_data.js') }}"></script>
-    @else
-        <script src="{{ asset('js/madani-mashwara/edit.js') }}"></script>
-        <script src="{{ asset('js/custom/hierarchy_wise_data.js') }}"></script>
-    @endif
+    <script src="{{ asset('js/madani-mashwara/create.js') }}"></script>
+    <script src="{{ asset('js/custom/hierarchy_wise_data.js') }}"></script>
 @endsection
