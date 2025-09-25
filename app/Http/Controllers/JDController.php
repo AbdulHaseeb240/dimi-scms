@@ -33,7 +33,7 @@ class JDController extends Controller
         $this->middleware('permission:jadwal-task-search', ['only' => ['searchJadwalTask']]);
         $this->middleware('permission:jadwal-task-store', ['only' => ['storeSingleTask']]);
         $this->middleware('permission:advance-jadwal-entry', ['only' => ['create_advance_jadwal']]);
-        $this->middleware('permission:advance-jadwal-get-dates', ['only' => ['getDates']]);
+        $this->middleware('permission:advance-jadwal-entry-get_dates', ['only' => ['getDates']]);
         $this->middleware('permission:jadwal-store-advance', ['only' => ['storeAdvanceJadwal']]);
         $this->middleware('permission:jadwal-delete-advance', ['only' => ['deleteAdvanceJadwal']]);
         $this->middleware('permission:practical-jadwal', ['only' => ['practical.jadwal']]);
@@ -288,7 +288,8 @@ class JDController extends Controller
     public function create_advance_jadwal(Request $request)
     {
         $userRoleLevels = session('user_role_levels');
-        $country_id = $userRoleLevels['country_id'] ?? null;
+		
+	$country_id = $userRoleLevels['country_id'] ?? null;
         $client_id = $userRoleLevels['client_id'] ?? null;
         $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
         $user_type = $userRoleLevels['user_type'] ?? null;
@@ -357,8 +358,6 @@ class JDController extends Controller
 
         // 🔹 Permission check
         $result = $this->checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year);
-
-
         // 🔹 WorkTypes load
         $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
 
@@ -369,29 +368,36 @@ class JDController extends Controller
 
         // Extract used work types
         $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
+
+        $viewData = [
+            'workTypes'    => $workTypes,
+            'dates'        => $dates,
+            'savedEntries' => $savedEntries,
+            'usedWorkTypes' => $usedWorkTypes,
+        ];
         if (empty($result)) {
-            return view('advance-jadwal.create-advance-jadwal-partial', [
-                'workTypes' => $workTypes,
-                'dates' => $dates,
-                'savedEntries' => $savedEntries,
-                'usedWorkTypes' => $usedWorkTypes,
-            ])->with('error', 'Your schedule has not been set. Please contact the admin!');
+            return response()->json([
+                'html'  => view('advance-jadwal.create-advance-jadwal-partial', $viewData)->render(),
+                'error' => 'Your schedule has not been set. Please contact the admin!',
+            ]);
         }
 
         if ($result->jadwal_permission == 2) {
-            return view('advance-jadwal.create-advance-jadwal-partial', [
-                'workTypes' => $workTypes,
-                'dates' => $dates,
-                'savedEntries' => $savedEntries,
-                'usedWorkTypes' => $usedWorkTypes,
-            ])->with('error', 'You don’t have permission to fill this!');
+            return response()->json([
+                'html'  => view('advance-jadwal.create-advance-jadwal-partial', $viewData)->render(),
+                'error' => 'You don’t have permission to fill this!',
+            ]);
         }
-        return view('advance-jadwal.create-advance-jadwal-partial', compact('dates', 'workTypes', 'savedEntries', 'usedWorkTypes'));
+        return response()->json([
+            'html'  => view('advance-jadwal.create-advance-jadwal-partial', $viewData)->render(),
+            'error' => null,
+        ]);
     }
 
     private function checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year)
     {
-        $query = DB::table('jadwal_permissions')
+        
+$query = DB::table('jadwal_permissions')
             ->where('pms_country_id', $country_id)
             ->where('client_id', $client_id)
             ->where('ad_month', $ad_month)
