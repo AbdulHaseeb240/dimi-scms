@@ -287,7 +287,8 @@ class JDController extends Controller
     public function create_advance_jadwal(Request $request)
     {
         $userRoleLevels = session('user_role_levels');
-        $country_id = $userRoleLevels['country_id'] ?? null;
+		
+	$country_id = $userRoleLevels['country_id'] ?? null;
         $client_id = $userRoleLevels['client_id'] ?? null;
         $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
         $user_type = $userRoleLevels['user_type'] ?? null;
@@ -394,7 +395,8 @@ class JDController extends Controller
 
     private function checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year)
     {
-        $query = DB::table('jadwal_permissions')
+        
+$query = DB::table('jadwal_permissions')
             ->where('pms_country_id', $country_id)
             ->where('client_id', $client_id)
             ->where('ad_month', $ad_month)

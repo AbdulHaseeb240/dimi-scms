@@ -103,6 +103,7 @@ class AuthController extends Controller
             // Redirect to role selection view with roles
             return redirect()->route('select.role');
         }
+	
         if ($roles->count() == 1) {
 
             $role = $roles->first();
@@ -112,7 +113,7 @@ class AuthController extends Controller
                 ->where('role_id', $role->id)
                 ->latest('id')
                 ->first();
-
+		
 
             session([
                 'active_role_id' => $role->id,

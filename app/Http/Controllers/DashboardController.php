@@ -11,9 +11,9 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+	
         $showWelcomeModal = false;
         $welcomeModal = null;
-
         $locale = session()->get('app_locale', 'ENG');
 
         $roleSelected = Session::has('role_selected');
