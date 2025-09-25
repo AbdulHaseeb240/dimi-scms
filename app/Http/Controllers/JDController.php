@@ -48,9 +48,10 @@ class JDController extends Controller
                 ->with('user')
                 ->whereHas('works', function ($query) {
                     $query->where('is_enable', 1);
-                })->orderBy('created_at', 'desc');
-
-
+                })->orderBy('created_at', 'desc')
+                ->when(session('active_role_id') != 1, function ($q) {
+                    $q->where('admin_id', auth::user()->id);
+                });
             return DataTables::of($query)
                 ->addColumn('user_name', function ($jadwal) {
                     return $jadwal->user ? ($jadwal->user->username ?? 'Unknown') : 'Unknown';
@@ -126,7 +127,6 @@ class JDController extends Controller
             ];
         }));
     }
-
 
     public function store(Request $request)
     {

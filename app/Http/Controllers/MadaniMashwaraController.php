@@ -32,40 +32,18 @@ class MadaniMashwaraController extends Controller
         $this->middleware('permission:update-status-madani-mashwara', ['only' => ['update']]);
         $this->middleware('permission:madani-mashwara-edit', ['only' => ['edit', 'store']]);
         $this->middleware('permission:madani-mashwara-update', ['only' => ['update']]);
-    }
-
+    }  
     public function index(Request $request)
-    {
-        $userRoleLevels = session('user_role_levels');
-        $user_type = $userRoleLevels['user_type'] ?? null;    
-        $hierarchyDetails = $userRoleLevels->hierarchy_details ?? [];
-        $userDeptId = $userRoleLevels['user_dept_id'] ?? null;
-
-        $hierarchyIds = collect($hierarchyDetails)
-            ->pluck('org_hier_id')
-            ->filter()
-            ->map(fn($id) => (string) $id)
-            ->toArray();
-
+    {      
         if ($request->ajax() || $request->wantsJson()) {
             $query = MadaniMashwara::select('id', 'subject', 'location', 'is_enable', 'time_date', 'admin_id')
                 ->with('user')
-                ->orderBy('created_at', 'desc');
-            if ($user_type === 'Shuba Zimadar') {
-                $query->where('role_selection', $user_type);
+                ->orderBy('created_at', 'desc')
 
-                if (!empty($hierarchyIds)) {
-                    $query->where(function ($q) use ($hierarchyIds) {
-                        foreach ($hierarchyIds as $id) {
-                            $q->orWhereJsonContains('hierarchy_detail_id', $id);
-                        }
-                    });
-                }
+                ->when(session('active_role_id') != 1, function ($q) {
+                    $q->where('admin_id', auth::user()->id);
+                });      
 
-                if ($userDeptId) {
-                    $query->where('department_id', $userDeptId);
-                }
-            }
             return DataTables::of($query)
                 ->addColumn('user_name', function ($madanimashwara) {
                     return $madanimashwara->user
@@ -92,12 +70,12 @@ class MadaniMashwaraController extends Controller
                 })
                 ->addColumn('action', function ($madanimashwara) {
                     return '
-                    <a href="' . route('event-attendance.show', $madanimashwara->id) . '" class="btn btn-light-info icon-btn b-r-4 mr-1" >
-                        <i class="ti ti-eye text-info"></i>
-                    </a>
-                    <a href="' . route('madani-mashwara.edit', $madanimashwara->id) . '" class="btn btn-light-success icon-btn b-r-4">
-                        <i class="ti ti-edit text-success"></i>
-                    </a>';
+                <a href="' . route('event-attendance.show', $madanimashwara->id) . '" class="btn btn-light-info icon-btn b-r-4 mr-1" >
+                    <i class="ti ti-eye text-info"></i>
+                </a>
+                <a href="' . route('madani-mashwara.edit', $madanimashwara->id) . '" class="btn btn-light-success icon-btn b-r-4">
+                    <i class="ti ti-edit text-success"></i>
+                </a>';
                 })
                 ->rawColumns(['is_enable', 'action'])
                 ->make(true);
