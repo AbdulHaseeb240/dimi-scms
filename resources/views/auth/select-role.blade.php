@@ -126,12 +126,14 @@
                         <select name="role_id" id="role_id" class="form-control mt-2" required>
                             @foreach($data['header_roles'] as $role)
                             @php
-                            $pivot = $role->pivot;
+				
+                        $pivot = $role->pivot;
                             $org_hier_level_id = $pivot->org_hier_level_id ?? '';
                             $client_id = $pivot->client_id ?? '';
                             $country_id = $pivot->country_id ?? '';
-                            $user_type = $pivot->user_type ?? '';
-                            $user_dept_id = $pivot->user_dept_id ?? '';
+                            $user_type = $pivot->role_selection ?? '';
+	                    
+			  $user_dept_id = $pivot->user_dept_id ?? '';
                             @endphp
                             @php
                             $org_hier_level_id = $role->pivot->org_hier_level_id;
@@ -144,8 +146,9 @@
                             $hierarchy = $matchedPerm->hierarchy_name ?? '';
                             $client_id = $matchedPerm->client_id ?? '';
                             $country_id = $matchedPerm->country_id ?? '';
-                            $user_type = $matchedPerm->user_type ?? '';
-                         //   $user_dept_id = $matchedPerm->user_dept_id ?? '';
+                          //  $user_type = $matchedPerm->user_type ?? '';
+			                     
+                           //   $user_dept_id = $matchedPerm->user_dept_id ?? '';
                             @endphp
                             <option value="{{ $role->id }}"
                                 data-org-hier-level-id="{{ $org_hier_level_id }}"

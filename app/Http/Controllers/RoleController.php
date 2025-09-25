@@ -218,6 +218,7 @@ class RoleController extends Controller
         $user->permissions()->detach();
 
         // 3️⃣ Sync only the selected role's permissions
+	
         $user->syncPermissions($role->permissions);
         $authUserPerms = AuthUserPerms::where('user_id', $user->id)
             ->where('role_id', $request->role_id)
@@ -225,12 +226,12 @@ class RoleController extends Controller
             ->where('client_id', (int) $request->client_id)
             ->where('country_id', (int) $request->country_id)
             ->where('user_type', $request->user_type)
-            ->when($request->filled('user_dept_id'), function ($query) use ($request) {
-                $query->where('user_dept_id', (int) $request->user_dept_id);
+           ->when($request->filled('user_dept_id'), function ($query) use ($request) {
+              $query->where('user_dept_id', (int) $request->user_dept_id);
             })
             ->latest('id')
             ->first();
-
+	//dd($authUserPerms);
         // 4️⃣ Store selected role in session
         session([
             'active_role_id' => $request->role_id,
