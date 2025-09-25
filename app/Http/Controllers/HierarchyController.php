@@ -142,6 +142,10 @@ class HierarchyController extends Controller
             $hl_id = $request->hl_id;
             $clientId = $request->client_id;
             $jadwalId = $request->jadwal_id;
+            $roleSelection = $request->role_selection; 
+            $departmentId = $request->department_id; 
+
+
             if (!$clientId || !$levelId) {
                 return response()->json([
                     'success' => false,
@@ -186,10 +190,15 @@ class HierarchyController extends Controller
 
             $assignedHierarchyIds = [];
 
-            $assignedHierarchyIds = [];
-
             if ($jadwalId) {
-                $assignedRows = JadwalAssign::where('jadwal_id', $jadwalId)->get();
+                $assignedRows = JadwalAssign::where('jadwal_id', $jadwalId)
+                    ->when( $roleSelection , function ($q) use ( $roleSelection ) {
+                        $q->where('role_selection',  $roleSelection );
+                    })
+                    ->when($departmentId, function ($q) use ($departmentId) {
+                        $q->where('department_id', $departmentId);
+                    })
+                    ->get();
 
                 foreach ($assignedRows as $row) {
                     $decoded = json_decode($row->hierarchy_detail_id, true);

@@ -19,7 +19,7 @@ $(document).ready(function () {
     },
     {
         id: 'jadwal_list',
-        placeholder: 'Select Dadwal'
+        placeholder: 'Select Jadwal'
     },
     {
         id: 'month',
@@ -30,7 +30,7 @@ $(document).ready(function () {
         const $select = $(`#${d.id}`);
         $select.select2({
             placeholder: d.placeholder,
-            allowClear: false
+            allowClear: true
         });
 
         // Set selected value after initialization
@@ -307,7 +307,7 @@ function loadDependentHierarchies() {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: false
+            allowClear: true
         }).trigger('change.select2');
 
         if (index === 0 || prevDropdownValue) {
