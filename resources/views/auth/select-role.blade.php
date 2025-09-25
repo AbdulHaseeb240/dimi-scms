@@ -146,13 +146,7 @@
                             $hierarchy = $matchedPerm->hierarchy_name ?? '';
                             $client_id = $matchedPerm->client_id ?? '';
                             $country_id = $matchedPerm->country_id ?? '';
-<<<<<<< HEAD
-                          //  $user_type = $matchedPerm->user_type ?? '';
-			                     
-                           //   $user_dept_id = $matchedPerm->user_dept_id ?? '';
-=======
                             $user_type = $matchedPerm->user_type ?? '';
->>>>>>> 21ea9785d0d69c8d43f5a4ff24c63f6658aba52d
                             @endphp
 
                             <option value="{{ $role->id }}"
