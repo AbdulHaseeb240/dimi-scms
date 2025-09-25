@@ -127,6 +127,7 @@
     </main>
 @endsection
 @section('script')
+
     <script>
         window.hierarchyDetails = @json($hierarchyDetails);
     </script>

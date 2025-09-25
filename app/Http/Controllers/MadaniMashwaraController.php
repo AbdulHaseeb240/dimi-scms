@@ -34,8 +34,7 @@ class MadaniMashwaraController extends Controller
         $this->middleware('permission:madani-mashwara-update', ['only' => ['update']]);
     }  
     public function index(Request $request)
-    {
-      
+    {      
         if ($request->ajax() || $request->wantsJson()) {
             $query = MadaniMashwara::select('id', 'subject', 'location', 'is_enable', 'time_date', 'admin_id')
                 ->with('user')
