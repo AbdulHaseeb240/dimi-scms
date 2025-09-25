@@ -310,14 +310,16 @@ class JDController extends Controller
         //         'usedWorkTypes' => [],
         //     ])->with('error', 'Your schedule has not been set. Please contact the admin!');
         // }
+        if (!empty($result)) {
 
-        if (!empty($result->jadwal_permission) == 2) {
-            return view('advance-jadwal.create', [
-                'workTypes' => [],
-                'dates' => [],
-                'savedEntries' => [],
-                'usedWorkTypes' => [],
-            ])->with('error', 'You don’t have permission to fill this!');
+            if ($result->jadwal_permission == 2) {
+                return view('advance-jadwal.create', [
+                    'workTypes' => [],
+                    'dates' => [],
+                    'savedEntries' => [],
+                    'usedWorkTypes' => [],
+                ])->with('error', 'You don’t have permission to fill this!');
+            }
         }
 
         // 🔹 WorkTypes load
@@ -378,12 +380,13 @@ class JDController extends Controller
         //         'error' => 'Your schedule has not been set. Please contact the admin!',
         //     ]);
         // }
-
-        if (!empty($result->jadwal_permission) == 2) {
-            return response()->json([
-                'html'  => view('advance-jadwal.create-advance-jadwal-partial', $viewData)->render(),
-                'error' => 'You don’t have permission to fill this!',
-            ]);
+        if (!empty($result)) {
+            if ($result->jadwal_permission == 2) {
+                return response()->json(data: [
+                    'html'  => view('advance-jadwal.create-advance-jadwal-partial', $viewData)->render(),
+                    'error' => 'You don’t have permission to fill this!',
+                ]);
+            }
         }
         return response()->json([
             'html'  => view('advance-jadwal.create-advance-jadwal-partial', $viewData)->render(),
@@ -573,11 +576,13 @@ class JDController extends Controller
 
         $result = $query->first();
 
-        if (empty($result)) {
-            return redirect()->back()->with('error', 'Your schedule has not been set. Please contact the admin!');
-        }
-        if ($result->jadwal_permission == 2) {
-            return redirect()->back()->with('error', 'You don’t have permission to fill this!');
+        // if (empty($result)) {
+        //     return redirect()->back()->with('error', 'Your schedule has not been set. Please contact the admin!');
+        // }
+        if (!empty($result)) {
+            if ($result->jadwal_permission == 2) {
+                return redirect()->back()->with('error', 'You don’t have permission to fill this!');
+            }
         }
 
 
