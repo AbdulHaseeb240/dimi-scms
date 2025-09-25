@@ -135,18 +135,18 @@
                             @endphp
                             @php
                             $org_hier_level_id = $role->pivot->org_hier_level_id;
+                            $role_id = $role->id;
 
-                            // Match from authUserPerms by org_hier_level_id
-                            $matchedPerm = collect($data['authUserPerms'])->first(function($perm) use ($org_hier_level_id) {
-                            return $perm->org_hier_level_id == $org_hier_level_id;
+                            $matchedPerm = collect($data['authUserPerms'])->first(function($perm) use ($org_hier_level_id, $role_id) {
+                            return $perm->org_hier_level_id == $org_hier_level_id && $perm->role_id == $role_id;
                             });
 
                             $hierarchy = $matchedPerm->hierarchy_name ?? '';
                             $client_id = $matchedPerm->client_id ?? '';
                             $country_id = $matchedPerm->country_id ?? '';
                             $user_type = $matchedPerm->user_type ?? '';
-                         //   $user_dept_id = $matchedPerm->user_dept_id ?? '';
                             @endphp
+
                             <option value="{{ $role->id }}"
                                 data-org-hier-level-id="{{ $org_hier_level_id }}"
                                 data-client-id="{{ $client_id }}"

@@ -209,16 +209,17 @@ class RoleController extends Controller
         $user = Auth::user();
         $role = Role::findOrFail($request->role_id);
 
-        // 1️⃣ Ensure user has the selected role (add if not exists)
+        // Ensure user has the selected role
         if (!$user->hasRole($role->name)) {
             $user->assignRole($role->name);
         }
 
-        // 2️⃣ Clear all direct permissions
+        // Clear direct permissions
         $user->permissions()->detach();
 
-        // 3️⃣ Sync only the selected role's permissions
+        // Sync only selected role permissions
         $user->syncPermissions($role->permissions);
+
         $authUserPerms = AuthUserPerms::where('user_id', $user->id)
             ->where('role_id', $request->role_id)
             ->where('org_hier_level_id', $request->org_hier_level_id)
@@ -231,18 +232,22 @@ class RoleController extends Controller
             ->latest('id')
             ->first();
 
-        // 4️⃣ Store selected role in session
+        // Save session
         session([
-            'active_role_id' => $request->role_id,
+            'active_role_id'   => $request->role_id,
             'active_role_name' => $role->name,
             'user_role_levels' => $authUserPerms
         ]);
 
-        // Set session flag for welcome modal
         Session::put('role_selected', true);
 
-        return redirect()->route('dashboard');
+        // 🔑 JSON response instead of redirect
+        return response()->json([
+            'status'       => 'success',
+            'redirect_url' => route('dashboard'),
+        ]);
     }
+
 
 
 
