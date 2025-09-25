@@ -50,7 +50,7 @@ class JDController extends Controller
                     $query->where('is_enable', 1);
                 })->orderBy('created_at', 'desc')
                 ->when(session('active_role_id') != 1, function ($q) {
-                    $q->where('admin_id', auth::user()->id);
+                    $q->where('user_id', auth::user()->id);
                 });
             return DataTables::of($query)
                 ->addColumn('user_name', function ($jadwal) {
