@@ -7,6 +7,7 @@
             $dateString = $date->format('Y-m-d');
             $entries = $savedEntries[$dateString] ?? [];
             $entryCount = count($entries);
+            $madaniDayEntries = $madaniEntries[$dateString] ?? [];
         @endphp
         @foreach ($entries as $index => $entry)
             <div class="col-12 field-container mt-2" data-index="{{ $index }}" data-date="{{ $dateString }}">
@@ -65,6 +66,45 @@
                 </div>
             </div>
         @endforeach
+        {{-- 🔹 Madani Mashwara entries --}}
+        @foreach ($madaniDayEntries as $index => $madaniEntry)
+        <div class="col-12 field-container mt-2 madani-mashwara" data-date="{{ $dateString }}" data-index="{{ $index }}">
+            <div class="row g-3 field-row">
+                <div class="col-md-4">
+                    <input class="form-control" type="text" value="{{ $madaniEntry['work'] }}" readonly>
+                    <input type="hidden" name="madni_mashwara_id[{{ $dateString }}][{{ $index }}]" value="{{ $madaniEntry['madni_mashwara_id'] }}">
+                    @if (!empty($madaniEntry['id']))
+                        <input type="hidden" name="madani_id[{{ $dateString }}][{{ $index }}]" value="{{ $madaniEntry['id'] }}">
+                    @endif
+                </div>
+                <div class="col-md-4">
+                    <input class="form-control" type="text" value="{{ $madaniEntry['place'] }}" name="madani_place[{{ $dateString }}][{{ $index }}]" readonly>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-secondary b-r-22 toggle-btn">More Information</button>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">{{ $madaniEntry['role_selection'] }}</label>
+                </div>
+            </div>
+            <div class="additional-fields" style="display: none;">
+                <div class="row g-3 additional-fields-group">
+                    <div class="col-md-4">
+                        <label class="form-label">Start Time</label>
+                        <input class="form-control" name="madani_start_time[{{ $dateString }}][{{ $index }}]" type="time" value="{{ $madaniEntry['start_time'] }}" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">End Time</label>
+                        <input class="form-control" name="madani_end_time[{{ $dateString }}][{{ $index }}]" type="time" value="{{ $madaniEntry['end_time'] ?? '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">More Information</label>
+                        <input class="form-control" name="madani_more_info[{{ $dateString }}][{{ $index }}]" type="text" value="{{ $madaniEntry['more_info'] ?? '' }}" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endforeach
         @if (empty($entries))
             <div class="col-12 field-container mt-2" data-index="0" data-date="{{ $dateString }}">
                 <div class="row g-3 field-row">
@@ -104,4 +144,4 @@
                 </div>
             </div>
         @endif
-    @endforeach
+@endforeach

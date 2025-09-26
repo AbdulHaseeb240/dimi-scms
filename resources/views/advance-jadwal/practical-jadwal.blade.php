@@ -309,7 +309,7 @@
             color: #666;
         }
 
-        .error-message {
+        .error-message , .error-message-attendance{
             color: red;
             font-size: 12px;
             margin-top: 5px;
