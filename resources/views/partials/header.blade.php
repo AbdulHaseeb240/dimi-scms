@@ -12,6 +12,7 @@
                         <select name="header_role_id" id="header_role_id" class="form-control mt-2" required>
                             @php
                             $userRoleLevel = session('user_role_levels') ?? [];
+
                             $selectedRoleId = $userRoleLevel['role_id'] ?? null;
                             $selectedOrgHierLevelId = $userRoleLevel['org_hier_level_id'] ?? null;
                             $selectedClientId = $userRoleLevel['client_id'] ?? null;
@@ -19,6 +20,18 @@
                             $selectedUserType = $userRoleLevel['user_type'] ?? null;
                             $selectedUserDeptId = $userRoleLevel['user_dept_id'] ?? null;
                             $selectedhierarchy_details = $userRoleLevel['hierarchy_details'] ?? null;
+
+                            // Session ka last hierarchy_details nikalo
+                            $selectedLastHierarchy = null;
+                            if ($selectedhierarchy_details) {
+                            $decodedSelected = is_string($selectedhierarchy_details)
+                            ? json_decode($selectedhierarchy_details, true)
+                            : (array) $selectedhierarchy_details;
+
+                            if (!empty($decodedSelected)) {
+                            $selectedLastHierarchy = end($decodedSelected);
+                            }
+                            }
                             @endphp
 
                             @foreach($data['authUserPerms'] as $perm)
@@ -34,24 +47,39 @@
                             $user_type = $perm->user_type;
                             $user_dept_id = $perm->user_dept_id ?? '';
                             $hierarchy = $perm->hierarchy_name ?? '';
-                            $rawHierarchyDetails = $perm->hierarchy_details
-                            ? json_encode($perm->hierarchy_details)
-                            : '';
 
-                            // ✅ yaha se correct role_selection uthao
-                            $roleSelection = $perm->user_type ?? '';
+                            // Raw hierarchy details (DB side)
+                            $decodedRaw = is_string($perm->hierarchy_details)
+                            ? json_decode($perm->hierarchy_details, true)
+                            : (array) $perm->hierarchy_details;
 
+                            $permLastHierarchy = null;
+                            if (!empty($decodedRaw)) {
+                            $permLastHierarchy = end($decodedRaw);
+                            }
+
+                            // Final check including last hierarchy_details
                             $isSelected =
                             $selectedRoleId == $perm->role_id &&
                             $selectedOrgHierLevelId == $org_hier_level_id &&
                             $selectedClientId == $client_id &&
                             $selectedCountryId == $country_id &&
                             $selectedUserType == $user_type &&
-                            $selectedUserDeptId == $user_dept_id;
-                            $selectedhierarchy_details == $rawHierarchyDetails;
+                            $selectedUserDeptId == $user_dept_id &&
+                            $selectedLastHierarchy == $permLastHierarchy;
                             @endphp
 
-                            <option value="{{ $perm->role_id }}"
+                            <option value="{{ $perm->id }}"
+                                data-org-hier-level-id="{{ $org_hier_level_id }}"
+                                data-client-id="{{ $client_id }}"
+                                data-country-id="{{ $country_id }}"
+                                data-user-type="{{ $user_type }}"
+                                data-user-dept-id="{{ $user_dept_id }}"
+                                data-raw-hierarchy-details='@json($perm->hierarchy_details)'
+                                {{ $isSelected ? 'selected' : '' }}>
+                                {{ $role->name }} ({{ $user_type }}) - ({{ $hierarchy }})
+                            </option>
+                            <!-- <option value="{{ $perm->role_id }}"
                                 data-org-hier-level-id="{{ $org_hier_level_id }}"
                                 data-client-id="{{ $client_id }}"
                                 data-country-id="{{ $country_id }}"
@@ -60,7 +88,7 @@
                                 data-raw-hierarchy-details="{{ $rawHierarchyDetails }}"
                                 {{ $isSelected ? 'selected' : '' }}>
                                 {{ $role->name }} ({{ $roleSelection }}) - ({{ $hierarchy }})
-                            </option>
+                            </option> -->
                             @endforeach
                         </select>
 
