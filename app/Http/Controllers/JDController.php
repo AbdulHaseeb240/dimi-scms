@@ -296,9 +296,10 @@ class JDController extends Controller
         $hierarchyDetails = is_array($hierarchy_details) ? array_column($hierarchy_details, 'org_hier_id') : [];
 
         $selectedMonth = $request->input('month', now()->format('Y-m'));
-        $ad_month = substr($selectedMonth, 5, 2);
+	        
+$ad_month = substr($selectedMonth, 5, 2);
         $ad_year = substr($selectedMonth, 0, 4);
-
+//	print_r($ad_month); print_R($ad_year);exit;
         // 🔹 Permission check
         $result = $this->checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year);
 
