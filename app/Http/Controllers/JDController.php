@@ -367,12 +367,19 @@ class JDController extends Controller
 
         // Extract used work types
         $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
-
+        $madaniEntries = $this->getMadaniMashwaraEntries(
+            $user_id,
+            $org_hier_level_id,
+            $selectedMonth,
+            $hierarchyDetails,
+            $user_type
+        );
         $viewData = [
             'workTypes'    => $workTypes,
             'dates'        => $dates,
             'savedEntries' => $savedEntries,
             'usedWorkTypes' => $usedWorkTypes,
+            'madaniEntries' => $madaniEntries,
         ];
         // if (empty($result)) {
         //     return response()->json([
