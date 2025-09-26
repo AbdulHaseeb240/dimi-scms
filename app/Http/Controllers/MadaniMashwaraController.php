@@ -81,7 +81,6 @@ class MadaniMashwaraController extends Controller
         return view('admin.madani-mashwara.list');
     }
 
-
     public function create(Request $request)
     {
         $selections = config('constants.ROLE_SELECTIONS');

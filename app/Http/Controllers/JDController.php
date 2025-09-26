@@ -76,8 +76,6 @@ class JDController extends Controller
         return view('admin.jd.jd-list.list');
     }
 
-
-
     public function create()
     {
         $jadwalTasks = JadwalTask::where('is_enable', 1)
