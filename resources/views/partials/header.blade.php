@@ -18,6 +18,7 @@
                             $selectedCountryId = $userRoleLevel['country_id'] ?? null;
                             $selectedUserType = $userRoleLevel['user_type'] ?? null;
                             $selectedUserDeptId = $userRoleLevel['user_dept_id'] ?? null;
+                            $selectedhierarchy_details = $userRoleLevel['hierarchy_details'] ?? null;
                             @endphp
 
                             @foreach($data['authUserPerms'] as $perm)
@@ -47,6 +48,7 @@
                             $selectedCountryId == $country_id &&
                             $selectedUserType == $user_type &&
                             $selectedUserDeptId == $user_dept_id;
+                            $selectedhierarchy_details == $rawHierarchyDetails;
                             @endphp
 
                             <option value="{{ $perm->role_id }}"
