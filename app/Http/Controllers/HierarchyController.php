@@ -82,7 +82,6 @@ class HierarchyController extends Controller
             $response = $this->kpisApiService->getOrgHierarchyLevelChild($params);
 
             if ($response['status'] !== 'success') {
-                // Log::error('Failed to fetch hierarchy levels', ['response' => $response]);
                 return response()->json([
                     'success' => false,
                     'message' => $response['message'] ?? 'Failed to fetch hierarchy levels.',
@@ -97,7 +96,6 @@ class HierarchyController extends Controller
         } catch (\Exception $e) {
             Log::error('Error in getClientHierLevels', [
                 'message' => $e->getMessage(),
-                // 'trace' => $e->getTraceAsString()
             ]);
             return response()->json([
                 'success' => false,
@@ -143,7 +141,9 @@ class HierarchyController extends Controller
             $clientId = $request->client_id;
             $jadwalId = $request->jadwal_id;
             $roleSelection = $request->role_selection; 
-            $departmentId = $request->department_id; 
+            $departmentId = $request->department_id;
+            $year = $request->year;   
+            $month = $request->month; 
 
 
             if (!$clientId || !$levelId) {
@@ -198,20 +198,28 @@ class HierarchyController extends Controller
                     ->when($departmentId, function ($q) use ($departmentId) {
                         $q->where('department_id', $departmentId);
                     })
-                    ->get();
+
+                    ->when($year, function ($q) use ($year) {
+                        $q->where('year', $year); 
+                    })
+                    ->when($month, function ($q) use ($month) {
+                        $q->where('month', $month); 
+                    })
+                    ->get();            
 
                 foreach ($assignedRows as $row) {
                     $decoded = json_decode($row->hierarchy_detail_id, true);
-                    if (is_array($decoded)) {
+
+                    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                         foreach ($decoded as $id) {
-                            $assignedHierarchyIds[] = (int)$id;
+                            if ($id) {
+                                $assignedHierarchyIds[] = (int) $id;
+                            }
                         }
                     }
                 }
-
                 $assignedHierarchyIds = array_unique($assignedHierarchyIds);
             }
-
             return response()->json([
                 'success' => true,
                 'data' => $results,
@@ -220,7 +228,6 @@ class HierarchyController extends Controller
         } catch (\Exception $e) {
             Log::error('Error in searchHierarchy', [
                 'message' => $e->getMessage(),
-                // 'trace' => $e->getTraceAsString()
             ]);
             return response()->json([
                 'success' => false,

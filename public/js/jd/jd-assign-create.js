@@ -19,7 +19,7 @@ $(document).ready(function () {
     years.forEach(year => {
         yearDropdown.append(`<option value="${year}">${year}</option>`);
     });
-     yearDropdown.val(currentYear).prop('disabled', false).trigger('change.select2');
+    yearDropdown.val(currentYear).prop('disabled', false).trigger('change.select2');
 
     function populateMonths(selectedYear) {
         const currentMonth = new Date().getMonth() + 1;
@@ -35,7 +35,7 @@ $(document).ready(function () {
                     `<option value="${monthValue}">${monthNames[index]}</option>`
                 );
             }
-             monthDropdown.val(currentMonth).prop('disabled', false).trigger('change.select2');
+            monthDropdown.val(currentMonth).prop('disabled', false).trigger('change.select2');
         } else if (parseInt(selectedYear) > currentYear) {
             for (let index = 0; index < monthNames.length; index++) {
                 const monthValue = index + 1;
@@ -43,7 +43,7 @@ $(document).ready(function () {
                     `<option value="${monthValue}">${monthNames[index]}</option>`
                 );
             }
-             monthDropdown.val(1).prop('disabled', false).trigger('change.select2');
+            monthDropdown.val(1).prop('disabled', false).trigger('change.select2');
         }
     }
     populateMonths(yearDropdown.val());
@@ -153,13 +153,17 @@ function search() {
             hl_id: lastHlId,
             'hd_id[]': hdIds,
             jadwal_id: jadwalId,
-            role_selection: role, 
-            department_id: $('#department_id').val() || null 
+            role_selection: role,
+            department_id: $('#department_id').val() || null,
+            year: $('#year').val(),
+            month: $('#month').val()
         },
         success: function (response) {
             if (response.success) {
                 let resultHtml = '';
-                const assignedHierarchyIds = response.assigned_hierarchy_ids || [];
+                const assignedHierarchyIds = Array.isArray(response.assigned_hierarchy_ids)
+                    ? response.assigned_hierarchy_ids.map(id => parseInt(id))
+                    : [];
                 if (Object.keys(response.data).length > 0) {
                     $.each(response.data, function (id, value) {
                         const isChecked = assignedHierarchyIds.includes(parseInt(id)) ? 'checked' : '';
