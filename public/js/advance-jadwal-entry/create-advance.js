@@ -72,21 +72,17 @@ $(function () {
 
         return `
             <div class="row g-3">
-                <div class="col-md-3">
-                    <label>Place</label>
-                    <input class="form-control" name="madani_place[${date}][${index}]" type="text" value="${existingPlace}">
-                </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label>Start Time</label>
-                    <input class="form-control" name="madani_start_time[${date}][${index}]" type="time" value="${existingStartTime}">
+                    <input class="form-control" name="madani_start_time[${date}][${index}]" type="time" value="${existingStartTime}" readonly>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label>End Time</label>
                     <input class="form-control" name="madani_end_time[${date}][${index}]" type="time" value="${existingEndTime}">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label>More Info</label>
-                    <input class="form-control" name="madani_more_info[${date}][${index}]" type="text" value="${existingMoreInfo}">
+                    <input class="form-control" name="madani_more_info[${date}][${index}]" type="text" value="${existingMoreInfo}" readonly>
                 </div>
             </div>`;
     }
