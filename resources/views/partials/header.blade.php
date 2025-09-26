@@ -79,16 +79,7 @@
                                 {{ $isSelected ? 'selected' : '' }}>
                                 {{ $role->name }} ({{ $user_type }}) - ({{ $hierarchy }})
                             </option>
-                            <!-- <option value="{{ $perm->role_id }}"
-                                data-org-hier-level-id="{{ $org_hier_level_id }}"
-                                data-client-id="{{ $client_id }}"
-                                data-country-id="{{ $country_id }}"
-                                data-user-type="{{ $user_type }}"
-                                data-user-dept-id="{{ $user_dept_id }}"
-                                data-raw-hierarchy-details="{{ $rawHierarchyDetails }}"
-                                {{ $isSelected ? 'selected' : '' }}>
-                                {{ $role->name }} ({{ $roleSelection }}) - ({{ $hierarchy }})
-                            </option> -->
+                          
                             @endforeach
                         </select>
 
