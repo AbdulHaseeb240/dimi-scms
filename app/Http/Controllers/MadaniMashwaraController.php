@@ -32,18 +32,16 @@ class MadaniMashwaraController extends Controller
         $this->middleware('permission:update-status-madani-mashwara', ['only' => ['update']]);
         $this->middleware('permission:madani-mashwara-edit', ['only' => ['edit', 'store']]);
         $this->middleware('permission:madani-mashwara-update', ['only' => ['update']]);
-    }  
+    }
     public function index(Request $request)
-    {      
+    {
         if ($request->ajax() || $request->wantsJson()) {
             $query = MadaniMashwara::select('id', 'subject', 'location', 'is_enable', 'time_date', 'admin_id')
                 ->with('user')
-                ->orderBy('created_at', 'desc')
-
-                ->when(session('active_role_id') != 1, function ($q) {
-                    $q->where('admin_id', auth::user()->id);
-                });      
-
+                ->orderBy('created_at', 'desc');
+            if (Auth::id() != 1) {
+                $query->where('admin_id', Auth::id());
+            }
             return DataTables::of($query)
                 ->addColumn('user_name', function ($madanimashwara) {
                     return $madanimashwara->user
