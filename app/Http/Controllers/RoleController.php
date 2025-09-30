@@ -209,44 +209,41 @@ class RoleController extends Controller
         $user = Auth::user();
         $role = Role::findOrFail($request->role_id);
 
-        // 1️⃣ Ensure user has the selected role (add if not exists)
+        // Ensure user has the selected role
         if (!$user->hasRole($role->name)) {
             $user->assignRole($role->name);
         }
 
-        // 2️⃣ Clear all direct permissions
+        // Clear direct permissions
         $user->permissions()->detach();
 
-        // 3️⃣ Sync only the selected role's permissions
         $user->syncPermissions($role->permissions);
-
         $authUserPerms = AuthUserPerms::where('user_id', $user->id)
             ->where('role_id', $request->role_id)
             ->where('org_hier_level_id', $request->org_hier_level_id)
-            ->where('client_id', $request->client_id)
-            ->where('country_id', $request->country_id)
+            ->where('client_id', (int) $request->client_id)
+            ->where('country_id', (int) $request->country_id)
             ->where('user_type', $request->user_type)
-            ->where('user_dept_id', $request->user_dept_id)
+           ->when($request->filled('user_dept_id'), function ($query) use ($request) {
+              $query->where('user_dept_id', (int) $request->user_dept_id);
+            })
             ->latest('id')
             ->first();
-        // 4️⃣ Store selected role in session
+
         session([
-            'active_role_id' => $request->role_id,
+            'active_role_id'   => $request->role_id,
             'active_role_name' => $role->name,
             'user_role_levels' => $authUserPerms
         ]);
 
-        // Set session flag for welcome modal
         Session::put('role_selected', true);
 
-        return redirect()->route('dashboard');
+        // 🔑 JSON response instead of redirect
+        return response()->json([
+            'status'       => 'success',
+            'redirect_url' => route('dashboard'),
+        ]);
     }
-
-
-
-
-
-
 
     public function switchRole(Request $request)
     {
