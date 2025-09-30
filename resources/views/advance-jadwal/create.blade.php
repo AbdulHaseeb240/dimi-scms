@@ -5,6 +5,9 @@
 
 @section('css')
     <style>
+        .madani-mashwara{
+            background-color: #d1e7dd !important;
+        }
         [dir="rtl"] .breadcrumb-button-row .text-md-end {
             text-align: end !important;
             justify-content: flex-start;
@@ -360,11 +363,16 @@
                                                     value="{{ $madaniEntry['place'] }}" 
                                                     name="madani_place[{{ $dateString }}][{{ $index }}]" readonly>
                                             </div>
-                                            <div class="col-md-4">
+                                            <div class="col-md-2">
                                                 <button type="button" 
                                                         class="btn btn-outline-secondary b-r-22 toggle-btn">
                                                         More Information
                                                 </button>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">
+                                                        {{ $madaniEntry['role_selection'] }}
+                                                </label>
                                             </div>
                                         </div>
                                         <div class="additional-fields" style="display: none;">

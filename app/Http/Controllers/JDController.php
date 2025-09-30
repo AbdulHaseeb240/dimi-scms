@@ -8,6 +8,7 @@ use App\Models\JadwalWork;
 use Illuminate\Http\Request;
 use App\Helpers\CommonHelper;
 use App\Models\AdvanceJadwal;
+use App\Models\EventAttendance;
 use App\Services\KpisApiService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -320,8 +321,8 @@ class JDController extends Controller
         // 🔹 Month + Dates + Saved Entries
         $user_id = Auth::id();
         $monthOptions = Helper::getMonthOptions($user_id);
-        $selectedMonth = collect($monthOptions)->firstWhere('selected', true);
-        $month = $selectedMonth ? $selectedMonth['value'] : now()->format('Y-m');
+        $selectedOption = collect($monthOptions)->firstWhere('value', $selectedMonth);
+        $month = $selectedOption ? $selectedOption['value'] : $selectedMonth;
         $dates = Helper::getDatesInMonth($month);
         $savedEntries = $this->getSavedEntries($user_id, $org_hier_level_id, $month);
 
@@ -378,7 +379,9 @@ class JDController extends Controller
                 'usedWorkTypes' => $usedWorkTypes,
             ])->with('error', 'You don’t have permission to fill this!');
         }
-        return view('advance-jadwal.create-advance-jadwal-partial', compact('dates', 'workTypes', 'savedEntries', 'usedWorkTypes'));
+        $madaniEntries = $this->getMadaniMashwaraEntries($user_id,$org_hier_level_id,$selectedMonth,$hierarchyDetails,$user_type
+        );
+        return view('advance-jadwal.create-advance-jadwal-partial', compact('dates', 'workTypes', 'savedEntries', 'usedWorkTypes','madaniEntries'));
     }
 
     private function checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year)
@@ -509,6 +512,7 @@ class JDController extends Controller
                     'end_time' => null,
                     'more_info' => $entry->work_details,
                     'madni_mashwara_id' => $entry->id,
+                    'role_selection' => $entry->role_selection
                 ];
             })->values();
         })
@@ -845,6 +849,7 @@ class JDController extends Controller
                 return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
             })
             ->toArray();
+        $isSubmittedJadwal =  
         // dd(DB::getQueryLog());
         // dd($workTypes);  
         $workTypes = !empty($workTypes) ? $workTypes : [];
@@ -1014,10 +1019,30 @@ class JDController extends Controller
                     ? json_encode(array_column(collect($data['questions'])->sortBy('question_index')->toArray(), 'answer'))
                     : null;
             }
-
+           
             try {
                 $task->save();
                 $doneTasks[] = $taskId;
+                if (array_key_exists('attendance_status', $data) && !is_null($data['attendance_status'])) {
+                    $attendanceData = [
+                        'advance_jd_id'       => $data['advance_jd_id'] ?? $taskId, // column is advance_jd_id
+                        'madani_mashwara_id'  => $data['madni_mashwara_id'] ?? null, // correct spelling
+                        'hierarchy_detail_id' => $data['hierarchy_detail_id'] ?? null,
+                        'created_by'          => $userId,
+                    ];
+                    $values = [
+                        'status' => $data['attendance_status'],
+                        'reason' => $data['attendance_reason'] ?? null,
+                    ];
+                    if ($values['status'] === 0 && empty($values['reason'])) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => "Reason is required when selecting 'No' for task {$taskId}"
+                        ], 422);
+                    }
+                
+                    EventAttendance::updateOrCreate($attendanceData, $values);
+                }
             } catch (\Exception $e) {
                 Log::error("Task save failed", ['task_id' => $taskId, 'error' => $e->getMessage()]);
             }
