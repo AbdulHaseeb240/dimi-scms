@@ -51,7 +51,7 @@ $(document).ready(function () {
                         let showQuestions = false;
                         let isReadonly = '';
                         if (task.madni_mashwara_id) {
-                            isReadonly = task.event_attendance_status !== null ? 'disabled' : '';
+                            isReadonly = task.madni_mashwara_id !== null ? 'readonly' : '';
                             const hasReason = task.event_attendance_status === '0' && task.reason;
                             replyContent = `
                                 <div class="form-check form-check-inline">
@@ -107,8 +107,16 @@ $(document).ready(function () {
                             replyContent = `
                                 <input type="text" class="form-control reply-input" value="${task.reply_value || ''}" placeholder="Enter reply">
                                 <div class="error-message reply-error">Please enter a reply</div>
-                                <div class="error-message error-message-reply"></div>`;
+                                <div class="error-message error-message-reply"></div>
+                                <div class="switch-container ${task.reply_value === '0' ? '' : 'hidden'} mt-2">
+                                    <div class="form-switch">
+                                        <input class="form-check-input switch-toggle" type="checkbox" id="switch_${task.id}">
+                                        <label class="form-check-label" for="switch_${task.id}">Add Alternate Work</label>
+                                    </div>
+                                </div>
+                                `;
                             showQuestions = task.reply_value && !isNaN(task.reply_value) && parseFloat(task.reply_value) > 0;
+                            
                         } else if (task.reply_option == 3) {
                             replyContent = `
                                 <div class="d-flex gap-2 align-items-center">
@@ -124,7 +132,14 @@ $(document).ready(function () {
                                             placeholder="Get" value="${task.get || ''}">
                                         <div class="error-message error-message-get"></div>
                                     </div>
-                                </div>`;
+                                </div>
+                                <div class="switch-container ${task.get === '0' ? '' : 'hidden'} mt-2">
+                                    <div class="form-switch">
+                                        <input class="form-check-input switch-toggle" type="checkbox" id="switch_${task.id}">
+                                        <label class="form-check-label" for="switch_${task.id}">Add Alternate Work</label>
+                                    </div>
+                                </div>
+                                `;
                             showQuestions = task.total && task.get && !isNaN(task.total) && !isNaN(task.get) && parseFloat(task.total) > 0 && parseFloat(task.get) > 0;
                         }
     
@@ -132,10 +147,10 @@ $(document).ready(function () {
                             <tr class="${task.mashwara_subject ? 'table-success' : ''}" data-task-id="${task.id}" data-reply-option="${task.reply_option}">
                                 <td data-label="Work">${task.work ?? task.mashwara_subject}</td>
                                 <td data-label="Place">${task.place ?? ''}</td>
-                                <td data-label="Start Time"><input type="time" class="form-control start-time" value="${task.start_time ?? ''}"></td>
+                                <td data-label="Start Time"><input type="time" class="form-control start-time" value="${task.start_time ?? ''}" ${isReadonly}></td>
                                 <td data-label="End Time"><input type="time" class="form-control end-time" value="${task.end_time ?? ''}"></td>
                                 <td data-label="More Info">
-                                    <textarea rows="2" class="form-control more-info" placeholder="More Info">${task.more_info ?? ''}</textarea>
+                                    <textarea rows="2" class="form-control more-info" placeholder="More Info" ${isReadonly}>${task.more_info ?? ''}</textarea>
                                     <div class="error-message error-message-more-info"></div>
                                 </td>
                                 <td data-label="Reply">${replyContent}</td>
@@ -143,7 +158,7 @@ $(document).ready(function () {
                         `;
     
                         // New row for alternate work using Bootstrap row and columns
-                        if (task.reply_option == 1) {
+                        if (task.reply_option == 1 || task.reply_option == 2 || task.reply_option == 3) {
                             rows += `
                                 <tr class="alternate-row hidden" data-task-id="${task.id}">
                                     <td colspan="6">
@@ -208,6 +223,14 @@ $(document).ready(function () {
                         }
                     });
                     $('#tasks-body').html(rows);
+                    if (res.isJadwalSubmitted === true) {
+                        $('.jadwal-submiited-alert').removeClass('d-none');
+                        $('.submitted-jadwal-msg').text('Jadwal Submitted');
+                        if (res.scheduleDelayPerms === false ) {
+                            $('#tasks-body').find('input, textarea, select, button').prop('disabled', true).addClass('readonly-lock');
+                            $('.save-all-btn').prop('disabled', true);
+                        }
+                    }
                 } else {
                     $('#tasks-body').html('<tr><td colspan="6" class="no-tasks">No advance jadwal received on this date</td></tr>');
                 }
@@ -257,11 +280,17 @@ $(document).ready(function () {
         let taskId = $(this).closest('tr').data('task-id');
         let replyValue = $(this).val().trim();
         let questionsRow = $(`tr.questions-row[data-task-id="${taskId}"]`);
+        let switchContainer = $(this).closest('tr').find('.switch-container');
         if (!isNaN(replyValue) && parseFloat(replyValue) > 0) {
             questionsRow.removeClass('hidden');
+            switchContainer.addClass('hidden'); 
+        } else if (!isNaN(replyValue) && parseFloat(replyValue) === 0) {
+            questionsRow.addClass('hidden');
+            switchContainer.removeClass('hidden'); 
         } else {
             questionsRow.addClass('hidden');
             questionsRow.find('.question-radio').prop('checked', false);
+            switchContainer.addClass('hidden'); 
         }
     });
 
@@ -278,6 +307,13 @@ $(document).ready(function () {
             questionsRow.find('.question-radio').prop('checked', false);
         }
     });
+    $(document).on('input', '.get-input', function () {
+        let replyValue = $(this).val().trim();
+        let switchContainer = $(this).closest('tr').find('.switch-container');
+        if (!isNaN(replyValue) && parseFloat(replyValue) === 0) {
+            switchContainer.removeClass('hidden'); 
+        }
+    });    
 
     $(document).on('click', '.save-all-btn', function () {
     let tasksMap = new Map(); // Use Map to ensure unique task_id
@@ -377,6 +413,32 @@ $(document).ready(function () {
                 hasError = true;
                 return;
             }
+            if (replyValue === '0' && row.find('.switch-toggle').prop('checked')) {
+                let alternateRow = $(`tr.alternate-row[data-task-id="${taskId}"]`);
+                let selectWork = alternateRow.find('.select-work').val();
+                let placeName = alternateRow.find('.place-name').val().trim();
+                let startTimeNew = alternateRow.find('.start-time-new').val();
+                let endTimeNew = alternateRow.find('.end-time-new').val();
+                let moreInfoNew = alternateRow.find('.more-info-new').val();
+                if (!selectWork) {
+                    alternateRow.find(`.error-message-select-work-${taskId}`).text('Please select a work').show();
+                    hasError = true;
+                }
+                if (!placeName) {
+                    alternateRow.find(`.error-message-place-name-${taskId}`).text('Please enter a place').show();
+                    hasError = true;
+                }
+                if (!hasError) {
+                    alternateWork = {
+                        work: selectWork,
+                        task_id: alternateRow.find('.select-work option:selected').data('task-id'),
+                        place: placeName,
+                        start_time: startTimeNew || null,
+                        end_time: endTimeNew || null,
+                        more_info: moreInfoNew || null
+                    };
+                }
+            }
         } else if (replyOption == 3) {
             total = row.find('.total-input').val().trim();
             get = row.find('.get-input').val().trim();
@@ -397,6 +459,32 @@ $(document).ready(function () {
             }
             total = parseFloat(total);
             get = parseFloat(get);
+            if (get === 0 && row.find('.switch-toggle').prop('checked')) {
+                let alternateRow = $(`tr.alternate-row[data-task-id="${taskId}"]`);
+                let selectWork = alternateRow.find('.select-work').val();
+                let placeName = alternateRow.find('.place-name').val().trim();
+                let startTimeNew = alternateRow.find('.start-time-new').val();
+                let endTimeNew = alternateRow.find('.end-time-new').val();
+                let moreInfoNew = alternateRow.find('.more-info-new').val();
+                if (!selectWork) {
+                    alternateRow.find(`.error-message-select-work-${taskId}`).text('Please select a work').show();
+                    hasError = true;
+                }
+                if (!placeName) {
+                    alternateRow.find(`.error-message-place-name-${taskId}`).text('Please enter a place').show();
+                    hasError = true;
+                }
+                if (!hasError) {
+                    alternateWork = {
+                        work: selectWork,
+                        task_id: alternateRow.find('.select-work option:selected').data('task-id'),
+                        place: placeName,
+                        start_time: startTimeNew || null,
+                        end_time: endTimeNew || null,
+                        more_info: moreInfoNew || null
+                    };
+                }
+            }
         }
 
         let showQuestions = false;
@@ -567,6 +655,8 @@ $(document).ready(function () {
                     },
                     success: function (res) {
                         if (res.success) {
+                            $('.jadwal-submiited-alert').removeClass('d-none');
+                            $('.submitted-jadwal-msg').text('Jadwal Submitted');
                             const Toast = Swal.mixin({
                                 toast: true,
                                 position: 'top-end',
@@ -584,7 +674,7 @@ $(document).ready(function () {
                             });
                         } else {
                             Swal.fire({
-                                title: 'Incomplete Jadwal',
+                                title: res.title || 'Error',
                                 text: res.message,
                                 icon: 'error',
                                 confirmButtonText: 'OK',
