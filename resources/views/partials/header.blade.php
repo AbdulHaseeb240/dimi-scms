@@ -12,60 +12,56 @@
                         <select name="header_role_id" id="header_role_id" class="form-control mt-2" required>
                             @php
                             $userRoleLevel = session('user_role_levels') ?? [];
-
                             $selectedRoleId = $userRoleLevel['role_id'] ?? null;
                             $selectedOrgHierLevelId = $userRoleLevel['org_hier_level_id'] ?? null;
                             $selectedClientId = $userRoleLevel['client_id'] ?? null;
                             $selectedCountryId = $userRoleLevel['country_id'] ?? null;
                             $selectedUserType = $userRoleLevel['user_type'] ?? null;
                             $selectedUserDeptId = $userRoleLevel['user_dept_id'] ?? null;
-                            $selectedhierarchyDetails = isset($userRoleLevel['hierarchy_details']) ? json_encode($userRoleLevel['hierarchy_details']) : json_encode([]);
-
-                            // FIXED: hierarchy_details decoding
-                            $rawHierarchyDetails = isset($userRoleLevel['hierarchy_details']) ? json_encode($userRoleLevel['hierarchy_details']) : json_encode([]);
                             @endphp
-                            @php
-                            @endphp
-                            @foreach($data['header_roles'] as $id => $role)
-                            @php
-                            // print_r($role);exit;
-                            $pivot = is_object($role) && isset($role->pivot) ? $role->pivot : null;
-                            $org_hier_level_id = ($pivot->org_hier_level_id ?? '');
 
-                            $matchedPerm = collect($data['authUserPerms'])->first(function ($perm) use ($org_hier_level_id) {
-                            return $perm->org_hier_level_id == $org_hier_level_id;
-                            });
+                            @foreach($data['authUserPerms'] as $perm)
+                            @php
+                            // Role uthao
+                            $role = $data['header_roles']->firstWhere('id', $perm->role_id);
+                            if (!$role) continue;
 
-                            $hierarchy = $matchedPerm->hierarchy_name ?? '';
-                            $client_id = $matchedPerm->client_id ?? '';
-                            $country_id = $matchedPerm->country_id ?? '';
-                            $user_type = $matchedPerm->user_type ?? '';
-                            $user_dept_id = $matchedPerm->user_dept_id ?? '';
-                            $rawHierarchyDetails = $matchedPerm && isset($matchedPerm->hierarchy_details)
-                            ? json_encode($matchedPerm->hierarchy_details)
+                            // Values from DB (authUserPerms)
+                            $org_hier_level_id = $perm->org_hier_level_id;
+                            $client_id = $perm->client_id;
+                            $country_id = $perm->country_id;
+                            $user_type = $perm->user_type;
+                            $user_dept_id = $perm->user_dept_id ?? '';
+                            $hierarchy = $perm->hierarchy_name ?? '';
+                            $rawHierarchyDetails = $perm->hierarchy_details
+                            ? json_encode(value: $perm->hierarchy_details)
                             : '';
 
+                            // ✅ yaha se correct role_selection uthao
+                            $roleSelection = $perm->user_type ?? '';
+
                             $isSelected =
-                            $selectedRoleId == $role->id &&
+                            $selectedRoleId == $perm->role_id &&
                             $selectedOrgHierLevelId == $org_hier_level_id &&
                             $selectedClientId == $client_id &&
                             $selectedCountryId == $country_id &&
                             $selectedUserType == $user_type &&
-                            $selectedUserDeptId == $user_dept_id &&
-                            $selectedhierarchyDetails == $rawHierarchyDetails;
+                            $selectedUserDeptId == $user_dept_id;
                             @endphp
-                            <option value="{{ $role->id }}"
+
+                            <option value="{{ $perm->role_id }}"
                                 data-org-hier-level-id="{{ $org_hier_level_id }}"
                                 data-client-id="{{ $client_id }}"
                                 data-country-id="{{ $country_id }}"
                                 data-user-type="{{ $user_type }}"
                                 data-user-dept-id="{{ $user_dept_id }}"
-                                data-raw-Hierarchy-Details="{{ $rawHierarchyDetails }}"
+                                data-raw-hierarchy-details="{{ $rawHierarchyDetails }}"
                                 {{ $isSelected ? 'selected' : '' }}>
-                                {{ $role->name }} ({{ $pivot->role_selection ?? '' }}) - ({{ $hierarchy }})
+                                {{ $role->name }} ({{ $roleSelection }}) - ({{ $hierarchy }})
                             </option>
                             @endforeach
                         </select>
+
                     </li>
                     <li class="header-language">
                         <div class="flex-shrink-0 dropdown" id="lang_selector">

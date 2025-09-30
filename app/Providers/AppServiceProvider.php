@@ -28,9 +28,9 @@ class AppServiceProvider extends ServiceProvider
     {
         require_once config_path('constants.php');
         view()->composer('partials.sidebar', function ($view) {
-            if (session()->has('cached_sidebar_menus')) {
-                $menus = session('cached_sidebar_menus');
-            } else {
+            // if (session()->has('cached_sidebar_menus')) {
+            //     $menus = session('cached_sidebar_menus');
+            // } else {
                 $roleId = session()->get('active_role_id');
 
                 $userPermissions = Auth::user()->roles
@@ -61,7 +61,7 @@ class AppServiceProvider extends ServiceProvider
                 ];
 
                 session(['cached_sidebar_menus' => $menus]);
-            }
+            // }
 
             View::share($menus);
         });

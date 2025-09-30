@@ -9,8 +9,9 @@
         height: 25px;
         margin-top: 0;
     }
-     /* Search bar alignment */
-     [dir="rtl"] .input-group {
+
+    /* Search bar alignment */
+    [dir="rtl"] .input-group {
         flex-direction: row-reverse;
     }
 
@@ -20,7 +21,6 @@
             text-align: end;
         }
     }
-   
 </style>
 @endsection
 
@@ -46,11 +46,11 @@
                                         <th>Account Title</th>
                                         <th>Username</th>
                                         <th>Role</th>
+                                        <th>Delay in schedule</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
                             </table>
-
                         </div>
                     </div>
                 </div>
@@ -60,10 +60,28 @@
         <!-- Data Table end -->
     </div>
 </main>
+<div class="modal fade" id="dateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Select Date/Time</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="date" id="chosenDate" class="form-control">
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="saveDateBtn" class="btn btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @endsection
 
 @section('script')
+<script>
+      window.userCanUpdateScheduleDelay = @json(auth()->user()->can('users-update_schedule_delay'));
+</script>
 <script src="{{asset('js/users/list.js')}}"></script>
-
 @endsection

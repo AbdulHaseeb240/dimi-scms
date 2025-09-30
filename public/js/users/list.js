@@ -1,4 +1,6 @@
 $(document).ready(function () {
+
+
     var table = $("#users-table").DataTable({
         processing: false,
         serverSide: true,
@@ -18,13 +20,37 @@ $(document).ready(function () {
             { data: "kc_username", name: "kc_username" },
             { data: "role_name", name: "roles.name" },
             {
+                data: "schedule_delay",
+                name: null,
+                render: function (data, type, row, meta) {
+                    let uniqueId = 'check_' + row.id;
+                    let isChecked = (parseInt(row.schedule_delay) == 1 && (row.deactivated_at == null || row.deactivated_at == "" || row.deactivated_at == "null"))
+                        ? 'checked'
+                        : '';
+
+                    return `
+                        <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
+                            <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
+                                <input class="toggle m-3 check5" 
+                                    data-id="${row.id}" 
+                                    id="${uniqueId}" 
+                                    type="checkbox" 
+                                    ${isChecked}>
+                                <label for="${uniqueId}"></label>
+                            </div>
+                        </div>
+                    `;
+                }
+            },
+
+            {
                 data: "action",
                 name: "action",
                 orderable: false,
                 searchable: false,
             },
         ],
-            initComplete: function () {
+        initComplete: function () {
             var searchBox = $("#users-table_filter input");
 
             // Remove default search label
@@ -70,7 +96,7 @@ $(document).ready(function () {
                 $(this).css("box-shadow", "0 0 10px rgba(255, 255, 255, 0.3)");
             }).on("blur", function () {
                 $(this).css("box-shadow", "none");
-            }); 
+            });
         },
     });
     var keycloakTable = $("#keycloak-users-table").DataTable({
@@ -79,15 +105,14 @@ $(document).ready(function () {
         bDestroy: true,
         searching: false,
         ajax: {
-            url: "/keycloak-users-list", // Your controller URL
+            url: "/keycloak-users-list", 
             type: "GET",
             data: function (d) {
-                // Adding extra parameters to send in the AJAX request
-                d.username = $("#username-search").val(); // Search value
+                d.username = $("#username-search").val(); 
             },
         },
         columns: [
-            { data: "id" }, // ID column
+            { data: "id" },
             { data: "username" },
             {
                 data: "action",
@@ -176,3 +201,52 @@ $("body").on("click", ".add_to_database", function () {
         }
     });
 });
+
+let selectedRowId = null;
+
+$('#users-table').on('change', '.toggle', function () {
+    let isChecked = $(this).is(':checked');
+    selectedRowId = $(this).attr('id').replace('check_', '');
+
+    if (isChecked) {
+        // Modal khol do
+        $('#dateModal').modal('show');
+    } else {
+        let currentTime = new Date().toISOString().split('T')[0]; // sirf date bhejny k liye
+        saveToggleData(selectedRowId, 0, null, currentTime);
+    }
+});
+
+// Save button in modal
+$('#saveDateBtn').on('click', function () {
+    let chosenDate = $('#chosenDate').val();
+    if (chosenDate) {
+        saveToggleData(selectedRowId, 1, chosenDate, null);
+        $('#dateModal').modal('hide');
+    }
+});
+
+// Agar modal date select kiye bagair band hua to toggle unchecked kar do
+$('#dateModal').on('hidden.bs.modal', function () {
+    if (!$('#chosenDate').val()) {
+        $('#check_' + selectedRowId).prop('checked', false);
+    }
+});
+
+// Function to save data
+function saveToggleData(rowId, status, activatedAt, deactivatedAt) {
+    $.ajax({
+        url: '/update-schedule-delay',
+        method: 'POST',
+        data: {
+            id: rowId,
+            status: status,
+            activated_at: activatedAt,
+            deactivated_at: deactivatedAt,
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function (res) {
+            console.log("Saved:", res);
+        }
+    });
+}

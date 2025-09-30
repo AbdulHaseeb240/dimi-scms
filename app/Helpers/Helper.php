@@ -334,7 +334,8 @@ class Helper
         ];
     }
 
-    public static function getCurrentAndPreviousYears() {
+    public static function getCurrentAndPreviousYears()
+    {
         $currentYear = date('Y');
         $years = [];
 
@@ -345,18 +346,19 @@ class Helper
 
         return $years;
     }
-    public static function getCurrentAndNextYears() {
+    public static function getCurrentAndNextYears()
+    {
         $currentYear = date('Y');
         $years = [];
-    
+
         // Add current year and next year
         for ($i = 0; $i <= 1; $i++) {
             $years[] = $currentYear + $i;
         }
-    
+
         return $years;
     }
-    
+
     public static function getMonths()
     {
         return [
@@ -373,5 +375,78 @@ class Helper
             'November',
             'December'
         ];
+    }
+
+    /**
+     * Get an array of the current month and the next 12 months.
+     *
+     * @return array
+     */
+    public static function getMonthOptions($userId = null)
+    {
+        $months = [];
+        $currentMonth = Carbon::now();
+
+        $defaultSelectedMonth = $currentMonth->format('Y-m');
+        $userId  = Auth::id();
+
+        $includeLastMonth = false;
+
+        if ($userId) {
+            $schedule = \App\Models\ScheduleDelay::where('user_id', $userId)->first();
+
+            if ($schedule) {
+                if ($schedule->schedule_delay == 1 && is_null($schedule->deactivated_at)) {
+                    // select last month
+                    $defaultSelectedMonth = $currentMonth->copy()->subMonth()->format('Y-m');
+                    $includeLastMonth = true;
+                } else {
+                    // deactivate hua → last month include nahi hoga
+                    $defaultSelectedMonth = $currentMonth->format('Y-m');
+                }
+            }
+        }
+
+        // agar delay active hai to last month bhi add karo
+        $start = $includeLastMonth ? -1 : 0;
+
+        // generate months
+        for ($i = $start; $i < 13; $i++) {
+            $month = $currentMonth->copy()->addMonths($i);
+            $value = $month->format('Y-m');
+
+            $months[] = [
+                'value'    => $value,
+                'label'    => $month->format('F Y'),
+                'selected' => $value == $defaultSelectedMonth,
+            ];
+        }
+
+        return $months;
+    }
+
+
+
+
+
+
+
+    /**
+     * Get an array of dates for a given month.
+     *
+     * @param string $yearMonth Format: 'YYYY-MM'
+     * @return \Illuminate\Support\Collection
+     */
+    public static function getDatesInMonth($yearMonth)
+    {
+        $date = Carbon::createFromFormat('Y-m', $yearMonth)->startOfMonth();
+        $daysInMonth = $date->daysInMonth;
+        $dates = [];
+
+        for ($day = 1; $day <= $daysInMonth; $day++) {
+            $dates[] = $date->copy()->setDay($day);
+        }
+
+        return collect($dates);
     }
 }

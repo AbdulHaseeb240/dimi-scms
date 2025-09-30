@@ -35,12 +35,11 @@ class JDAssignController  extends Controller
         $users = User::all();
         $jadwal_list = Jadwal::all();
 
-        try {       
+        try {
 
             $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
 
             return view('admin.jd.jd-assign.create', array_merge(['years' => $years, 'months' => $months, 'users' => $users, 'jadwal_list' => $jadwal_list], $getUserWiseHierarchyData));
-
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
@@ -52,7 +51,6 @@ class JDAssignController  extends Controller
     }
 
     public function store(Request $request)
-   
     {
         $validated = $request->validate([
             'year' => 'required|integer',
@@ -77,8 +75,6 @@ class JDAssignController  extends Controller
             $encodedHierarchyIds = json_encode($sortedHierarchyIds);
 
             $existingAssign = JadwalAssign::where([
-                'year' => $request->year,
-                'month' => $request->month,
                 'role_selection' => $request->role_selection,
                 'pms_country_id' => $request->pms_country_id,
                 'client_id' => $request->client_id,
@@ -88,20 +84,40 @@ class JDAssignController  extends Controller
             ])->latest()->first();
 
             if ($existingAssign) {
-                if ($existingAssign->jadwal_id == $request->jadwal_id) {
-                    $jadwalAssign = $existingAssign;
-                } else {
+                if ($existingAssign->year != $request->year || $existingAssign->month != $request->month) {
                     $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
-
-                    $existingAssign->update([
-                        'jadwal_id' => $request->jadwal_id,
+                    $jadwalAssign = JadwalAssign::create([
+                        'year' => $request->year,
+                        'month' => $request->month,
+                        'role_selection' => $request->role_selection,
+                        'pms_country_id' => $request->pms_country_id,
+                        'client_id' => $request->client_id,
+                        'department_id' => $request->input('department_id', null),
+                        'level' => $request->level,
                         'hierarchy_levels' => json_encode($hierarchy_levels),
+                        'hierarchy_detail_id' => $encodedHierarchyIds,
+                        'jadwal_id' => $request->jadwal_id,
                         'admin_id' => $adminId,
                         'status' => 1,
+                        'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+                } else {
+                    if ($existingAssign->jadwal_id == $request->jadwal_id) {
+                        $jadwalAssign = $existingAssign;
+                    } else {
+                        $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
 
-                    $jadwalAssign = $existingAssign;
+                        $existingAssign->update([
+                            'jadwal_id' => $request->jadwal_id,
+                            'hierarchy_levels' => json_encode($hierarchy_levels),
+                            'admin_id' => $adminId,
+                            'status' => 1,
+                            'updated_at' => now(),
+                        ]);
+
+                        $jadwalAssign = $existingAssign;
+                    }
                 }
             } else {
                 $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));

@@ -4,7 +4,7 @@
 @include('partials.loader')
 
 <!-- latest jquery-->
-<script src="{{ asset('assets/js/jquery-3.6.3.min.js') }}"></script>
+<script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}"></script>
 
 <script>
     $.ajaxSetup({
@@ -46,6 +46,10 @@
 
 <!-- sweetalert js-->
 <script src="{{ asset('assets/vendor/sweetalert/sweetalert.js') }}"></script>
+
+<!-- flatpickr calender-->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
 <!-- custom js-->
 <script src="{{ asset('js/custom-script.js') }}"></script>
