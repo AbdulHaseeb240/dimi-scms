@@ -30,7 +30,7 @@ $(document).ready(function () {
         const $select = $(`#${d.id}`);
         $select.select2({
             placeholder: d.placeholder,
-            allowClear: true
+            allowClear: false
         });
 
         // Set selected value after initialization
@@ -307,7 +307,7 @@ function loadDependentHierarchies() {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: true
+            allowClear: false
         }).trigger('change.select2');
 
         if (index === 0 || prevDropdownValue) {
