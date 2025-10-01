@@ -442,7 +442,13 @@
                                 </button>
                             </div>
                         </div>
-
+                        <div class="alert alert-primary alert-dismissible cookies-alert jadwal-submiited-alert d-none" role="alert">
+                            <div class="d-flex justify-content-center">
+                                <p class="mb-0 submitted-jadwal-msg">
+                                </p>
+                                <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
+                            </div>
+                        </div>
                         <div class="tasks-table table-responsive" id="tasks-table" data-today="{{ now()->format('Y-m-d') }}"
                             data-previous-month-start="{{ now()->subMonth()->startOfMonth()->format('Y-m-d') }}"
                             data-get-tasks-url="{{ route('jadwal.get-tasks-by-date') }}"

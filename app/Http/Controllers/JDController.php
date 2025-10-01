@@ -871,10 +871,7 @@ $ad_month = substr($selectedMonth, 5, 2);
                 return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
             })
             ->toArray();
-        $isSubmittedJadwal =
-            // dd(DB::getQueryLog());
-            // dd($workTypes);  
-            $workTypes = !empty($workTypes) ? $workTypes : [];
+        $workTypes = !empty($workTypes) ? $workTypes : [];
 
         $dates = [];
 
@@ -887,14 +884,46 @@ $ad_month = substr($selectedMonth, 5, 2);
     public function getTasksByDate(Request $request)
     {
         $userRoleLevels = session('user_role_levels');
+        $hierarchyDetails = $userRoleLevels['hierarchy_details']; 
+        $lastHierarchy = end($hierarchyDetails);
+        $orgHierId = $lastHierarchy['org_hier_id'] ?? null;
         $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
+        $user_type = $userRoleLevels['user_type'] ?? null;
+        $client_id = $userRoleLevels['client_id'] ?? null;
+        $dept_id = $userRoleLevels['user_dept_id'] ?? null;
+        $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+        $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null;
         $date = $request->input('date');
         $user_id = Auth::id();
 
         if (!$date || !$user_id) {
             return response()->json(['success' => false, 'message' => 'Invalid request']);
         }
+        $scheduleDelay = DB::table('schedule_delay')
+        ->where('user_id', $user_id)
+        ->orderByDesc('id')
+        ->first();
 
+        $scheduleDelayPerms = false;
+        $isJadwalSubmitted = false;
+        $requestMonth = \Carbon\Carbon::parse($date)->format('m');
+        $requestYear = \Carbon\Carbon::parse($date)->format('Y');
+        $isJadwalSubmitted = DB::table('jadwal_submission_details')
+        ->where('jadwal_type', 2)
+        ->where('month', $requestMonth)
+        ->where('year', $requestYear)
+        ->where('created_by', $user_id)
+        ->where('hierarchy_detail_id', $lastOrgHierId) 
+        ->exists();
+        if ($isJadwalSubmitted) {
+            if ($scheduleDelay && $scheduleDelay->activated_at) {
+                $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
+                $requestMonthYear = \Carbon\Carbon::parse($date)->format('Y-m');
+                if ($scheduleMonth === $requestMonthYear) {
+                    $scheduleDelayPerms = true;
+                }
+            }
+        }
         $rawTasks = AdvanceJadwal::where('advance_jadwals.user_id', $user_id)
             ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id)
             ->where('advance_jadwals.date', $date)
@@ -902,7 +931,7 @@ $ad_month = substr($selectedMonth, 5, 2);
             ->leftJoin('task_questions', 'jadwal_tasks.id', '=', 'task_questions.jadwal_task_id')
             ->leftJoin('jadwal_questions', 'task_questions.question_id', '=', 'jadwal_questions.id')
             ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
-            ->leftJoin('event_attendance', 'advance_jadwals.id', '=', 'event_attendance.advance_jd_id')
+            ->leftJoin('event_attendance', 'madani_mashwaras.id', '=', 'event_attendance.madani_mashwara_id')
             ->select(
                 'advance_jadwals.id',
                 'advance_jadwals.work',
@@ -944,11 +973,66 @@ $ad_month = substr($selectedMonth, 5, 2);
                 'mashwara_subject' => $first->mashwara_subject,
                 'hierarchy_details' => $first->hierarchy_details,
                 'event_attendance_status' => $first->event_attendance_status,
-                'reason' => $first->reason
+                'reason' => $first->reason,
+                'created_at' => $first->created_at, //for soting
             ];
         })->values()->toArray();
+        $usedMashwaraIds = array_filter(array_column($tasks, 'madni_mashwara_id'));
+
+        $missingMashwaras = DB::table('madani_mashwaras')
+            ->leftJoin('event_attendance', function ($join) use ($user_id, $orgHierId) {
+                $join->on('madani_mashwaras.id', '=', 'event_attendance.madani_mashwara_id')
+                     ->where('event_attendance.hierarchy_detail_id', $orgHierId);
+            })
+            ->whereNotIn('madani_mashwaras.id', $usedMashwaraIds)
+            ->whereDate('madani_mashwaras.time_date', $date)
+            ->where('madani_mashwaras.is_enable', 1)
+            ->whereJsonContains('madani_mashwaras.hierarchy_detail_id',$orgHierId)
+        
+            ->where('role_selection',$user_type)
+            ->where('client_id',$client_id)
+            ->where('department_id',$dept_id)
+            ->select(
+                'madani_mashwaras.id as madni_mashwara_id',
+                'madani_mashwaras.subject as mashwara_subject',
+                'madani_mashwaras.work_details',
+                'madani_mashwaras.location',
+                'madani_mashwaras.time_date',
+                'madani_mashwaras.hierarchy_detail_id',
+                'event_attendance.status as event_attendance_status',
+                'event_attendance.reason',
+                'madani_mashwaras.created_at',
+            )
+            ->get()
+            ->map(function ($mashwara) {
+                return [
+                    'id' => null,
+                    'work' => $mashwara->mashwara_subject,
+                    'place' => $mashwara->location,
+                    'start_time' => \Carbon\Carbon::parse($mashwara->time_date)->format('H:i:s'),
+                    'end_time' => null,
+                    'more_info' => null,
+                    'task_id' => null,
+                    'reply_option' => null,
+                    'reply_value' => null,
+                    'total' => null,
+                    'get' => null,
+                    'question_answers' => [],
+                    'questions' => [],
+                    'madni_mashwara_id' => $mashwara->madni_mashwara_id,
+                    'mashwara_subject' => $mashwara->mashwara_subject,
+                    'hierarchy_details' => $mashwara->hierarchy_detail_id,
+                    'event_attendance_status' => $mashwara->event_attendance_status,
+                    'reason' => $mashwara->reason,
+                    'created_at' => $mashwara->created_at,
+                ];
+            })->toArray();
+        $allTasks = array_merge($tasks, $missingMashwaras);
+        usort($allTasks, function ($a, $b) {
+            return strtotime($b['created_at']) <=> strtotime($a['created_at']);
+        });
         // dd($tasks);
-        return response()->json(['success' => true, 'tasks' => $tasks]);
+        return response()->json(['success' => true, 'tasks' => $allTasks,'scheduleDelayPerms' => $scheduleDelayPerms,'isJadwalSubmitted' => $isJadwalSubmitted]);
     }
 
     public function updatePracticalJadwal(UpdatePracticalJadwal $request)
@@ -975,7 +1059,9 @@ $ad_month = substr($selectedMonth, 5, 2);
                 continue;
 
             // Alternate Work Case
-            if (isset($data['alternate_work']) && ($data['reply_value'] ?? null) === '0') {
+            if (isset($data['alternate_work']) && (($data['reply_value'] ?? null) === '0'
+            || ($task->reply_option == 3 && ($data['get'] ?? null) == 0)
+            )) {
                 $alt = $data['alternate_work'];
 
                 $isChanged = (
@@ -1047,11 +1133,13 @@ $ad_month = substr($selectedMonth, 5, 2);
                 $doneTasks[] = $taskId;
                 if (array_key_exists('attendance_status', $data) && !is_null($data['attendance_status'])) {
                     $attendanceData = [
-                        'advance_jd_id'       => $data['advance_jd_id'] ?? $taskId, // column is advance_jd_id
                         'madani_mashwara_id'  => $data['madni_mashwara_id'] ?? null, // correct spelling
                         'hierarchy_detail_id' => $data['hierarchy_detail_id'] ?? null,
                         'created_by'          => $userId,
                     ];
+                    if (!empty($data['advance_jd_id'])) {
+                        $attendanceData['advance_jd_id'] = $data['advance_jd_id'];
+                    }
                     $values = [
                         'status' => $data['attendance_status'],
                         'reason' => $data['attendance_reason'] ?? null,
@@ -1078,6 +1166,8 @@ $ad_month = substr($selectedMonth, 5, 2);
     {
         $user_id = Auth::id();
         $org_hier_level_id = session('user_role_levels')['org_hier_level_id'] ?? null;
+        $hierarchy_details = session('user_role_levels')['hierarchy_details'] ?? [];
+        $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null;
         $month = $request->input('month');
         $year = substr($month, 0, 4);
         $month_number = substr($month, 5, 2);
@@ -1091,8 +1181,46 @@ $ad_month = substr($selectedMonth, 5, 2);
             ->whereMonth('date', $month_number)
             ->distinct('date')
             ->count('date');
-
+        $scheduleDelayPerms = false;
         if ($submitted_days >= $required_days) {
+            $scheduleDelay = DB::table('schedule_delay')
+            ->where('user_id', $user_id)
+            ->orderByDesc('id')
+            ->first();
+            $alreadySubmitted = DB::table('jadwal_submission_details')
+                ->where('jadwal_type', 2)
+                ->where('month', $month_number)
+                ->where('year', $year)
+                ->where('created_by', $user_id)
+                ->where('hierarchy_detail_id', $lastOrgHierId) // 👈 add if role-specific
+                ->first();
+
+            if ($alreadySubmitted) {
+                if ($scheduleDelay && $scheduleDelay->activated_at) {
+                    $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
+                    $requestMonthYear = \Carbon\Carbon::parse($month)->format('Y-m');
+                    if ($scheduleMonth === $requestMonthYear) {
+                        $scheduleDelayPerms = true;
+                    }
+                }
+                if ($scheduleDelayPerms) {
+                    DB::table('jadwal_submission_details')
+                        ->where('id', $alreadySubmitted->id)
+                        ->update([
+                            'updated_at' => now()
+                        ]);
+        
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Practical Jadwal updated successfully with permission.'
+                    ]);
+                }
+                return response()->json([
+                    'success' => false,
+                    'title' => 'Already Submitted',
+                    'message' => 'You have already submitted the Practical Jadwal for this month.'
+                ]);
+            }
             DB::table('jadwal_submission_details')->insert([
                 'jadwal_type' => 2,
                 'month' => $month_number,
@@ -1100,15 +1228,16 @@ $ad_month = substr($selectedMonth, 5, 2);
                 'ym_index' => $year . str_pad($month_number, 2, '0', STR_PAD_LEFT),
                 'numbers' => 3,
                 'submission_date' => now()->toDateString(),
+                'hierarchy_detail_id' => $lastOrgHierId,
                 'created_by' => $user_id,
                 'created_at' => now(),
-                'updated_at' => now(),
+                // 'updated_at' => now(),
             ]);
 
             return response()->json(['success' => true, 'message' => 'Practical Jadwal submitted successfully.']);
         } else {
             $pending_days = $required_days - $submitted_days;
-            return response()->json(['success' => false, 'message' => "Your jadwal for $pending_days days is still pending."]);
+            return response()->json(['success' => false, 'title' => 'Incomplete Jadwal' ,'message' => "Your jadwal for $pending_days days is still pending."]);
         }
     }
 
