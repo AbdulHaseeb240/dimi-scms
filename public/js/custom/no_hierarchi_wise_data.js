@@ -1,4 +1,6 @@
+
 $(document).ready(function () {
+    
     $('#role_selection').on('change', function () {
         toggleDropdowns();
     });
