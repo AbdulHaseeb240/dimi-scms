@@ -1039,39 +1039,6 @@ class JDController extends Controller
 
     public function updatePracticalJadwal(Request $request)
     {
-       // dd("asd");
-        // $validator = Validator::make($request->all(), [
-        //     'tasks' => 'required|array',
-        //     'tasks.*.task_id' => 'nullable|integer',
-        //     'tasks.*.madni_mashwara_id' => 'nullable|integer|exists:madani_mashwaras,id',
-        //     'tasks.*.hierarchy_detail_id' => 'required|integer',
-        //     'tasks.*.attendance_status' => 'required|in:0,1',
-        //     'tasks.*.start_time' => 'nullable|date_format:H:i:s',
-        //     'tasks.*.end_time' => 'nullable|date_format:H:i:s', // sirf format check
-        //     'tasks.*.attendance_reason' => 'nullable|string|max:255',
-        // ]);
-        
-        // $validator->after(function ($validator) use ($request) {
-        //     foreach ($request->input('tasks', []) as $index => $task) {
-        //         if (!empty($task['start_time']) && !empty($task['end_time'])) {
-        //             if (strtotime($task['end_time']) < strtotime($task['start_time'])) {
-        //                 $validator->errors()->add(
-        //                     "tasks.$index.end_time",
-        //                     "The end time must be after or equal to the start time."
-        //                 );
-        //             }
-        //         }
-        //     }
-        // });
-        
-        // if ($validator->fails()) {
-        //     return response()->json([
-        //         'success' => false,
-        //         'errors' => $validator->errors()
-        //     ], 422);
-        // }
-
-        // dd($request->all());
         $tasks = $request->input('tasks');
         $userId = Auth::id();
         $selectedMonth = now()->format('Y-m');
