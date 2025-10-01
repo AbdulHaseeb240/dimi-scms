@@ -16,6 +16,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 use App\Http\Requests\PracticalJadwal\UpdatePracticalJadwal;
+use Illuminate\Support\Facades\Validator;
 use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail, TaskUpdateCount, MadaniMashwara};
 
 class JDController extends Controller
@@ -39,7 +40,7 @@ class JDController extends Controller
         $this->middleware('permission:jadwal-delete-advance', ['only' => ['deleteAdvanceJadwal']]);
         $this->middleware('permission:practical-jadwal', ['only' => ['practical.jadwal']]);
         $this->middleware('permission:jadwal-get-tasks-by-date', ['only' => ['getTasksByDate']]);
-        $this->middleware('permission:jadwal-update-practical-jadwal', ['only' => ['updatePracticalJadwal']]);
+        $this->middleware('permission:practical-jadwal-update-task', ['only' => ['updatePracticalJadwal']]);
         $this->middleware('permission:jadwal-submit-practical-jadwal', ['only' => ['submitPracticalJadwal']]);
     }
     public function index(Request $request)
@@ -991,6 +992,7 @@ class JDController extends Controller
             ->where('role_selection',$user_type)
             ->where('client_id',$client_id)
             ->where('department_id',$dept_id)
+            ->where('madani_mashwaras.is_enable',1)
             ->select(
                 'madani_mashwaras.id as madni_mashwara_id',
                 'madani_mashwaras.subject as mashwara_subject',
@@ -1003,9 +1005,10 @@ class JDController extends Controller
                 'madani_mashwaras.created_at',
             )
             ->get()
-            ->map(function ($mashwara) {
+            ->map(function ($mashwara) use($orgHierId) {
                 return [
                     'id' => null,
+                    'is_mashwara' => true,
                     'work' => $mashwara->mashwara_subject,
                     'place' => $mashwara->location,
                     'start_time' => \Carbon\Carbon::parse($mashwara->time_date)->format('H:i:s'),
@@ -1020,7 +1023,7 @@ class JDController extends Controller
                     'questions' => [],
                     'madni_mashwara_id' => $mashwara->madni_mashwara_id,
                     'mashwara_subject' => $mashwara->mashwara_subject,
-                    'hierarchy_details' => $mashwara->hierarchy_detail_id,
+                    'hierarchy_details' => (int) $orgHierId,
                     'event_attendance_status' => $mashwara->event_attendance_status,
                     'reason' => $mashwara->reason,
                     'created_at' => $mashwara->created_at,
@@ -1034,8 +1037,41 @@ class JDController extends Controller
         return response()->json(['success' => true, 'tasks' => $allTasks,'scheduleDelayPerms' => $scheduleDelayPerms,'isJadwalSubmitted' => $isJadwalSubmitted]);
     }
 
-    public function updatePracticalJadwal(UpdatePracticalJadwal $request)
+    public function updatePracticalJadwal(Request $request)
     {
+       // dd("asd");
+        // $validator = Validator::make($request->all(), [
+        //     'tasks' => 'required|array',
+        //     'tasks.*.task_id' => 'nullable|integer',
+        //     'tasks.*.madni_mashwara_id' => 'nullable|integer|exists:madani_mashwaras,id',
+        //     'tasks.*.hierarchy_detail_id' => 'required|integer',
+        //     'tasks.*.attendance_status' => 'required|in:0,1',
+        //     'tasks.*.start_time' => 'nullable|date_format:H:i:s',
+        //     'tasks.*.end_time' => 'nullable|date_format:H:i:s', // sirf format check
+        //     'tasks.*.attendance_reason' => 'nullable|string|max:255',
+        // ]);
+        
+        // $validator->after(function ($validator) use ($request) {
+        //     foreach ($request->input('tasks', []) as $index => $task) {
+        //         if (!empty($task['start_time']) && !empty($task['end_time'])) {
+        //             if (strtotime($task['end_time']) < strtotime($task['start_time'])) {
+        //                 $validator->errors()->add(
+        //                     "tasks.$index.end_time",
+        //                     "The end time must be after or equal to the start time."
+        //                 );
+        //             }
+        //         }
+        //     }
+        // });
+        
+        // if ($validator->fails()) {
+        //     return response()->json([
+        //         'success' => false,
+        //         'errors' => $validator->errors()
+        //     ], 422);
+        // }
+
+        // dd($request->all());
         $tasks = $request->input('tasks');
         $userId = Auth::id();
         $selectedMonth = now()->format('Y-m');
@@ -1044,6 +1080,28 @@ class JDController extends Controller
 
         foreach ($request->tasks as $data) {
             $taskId = $data['task_id'];
+            if (array_key_exists('attendance_status', $data) && !is_null($data['attendance_status'])) {
+                $attendanceData = [
+                    'madani_mashwara_id'  => $data['madni_mashwara_id'] ?? null, // correct spelling
+                    'hierarchy_detail_id' => $data['hierarchy_detail_id'] ?? null,
+                    'created_by'          => $userId,
+                ];
+                if (!empty($data['advance_jd_id'])) {
+                    $attendanceData['advance_jd_id'] = $data['advance_jd_id'];
+                }
+                $values = [
+                    'status' => $data['attendance_status'],
+                    'reason' => $data['attendance_reason'] ?? null,
+                ];
+                if ($values['status'] === 0 && empty($values['reason'])) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Reason is required when selecting 'No' for task {$taskId}"
+                    ], 422);
+                }
+
+                EventAttendance::updateOrCreate($attendanceData, $values);
+            }
             if (in_array($taskId, $doneTasks))
                 continue;
 
@@ -1130,28 +1188,6 @@ class JDController extends Controller
             try {
                 $task->save();
                 $doneTasks[] = $taskId;
-                if (array_key_exists('attendance_status', $data) && !is_null($data['attendance_status'])) {
-                    $attendanceData = [
-                        'madani_mashwara_id'  => $data['madni_mashwara_id'] ?? null, // correct spelling
-                        'hierarchy_detail_id' => $data['hierarchy_detail_id'] ?? null,
-                        'created_by'          => $userId,
-                    ];
-                    if (!empty($data['advance_jd_id'])) {
-                        $attendanceData['advance_jd_id'] = $data['advance_jd_id'];
-                    }
-                    $values = [
-                        'status' => $data['attendance_status'],
-                        'reason' => $data['attendance_reason'] ?? null,
-                    ];
-                    if ($values['status'] === 0 && empty($values['reason'])) {
-                        return response()->json([
-                            'success' => false,
-                            'message' => "Reason is required when selecting 'No' for task {$taskId}"
-                        ], 422);
-                    }
-
-                    EventAttendance::updateOrCreate($attendanceData, $values);
-                }
             } catch (\Exception $e) {
                 Log::error("Task save failed", ['task_id' => $taskId, 'error' => $e->getMessage()]);
             }
