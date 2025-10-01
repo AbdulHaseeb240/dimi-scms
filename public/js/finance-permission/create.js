@@ -6,7 +6,7 @@ $(document).ready(function () {
     dropdowns.forEach(d => {
         $(`#${d.id}`).select2({
             placeholder: d.placeholder,
-            allowClear: true
+            allowClear: false
         });
     });
 

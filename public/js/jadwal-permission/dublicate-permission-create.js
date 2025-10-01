@@ -365,7 +365,7 @@ function loadDependentHierarchies() {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: true
+            allowClear: false
         }).trigger('change.select2');
 
         if (index === 0 || prevDropdownValue) {

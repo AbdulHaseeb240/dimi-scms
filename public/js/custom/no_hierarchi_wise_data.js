@@ -1,4 +1,6 @@
+
 $(document).ready(function () {
+    
     $('#role_selection').on('change', function () {
         toggleDropdowns();
     });
@@ -20,7 +22,7 @@ $(document).ready(function () {
     dropdowns.forEach(d => {
         $(`#${d.id}`).select2({
             placeholder: d.placeholder,
-            allowClear: true
+            allowClear: false
         });
     });
 
@@ -233,7 +235,7 @@ function loadDependentHierarchies() {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: true
+            allowClear: false
         }).trigger('change.select2');
 
         if (index === 0 || prevDropdownValue) {

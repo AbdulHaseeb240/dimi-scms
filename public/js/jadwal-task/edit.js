@@ -2,13 +2,13 @@ $(document).ready(function () {
     // Initialize Select2 for single-select dropdowns
     $('#pms_country_id, #client_id, #department_id, #level').select2({
         placeholder: 'Select an option',
-        allowClear: true
+        allowClear: false
     });
 
     // Initialize Select2 for multi-select dropdowns
     $('.select-basic-multiple-four').select2({
         placeholder: 'Select multiple options',
-        allowClear: true
+        allowClear: false
     });
 
     // Function to handle visibility of conditional fields based on level_task
