@@ -193,16 +193,35 @@ class JDController extends Controller
     }
     public function searchSelectedJd(Request $request)
     {
+        $year  = $request->year;
+        $month = $request->month;
 
-        // 2. Check if master (jadwal_assigns) record exists
-        $master = JadwalAssign::where([
-            ['year', '=', $request->year],
-            ['month', '=', $request->month],
-            ['role_selection', '=', $request->role_selection],
-            ['pms_country_id', '=', $request->pms_country_id],
-            ['client_id', '=', $request->client_id],
-            ['level', '=', $request->level],
-        ])->first();
+        // Convert request year-month to Carbon instance
+        $selectedDate = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
+
+        $master = null;
+
+        // backtrack loop (max 12 months tak, infinite loop se bachne ke liye)
+        for ($i = 0; $i < 12; $i++) {
+            $year  = $selectedDate->year;
+            $month = $selectedDate->month;
+
+            $master = JadwalAssign::where([
+                ['year', '=', $year],
+                ['month', '=', $month],
+                ['role_selection', '=', $request->role_selection],
+                ['pms_country_id', '=', $request->pms_country_id],
+                ['client_id', '=', $request->client_id],
+                ['level', '=', $request->level],
+            ])->first();
+
+            if ($master) {
+                break; // jaise hi record mil jaye loop se bahar aa jao
+            }
+
+            // ek month peeche chale jao
+            $selectedDate->subMonth();
+        }
 
         if (!$master) {
             return response()->json(['message' => 'No record found.', 'success' => false]);
@@ -213,13 +232,13 @@ class JDController extends Controller
                 return !is_null($item) && $item !== '';
             });
 
-            $lastLevel = end($levels); // This is a single value, not an array
+            $lastLevel = end($levels);
 
             $results = DB::table('jadwal_assigns as ja')
                 ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
-                ->select('j.jadwal_title', 'ja.hierarchy_detail_id')
-                ->where('ja.year', $request->year)
-                ->where('ja.month', $request->month)
+                ->select('j.jadwal_title', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
+                ->where('ja.year', $year)
+                ->where('ja.month', $month)
                 ->where('ja.role_selection', $request->role_selection)
                 ->where('ja.pms_country_id', $request->pms_country_id)
                 ->where('ja.client_id', $request->client_id)
@@ -230,6 +249,7 @@ class JDController extends Controller
                     return $dbLevels->contains($lastLevel);
                 });
         }
+
         if ($results->isEmpty()) {
             return response()->json([
                 'success' => false,
@@ -242,6 +262,7 @@ class JDController extends Controller
             'data' => $results,
         ]);
     }
+
     public function view($id)
     {
         $jadwal = Jadwal::with([
@@ -884,7 +905,7 @@ class JDController extends Controller
     public function getTasksByDate(Request $request)
     {
         $userRoleLevels = session('user_role_levels');
-        $hierarchyDetails = $userRoleLevels['hierarchy_details']; 
+        $hierarchyDetails = $userRoleLevels['hierarchy_details'];
         $lastHierarchy = end($hierarchyDetails);
         $orgHierId = $lastHierarchy['org_hier_id'] ?? null;
         $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
@@ -900,21 +921,21 @@ class JDController extends Controller
             return response()->json(['success' => false, 'message' => 'Invalid request']);
         }
         $scheduleDelay = DB::table('schedule_delay')
-        ->where('user_id', $user_id)
-        ->orderByDesc('id')
-        ->first();
+            ->where('user_id', $user_id)
+            ->orderByDesc('id')
+            ->first();
 
         $scheduleDelayPerms = false;
         $isJadwalSubmitted = false;
         $requestMonth = \Carbon\Carbon::parse($date)->format('m');
         $requestYear = \Carbon\Carbon::parse($date)->format('Y');
         $isJadwalSubmitted = DB::table('jadwal_submission_details')
-        ->where('jadwal_type', 2)
-        ->where('month', $requestMonth)
-        ->where('year', $requestYear)
-        ->where('created_by', $user_id)
-        ->where('hierarchy_detail_id', $lastOrgHierId) 
-        ->exists();
+            ->where('jadwal_type', 2)
+            ->where('month', $requestMonth)
+            ->where('year', $requestYear)
+            ->where('created_by', $user_id)
+            ->where('hierarchy_detail_id', $lastOrgHierId)
+            ->exists();
         if ($isJadwalSubmitted) {
             if ($scheduleDelay && $scheduleDelay->activated_at) {
                 $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
@@ -982,17 +1003,17 @@ class JDController extends Controller
         $missingMashwaras = DB::table('madani_mashwaras')
             ->leftJoin('event_attendance', function ($join) use ($user_id, $orgHierId) {
                 $join->on('madani_mashwaras.id', '=', 'event_attendance.madani_mashwara_id')
-                     ->where('event_attendance.hierarchy_detail_id', $orgHierId);
+                    ->where('event_attendance.hierarchy_detail_id', $orgHierId);
             })
             ->whereNotIn('madani_mashwaras.id', $usedMashwaraIds)
             ->whereDate('madani_mashwaras.time_date', $date)
             ->where('madani_mashwaras.is_enable', 1)
-            ->whereJsonContains('madani_mashwaras.hierarchy_detail_id',$orgHierId)
-        
-            ->where('role_selection',$user_type)
-            ->where('client_id',$client_id)
-            ->where('department_id',$dept_id)
-            ->where('madani_mashwaras.is_enable',1)
+            ->whereJsonContains('madani_mashwaras.hierarchy_detail_id', $orgHierId)
+
+            ->where('role_selection', $user_type)
+            ->where('client_id', $client_id)
+            ->where('department_id', $dept_id)
+            ->where('madani_mashwaras.is_enable', 1)
             ->select(
                 'madani_mashwaras.id as madni_mashwara_id',
                 'madani_mashwaras.subject as mashwara_subject',
@@ -1005,7 +1026,7 @@ class JDController extends Controller
                 'madani_mashwaras.created_at',
             )
             ->get()
-            ->map(function ($mashwara) use($orgHierId) {
+            ->map(function ($mashwara) use ($orgHierId) {
                 return [
                     'id' => null,
                     'is_mashwara' => true,
@@ -1034,7 +1055,7 @@ class JDController extends Controller
             return strtotime($b['created_at']) <=> strtotime($a['created_at']);
         });
         // dd($tasks);
-        return response()->json(['success' => true, 'tasks' => $allTasks,'scheduleDelayPerms' => $scheduleDelayPerms,'isJadwalSubmitted' => $isJadwalSubmitted]);
+        return response()->json(['success' => true, 'tasks' => $allTasks, 'scheduleDelayPerms' => $scheduleDelayPerms, 'isJadwalSubmitted' => $isJadwalSubmitted]);
     }
 
     public function updatePracticalJadwal(Request $request)
@@ -1084,7 +1105,7 @@ class JDController extends Controller
 
             // Alternate Work Case
             if (isset($data['alternate_work']) && (($data['reply_value'] ?? null) === '0'
-            || ($task->reply_option == 3 && ($data['get'] ?? null) == 0)
+                || ($task->reply_option == 3 && ($data['get'] ?? null) == 0)
             )) {
                 $alt = $data['alternate_work'];
 
@@ -1186,9 +1207,9 @@ class JDController extends Controller
         $scheduleDelayPerms = false;
         if ($submitted_days >= $required_days) {
             $scheduleDelay = DB::table('schedule_delay')
-            ->where('user_id', $user_id)
-            ->orderByDesc('id')
-            ->first();
+                ->where('user_id', $user_id)
+                ->orderByDesc('id')
+                ->first();
             $alreadySubmitted = DB::table('jadwal_submission_details')
                 ->where('jadwal_type', 2)
                 ->where('month', $month_number)
@@ -1211,7 +1232,7 @@ class JDController extends Controller
                         ->update([
                             'updated_at' => now()
                         ]);
-        
+
                     return response()->json([
                         'success' => true,
                         'message' => 'Practical Jadwal updated successfully with permission.'
@@ -1239,7 +1260,7 @@ class JDController extends Controller
             return response()->json(['success' => true, 'message' => 'Practical Jadwal submitted successfully.']);
         } else {
             $pending_days = $required_days - $submitted_days;
-            return response()->json(['success' => false, 'title' => 'Incomplete Jadwal' ,'message' => "Your jadwal for $pending_days days is still pending."]);
+            return response()->json(['success' => false, 'title' => 'Incomplete Jadwal', 'message' => "Your jadwal for $pending_days days is still pending."]);
         }
     }
 
