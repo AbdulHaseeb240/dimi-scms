@@ -21,9 +21,26 @@ $(document).ready(function () {
             { data: "role_name", name: "roles.name" },
             {
                 data: "schedule_delay",
-                name: "schedule_delay",
-                orderable: false,
-                searchable: false,
+                name: null,
+                render: function (data, type, row, meta) {
+                    let uniqueId = 'check_' + row.id;
+                    let isChecked = (parseInt(row.schedule_delay) == 1 && (row.deactivated_at == null || row.deactivated_at == "" || row.deactivated_at == "null"))
+                        ? 'checked'
+                        : '';
+
+                    return `
+                        <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
+                            <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
+                                <input class="toggle m-3 check5" 
+                                    data-id="${row.id}" 
+                                    id="${uniqueId}" 
+                                    type="checkbox" 
+                                    ${isChecked}>
+                                <label for="${uniqueId}"></label>
+                            </div>
+                        </div>
+                    `;
+                }
             },
 
             {
@@ -88,10 +105,10 @@ $(document).ready(function () {
         bDestroy: true,
         searching: false,
         ajax: {
-            url: "/keycloak-users-list",
+            url: "/keycloak-users-list", 
             type: "GET",
             data: function (d) {
-                d.username = $("#username-search").val();
+                d.username = $("#username-search").val(); 
             },
         },
         columns: [

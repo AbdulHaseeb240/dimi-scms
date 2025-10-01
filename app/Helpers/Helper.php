@@ -388,6 +388,7 @@ class Helper
         $currentMonth = Carbon::now();
 
         $defaultSelectedMonth = $currentMonth->format('Y-m');
+
         $userId  = Auth::id();
 
         $includeLastMonth = false;
@@ -397,11 +398,16 @@ class Helper
 
             if ($schedule) {
                 if ($schedule->schedule_delay == 1 && is_null($schedule->deactivated_at)) {
-                    // select last month
-                    $defaultSelectedMonth = $currentMonth->copy()->subMonth()->format('Y-m');
-                    $includeLastMonth = true;
+                    // Agar aaj month ka pehla din hai to current month select hoga
+                    if ($currentMonth->day == 1) {
+                        $defaultSelectedMonth = $currentMonth->format('Y-m'); // October select hoga
+                        $includeLastMonth = true; // September bhi list me rahega
+                    } else {
+                        // warna last month select hoga
+                        $defaultSelectedMonth = $currentMonth->copy()->subMonth()->format('Y-m'); // September select hoga
+                        $includeLastMonth = true;
+                    }
                 } else {
-                    // deactivate hua → last month include nahi hoga
                     $defaultSelectedMonth = $currentMonth->format('Y-m');
                 }
             }
@@ -414,7 +420,6 @@ class Helper
         for ($i = $start; $i < 13; $i++) {
             $month = $currentMonth->copy()->addMonths($i);
             $value = $month->format('Y-m');
-
             $months[] = [
                 'value'    => $value,
                 'label'    => $month->format('F Y'),
