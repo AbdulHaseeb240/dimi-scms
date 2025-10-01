@@ -34,7 +34,7 @@
                             $user_dept_id = $perm->user_dept_id ?? '';
                             $hierarchy = $perm->hierarchy_name ?? '';
                             $rawHierarchyDetails = $perm->hierarchy_details
-                            ? json_encode($perm->hierarchy_details)
+                            ? json_encode(value: $perm->hierarchy_details)
                             : '';
 
                             // ✅ yaha se correct role_selection uthao

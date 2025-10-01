@@ -49,10 +49,11 @@ class JDController extends Controller
                 ->with('user')
                 ->whereHas('works', function ($query) {
                     $query->where('is_enable', 1);
-                })->orderBy('created_at', 'desc')
-                ->when(session('active_role_id') != 1, function ($q) {
-                    $q->where('user_id', auth::user()->id);
-                });
+                })
+                ->orderBy('created_at', 'desc');
+            if (Auth::id() != 1) {
+                $query->where('user_id', Auth::id());
+            }
             return DataTables::of($query)
                 ->addColumn('user_name', function ($jadwal) {
                     return $jadwal->user ? ($jadwal->user->username ?? 'Unknown') : 'Unknown';
@@ -368,12 +369,19 @@ class JDController extends Controller
 
         // Extract used work types
         $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
-
+        $madaniEntries = $this->getMadaniMashwaraEntries(
+            $user_id,
+            $org_hier_level_id,
+            $selectedMonth,
+            $hierarchyDetails,
+            $user_type
+        );
         $viewData = [
             'workTypes'    => $workTypes,
             'dates'        => $dates,
             'savedEntries' => $savedEntries,
             'usedWorkTypes' => $usedWorkTypes,
+            'madaniEntries' => $madaniEntries,
         ];
         // if (empty($result)) {
         //     return response()->json([
@@ -389,9 +397,10 @@ class JDController extends Controller
                 ]);
             }
         }
-        $madaniEntries = $this->getMadaniMashwaraEntries($user_id,$org_hier_level_id,$selectedMonth,$hierarchyDetails,$user_type
-        );
-        return view('advance-jadwal.create-advance-jadwal-partial', compact('dates', 'workTypes', 'savedEntries', 'usedWorkTypes','madaniEntries'));
+        return response()->json(data: [
+            'html'  => view('advance-jadwal.create-advance-jadwal-partial', $viewData)->render(),
+            'error' => null,
+        ]);
     }
 
     private function checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year)
@@ -501,33 +510,33 @@ class JDController extends Controller
         if (!$user_id) return [];
         $lastId = end($hierarchyDetails);
         return MadaniMashwara::where('is_enable', 1)
-        ->where(function ($q) use ($lastId) {
-            // $q->whereJsonContains('hierarchy_levels', $lastId)
-              $q->WhereJsonContains('hierarchy_detail_id', $lastId);
-        })
-        ->where('role_selection', $user_type)
-        ->whereYear('time_date', substr($month, 0, 4))
-        ->whereMonth('time_date', substr($month, 5, 2))
-        ->orderBy('id', 'asc')
-        ->get()
-        ->groupBy(function ($entry) {
-            return date('Y-m-d', strtotime($entry->time_date));
-        })
-        ->map(function ($group) {
-            return $group->map(function ($entry) {
-                return [
-                    'id' => $entry->id,
-                    'work' => $entry->subject,
-                    'place' => $entry->location,
-                    'start_time' => date('H:i:s', strtotime($entry->time_date)),
-                    'end_time' => null,
-                    'more_info' => $entry->work_details,
-                    'madni_mashwara_id' => $entry->id,
-                    'role_selection' => $entry->role_selection
-                ];
-            })->values();
-        })
-        ->toArray();
+            ->where(function ($q) use ($lastId) {
+                // $q->whereJsonContains('hierarchy_levels', $lastId)
+                $q->WhereJsonContains('hierarchy_detail_id', $lastId);
+            })
+            ->where('role_selection', $user_type)
+            ->whereYear('time_date', substr($month, 0, 4))
+            ->whereMonth('time_date', substr($month, 5, 2))
+            ->orderBy('id', 'asc')
+            ->get()
+            ->groupBy(function ($entry) {
+                return date('Y-m-d', strtotime($entry->time_date));
+            })
+            ->map(function ($group) {
+                return $group->map(function ($entry) {
+                    return [
+                        'id' => $entry->id,
+                        'work' => $entry->subject,
+                        'place' => $entry->location,
+                        'start_time' => date('H:i:s', strtotime($entry->time_date)),
+                        'end_time' => null,
+                        'more_info' => $entry->work_details,
+                        'madni_mashwara_id' => $entry->id,
+                        'role_selection' => $entry->role_selection
+                    ];
+                })->values();
+            })
+            ->toArray();
     }
 
     public function storeAdvanceJadwal(Request $request)
@@ -1117,7 +1126,7 @@ class JDController extends Controller
                     ? json_encode(array_column(collect($data['questions'])->sortBy('question_index')->toArray(), 'answer'))
                     : null;
             }
-           
+
             try {
                 $task->save();
                 $doneTasks[] = $taskId;
@@ -1140,7 +1149,7 @@ class JDController extends Controller
                             'message' => "Reason is required when selecting 'No' for task {$taskId}"
                         ], 422);
                     }
-                
+
                     EventAttendance::updateOrCreate($attendanceData, $values);
                 }
             } catch (\Exception $e) {
