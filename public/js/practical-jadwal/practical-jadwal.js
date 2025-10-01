@@ -53,26 +53,27 @@ $(document).ready(function () {
                         if (task.madni_mashwara_id) {
                             isReadonly = task.madni_mashwara_id !== null ? 'readonly' : '';
                             const hasReason = task.event_attendance_status === '0' && task.reason;
+                            let uniqueId = task.id ?? task.madni_mashwara_id;
                             replyContent = `
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input f-s-18 reply-radio attendance-radio"
-                                           id="yes_${task.id}"
-                                           name="attendance_${task.id}"
-                                           data-advance-jd-id="${task.id}" 
+                                           id="yes_${uniqueId}"
+                                           name="attendance_${uniqueId}"
+                                           data-advance-jd-id="${uniqueId}" 
                                            data-mashwara-id="${task.madni_mashwara_id}"
                                            data-hierarchy-detail-id = "${task.hierarchy_details}"
                                            type="radio" value="yes" ${task.event_attendance_status === '1' ? 'checked' : ''}>
-                                    <label class="form-check-label" for="yes_${task.id}">Yes</label>
+                                    <label class="form-check-label" for="yes_${uniqueId}">Yes</label>
                                 </div>
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input f-s-18 reply-radio attendance-radio"
-                                           id="no_${task.id}"
-                                           name="attendance_${task.id}"
-                                           data-advance-jd-id="${task.id}" 
+                                           id="no_${uniqueId}"
+                                           name="attendance_${uniqueId}"
+                                           data-advance-jd-id="${uniqueId}" 
                                            data-mashwara-id="${task.madni_mashwara_id}"
                                            data-hierarchy-detail-id = "${task.hierarchy_details}"
                                            type="radio" value="no" ${task.event_attendance_status === '0' ? 'checked' : ''}>
-                                   <label class="form-check-label" for="no_${task.id}">
+                                   <label class="form-check-label" for="no_${uniqueId}">
                                         No 
                                     </label>
 
@@ -518,7 +519,7 @@ $(document).ready(function () {
         }
 
         tasksMap.set(taskId, {
-            task_id: taskId,
+            task_id: taskId ?? attendance.data('mashwara-id'),
             start_time: startTime || null,
             end_time: endTime || null,
             more_info: moreInfo || null,
