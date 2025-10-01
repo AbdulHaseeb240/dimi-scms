@@ -46,7 +46,9 @@
                                         <th>Account Title</th>
                                         <th>Username</th>
                                         <th>Role</th>
-                                        <th>Delay in schedule</th>
+                                        @can('update-schedule-delay')
+                                            <th>Delay in schedule</th>
+                                        @endcan
                                         <th>Action</th>
                                     </tr>
                                 </thead>
