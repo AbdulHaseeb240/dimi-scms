@@ -17,7 +17,6 @@ use Illuminate\Support\Facades\Cache;
 use App\Services\KpisApiService;
 use App\Models\{ScheduleDelay, AuthUserPerms, User};
 use Carbon\Carbon;
-
 class UserController extends Controller
 {
     protected $kpisApiService;
@@ -118,42 +117,13 @@ class UserController extends Controller
             }
 
             return DataTables::of($query)
-                ->addColumn('schedule_delay', function ($value) {
-                    // Generate unique ID based on DB row ID
-                    $uniqueId = 'check_' . $value->id;
-
-                    // Check condition
-                    $isChecked = ($value->schedule_delay == 1 && ($value->deactivated_at == null || $value->deactivated_at == "" || $value->deactivated_at == "null"))
-                        ? 'checked'
-                        : '';
-
-                    // Only show toggle if user has permission
-                    if (Auth::user()->can('update-schedule-delay')) {
-                        return '
-                            <div class="card-body main-switch main-switch-color switch-unchecked switch_border">
-                                <div class="switch-primary switch-unchecked-primary switch-border-primary my-3">
-                                    <input class="toggle m-3 check5" 
-                                        data-id="' . $value->id . '" 
-                                        id="' . $uniqueId . '" 
-                                        type="checkbox" 
-                                        ' . $isChecked . '>
-                                    <label for="' . $uniqueId . '"></label>
-                                </div>
-                            </div>
-                        ';
-                    }
-
-                    return '';
-                })
                 ->addColumn('action', function ($value) {
                     if (Auth::user()->can('user-edit')) {
                         return '<a href="' . route('users.edit', $value->id) . '" class="btn btn-light-success icon-btn b-r-4">
-                        <i class="ti ti-edit text-success"></i>
-                    </a>';
+                            <i class="ti ti-edit text-success"></i>
+                        </a>';
                     }
-                    return '';
                 })
-                ->rawColumns(['schedule_delay', 'action']) // important for rendering HTML
                 ->make(true);
         }
 
@@ -617,4 +587,6 @@ class UserController extends Controller
 
         return response()->json(['success' => true, 'data' => $schedule]);
     }
+
+
 }
