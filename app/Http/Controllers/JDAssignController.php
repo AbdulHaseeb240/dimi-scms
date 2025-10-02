@@ -48,7 +48,7 @@ class JDAssignController  extends Controller
             return view('admin.jd.jd-assign.create', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
-    }
+    }  
 
     public function store(Request $request)
     {
@@ -63,87 +63,59 @@ class JDAssignController  extends Controller
             'jadwal_id' => 'required|integer',
             'hierarchy_ids' => 'required|array',
             'hierarchy_levels' => 'required|array'
-        ]);
+        ]); 
 
         try {
             DB::beginTransaction();
-
             $adminId = Auth::id();
             $hierarchyIds = array_filter($request->input('hierarchy_ids', []));
-            $sortedHierarchyIds = $hierarchyIds;
-            sort($sortedHierarchyIds);
-            $encodedHierarchyIds = json_encode($sortedHierarchyIds);
+            sort($hierarchyIds);
+            $encodedHierarchyIds = json_encode($hierarchyIds);
+            $hierarchyLevels = array_filter($request->input('hierarchy_levels', []));
+            $encodedHierarchyLevels = json_encode($hierarchyLevels);
 
-            $existingAssign = JadwalAssign::where([
+            $latestRecord = JadwalAssign::where([
+                'year' => $request->year,
+                'month' => $request->month,
                 'role_selection' => $request->role_selection,
                 'pms_country_id' => $request->pms_country_id,
                 'client_id' => $request->client_id,
                 'department_id' => $request->input('department_id', null),
                 'level' => $request->level,
-                'hierarchy_detail_id' => $encodedHierarchyIds,
-            ])->latest()->first();
+                'is_latest' => 0,
+            ])
+                ->where('hierarchy_levels', $encodedHierarchyLevels)
+                ->where('hierarchy_detail_id', $encodedHierarchyIds)
+                ->latest('created_at')
+                ->first();
 
-            if ($existingAssign) {
-                if ($existingAssign->year != $request->year || $existingAssign->month != $request->month) {
-                    $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
-                    $jadwalAssign = JadwalAssign::create([
-                        'year' => $request->year,
-                        'month' => $request->month,
-                        'role_selection' => $request->role_selection,
-                        'pms_country_id' => $request->pms_country_id,
-                        'client_id' => $request->client_id,
-                        'department_id' => $request->input('department_id', null),
-                        'level' => $request->level,
-                        'hierarchy_levels' => json_encode($hierarchy_levels),
-                        'hierarchy_detail_id' => $encodedHierarchyIds,
-                        'jadwal_id' => $request->jadwal_id,
-                        'admin_id' => $adminId,
-                        'status' => 1,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                } else {
-                    if ($existingAssign->jadwal_id == $request->jadwal_id) {
-                        $jadwalAssign = $existingAssign;
-                    } else {
-                        $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
-
-                        $existingAssign->update([
-                            'jadwal_id' => $request->jadwal_id,
-                            'hierarchy_levels' => json_encode($hierarchy_levels),
-                            'admin_id' => $adminId,
-                            'status' => 1,
-                            'updated_at' => now(),
-                        ]);
-
-                        $jadwalAssign = $existingAssign;
-                    }
-                }
-            } else {
-                $hierarchy_levels = array_filter($request->input('hierarchy_levels', []));
-
-                $jadwalAssign = JadwalAssign::create([
-                    'year' => $request->year,
-                    'month' => $request->month,
-                    'role_selection' => $request->role_selection,
-                    'pms_country_id' => $request->pms_country_id,
-                    'client_id' => $request->client_id,
-                    'department_id' => $request->input('department_id', null),
-                    'level' => $request->level,
-                    'hierarchy_levels' => json_encode($hierarchy_levels),
-                    'hierarchy_detail_id' => $encodedHierarchyIds,
-                    'jadwal_id' => $request->jadwal_id,
-                    'admin_id' => $adminId,
-                    'status' => 1,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+            if ($latestRecord) {
+                $latestRecord->update(['is_latest' => 1]);
             }
+
+            $newAssign = JadwalAssign::create([ 
+                'year' => $request->year,
+                'month' => $request->month,
+                'role_selection' => $request->role_selection,
+                'pms_country_id' => $request->pms_country_id,
+                'client_id' => $request->client_id,
+                'department_id' => $request->input('department_id', null),
+                'level' => $request->level,
+                'hierarchy_levels' => $encodedHierarchyLevels,
+                'hierarchy_detail_id' => $encodedHierarchyIds,
+                'jadwal_id' => $request->jadwal_id,
+                'admin_id' => $adminId,
+                'status' => 1,
+                'is_latest' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
             DB::commit();
             return redirect()->back()->with('success', 'Jadwal assigned successfully');
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error("Error in store", ['message' => $e->getMessage()]);
             return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
         }
     }
