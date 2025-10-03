@@ -906,6 +906,7 @@ class JDController extends Controller
 
         $scheduleDelayPerms = false;
         $isJadwalSubmitted = false;
+        $jadwalSubmittedDateCross = false;
         $requestMonth = \Carbon\Carbon::parse($date)->format('m');
         $requestYear = \Carbon\Carbon::parse($date)->format('Y');
         $isJadwalSubmitted = DB::table('jadwal_submission_details')
@@ -918,9 +919,18 @@ class JDController extends Controller
         if ($isJadwalSubmitted) {
             if ($scheduleDelay && $scheduleDelay->activated_at) {
                 $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
-                $requestMonthYear = \Carbon\Carbon::parse($date)->format('Y-m');
-                if ($scheduleMonth === $requestMonthYear) {
+                $currentDate = now()->toDateString();
+                $currentMonthYear = \Carbon\Carbon::parse($currentDate)->format('Y-m');
+                if ($scheduleMonth === $currentMonthYear) {
                     $scheduleDelayPerms = true;
+                }
+            }
+        }else{
+            if(!$scheduleDelay){
+                $requestDate = \Carbon\Carbon::parse($date);
+                $nextMonth5 = $requestDate->copy()->addMonth()->day(5)->endOfDay();
+                if (now()->greaterThan($nextMonth5)) {
+                    $jadwalSubmittedDateCross = true;
                 }
             }
         }
@@ -1034,7 +1044,7 @@ class JDController extends Controller
             return strtotime($b['created_at']) <=> strtotime($a['created_at']);
         });
         // dd($tasks);
-        return response()->json(['success' => true, 'tasks' => $allTasks,'scheduleDelayPerms' => $scheduleDelayPerms,'isJadwalSubmitted' => $isJadwalSubmitted]);
+        return response()->json(['success' => true, 'tasks' => $allTasks,'scheduleDelayPerms' => $scheduleDelayPerms,'isJadwalSubmitted' => $isJadwalSubmitted,'jadwalSubmittedDateCross' => $jadwalSubmittedDateCross]);
     }
 
     public function updatePracticalJadwal(Request $request)
@@ -1078,7 +1088,49 @@ class JDController extends Controller
                 ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
                 ->select('advance_jadwals.*', 'jadwal_tasks.reply_option')
                 ->first();
-
+            $userRoleLevels = session('user_role_levels');
+            $country_id = $userRoleLevels['country_id'] ?? null;
+            $client_id = $userRoleLevels['client_id'] ?? null;
+            $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
+            $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
+            $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+            $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null; 
+            $role_id = $userRoleLevels['role_id'] ?? null; 
+            if (!$task && !empty($data['madni_mashwara_id'])) {
+                $mashwara = MadaniMashwara::find($data['madni_mashwara_id']);
+                if ($mashwara) {
+                    $existingTask = AdvanceJadwal::where('user_id', $userId)
+                        ->where('madni_mashwara_id', $mashwara->id)
+                        ->where('country_id',$country_id)
+                        ->where('client_id',$client_id)
+                        ->where('user_dept_id',$user_dept_id)
+                        ->where('org_hier_level_id',$org_hier_level_id)
+                        ->where('hierarchy_details',$lastOrgHierId)
+                        ->where('role_id',$role_id)
+                        ->first();
+                    if (!$existingTask) {
+                        $task = new AdvanceJadwal();
+                        $task->user_id            = $userId;
+                        $task->role_id            = $role_id ?? null;
+                        $task->country_id         = $mashwara->pms_country_id;
+                        $task->client_id          = $mashwara->client_id;
+                        $task->user_dept_id       = $mashwara->department_id;
+                        $task->org_hier_level_id  = $mashwara->level;
+                        $task->hierarchy_details  = $data['hierarchy_detail_id'];
+                        $task->date               = now()->toDateString();
+                        $task->start_time         = $data['start_time'];
+                        $task->end_time           = $data['end_time'];
+                        $task->more_info          = $mashwara->work_details;
+                        $task->place              = $mashwara->location;
+                        $task->madni_mashwara_id  = $mashwara->id;
+                        $task->is_practical       = 1;
+                        $task->save();
+                    } else {
+                        $task = $existingTask;
+                    }
+                }
+            }
+                    
             if (!$task)
                 continue;
 
@@ -1194,7 +1246,7 @@ class JDController extends Controller
                 ->where('month', $month_number)
                 ->where('year', $year)
                 ->where('created_by', $user_id)
-                ->where('hierarchy_detail_id', $lastOrgHierId) // 👈 add if role-specific
+                ->where('hierarchy_detail_id', $lastOrgHierId)
                 ->first();
 
             if ($alreadySubmitted) {

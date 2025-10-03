@@ -227,10 +227,15 @@ $(document).ready(function () {
                     if (res.isJadwalSubmitted === true) {
                         $('.jadwal-submiited-alert').removeClass('d-none');
                         $('.submitted-jadwal-msg').text('Jadwal Submitted');
-                        if (res.scheduleDelayPerms === false ) {
+                        if (res.scheduleDelayPerms === false) {
                             $('#tasks-body').find('input, textarea, select, button').prop('disabled', true).addClass('readonly-lock');
                             $('.save-all-btn').prop('disabled', true);
                         }
+                    } else {
+                        if (res.jadwalSubmittedDateCross === true && res.scheduleDelayPerms === false) {
+                            $('#tasks-body').find('input, textarea, select, button').prop('disabled', true).addClass('readonly-lock');
+                            $('.save-all-btn').prop('disabled', true);
+                        } 
                     }
                 } else {
                     $('#tasks-body').html('<tr><td colspan="6" class="no-tasks">No advance jadwal received on this date</td></tr>');
@@ -636,6 +641,9 @@ $(document).ready(function () {
 });
 
     $(document).on('click', '.submit-jadwal-btn', function () {
+        let dateText = $("#selected-date").text(); 
+        let [year, month] = dateText.split("-");
+        let yearMonth = year + '-' + month;
         Swal.fire({
             title: 'Follow',
             text: 'Stop! Please confirm your practice Jadwal. Editing will not be possible after uploading.',
@@ -651,7 +659,7 @@ $(document).ready(function () {
                     url: submitUrl,
                     method: 'POST',
                     data: {
-                        month: currentMonth,
+                        month: yearMonth,
                         _token: csrfToken
                     },
                     success: function (res) {
