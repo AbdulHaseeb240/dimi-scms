@@ -214,7 +214,6 @@ class JDController extends Controller
                 ['client_id', '=', $request->client_id],
                 ['level', '=', $request->level],
                 ['is_latest', '=', 0],
-
             ])->first();
 
             if ($master) {
