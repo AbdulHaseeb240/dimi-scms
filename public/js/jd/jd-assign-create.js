@@ -5,12 +5,12 @@ $(document).ready(function () {
         { id: 'jadwal_list', placeholder: 'Select Jadwal' },
         { id: 'month', placeholder: 'Select Month' },
     ];
-    dropdowns.forEach(d => {
-        $(`#${d.id}`).select2({
-            placeholder: d.placeholder,
-            allowClear: true
-        });
-    });
+    // dropdowns.forEach(d => {
+    //     $(`#${d.id}`).select2({
+    //         placeholder: d.placeholder,
+    //         allowClear: false
+    //     });
+    // });
 
     const years = window.years || [];
     const currentYear = new Date().getFullYear();
@@ -52,7 +52,9 @@ $(document).ready(function () {
         const selectedYear = $(this).val();
         populateMonths(selectedYear);
     });
-    $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
+    if ($('input[name="rukny_shura_dept"]').val() != 'true' && $('input[name="rukny_shura"]').val() != 'true') {
+        $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
+    }
 
     $('select').on('change', function () {
         $(`#${this.id}_error`).text('');
@@ -69,29 +71,6 @@ function clearSearchResults() {
     $('#searchResults').empty();
     $('#validationError').addClass('d-none');
 }
-// function toggleDropdowns() {
-//     const role = $('#role_selection').val();
-//     const $deptContainer = $('#department_container');
-//     const $deptDropdown = $('#department_id');
-
-//     $('#pms_country_id').prop('disabled', true).val('').trigger('change');
-//     $('#client_id').prop('disabled', true).empty().append('<option value="">Select Client</option>').trigger('change');
-//     $deptDropdown.prop('disabled', true).empty().append('<option value="">Select Department</option>').trigger('change');
-//     $('#level').prop('disabled', true).empty().append('<option value="">Select Level</option>').trigger('change');
-//     $('#hierarchyRow').find('.hierarchy-dropdown').remove();
-
-//     if (role) {
-//         $('#pms_country_id').prop('disabled', false);
-//         if (role === 'Nigran') {
-//             $deptContainer.hide();
-//             $deptDropdown.prop('disabled', true).val('');
-//         } else {
-//             $deptContainer.show();
-//             $deptDropdown.prop('disabled', true);
-//         }
-//     }
-//     clearSearchResults();
-// }
 
 // Validate Save form
 function validateSaveForm() {
@@ -111,11 +90,12 @@ function validateSaveForm() {
             isValid = false;
         }
     });
-
-    if ($('#searchResults .result-checkbox:checked').length === 0) {
-        $('#validationErrorMessage').text('At least one checkbox must be selected');
-        $('#validationError').removeClass('d-none');
-        isValid = false;
+    if ($('input[name="rukny_shura"]').val() != 'true') {
+        if ($('#searchResults .result-checkbox:checked').length === 0) {
+            $('#validationErrorMessage').text('At least one checkbox must be selected');
+            $('#validationError').removeClass('d-none');
+            isValid = false;
+        }
     }
 
     return isValid;
@@ -175,12 +155,18 @@ function search() {
             hl_id_limit: levelId,
             hl_id: lastHlId,
             'hd_id[]': hdIds,
-            jadwal_id: jadwalId
+            jadwal_id: jadwalId,
+            role_selection: role,
+            department_id: $('#department_id').val() || null,
+            year: $('#year').val(),
+            month: $('#month').val()
         },
         success: function (response) {
             if (response.success) {
                 let resultHtml = '';
-                const assignedHierarchyIds = response.assigned_hierarchy_ids || [];
+                const assignedHierarchyIds = Array.isArray(response.assigned_hierarchy_ids)
+                    ? response.assigned_hierarchy_ids.map(id => parseInt(id))
+                    : [];
                 if (Object.keys(response.data).length > 0) {
                     $.each(response.data, function (id, value) {
                         const isChecked = assignedHierarchyIds.includes(parseInt(id)) ? 'checked' : '';

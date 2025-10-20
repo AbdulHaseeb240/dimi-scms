@@ -385,43 +385,53 @@ class Helper
     public static function getMonthOptions($userId = null)
     {
         $months = [];
-        $today = Carbon::today();
         $currentMonth = Carbon::now();
 
         $defaultSelectedMonth = $currentMonth->format('Y-m');
 
+        $userId  = Auth::id();
+
+        $includeLastMonth = false;
+
         if ($userId) {
             $schedule = \App\Models\ScheduleDelay::where('user_id', $userId)->first();
 
-            if ($schedule && $schedule->schedule_delay == 1) {
-                $activatedAt = Carbon::parse($schedule->activated_at);
-
-                if ($activatedAt->gte($today)) {
-                    $defaultSelectedMonth = $currentMonth->copy()->subMonth()->format('Y-m');
+            if ($schedule) {
+                if ($schedule->schedule_delay == 1 && is_null($schedule->deactivated_at)) {
+                    // Agar aaj month ka pehla din hai to current month select hoga
+                    if ($currentMonth->day == 1) {
+                        $defaultSelectedMonth = $currentMonth->format('Y-m'); // October select hoga
+                        $includeLastMonth = true; // September bhi list me rahega
+                    } else {
+                        // warna last month select hoga
+                        $defaultSelectedMonth = $currentMonth->copy()->subMonth()->format('Y-m'); // September select hoga
+                        $includeLastMonth = true;
+                    }
+                } else {
+                    $defaultSelectedMonth = $currentMonth->format('Y-m');
                 }
             }
         }
 
-        for ($i = -1; $i < 13; $i++) {
+        // agar delay active hai to last month bhi add karo
+        $start = $includeLastMonth ? -1 : 0;
+
+        // generate months
+        for ($i = $start; $i < 13; $i++) {
             $month = $currentMonth->copy()->addMonths($i);
             $value = $month->format('Y-m');
-
-            if ($i === -1 && $userId && isset($schedule)) {
-                $activatedAt = Carbon::parse($schedule->activated_at);
-                if ($activatedAt->lt($today) || $schedule->deactivated_at) {
-                    continue; 
-                }
-            }
-
             $months[] = [
-                'value' => $value,
-                'label' => $month->format('F Y'),
-                'selected' => $value === $defaultSelectedMonth
+                'value'    => $value,
+                'label'    => $month->format('F Y'),
+                'selected' => $value == $defaultSelectedMonth,
             ];
         }
 
         return $months;
     }
+
+
+
 
 
 

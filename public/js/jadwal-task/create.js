@@ -3,7 +3,7 @@ $(document).ready(function() {
     try {
         $('#pms_country_id, #client_id, #department_id, #multi_department_id, #level, .select-basic-multiple-four').select2({
             placeholder: 'Select an option',
-            allowClear: true
+            allowClear: false
         });
     } catch (e) {
         console.error('Select2 initialization error:', e);

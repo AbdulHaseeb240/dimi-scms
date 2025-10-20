@@ -1,7 +1,6 @@
 $(document).ready(function () {
     $('#header_role_id').on('change', function () {
-
-        const selected = $('#header_role_id option:selected'); // ✅ Correct ID
+        const selected = $('#header_role_id option:selected');
 
         const formData = {
             role_id: $('#header_role_id').val(),
@@ -18,7 +17,9 @@ $(document).ready(function () {
             type: 'POST',
             data: formData,
             success: function (response) {
-                window.location.href = response.redirect_url ?? '/dashboard';
+                if (response.status === 'success') {
+                    window.location.href = response.redirect_url;
+                }
             },
             error: function (xhr) {
                 console.error(xhr.responseText);

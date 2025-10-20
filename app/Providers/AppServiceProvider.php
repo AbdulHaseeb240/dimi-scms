@@ -129,6 +129,8 @@ class AppServiceProvider extends ServiceProvider
                             $permission->hierarchy_name = 'Unknown';
                         }
                     }
+                        //  For role IDs 29 & 30, handle JSON-based data
+
                 }
 
                 session(['cached_header_data' => $data]);

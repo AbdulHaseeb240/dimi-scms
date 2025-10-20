@@ -3,7 +3,7 @@ $(document).ready(function () {
 
     $('.select-basic-multiple-four').select2({
         placeholder: "Select Jadwal Work",
-        allowClear: true,
+        allowClear: false,
         multiple: true,
         ajax: {
             delay: 250,

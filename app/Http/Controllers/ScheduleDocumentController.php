@@ -21,7 +21,11 @@ class ScheduleDocumentController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = ScheduleDocument::with('creator', 'translations')->get();
+            $query = ScheduleDocument::with('creator', 'translations')
+                ->when(session('active_role_id') != 1, function ($q) {
+                    $q->where('created_by', auth()->user()->id);
+                })
+                ->get();
             return DataTables::of($query)
                 ->addColumn('title', function ($data) {
                     return $data->translations

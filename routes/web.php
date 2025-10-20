@@ -22,12 +22,17 @@ use App\Http\Controllers\{
     QuestionController,
     LanguageController,
     ScheduleDocumentController,
-    RukneShuraJDAssignController
+    MadaniMashwaraController,
+    EventAttendanceController,
+    RukneShura
 };
 use Illuminate\Support\Facades\Http;
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
+// Attendance QR Code Scan
+Route::get('/event-attendance/{mashwara_id}/{responsibility_id}/scan', [EventAttendanceController::class, 'scanAttendance'])
+    ->name('event-attendance.scan');
 
 Route::get('/check-keycloak-session', function () {
     $token = session('keycloak_access_token');
@@ -38,8 +43,8 @@ Route::get('/check-keycloak-session', function () {
 
     $response = Http::withToken($token)->get(
         config('services.keycloak.base_url') .
-        'realms/' . config('services.keycloak.realm') .
-        '/protocol/openid-connect/userinfo'
+            'realms/' . config('services.keycloak.realm') .
+            '/protocol/openid-connect/userinfo'
     );
 
     if ($response->successful()) {
@@ -48,7 +53,6 @@ Route::get('/check-keycloak-session', function () {
         return response()->json(['valid' => false], 401);
     }
 });
-
 
 // Route::get('/spaite-cache', [AuthController::class, 'sign_in']);
 Route::get('/', [AuthController::class, 'sign_in']);
@@ -112,11 +116,15 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/training-language-remove', [TrainingController::class, 'deleteTranslation'])->name('training.language.destroy');
 
     // Finance Permission
-
     Route::resource('finance-permission', FinanceController::class);
-    Route::resource('madani-mashwara', FinanceController::class);
 
+    // Madani Mashwara
+    Route::resource('madani-mashwara', MadaniMashwaraController::class);
+    Route::post('madani-mashwara/update-status', [MadaniMashwaraController::class, 'update_status'])->name('madani-mashwara.update_status');
 
+    // Event Attendance 
+    Route::resource('event-attendance', EventAttendanceController::class);    
+    Route::post('/event-attendance/update-attendance', [EventAttendanceController::class, 'updateAttendance'])->name('event-attendance.update-attendance');
 
     // Welcome Message
     Route::resource('welcome-message', WelcomeMessageController::class);
@@ -124,8 +132,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // Jadwal key kaam
     Route::resource('task', JadwalTaskController::class);
     Route::post('task/update-status/{id}', [jadwalTaskController::class, 'taskUpdateStatus'])->name('task.update-status');
-
-
     Route::resource('question', QuestionController::class);
     Route::post('question/update-status/{id}', [QuestionController::class, 'questionUpdateStatus'])->name('question.update.status');
 
@@ -159,10 +165,22 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/update-practical-jadwal', [JDController::class, 'updatePracticalJadwal'])->name('jadwal.update-practical-jadwal');
     Route::post('/jadwal/submit-practical-jadwal', [JDController::class, 'submitPracticalJadwal'])->name('jadwal.submit-practical-jadwal');
 
-
     Route::post('jadwal/tasks/store', [JDController::class, 'storeSingleTask'])->name('jadwal.tasks.store');
-
-
-    Route::resource('rukne-shura-jd-assign', RukneShuraJDAssignController::class);
-    
+    Route::post('/attendance-practicalJadwal', [EventAttendanceController::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.practicalJadwal');
+    //Routes Rukne Shura
+    Route::get('jd-assign-rukn-shura', [RukneShura::class, 'createJdShura'])->name('jd-assign.shura.create');
+    Route::get('jd-assign-rukn-shura-dept', [RukneShura::class, 'createJdShuraDept'])->name('jd-assign.shura-dept.create');
+    Route::post('jd-assign-rukn-shura-store', [RukneShura::class, 'storeJdRukneShura'])->name('jd-assign.shura.store');
+    Route::get('advance-jadwal-entry-shura', [RukneShura::class, 'create_advance_jadwal'])->name('advance.jadwal.entry.shura');
+    Route::post('/jadwal/store-advance-shura', [RukneShura::class, 'storeAdvanceJadwal'])->name('jadwal.store.advance.shura');
+    Route::get('jd/check-jd-shura', [RukneShura::class, 'check_jd_shura'])->name('jd.check_jd_shura');
+    Route::get('jd/check-jd-shura-dept', [RukneShura::class, 'check_jd_shura_dept'])->name('jd.check_jd_shura_dept');
+    Route::post('/get-selected-jd-shura', [RukneShura::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd_shura');
+    Route::post('/get-selected-jd-shura-dept', [RukneShura::class, 'searchSelectedDeptJd'])->middleware('auth')->name('search.selected_jd_shura_dept');
+    Route::get('practical-jadwal-shura', [RukneShura::class, 'practicalJadwal'])->name('practical.jadwal.shura');
+    Route::post('get-shura-tasks-by-date', [RukneShura::class, 'getTasksByDate'])->name('jadwal.get-shura-tasks-by-date');
+    Route::post('jadwal/shura/tasks/store', [RukneShura::class, 'storeSingleTask'])->name('jadwal.shura.tasks.store');
+    Route::post('/jadwal/update-shura-practical-jadwal', [RukneShura::class, 'updatePracticalJadwal'])->name('jadwal.update-shura-practical-jadwal');
+    Route::post('/jadwal/submit-shura-practical-jadwal', [RukneShura::class, 'submitPracticalJadwal'])->name('jadwal.submit-shura-practical-jadwal');
+    Route::post('/attendance-shuraPracticalJadwal', [RukneShura::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.shuraPracticalJadwal');
 });

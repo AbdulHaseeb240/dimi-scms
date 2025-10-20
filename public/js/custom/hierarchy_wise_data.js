@@ -19,7 +19,7 @@ $(document).ready(function () {
     },
     {
         id: 'jadwal_list',
-        placeholder: 'Select Dadwal'
+        placeholder: 'Select Jadwal'
     },
     {
         id: 'month',
@@ -307,7 +307,7 @@ function loadDependentHierarchies() {
 
         $dropdown.select2({
             placeholder: `Select ${levelName}`,
-            allowClear: true
+            allowClear: false
         }).trigger('change.select2');
 
         if (index === 0 || prevDropdownValue) {

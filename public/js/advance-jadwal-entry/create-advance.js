@@ -6,16 +6,21 @@ $(function () {
         // Toggle extra fields
         $('.toggle-btn').off('click').on('click', function () {
             const btn = $(this);
-            const container = btn.closest('.field-container');
+            const container = btn.closest('.field-container, .madani-mashwara');
             const extra = container.find('.additional-fields');
             const date = container.data('date');
             const index = container.data('index');
 
             if (extra.is(':visible')) {
-                extra.slideUp().empty();
+                extra.slideUp().empty(); // Clear content and hide
                 btn.text('More Information');
             } else {
-                extra.html(extraFieldsHTML(date, index)).slideDown();
+                if (container.hasClass('madani-mashwara')) {
+                    extra.html(madaniExtraFieldsHTML(date, index)).slideDown();
+                } else {
+                    extra.html(extraFieldsHTML(date, index)).slideDown();
+                }
+
                 btn.text('Hide More Information');
             }
         });
@@ -41,21 +46,48 @@ $(function () {
 
     // Extra fields HTML
     function extraFieldsHTML(date, index) {
+        const existingStartTime = $('input[name="start_time[' + date + '][' + index + ']"]').val() || '';
+        const existingEndTime = $('input[name="end_time[' + date + '][' + index + ']"]').val() || '';
+        const existingMoreInfo = $('input[name="more_info[' + date + '][' + index + ']"]').val() || '';
+
         return `
-        <div class="row g-3">
-            <div class="col-md-4">
-                <label>Start Time</label>
-                <input class="form-control" name="start_time[${date}][${index}]" type="time">
-            </div>
-            <div class="col-md-4">
-                <label>End Time</label>
-                <input class="form-control" name="end_time[${date}][${index}]" type="time">
-            </div>
-            <div class="col-md-4">
-                <label>More Information</label>
-                <input class="form-control" name="more_info[${date}][${index}]" type="text" placeholder="More Information">
-            </div>
-        </div>`;
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label>Start Time</label>
+                    <input class="form-control" name="start_time[${date}][${index}]" type="time" value="${existingStartTime}">
+                </div>
+                <div class="col-md-4">
+                    <label>End Time</label>
+                    <input class="form-control" name="end_time[${date}][${index}]" type="time" value="${existingEndTime}">
+                </div>
+                <div class="col-md-4">
+                    <label>More Information</label>
+                    <input class="form-control" name="more_info[${date}][${index}]" type="text" placeholder="More Information" value="${existingMoreInfo}">
+                </div>
+            </div>`;
+    }
+    // Extra fields HTML for Madani Mashwara
+    function madaniExtraFieldsHTML(date, index) {
+        const existingPlace = $('input[name="madani_place[' + date + '][' + index + ']"]').val() || '';
+        const existingStartTime = $('input[name="madani_start_time[' + date + '][' + index + ']"]').val() || '';
+        const existingEndTime = $('input[name="madani_end_time[' + date + '][' + index + ']"]').val() || '';
+        const existingMoreInfo = $('input[name="madani_more_info[' + date + '][' + index + ']"]').val() || '';
+
+        return `
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label>Start Time</label>
+                    <input class="form-control" name="madani_start_time[${date}][${index}]" type="time" value="${existingStartTime}" readonly>
+                </div>
+                <div class="col-md-4">
+                    <label>End Time</label>
+                    <input class="form-control" name="madani_end_time[${date}][${index}]" type="time" value="${existingEndTime}">
+                </div>
+                <div class="col-md-4">
+                    <label>More Info</label>
+                    <input class="form-control" name="madani_more_info[${date}][${index}]" type="text" value="${existingMoreInfo}" readonly>
+                </div>
+            </div>`;
     }
 
     // New row HTML
@@ -146,12 +178,27 @@ $(function () {
         const month = $(this).val();
         history.pushState({}, '', '?month=' + month);
         $.post(window.jadwalGetDatesUrl, { month, _token: window.csrfToken }, res => {
-            $('#formsContainer').html(res);
+            // ✅ sirf "html" property inject karo
+            $('#formsContainer').html(res.html);
+
             $('#jadwalForm input[name="selected_month"]').val(month);
             initUI();
+
+            // ✅ error message handle karo
+            if (res.error) {
+                Swal.fire({
+                    title: "",
+                    text: res.error,
+                    icon: "error",
+                    toast: false,
+                    position: "center",
+                    allowOutsideClick: false,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "OK!"
+                });
+            }
         }).fail(() => alert('Error loading dates.'));
     });
-
-    // First init
     initUI();
 });
