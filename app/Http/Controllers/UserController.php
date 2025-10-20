@@ -254,33 +254,44 @@ class UserController extends Controller
         return is_array($value) ? $value : json_decode($value, true);
     }
     public function update(Request $request, $id)
-    {
-        DB::beginTransaction();
-        try {
-            $userId = $id;
-            $user = User::find($userId);
-            $user->account_title = $request->account_title;
-            $user->save();
-            $duplicateMessages = [];
+{
+    DB::beginTransaction();
+    try {
+        $userId = $id;
+        $user = User::find($userId);
+        $user->account_title = $request->account_title;
+        $user->save();
+        $duplicateMessages = [];
 
-            if ($request->has('permissions') && is_array($request->permissions) && count($request->permissions)) {
-                foreach ($request->permissions as $permission) {
-                    $is_rukny_shura = $permission['is_rukny_shura'] ?? '';
-                    $roleId = $permission['role'] ?? null;
-                    $roleSelection = $permission['role_selection'] ?? null;
-                    $countryId = $permission['pms_country_id'] ?? null;
-                    $clientId = $permission['client_id'] ?? null;
-                    $departmentId = $permission['department_id'] ?? null;
-                    $hlId = $permission['level'] ?? null;
-                    $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
-                    $duplicateMessages = [];
-                    if($is_rukny_shura != 1){
-                    if (!$roleId || !$hlId) {
-                        continue;
-                    }
+        if ($request->has('permissions') && is_array($request->permissions) && count($request->permissions)) {
+            foreach ($request->permissions as $permission) {
+                $is_rukny_shura = $permission['is_rukny_shura'] ?? '';
+                $roleId = $permission['role'] ?? null;
+                $roleSelection = $permission['role_selection'] ?? null;
+                $countryId = $permission['pms_country_id'] ?? null;
+                $clientId = $permission['client_id'] ?? null;
+                $departmentId = $permission['department_id'] ?? null;
+                $hlId = $permission['level'] ?? null;
+                $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
+                $duplicateMessages = [];
+                if($is_rukny_shura != 1){
+                if (!$roleId || !$hlId) {
+                    continue;
+                }
 
-                    // ✅ Check for duplicate in AuthUserPerms
-                    $existsInAuthUserPerms = AuthUserPerms::where([
+                // ✅ Check for duplicate in AuthUserPerms
+                $existsInAuthUserPerms = AuthUserPerms::where([
+                    'user_id' => $userId,
+                    'role_id' => $roleId,
+                    'client_id' => $clientId,
+                    'user_dept_id' => $departmentId,
+                    'user_type' => $roleSelection,
+                    'country_id' => $countryId,
+                    'org_hier_level_id' => $hlId,
+                ])->where('hierarchy_details', json_encode($hierarchyDetails))->exists();
+
+                if (!$existsInAuthUserPerms) {
+                    AuthUserPerms::create([
                         'user_id' => $userId,
                         'role_id' => $roleId,
                         'client_id' => $clientId,
@@ -288,25 +299,26 @@ class UserController extends Controller
                         'user_type' => $roleSelection,
                         'country_id' => $countryId,
                         'org_hier_level_id' => $hlId,
-                    ])->where('hierarchy_details', json_encode($hierarchyDetails))->exists();
+                        'hierarchy_details' => $hierarchyDetails,
+                    ]);
+                } else {
+                    $duplicateMessages[] = "Already Added";
+                }
 
-                    if (!$existsInAuthUserPerms) {
-                        AuthUserPerms::create([
-                            'user_id' => $userId,
-                            'role_id' => $roleId,
-                            'client_id' => $clientId,
-                            'user_dept_id' => $departmentId,
-                            'user_type' => $roleSelection,
-                            'country_id' => $countryId,
-                            'org_hier_level_id' => $hlId,
-                            'hierarchy_details' => $hierarchyDetails,
-                        ]);
-                    } else {
-                        $duplicateMessages[] = "Already Added";
-                    }
+                // ✅ Check for duplicate in model_has_roles
+                $existsInModelHasRoles = DB::table('model_has_roles')->where([
+                    'role_id' => $roleId,
+                    'model_type' => User::class,
+                    'model_id' => $userId,
+                    'role_selection' => $roleSelection,
+                    'client_id' => $clientId,
+                    'department_id' => $departmentId,
+                    'country_id' => $countryId,
+                    'org_hier_level_id' => $hlId,
+                ])->exists();
 
-                    // ✅ Check for duplicate in model_has_roles
-                    $existsInModelHasRoles = DB::table('model_has_roles')->where([
+                if (!$existsInModelHasRoles) {
+                    DB::table('model_has_roles')->insert([
                         'role_id' => $roleId,
                         'model_type' => User::class,
                         'model_id' => $userId,
@@ -315,105 +327,100 @@ class UserController extends Controller
                         'department_id' => $departmentId,
                         'country_id' => $countryId,
                         'org_hier_level_id' => $hlId,
-                    ])->exists();
-
-                    if (!$existsInModelHasRoles) {
-                        DB::table('model_has_roles')->insert([
-                            'role_id' => $roleId,
-                            'model_type' => User::class,
-                            'model_id' => $userId,
-                            'role_selection' => $roleSelection,
-                            'client_id' => $clientId,
-                            'department_id' => $departmentId,
-                            'country_id' => $countryId,
-                            'org_hier_level_id' => $hlId,
-                        ]);
-                    } else {
-                        $duplicateMessages[] = "Already Added";
+                    ]);
+                } else {
+                    $duplicateMessages[] = "Already Added";
+                }
+             }else{
+               // Encode arrays into JSON for AuthUserPerms
+                $countryId    = isset($permission['pms_country_id']) ? $permission['pms_country_id'] : [];
+                $clientId     = isset($permission['client_id']) ? $permission['client_id'] : [];
+                $departmentId = isset($permission['department_id']) ? $permission['department_id'] : [];
+                
+                $existsInAuthUserPerms = AuthUserPerms::where('user_id', $userId)
+                ->where('role_id', $roleId)
+                ->where(function ($q) use ($countryId) {
+                    foreach ($countryId as $c) {
+                        $q->orWhereJsonContains('country_id', $c);
                     }
-                 }else{
-                   // Encode arrays into JSON for AuthUserPerms
-                    $countryId    = isset($permission['pms_country_id']) ? $permission['pms_country_id'] : [];
-                    $clientId     = isset($permission['client_id']) ? $permission['client_id'] : [];
-                    $departmentId = isset($permission['department_id']) ? $permission['department_id'] : [];
-                    
-                    $existsInAuthUserPerms = AuthUserPerms::where('user_id', $userId)
+                })
+                ->where(function ($q) use ($clientId) {
+                    foreach ($clientId as $c) {
+                        $q->orWhereJsonContains('client_id', $c);
+                    }
+                })
+                ->where(function ($q) use ($departmentId) {
+                    foreach ($departmentId as $d) {
+                        $q->orWhereJsonContains('user_dept_id', $d);
+                    }
+                })
+                ->exists();
+                if (!$existsInAuthUserPerms) {
+                    AuthUserPerms::create([
+                        'user_id'           => $userId,
+                        'role_id'           => $roleId,
+                        'user_type'         => null,
+                        'country_id'        => json_encode($countryId),
+                        'client_id'         => json_encode($clientId),
+                        'user_dept_id'      => json_encode($departmentId),
+                        'org_hier_level_id' => null,
+                        'hierarchy_details' => null,
+                    ]);
+                } else {
+                    $duplicateMessages[] = "Already Added (AuthUserPerms)";
+                }
+
+                // Check for duplicate in model_has_roles using JSON contains
+                $existsInModelHasRoles = DB::table('model_has_roles')
                     ->where('role_id', $roleId)
+                    ->where('model_type', User::class)
+                    ->where('model_id', $userId)
                     ->where(function ($q) use ($countryId) {
                         foreach ($countryId as $c) {
-                            $q->orWhereJsonContains('country_id', $c);
+                            $q->orWhereJsonContains('country_ids', $c);
                         }
                     })
                     ->where(function ($q) use ($clientId) {
                         foreach ($clientId as $c) {
-                            $q->orWhereJsonContains('client_id', $c);
+                            $q->orWhereJsonContains('client_ids', $c);
                         }
                     })
                     ->where(function ($q) use ($departmentId) {
                         foreach ($departmentId as $d) {
-                            $q->orWhereJsonContains('user_dept_id', $d);
+                            $q->orWhereJsonContains('department_ids', $d);
                         }
                     })
                     ->exists();
-                    if (!$existsInAuthUserPerms) {
-                        AuthUserPerms::create([
-                            'user_id'           => $userId,
-                            'role_id'           => $roleId,
-                            'user_type'         => null,
-                            'country_id'        => json_encode($countryId),
-                            'client_id'         => json_encode($clientId),
-                            'user_dept_id'      => json_encode($departmentId),
-                            'org_hier_level_id' => null,
-                            'hierarchy_details' => null,
-                        ]);
-                    } else {
-                        $duplicateMessages[] = "Already Added (AuthUserPerms)";
-                    }
-                    foreach ($countryId as $cId) {
-                        foreach ($clientId as $clId) {
-                            foreach ($departmentId as $dId) {
-                                $existsInModelHasRoles = DB::table('model_has_roles')->where([
-                                    'role_id'        => $roleId,
-                                    'model_type'     => User::class,
-                                    'model_id'       => $userId,
-                                    'client_id'      => $clId,
-                                    'department_id'  => $dId,
-                                    'country_id'     => $cId,
-                                    'org_hier_level_id' => null,
-                                ])->exists();
 
-                                if (!$existsInModelHasRoles) {
-                                    DB::table('model_has_roles')->insert([
-                                        'role_id'        => $roleId,
-                                        'model_type'     => User::class,
-                                        'model_id'       => $userId,
-                                        'role_selection' => null,
-                                        'client_id'      => $clId,
-                                        'department_id'  => $dId,
-                                        'country_id'     => $cId,
-                                        'org_hier_level_id' => null,
-                                    ]);
-                                } else {
-                                    $duplicateMessages[] = "Already Added (model_has_roles)";
-                                }
-                            }
-                        }
-                    }
-                 }
+                if (!$existsInModelHasRoles) {
+                    DB::table('model_has_roles')->insert([
+                        'role_id'           => $roleId,
+                        'model_type'        => User::class,
+                        'model_id'          => $userId,
+                        'role_selection'    => null,
+                        'country_ids'       => json_encode($countryId),
+                        'client_ids'        => json_encode($clientId),
+                        'department_ids'    => json_encode($departmentId),
+                        'org_hier_level_id' => null,
+                    ]);
+                } else {
+                    $duplicateMessages[] = "Already Added (model_has_roles)";
                 }
+             }
             }
-            DB::commit();
-            if (count($duplicateMessages)) {
-                return redirect()->route('users.edit', $id)->with([
-                    'success' => 'Already Added.'
-                ]);
-            }
-            return redirect()->route('users.edit', $id)->with('success', 'User roles and hierarchy updated successfully.');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Something went wrong: ' . $e->getMessage());
         }
+        DB::commit();
+        if (count($duplicateMessages)) {
+            return redirect()->route('users.edit', $id)->with([
+                'success' => 'Already Added.'
+            ]);
+        }
+        return redirect()->route('users.edit', $id)->with('success', 'User roles and hierarchy updated successfully.');
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return back()->with('error', 'Something went wrong: ' . $e->getMessage());
     }
+}
 
 
 
