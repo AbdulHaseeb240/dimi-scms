@@ -124,15 +124,20 @@
                         <i class="ti ti-user user-icon"></i>
 
                         <select name="role_id" id="role_id" class="form-control mt-2" required>
+                            @php
+                            // Get the active role from session
+                            $activeRoleId = session('active_role_id');
+                            @endphp
+                            
                             @foreach($data['header_roles'] as $role)
                             @php
-				
                             $pivot = $role->pivot;
                             $org_hier_level_id = $pivot->org_hier_level_id ?? '';
                             $client_id = $pivot->client_id ?? '';
                             $country_id = $pivot->country_id ?? '';
                             $user_type = $pivot->role_selection ?? '';
-	                        $user_dept_id = $pivot->user_dept_id ?? '';
+	                    
+			                $user_dept_id = $pivot->user_dept_id ?? '';
                             @endphp
                             @php
                             $org_hier_level_id = $role->pivot->org_hier_level_id;
@@ -146,6 +151,9 @@
                             $client_id = $matchedPerm->client_id ?? '';
                             $country_id = $matchedPerm->country_id ?? '';
                             $user_type = $matchedPerm->user_type ?? '';
+                            
+                            // Check if this is the currently active role
+                            $isSelected = ($role_id == $activeRoleId);
                             @endphp
 
                             <option value="{{ $role->id }}"
@@ -153,7 +161,8 @@
                                 data-client-id="{{ $client_id }}"
                                 data-country-id="{{ $country_id }}"
                                 data-user-type="{{ $user_type }}"
-                                data-user-dept-id="{{ $user_dept_id }}">
+                                data-user-dept-id="{{ $user_dept_id }}"
+                                {{ $isSelected ? 'selected' : '' }}>
                                 {{ $role->name }} ({{ $pivot->role_selection ?? '' }}) - ({{ $hierarchy }})
                             </option>
                             @endforeach
@@ -199,6 +208,11 @@
                 console.error(xhr.responseText);
             }
         });
+    });
+    
+    // Auto-focus on the select dropdown when modal opens
+    $(document).ready(function() {
+        $('#role_id').focus();
     });
 </script>
 @endsection

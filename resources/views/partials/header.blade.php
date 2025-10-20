@@ -1,4 +1,72 @@
 <header class="header-main">
+    <style>
+        .role-container {
+            background: rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 8px 12px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .role-badge {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .role-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #333;
+            margin-bottom: 2px;
+        }
+        
+        .role-details {
+            display: flex;
+            font-size: 0.7rem;
+            color: rgba(0, 0, 0, 0.7);
+        }
+        
+        .role-type, .role-hierarchy {
+            margin-right: 4px;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+        
+        .text-muted {
+            color: rgba(0, 0, 0, 0.6) !important;
+        }
+        
+        /* Hide role display on mobile screens */
+        @media (max-width: 767px) {
+            .role-display-desktop {
+                display: none;
+            }
+        }
+        
+        /* Show role display in profile menu on mobile */
+        .role-display-mobile {
+            display: none;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        @media (max-width: 767px) {
+            .role-display-mobile {
+                display: block;
+            }
+        }
+        
+        .mobile-role-container {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 1rem;
+        }
+    </style>
     <div class="container-fluid">
         <div class="row">
             <div class="col-6 col-sm-4 d-flex align-items-center header-left p-0">
@@ -8,61 +76,61 @@
             </div>
             <div class="col-6 col-sm-8 d-flex align-items-center justify-content-end header-right p-0">
                 <ul class="d-flex align-items-center">
-                    <li class="nav-item dropdown">
-                        <select name="header_role_id" id="header_role_id" class="form-control mt-2" required>
-                            @php
-                            $userRoleLevel = session('user_role_levels') ?? [];
-
-                            $selectedRoleId = $userRoleLevel['role_id'] ?? null;
-                            $selectedOrgHierLevelId = $userRoleLevel['org_hier_level_id'] ?? null;
-                            $selectedClientId = $userRoleLevel['client_id'] ?? null;
-                            $selectedCountryId = $userRoleLevel['country_id'] ?? null;
-                            $selectedUserType = $userRoleLevel['user_type'] ?? null;
-                            $selectedUserDeptId = $userRoleLevel['user_dept_id'] ?? null;
-                            @endphp
-
-                            @foreach($data['authUserPerms'] as $perm)
-                            @php
-                            // Role uthao
-                            $role = $data['header_roles']->firstWhere('id', $perm->role_id);
-                            if (!$role) continue;
-
-                            // Values from DB (authUserPerms)
-                            $org_hier_level_id = $perm->org_hier_level_id;
-                            $client_id = $perm->client_id;
-                            $country_id = $perm->country_id;
-                            $user_type = $perm->user_type;
-                            $user_dept_id = $perm->user_dept_id ?? '';
-                            $hierarchy = $perm->hierarchy_name ?? '';
-                            $rawHierarchyDetails = $perm->hierarchy_details
-                            ? json_encode(value: $perm->hierarchy_details)
-                            : '';
-
-                            // ✅ yaha se correct role_selection uthao
-                            $roleSelection = $perm->user_type ?? '';
-
-                            $isSelected =
-                            $selectedRoleId == $perm->role_id &&
-                            $selectedOrgHierLevelId == $org_hier_level_id &&
-                            $selectedClientId == $client_id &&
-                            $selectedCountryId == $country_id &&
-                            $selectedUserType == $user_type &&
-                            $selectedUserDeptId == $user_dept_id;
-                            @endphp
-
-                            <option value="{{ $perm->role_id }}"
-                                data-org-hier-level-id="{{ $org_hier_level_id }}"
-                                data-client-id="{{ $client_id }}"
-                                data-country-id="{{ $country_id }}"
-                                data-user-type="{{ $user_type }}"
-                                data-user-dept-id="{{ $user_dept_id }}"
-                                data-raw-hierarchy-details="{{ $rawHierarchyDetails }}"
-                                {{ $isSelected ? 'selected' : '' }}>
-                                {{ $role->name }} ({{ $roleSelection }}) - ({{ $hierarchy }})
-                            </option>
-                            @endforeach
-                        </select>
-
+                    <li class="nav-item dropdown role-display-desktop">
+                        @php
+                        $activeRoleId = session('active_role_id');
+                        $userRoleLevel = session('user_role_levels') ?? [];
+                        
+                        // Find the active role details
+                        $activeRole = null;
+                        $roleName = '';
+                        $roleType = '';
+                        $roleHierarchy = '';
+                        
+                        // Check how many roles the user has
+                        $userRolesCount = isset($data['authUserPerms']) ? count($data['authUserPerms']) : 0;
+                        
+                        if ($activeRoleId && isset($data['authUserPerms'])) {
+                            foreach($data['authUserPerms'] as $perm) {
+                                if ($perm->role_id == $activeRoleId) {
+                                    $role = $data['header_roles']->firstWhere('id', $perm->role_id);
+                                    if ($role) {
+                                        $roleName = $role->name ?? '';
+                                        $roleType = $perm->user_type ?? '';
+                                        $roleHierarchy = $perm->hierarchy_name ?? '';
+                                        $activeRole = $role;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        @endphp
+                        
+                        @if($activeRole)
+                        <div class="d-flex align-items-center mt-2 role-container">
+                            <div class="role-badge me-2">
+                                <div class="role-name">{{ $roleName }}</div>
+                                <div class="role-details">
+                                    <span class="role-type">{{ $roleType }}</span>
+                                    @if($roleHierarchy)
+                                    <span class="role-hierarchy">| {{ $roleHierarchy }}</span>
+                                    @endif
+                                </div>
+                            </div>
+                            @if($userRolesCount > 1)
+                                <a href="{{ route('select.role') }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="ti ti-exchange me-1"></i>Change
+                                </a>
+                            @endif
+                        </div>
+                        @else
+                        <div class="d-flex align-items-center mt-2">
+                            <span class="me-2 text-muted">No Role Selected</span>
+                            <a href="{{ route('select.role') }}" class="btn btn-sm btn-outline-primary">
+                                <i class="ti ti-user-plus me-1"></i>Select Role
+                            </a>
+                        </div>
+                        @endif
                     </li>
                     <li class="header-language">
                         <div class="flex-shrink-0 dropdown" id="lang_selector">
@@ -144,6 +212,34 @@
                             id="profilecanvasRight" tabindex="-1">
                             <div class="offcanvas-body app-scroll">
                                 <ul class="">
+                                    <li class="role-display-mobile">
+                                        @if($activeRole)
+                                        <div class="mobile-role-container">
+                                            <div class="role-badge mb-2">
+                                                <div class="role-name">{{ $roleName }}</div>
+                                                <div class="role-details">
+                                                    <span class="role-type">{{ $roleType }}</span>
+                                                    @if($roleHierarchy)
+                                                    <span class="role-hierarchy">| {{ $roleHierarchy }}</span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            @if($userRolesCount > 1)
+                                                <a href="{{ route('select.role') }}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="ti ti-exchange me-1"></i>Change Role
+                                                </a>
+                                            @endif
+                                        </div>
+                                        @else
+                                        <div class="mobile-role-container">
+                                            <div class="text-muted mb-2">No Role Selected</div>
+                                            <a href="{{ route('select.role') }}" class="btn btn-sm btn-outline-primary w-100">
+                                                <i class="ti ti-user-plus me-1"></i>Select Role
+                                            </a>
+                                        </div>
+                                        @endif
+                                    </li>
+                                    
                                     <li class="d-flex gap-3 mb-3">
                                         <div class="d-flex-center">
                                             <span class="h-45 w-45 d-flex-center b-r-10 position-relative">
