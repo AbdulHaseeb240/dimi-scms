@@ -51,14 +51,14 @@
                                 @method('PATCH')
                                 <div class="row">
                                     <!-- Username -->
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <label class="form-label" for="username">Username</label><br>
                                         <input class="form-control" value="{{ $data['user']->username }}"
                                             placeholder="Account Title" readonly disabled>
                                     </div>
 
                                     <!-- Account Title -->
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <label class="col-form-label pt-0" for="account_title">Account Title</label>
                                         <input class="form-control account_title" id="account_title" name="account_title"
                                             type="text" value="{{ $data['user']->account_title }}"
@@ -67,23 +67,23 @@
                                     </div>
 
                                     <!-- Buttons -->
-                                    <div class="col-md-4 d-flex align-items-end">
+                                    <div class="col-md-6 d-flex align-items-end">
                                         <div class="w-100">
                                             <div class="row">
                                                 <div class="col-md-4">
-                                                    <button type="button" class="btn btn-outline-primary w-100"
+                                                    <button type="button" class="btn btn-outline-primary btn-sm w-100"
                                                         id="addPermission">Add Permission</button>
                                                 </div>
                                                 @can('user-update')
                                                     <div class="col-md-4">
-                                                        <button type="submit" class="btn btn-outline-primary b-r-22 w-100"
-                                                            id="update">Update</button>
+                                                        <button type="button" class="btn btn-outline-primary btn-sm w-100"
+                                                            id="add_rukne_shura">Add Rukne Shura</button>
                                                     </div>
                                                 @endcan
                                                 @can('user-update')
                                                     <div class="col-md-4">
-                                                        <button type="button" class="btn btn-outline-primary w-100"
-                                                            id="add_rukne_shura">Add Rukne Shura</button>
+                                                        <button type="submit" class="btn btn-outline-primary btn-sm b-r-22 w-100"
+                                                            id="update">Update</button>
                                                     </div>
                                                 @endcan
                                             </div>
@@ -110,25 +110,55 @@
                                         <tbody>
                                             @foreach($data['authUserPerms'] as $index => $perm)
                                                 <tr>
-                                                    <input type="hidden"
-                                                        value="{{ json_encode($perm->hierarchy_details ?? []) }}">
+                                                    <!-- <input type="hidden"
+                                                        value="{{ json_encode($perm->hierarchy_details ?? []) }}"> -->
+                                                        <input type="hidden" value='{!! json_encode($perm->hierarchy_details ?? []) !!}'>
+
                                                     <td>{{ $index + 1 }}</td>
 
+                                                 
                                                     <td>
-                                                        <span class="country-name" data-id="{{ $perm->country_id }}"
-                                                            data-index="{{ $index }}">{{ collect($countries)->firstWhere('id', $perm->country_id)['name'] ?? '' }}</span>
-                                                    </td>
-
-                                                    <td>
-                                                        <span class="client-name" data-id="{{ $perm->client_id }}"
-                                                            data-index="{{ $index }}"></span>
-                                                    </td>
-
-                                                    <td>
-                                                        <span class="role-name" data-id="{{ $perm->role_id }}"
-                                                            data-index="{{ $index }}">
-
+                                                    @if(is_array($perm->country_id))
+                                                        @php
+                                                            $countryNames = collect($perm->country_id)
+                                                                ->map(function($cId) use ($countries) {
+                                                                    return collect($countries)->firstWhere('id', $cId)['name'] ?? $cId;
+                                                                })
+                                                                ->implode(', ');
+                                                        @endphp
+                                                        <span class="country-name" data-index="{{ $index }}" data-country-id="{{ implode(',', $perm->country_id) }}">
+                                                            {{ $countryNames }}
                                                         </span>
+                                                    @elseif(!empty($perm->country_id))
+                                                        <span class="country-name" data-index="{{ $index }}" data-country-id="{{ $perm->country_id }}">
+                                                            {{ collect($countries)->firstWhere('id', $perm->country_id)['name'] ?? $perm->country_id }}
+                                                        </span>
+                                                    @else
+                                                        <span>N/A</span>
+                                                    @endif
+                                                   </td>
+                                                   <td>
+                                                    @if(is_array($perm->client_id))
+                                                        {!! collect($perm->client_id)->map(function($cId) {
+                                                            return '<span class="client-name" data-id="'.$cId.'">'.$cId.'</span>';
+                                                        })->implode(', ') !!}
+                                                    @elseif(!empty($perm->client_id))
+                                                        <span class="client-name" data-index="{{ $index }}" data-id="{{ $perm->client_id }}">{{ $perm->client_id }}</span>
+                                                    @else
+                                                        N/A
+                                                    @endif
+                                                   </td>
+                                                    
+                                                    <td>
+                                                    @if(is_array($perm->role_id))
+                                                    {!! collect($perm->role_id)->map(function($cId) {
+                                                        return '<span class="role-name" data-id="'.$cId.'">'.$cId.'</span>';
+                                                    })->implode(', ') !!}
+                                                    @elseif(!empty($perm->role_id))
+                                                        <span class="role-name" data-id="{{ $perm->role_id }}">{{ $perm->role_id }}</span>
+                                                    @else
+                                                        N/A
+                                                    @endif
                                                     </td>
 
                                                     <td class="hide" style="display: none;">
@@ -141,9 +171,17 @@
                                                             ( {{ $perm->user_type }} )
                                                         </span>
                                                     </td>
-                                                    <td>
-                                                        <span class="department-name" data-id="{{ $perm->user_dept_id }}"
-                                                            data-index="{{ $index }}"></span>
+                                                  
+                                                    <td> 
+                                                    @if(is_array($perm->user_dept_id))
+                                                        {!! collect($perm->user_dept_id)->map(function($dId) {
+                                                            return '<span class="department-name" data-index="{{ $index }}" data-id="'.$dId.'">'.$dId.'</span>';
+                                                        })->implode(', ') !!}
+                                                    @elseif(!empty($perm->user_dept_id))
+                                                        <span class="department-name" data-index="{{ $index }}" data-id="{{ $perm->user_dept_id }}">{{ $perm->user_dept_id }}</span>
+                                                    @else
+                                                        N/A
+                                                    @endif
                                                     </td>
 
                                                     <td>
@@ -187,6 +225,7 @@
             hierarchyLevels: "{{ route('hier.levels') }}",
             orgHierarchyDetail: "{{ route('org.hier.detail') }}",
             users_remove_permissions: "{{ route('users.users_remove_permissions') }}",
+            multipleClientsDept : "{{ route('getMultipleClientsDepts') }}",
 
         };
         window.AppRoles = @json($data['roles']);
@@ -199,130 +238,83 @@
         });
 
         function fetchAndReplaceNames() {
-            const countryElement = document.querySelector('.country-name');
-            const clientElement = document.querySelector('.client-name');
-            const roleElement = document.querySelector('.role-name');
-            const departmentElement = document.querySelector('.department-name');
-            const levelElement = document.querySelector('.level-name');
+        const countryEls = document.querySelectorAll('.country-name');
+        const clientEls = document.querySelectorAll('.client-name');
+        const deptEls   = document.querySelectorAll('.department-name');
+        const roleEls   = document.querySelectorAll('.role-name');
+        const levelEls  = document.querySelectorAll('.level-name');
 
-            const countryId = countryElement ? countryElement.dataset.id : null;
-            const clientId = clientElement ? clientElement.dataset.id : null;
-            const roleId = roleElement ? roleElement.dataset.id : null;
-            const departmentId = departmentElement ? departmentElement.dataset.id : null;
+        // Collect IDs (may be single or multiple)
+        const countryIds = [...countryEls].map(el => el.dataset.countryId);
+        const clientIds  = [...clientEls].map(el => el.dataset.id);
+        const deptIds    = [...deptEls].map(el => el.dataset.id);
+        const roleIds    = [...roleEls].map(el => el.dataset.id);
+        const levelIds   = [...levelEls].map(el => el.dataset.id);
+    
+        let params = new URLSearchParams();
+        countryIds.forEach(id => params.append('countryId[]', id));
+        params.append('isRukneShura', true);
+        if (!countryIds.length && !clientIds.length && !deptIds.length) {
+            console.error("No IDs found in DOM.");
+            return;
+        }
+        Promise.all([
+            // GET clients
+            fetch(`{{ route('clients') }}?${params.toString()}`, {
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+            }).then(res => res.json()),
+            // POST roles
+            fetch(`{{ route('roles.clients_roles') }}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                body: JSON.stringify({ clientId: clientIds })
+            }).then(res => res.json()),
 
-            const levelId = levelElement ? levelElement.dataset.id : null;
+            // GET departments
+            fetch(`{{ route('client.departments') }}`).then(res => res.json()),
 
+            // GET levels
+            fetch(`{{ route('hier.levels') }}?clientId=${clientIds.join(',')}`, {
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+            }).then(res => res.json())
+        ])
+        .then(([clients, roles, departments, levels]) => {
+            console.log(roles,clientIds);
+            // --- Clients ---
+            let clientMap = clients?.data ?? '';
+            document.querySelectorAll('.client-name').forEach(span => {
+                const id = span.dataset.id;
+                const name = clientMap[id] ?? '';
+                span.textContent = name;
+            });
 
-            if (!countryId) {
-                console.error("No country ID found.");
-                return;
-            }
+            // --- Departments ---
+            let deptMap = departments?.data ?? {};
+            document.querySelectorAll('.department-name').forEach(span => {
+                const id = span.dataset.id;
+                const name = deptMap[id] ?? '';
+                span.textContent = name;
+            });
 
-            Promise.all([
-                // GET clients
-                fetch(`{{ route('clients') }}?countryId=${countryId}`, {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    }
-                }).then(res => res.json()),
+            // --- Roles ---
+            let rolesList = Array.isArray(roles?.data) ? roles.data : [];
+            document.querySelectorAll('.role-name').forEach(span => {
+                const id = span.dataset.id;
+                const found = rolesList.find(item => item.id == id);
+                span.textContent = found ? found.name : '';
+            });
 
-                // POST roles
-                fetch(`{{ route('roles.clients_roles') }}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: JSON.stringify({
-                        clientId: clientId,
-                    })
-                }).then(res => res.json()),
-
-                // GET departments
-                fetch(`{{ route('client.departments') }}`)
-                    .then(res => res.json()),
-
-                // GET levels
-                fetch(`{{ route('hier.levels') }}?clientId=${clientId}`, {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    }
-                }).then(res => res.json()),
-
-                fetch(`{{ route('users.fetchHierarchyName') }}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: JSON.stringify({
-                        id: "{{ @$perm->id }}",
-                        users: @json(@$perm) // ✅ No quotes here!
-                    })
-                })
-                    .then(res => res.json())
-                    .then(res => {
-                        console.log('res:', res);
-                        // Handle response here
-                    })
-                    .catch(err => console.error('Fetch error:', err))
-
-
-            ])
-                .then(([clients, roles, departments, levels, fetchHierarchyName]) => {
-                    console.log(fetchHierarchyName);
-
-                    // --- Clients ---
-                    let clientsList = [];
-                    if (Array.isArray(clients)) {
-                        clientsList = clients;
-                    } else if (Array.isArray(clients.data)) {
-                        clientsList = clients.data;
-                    } else if (typeof clients === 'object') {
-                        clientsList = Object.values(clients);
-                    }
-
-                    document.querySelectorAll('.client-name').forEach(span => {
-                        const id = span.dataset.id;
-                        const name = clientsList[1][id] ?? '';
-                        span.textContent = name;
-                    });
-
-                    // --- Roles ---
-                    const rolesList = Array.isArray(roles.data) ? roles.data : [];
-
-                    document.querySelectorAll('.role-name').forEach(span => {
-                        const id = span.dataset.id;
-                        const role = rolesList.find(r => r.id == id);
-                        span.textContent = role ? role.name : '';
-                    });
-
-
-                    // --- Departments ---
-
-                    const departmentsArray = Array.isArray(departments.data) ? departments.data : Object.values(departments.data ?? {});
-                    document.querySelectorAll('.department-name').forEach(span => {
-                        const id = span.dataset.id;
-                        const name = departmentsArray[id] ?? '';
-                        span.textContent = name;
-                    });
-
-                    // --- Levels ---
-                    const levelsArray = Array.isArray(levels.data) ? levels.data : Object.values(levels.data ?? {});
-
-                    document.querySelectorAll('.level-name').forEach(span => {
-                        const id = span.dataset.id;
-                        const name = levelsArray.find(item => item.id == id)?.hl_name ?? '';
-                        span.textContent = name;
-                    });
-
-
-                })
-                .catch(err => {
-                    console.error('Error fetching entity names:', err);
-                });
+            // --- Levels ---
+            let levelsList = Array.isArray(levels?.data) ? levels.data : Object.values(levels?.data ?? {});
+            document.querySelectorAll('.level-name').forEach(span => {
+                const id = span.dataset.id;
+                const found = levelsList.find(item => item.id == id);
+                span.textContent = found ? found.hl_name : '';
+            });
+        })
+        .catch(err => {
+            console.error("Error in fetchAndReplaceNames:", err);
+        });
         }
     </script>
 

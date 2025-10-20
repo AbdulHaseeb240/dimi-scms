@@ -40,6 +40,7 @@ class JDAssignController  extends Controller
             $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
 
             return view('admin.jd.jd-assign.create', array_merge(['years' => $years, 'months' => $months, 'users' => $users, 'jadwal_list' => $jadwal_list], $getUserWiseHierarchyData));
+
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
@@ -48,9 +49,10 @@ class JDAssignController  extends Controller
             return view('admin.jd.jd-assign.create', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
-    }  
-
+    }
+   
     public function store(Request $request)
+   
     {
         $validated = $request->validate([
             'year' => 'required|integer',
@@ -63,10 +65,11 @@ class JDAssignController  extends Controller
             'jadwal_id' => 'required|integer',
             'hierarchy_ids' => 'required|array',
             'hierarchy_levels' => 'required|array'
-        ]); 
+        ]);
 
         try {
             DB::beginTransaction();
+
             $adminId = Auth::id();
             $hierarchyIds = array_filter($request->input('hierarchy_ids', []));
             sort($hierarchyIds);

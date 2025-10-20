@@ -23,7 +23,8 @@ use App\Http\Controllers\{
     LanguageController,
     ScheduleDocumentController,
     MadaniMashwaraController,
-    EventAttendanceController
+    EventAttendanceController,
+    RukneShura
 };
 use Illuminate\Support\Facades\Http;
 
@@ -76,7 +77,7 @@ Route::get('taqaruri', [HierarchyController::class, 'countryTaqaruri'])->middlew
 Route::post('/search-hierarchy', [HierarchyController::class, 'searchHierarchy'])->middleware('auth')->name('search.hierarchy');
 Route::post('/get-selected-jd', [JDController::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd');
 Route::post('/languages', [HierarchyController::class, 'getLanguages'])->middleware('auth')->name('getLanguages');
-
+Route::post('/get-multiple-client-departs', [HierarchyController::class, 'getMultipleClientsDepts'])->middleware('auth')->name('getMultipleClientsDepts');
 Route::post('/check-jadwal-title', [JDController::class, 'checkJadwalTitle'])->name('check.jadwal.title');
 Route::post('/jadwal-task-selected', [JDController::class, 'getSelectedJadwalTasks'])->name('jadwal.task.selected');
 
@@ -84,6 +85,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
 
     // Roles
     Route::resource('roles', RoleController::class);
@@ -103,7 +105,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
     Route::post('/keycloak-users-list/update', [UserController::class, 'keycloak_users_list_update'])->name('users.keycloak_users_list_update');
     Route::post('/update-schedule-delay', [UserController::class, 'updateScheduleDelay'])->name('users.update_schedule_delay');
-
+    
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
 
@@ -165,5 +167,20 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     Route::post('jadwal/tasks/store', [JDController::class, 'storeSingleTask'])->name('jadwal.tasks.store');
     Route::post('/attendance-practicalJadwal', [EventAttendanceController::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.practicalJadwal');
-
+    //Routes Rukne Shura
+    Route::get('jd-assign-rukn-shura', [RukneShura::class, 'createJdShura'])->name('jd-assign.shura.create');
+    Route::get('jd-assign-rukn-shura-dept', [RukneShura::class, 'createJdShuraDept'])->name('jd-assign.shura-dept.create');
+    Route::post('jd-assign-rukn-shura-store', [RukneShura::class, 'storeJdRukneShura'])->name('jd-assign.shura.store');
+    Route::get('advance-jadwal-entry-shura', [RukneShura::class, 'create_advance_jadwal'])->name('advance.jadwal.entry.shura');
+    Route::post('/jadwal/store-advance-shura', [RukneShura::class, 'storeAdvanceJadwal'])->name('jadwal.store.advance.shura');
+    Route::get('jd/check-jd-shura', [RukneShura::class, 'check_jd_shura'])->name('jd.check_jd_shura');
+    Route::get('jd/check-jd-shura-dept', [RukneShura::class, 'check_jd_shura_dept'])->name('jd.check_jd_shura_dept');
+    Route::post('/get-selected-jd-shura', [RukneShura::class, 'searchSelectedJd'])->middleware('auth')->name('search.selected_jd_shura');
+    Route::post('/get-selected-jd-shura-dept', [RukneShura::class, 'searchSelectedDeptJd'])->middleware('auth')->name('search.selected_jd_shura_dept');
+    Route::get('practical-jadwal-shura', [RukneShura::class, 'practicalJadwal'])->name('practical.jadwal.shura');
+    Route::post('get-shura-tasks-by-date', [RukneShura::class, 'getTasksByDate'])->name('jadwal.get-shura-tasks-by-date');
+    Route::post('jadwal/shura/tasks/store', [RukneShura::class, 'storeSingleTask'])->name('jadwal.shura.tasks.store');
+    Route::post('/jadwal/update-shura-practical-jadwal', [RukneShura::class, 'updatePracticalJadwal'])->name('jadwal.update-shura-practical-jadwal');
+    Route::post('/jadwal/submit-shura-practical-jadwal', [RukneShura::class, 'submitPracticalJadwal'])->name('jadwal.submit-shura-practical-jadwal');
+    Route::post('/attendance-shuraPracticalJadwal', [RukneShura::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.shuraPracticalJadwal');
 });

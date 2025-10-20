@@ -30,6 +30,25 @@ class HierarchyController extends Controller
     public function getCountryClients(Request $request)
     {
         try {
+            $countryIds = $request->input('countryId');
+            $isRukneShura = $request->boolean('isRukneShura');
+            // Case: multiple countries (array with more than 1 id)
+            if ($isRukneShura && is_array($countryIds)){
+                $response = $this->kpisApiService->getMultipleCountryClients($countryIds);
+    
+                if ($response['status'] === 'success') {
+                    $clients = isset($response['data']['clients'])
+                        ? array_column($response['data']['clients'], 'client_name', 'id')
+                        : [];
+    
+                    return response()->json(['success' => true, 'data' => $clients]);
+                }
+    
+                return response()->json([
+                    'success' => false,
+                    'message' => $response['message'] ?? 'Failed to fetch clients',
+                ]);
+            }
             $response = $this->kpisApiService->getOneCountry($request->countryId);
             if ($response['status'] === 'success') {
                 $clients = isset($response['data']['clients'])
@@ -243,5 +262,21 @@ class HierarchyController extends Controller
             'success' => true,
             'data' => $response,
         ]);
+    }
+    public function getMultipleClientsDepts(Request $request)
+    {
+        $clientIds = $request->input('client_ids', []);
+       
+        if (empty($clientIds)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Client IDs are required',
+                'data' => []
+            ], 400);
+        }
+
+        $departments = $this->kpisApiService->getMultipleClientDepartments($clientIds);
+
+        return response()->json($departments);
     }
 }

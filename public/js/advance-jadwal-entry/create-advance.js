@@ -1,6 +1,8 @@
 $(function () {
+  
     // Buttons / Events init
     function initUI() {
+
         // Toggle extra fields
         $('.toggle-btn').off('click').on('click', function () {
             const btn = $(this);
@@ -33,6 +35,7 @@ $(function () {
             newRow.css({ opacity: 0 }).slideDown(300).animate({ opacity: 1 }, { queue: false, duration: 500 });
             initUI();
         });
+
 
         // Work change → update hidden task_id
         $('select[name^="work"]').off('change').on('change', function () {

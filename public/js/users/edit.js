@@ -85,11 +85,52 @@ $(document).ready(function () {
         $('#validationError').addClass("d-none");
     });
 
-    // Form submit handler
+    function validateRukneShuraForm() {
+        $(".rukne-shura-set .form-select, .rukne-shura-set .form-control").removeClass("is-invalid");
+        $(".rukne-shura-set .invalid-feedback").text("");
+        $("#validationError").addClass("d-none");
+        let isValid = true;
+    
+        if (!$("#account_title").val()) {
+            $("#account_title").addClass("is-invalid");
+            $("#account_title").closest(".col-md-4").find(".invalid-feedback").text("Please Enter a Title.");
+            isValid = false;
+        }
+    
+        $('.rukne-shura-set').each(function () {
+            let $container = $(this);
+            let index = $container.data('index');
+            let fields = [
+                { id: `pms_country_id_${index}`, message: "Please select at least one country." },
+                { id: `client_id_${index}`, message: "Please select at least one client." },
+                { id: `role_${index}`, message: "Please select a valid role." },
+                { id: `department_id_${index}`, message: "Please select at least one department." },
+            ];
+    
+            fields.forEach((field) => {
+                let $el = $container.find(`#${field.id}`);
+                let val = $el.val();
+                let empty = (val === null) || (Array.isArray(val) && val.length === 0) || (typeof val === 'string' && val.trim() === '');
+                if (empty) {
+                    $el.addClass("is-invalid");
+                    $el.closest('.col-md-3').find('.invalid-feedback').text(field.message);
+                    isValid = false;
+                }
+            });
+        });
+    
+        return isValid;
+    }
+    
     $("#userEditForm").on("submit", function (e) {
         e.preventDefault();
-
-        if (validateSaveForm()) {
+        let isValid;
+        if ($(".rukne-shura-set").length > 0) {
+            isValid = validateRukneShuraForm();
+        } else {
+            isValid = validateSaveForm();
+        }
+        if (isValid) {
             this.submit();
         } else {
             $('#update').prop('disabled', false).text('Update');
@@ -116,6 +157,40 @@ function initializeSelect2(index) {
     // Disable dropdowns initially
     $(`#client_id_${index}, #department_id_${index}, #level_${index}`).prop("disabled", true);
 }
+let isRukneShura = false;
+function initializeRukneShuraSelect2(index) {
+    isRukneShura = true;  
+    let dropdowns = [
+        { id: `pms_country_id_${index}`, placeholder: "Select Country" },
+        { id: `client_id_${index}`, placeholder: "Select Client" },
+        { id: `department_id_${index}`, placeholder: "Select Department" },
+        { id: `role_${index}`, placeholder: "Select Role" }
+    ];
+
+    dropdowns.forEach((d) => {
+        $(`#${d.id}`).select2({
+            placeholder: d.placeholder,
+            allowClear: false
+        });
+    });
+
+    // hide role_selection and level for Rukne Shura
+    $(`#role_selection_${index}`).closest(".col-md-3").hide();
+    $(`#level_${index}`).closest(".col-md-3").hide();
+
+    // disable dept only if it's not multiple
+    $(`#department_id_${index}`).each(function () {
+        if (!$(this).prop("multiple")) {
+            $(this).prop("disabled", true);
+        }
+    });
+}
+let permissionIndex = $(".permission-set").length;
+$('#add_rukne_shura').on('click', function () {
+    const idx = permissionIndex;  
+    initializeRukneShuraSelect2(idx);
+    permissionIndex++;            
+});
 
 // Add new permission set
 function addPermissionSet(index) {
@@ -133,7 +208,7 @@ function addPermissionSet(index) {
     ).join('') : '';
 
     let permissionHtml = `
-        <div class="permission-set row g-3 mt-3" data-index="${index}">
+        <div class="permission-set not-rukny-shura row g-3 mt-3" data-index="${index}">
             <input type="hidden" name="permissions[${index}][hierarchy_details]" class="hierarchy-details" value="[]">
             <div class="col-md-3">
                 <label for="pms_country_id_${index}" class="form-label">Country:</label>
@@ -195,8 +270,8 @@ function addPermissionSet(index) {
 
 // Form validation
 function validateSaveForm() {
-    $(".form-select, .form-control").removeClass("is-invalid");
-    $(".invalid-feedback").text("");
+    $(".permission-set.not-rukny-shura .form-select, .permission-set.not-rukny-shura .form-control").removeClass("is-invalid");
+    $(".permission-set.not-rukny-shura .invalid-feedback").text("");
     $("#validationError").addClass("d-none");
     let isValid = true;
 
@@ -206,7 +281,7 @@ function validateSaveForm() {
         isValid = false;
     }
 
-    $('.permission-set').each(function () {
+    $('.permission-set.not-rukny-shura').each(function () {
         let index = $(this).data('index');
         let fields = [
             { id: `role_${index}`, message: "Please select a valid role." },
@@ -243,6 +318,7 @@ function validateSaveForm() {
     return isValid;
 }
 
+
 // Toggle dropdowns based on role selection
 function toggleDropdowns(index) {
     let role = $(`#role_selection_${index}`).val();
@@ -272,8 +348,10 @@ async function initializeHierarchy(index) {
     try {
         await loadClients(index);
         await loadHierarchyLevels(index);
+        await loadMutipleDeptCnt(index);
         loadDependentHierarchies(index);
         loadPrefilledHierarchy(index);
+        loadMutipleDeptCnt(index);
     } catch (error) {
         console.error(`Error initializing hierarchy at index ${index}:`, error);
     }
@@ -300,10 +378,11 @@ function loadClients(index) {
         $.ajax({
             url: window.AppRoutes.clients,
             type: "GET",
-            data: { countryId },
+            data: { countryId , isRukneShura : isRukneShura},
             beforeSend: () => $clientDropdown.prop("disabled", true),
             success: function (response) {
-                $clientDropdown.empty().append('<option value="" disabled selected>Select Client</option>');
+                // $clientDropdown.empty().append('<option value="" disabled selected>Select Client</option>');
+                $clientDropdown.empty().append('<option></option>');
                 if (response.success && response.data) {
                     $.each(response.data, (key, client) => {
                         const isSelected = key == selectedClientId ? 'selected' : '';
@@ -689,13 +768,16 @@ let addRukneShuraPermissionIndex = 0;
 // CLICK EVENT
 $('#add_rukne_shura').on('click', function () {
     addRukneShuraPermissionSet(addRukneShuraPermissionIndex);
+    initializeRukneShuraSelect2(addRukneShuraPermissionIndex);
     addRukneShuraPermissionIndex++;
 });
 
 function addRukneShuraPermissionSet(index) {
-    let rolesOptions = window.AppRoles ? Object.entries(window.AppRoles).map(([key, val]) =>
-        `<option value="${key}">${val}</option>`
-    ).join('') : '';
+ 
+    let rolesOptions = window.AppRoles ? Object.entries(window.AppRoles)
+    .filter(([key, _]) => key === '29' || key === '30')
+    .map(([key, val]) => `<option value="${key}">${val}</option>`)
+    .join('') : '';
 
     let selectionsOptions = window.AppSelections ? Object.entries(window.AppSelections).map(([key, selection]) =>
         `<option value="${key}">${selection}</option>`
@@ -706,9 +788,8 @@ function addRukneShuraPermissionSet(index) {
     ).join('') : '';
 
     let permissionHtml = `
-        <div class="permission-set row g-3 mt-3" data-index="${index}">
-            <input type="hidden" name="permissions[${index}][hierarchy_details]" class="hierarchy-details" value="[]">
-
+        <div class="permission-set rukne-shura-set row g-3 mt-3" data-index="${index}">
+            <input type="hidden" name="permissions[${index}][is_rukny_shura]" value="1">
             <!-- MULTIPLE COUNTRIES -->
             <div class="col-md-3">
                 <label for="pms_country_id_${index}" class="form-label">Country:</label>
@@ -725,7 +806,7 @@ function addRukneShuraPermissionSet(index) {
                 <label for="client_id_${index}" class="form-label">Client:</label>
                 <select name="permissions[${index}][client_id][]" id="client_id_${index}" 
                         class="form-select select2-icons" multiple required
-                        onchange="loadHierarchyLevels(${index})">
+                       onchange="loadMutipleDeptCnt(${index})">
                 </select>
                 <div class="invalid-feedback">Please select at least one client.</div>
             </div>
@@ -740,17 +821,6 @@ function addRukneShuraPermissionSet(index) {
                 <div class="invalid-feedback">Please select a valid role.</div>
             </div>
 
-            <!-- SELECTION -->
-            <div class="col-md-3">
-                <label class="form-label" for="role_selection_${index}">Selection:</label>
-                <select name="permissions[${index}][role_selection]" id="role_selection_${index}" 
-                        class="form-select" onchange="toggleDropdowns(${index})" required>
-                    <option value="" disabled selected>Select Role</option>
-                    ${selectionsOptions}
-                </select>
-                <div class="invalid-feedback">Please select a valid role.</div>
-            </div>
-
             <!-- MULTIPLE DEPARTMENTS -->
             <div class="col-md-3" id="department_container_${index}">
                 <label for="department_id_${index}" class="form-label">Department:</label>
@@ -761,18 +831,6 @@ function addRukneShuraPermissionSet(index) {
                 <div class="invalid-feedback">Please select at least one department.</div>
             </div>
 
-            <!-- LEVEL -->
-            <div class="row g-3" id="hierarchyRow_${index}">
-                <div class="col-md-3" id="level_container_${index}">
-                    <label class="form-label" for="level_${index}">Level:</label>
-                    <select name="permissions[${index}][level]" id="level_${index}" 
-                            class="form-select select2-icons" onchange="loadDependentHierarchies(${index})" required>
-                        <option value="" disabled selected>Select Level</option>
-                    </select>
-                    <div class="invalid-feedback">Please select a valid level.</div>
-                </div>
-            </div>
-
             <div class="col-md-3">
                 <button type="button" class="btn btn-danger remove-permission" data-index="${index}">Remove</button>
             </div>
@@ -780,12 +838,51 @@ function addRukneShuraPermissionSet(index) {
     `;
 
     $('#permissionsContainer').prepend(permissionHtml);
-    initializeSelect2(index);
+    initializeRukneShuraSelect2(index);
 }
 
 // OPTIONAL: Initialize select2 for better multiple select
 function initializeSelect2(index) {
     $(`#pms_country_id_${index}, #client_id_${index}, #department_id_${index}, #level_${index}, #role_${index}, #role_selection_${index}`).select2({
         placeholder: "Select option"
+    });
+}
+function loadMutipleDeptCnt(index) {
+    return new Promise((resolve, reject) => {
+        const clientIds = $(`#client_id_${index}`).val(); // array now
+        const $deptDropdown = $(`#department_id_${index}`);
+        const selectedDeptIds = $deptDropdown.data("selected_ids") || []; // support multiple preselect
+
+        $deptDropdown.empty().append('<option value="" disabled>Select Department</option>')
+                     .prop("disabled", true).trigger("change");
+
+        if (!clientIds || clientIds.length === 0) return resolve();
+
+        $.ajax({
+            url: window.AppRoutes.multipleClientsDept,
+            type: "POST",
+            data: { client_ids: clientIds }, // send array
+            beforeSend: () => $deptDropdown.prop("disabled", true),
+            success: function (response) {
+                // $deptDropdown.empty().append('<option value="" disabled selected>Select Department</option>');
+                $deptDropdown.empty().append('<option></option>');
+                if (response.status === "success" && response.data) {
+                    $.each(response.data, (i, dept) => {
+                        const isSelected = dept.id == selectedDeptIds ? 'selected' : '';
+                        $deptDropdown.append(`<option value="${dept.id}" ${isSelected}>${dept.dept_name}</option>`);
+                    });
+                    $deptDropdown.prop("disabled", false).trigger("change.select2");
+                    resolve();
+                } else {
+                    showError(response.message || "No departments found!");
+                    resolve();
+                }
+            },
+            error: () => {
+                showError("Failed to fetch departments! Please try again.");
+                reject();
+            },
+            complete: () => $deptDropdown.prop("disabled", false)
+        });
     });
 }

@@ -218,23 +218,62 @@ class RoleController extends Controller
         $user->permissions()->detach();
 
         $user->syncPermissions($role->permissions);
+        // $authUserPerms = AuthUserPerms::where('user_id', $user->id)
+        //     ->where('role_id', $request->role_id)
+        //     ->where('org_hier_level_id', $request->org_hier_level_id)
+        //     ->whereJsonContains('client_id', (int) $request->client_id) 
+        //     ->whereJsonContains('country_id', (int) $request->country_id)
+        //     ->where('user_type', $request->user_type)
+        //     ->whereJsonContains('user_dept_id', (int) $request->user_dept_id)
+        //     ->latest('id')
+        //     ->first();
         $authUserPerms = AuthUserPerms::where('user_id', $user->id)
-            ->where('role_id', $request->role_id)
-            ->where('org_hier_level_id', $request->org_hier_level_id)
-            ->where('client_id', (int) $request->client_id)
-            ->where('country_id', (int) $request->country_id)
-            ->where('user_type', $request->user_type)
-           ->when($request->filled('user_dept_id'), function ($query) use ($request) {
-              $query->where('user_dept_id', (int) $request->user_dept_id);
-            })
-            ->latest('id')
-            ->first();
-
+        ->where('role_id', $request->role_id)
+        ->when($request->org_hier_level_id, fn($q) => 
+            $q->where('org_hier_level_id', $request->org_hier_level_id)
+        )
+        ->where('user_type', $request->user_type)
+        ->when($request->client_id, function ($q) use ($request) {
+            $clientIds = is_array($request->client_id) ? $request->client_id : [$request->client_id];
+            $q->where(function ($query) use ($clientIds) {
+                foreach ($clientIds as $id) {
+                    $query->orWhereRaw(
+                        "(JSON_VALID(client_id) AND JSON_CONTAINS(client_id, ?)) OR client_id = ? OR client_id = ?",
+                        [json_encode((string)$id), (int)$id, (string)$id]
+                    );
+                }
+            });
+        })
+        ->when($request->country_id, function ($q) use ($request) {
+            $countryIds = is_array($request->country_id) ? $request->country_id : [$request->country_id];
+            $q->where(function ($query) use ($countryIds) {
+                foreach ($countryIds as $id) {
+                    $query->orWhereRaw(
+                        "(JSON_VALID(country_id) AND JSON_CONTAINS(country_id, ?)) OR country_id = ? OR country_id = ?",
+                        [json_encode((string)$id), (int)$id, (string)$id]
+                    );
+                }
+            });
+        })
+        ->when($request->user_dept_id, function ($q) use ($request) {
+            $deptIds = is_array($request->user_dept_id) ? $request->user_dept_id : [$request->user_dept_id];
+            $q->where(function ($query) use ($deptIds) {
+                foreach ($deptIds as $id) {
+                    $query->orWhereRaw(
+                        "(JSON_VALID(user_dept_id) AND JSON_CONTAINS(user_dept_id, ?)) OR user_dept_id = ? OR user_dept_id = ?",
+                        [json_encode((string)$id), (int)$id, (string)$id]
+                    );
+                }
+            });
+        })
+        ->latest('id')
+        ->first();
         session([
             'active_role_id'   => $request->role_id,
             'active_role_name' => $role->name,
             'user_role_levels' => $authUserPerms
         ]);
+        // dd($user->permissions()->detach(),$authUserPerms,$user->syncPermissions($role->permissions));
 
         Session::put('role_selected', true);
 
@@ -244,6 +283,12 @@ class RoleController extends Controller
             'redirect_url' => route('dashboard'),
         ]);
     }
+
+
+
+
+
+
 
     public function switchRole(Request $request)
     {
@@ -267,7 +312,8 @@ class RoleController extends Controller
     }
     public function clients_roles(Request $request)
     {
-        $role = Role::select('id', 'name', 'client_id', 'department_id')->with('permissions')->where('client_id', $request->clientId)->get();
+        $clientIds = is_array($request->clientId) ? $request->clientId : [$request->clientId];
+        $role = Role::select('id', 'name', 'client_id', 'department_id')->with('permissions')->whereIn('client_id', $clientIds)->get();
         return response()->json([
             'message' => 'Role switched successfully',
             'data' => $role,

@@ -196,6 +196,51 @@ class KpisApiService
             return $this->formatResponse('error', 'Service unavailable. Please try again later.');
         }
     }
+    public function getMultipleCountryClients(array $countryIds, array $params = [])
+    {
+        try {
+            $ids = implode(',', $countryIds);
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'countryMultiple', [
+                'country_ids' => $ids
+            ] + $params);
+    
+            if ($response->successful()) {
+                return $this->formatResponse('success', 'Multiple country clients fetched successfully', $response->json()['data'] ?? []);
+            }
+    
+            return $this->handleErrorResponse($response);
+        } catch (\Exception $e) {
+            Log::error('Error fetching multiple country clients', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+    
+            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
+        }
+    }
+    public function getMultipleClientDepartments(array $clientIds, array $params = [])
+    {
+        try {
+            $ids = implode(',', $clientIds);
+            $response = Http::withToken($this->token)->get($this->baseUrl . 'clientMultiple', [
+                'client_ids' => $ids
+            ] + $params);
+            if ($response->successful()) {
+                $data = $response->json()['data']['departments'] ?? [];
+                return $this->formatResponse('success', 'Departments fetched successfully', $data);
+            }
+
+            return $this->handleErrorResponse($response);
+
+        } catch (\Exception $e) {
+            Log::error('Error fetching multiple client departments', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return $this->formatResponse('error', 'Service unavailable. Please try again later.');
+        }
+    }
     public function getPlacementTransactions(array $params = [])
     {
         try {
@@ -212,6 +257,7 @@ class KpisApiService
             return $this->handleErrorResponse($response);
         } catch (\Exception $e) {
             Log::error('Error fetching placement transactions', [
+
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);

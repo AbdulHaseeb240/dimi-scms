@@ -36,7 +36,7 @@ class JDController extends Controller
         $this->middleware('permission:jadwal-task-store', ['only' => ['storeSingleTask']]);
         $this->middleware('permission:advance-jadwal-entry', ['only' => ['create_advance_jadwal']]);
         $this->middleware('permission:advance-jadwal-entry-get_dates', ['only' => ['getDates']]);
-        $this->middleware('permission:jadwal-store-advance', ['only' => ['storeAdvanceJadwal']]);
+        // $this->middleware('permission:jadwal-store-advance', ['only' => ['storeAdvanceJadwal']]);
         $this->middleware('permission:jadwal-delete-advance', ['only' => ['deleteAdvanceJadwal']]);
         $this->middleware('permission:practical-jadwal', ['only' => ['practical.jadwal']]);
         $this->middleware('permission:jadwal-get-tasks-by-date', ['only' => ['getTasksByDate']]);
@@ -131,6 +131,7 @@ class JDController extends Controller
         }));
     }
 
+
     public function store(Request $request)
     {
         $validatedData = $request->validate([
@@ -181,6 +182,7 @@ class JDController extends Controller
                 'months' => $months,
                 'users' => $users,
             ], $getUserWiseHierarchyData));
+
         } catch (\Exception $e) {
             Log::error('Error in FinanceController create method', [
                 'message' => $e->getMessage(),
@@ -244,13 +246,13 @@ class JDController extends Controller
                 ->where('ja.pms_country_id', $request->pms_country_id)
                 ->where('ja.client_id', $request->client_id)
                 ->where('ja.level', $request->level)
+                ->where('ja.is_latest', 0)
                 ->get()
                 ->filter(function ($item) use ($lastLevel) {
                     $dbLevels = collect(json_decode($item->hierarchy_detail_id));
                     return $dbLevels->contains($lastLevel);
                 });
         }
-
         if ($results->isEmpty()) {
             return response()->json([
                 'success' => false,
@@ -263,7 +265,6 @@ class JDController extends Controller
             'data' => $results,
         ]);
     }
-
     public function view($id)
     {
         $jadwal = Jadwal::with([
@@ -308,7 +309,7 @@ class JDController extends Controller
         return view('admin.jd.jd-list.edit', compact('jadwal', 'jadwalTasks', 'selectedWorks'));
     }
 
-
+   
     public function create_advance_jadwal(Request $request)
     {
         $userRoleLevels = session('user_role_levels');
@@ -382,6 +383,8 @@ class JDController extends Controller
 
         // 🔹 Permission check
         $result = $this->checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year);
+
+
         // 🔹 WorkTypes load
         $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
 
@@ -428,7 +431,6 @@ class JDController extends Controller
 
     private function checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year)
     {
-
         $query = DB::table('jadwal_permissions')
             ->where('pms_country_id', $country_id)
             ->where('client_id', $client_id)
@@ -467,8 +469,8 @@ class JDController extends Controller
             ->where('jadwal_assigns.client_id', $client_id)
             ->where('jadwal_assigns.level', $org_hier_level_id)
             ->where('jadwal_assigns.role_selection', $user_type)
-            ->whereJsonContains('jadwal_assigns.hierarchy_levels', $hierarchyDetails);
-
+            ->whereJsonContains('jadwal_assigns.hierarchy_levels', $hierarchyDetails)
+            ->where('jadwal_assigns.is_latest', 0);
         if (is_null($user_dept_id)) {
             $query->whereNull('jadwal_assigns.department_id');
         } else {
@@ -562,6 +564,7 @@ class JDController extends Controller
             ->toArray();
     }
 
+    
     public function storeAdvanceJadwal(Request $request)
     {
         $userRoleLevels = session('user_role_levels');
@@ -832,6 +835,7 @@ class JDController extends Controller
 
             return redirect()->route('advance.jadwal.entry', ['month' => $selectedMonth])
                 ->with('success', 'Jadwal entries saved successfully!');
+
         } catch (\Exception $e) {
             return redirect()->back()->withErrors(['error' => 'Failed to save entries: ' . $e->getMessage()]);
         }
@@ -875,8 +879,8 @@ class JDController extends Controller
             ->where('jadwal_assigns.client_id', $client_id)
             ->where('jadwal_assigns.level', $org_hier_level_id)
             ->where('jadwal_assigns.role_selection', $user_type)
-            ->whereJsonContains('jadwal_assigns.hierarchy_levels', $hierarchyDetails);
-
+            ->whereJsonContains('jadwal_assigns.hierarchy_levels', $hierarchyDetails)
+            ->where('jadwal_assigns.is_latest', 0);
         // Handle department_id null case
         if (is_null($user_dept_id)) {
             $query->whereNull('jadwal_assigns.department_id');
@@ -901,8 +905,6 @@ class JDController extends Controller
 
         return view('advance-jadwal.practical-jadwal', compact('dates',  'workTypes', 'usedWorkTypes'));
     }
-
-
     public function getTasksByDate(Request $request)
     {
         $userRoleLevels = session('user_role_levels');
@@ -1356,7 +1358,7 @@ class JDController extends Controller
 
             $start_time = $request->input('start_time');
             $end_time   = $request->input('end_time');
-
+       
             $entryData = [
                 'user_id' => $user_id,
                 'role_id' => $role_id,
@@ -1403,3 +1405,7 @@ class JDController extends Controller
         }
     }
 }
+
+
+
+

@@ -190,7 +190,7 @@ $(document).ready(function () {
                         }
     
                         let hasQuestions = task.questions && task.questions.length > 0;
-    
+
                         if (hasQuestions) {
                             let questionsContent = `<ul class="list-unstyled questions-list">` +
                                 task.questions.map((q, qIndex) => `
@@ -207,7 +207,7 @@ $(document).ready(function () {
                                         <div class="error-message error-message-question-${task.id}-${qIndex}" style="display: none;">Please select an answer</div>
                                     </li>`).join('') +
                                 `</ul>`;
-    
+
                             rows += `
                                 <tr class="questions-row ${!showQuestions ? 'hidden' : ''}" data-task-id="${task.id}">
                                     <td colspan="6">
