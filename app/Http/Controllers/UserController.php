@@ -377,17 +377,17 @@ class UserController extends Controller
                     ->where('model_id', $userId)
                     ->where(function ($q) use ($countryId) {
                         foreach ($countryId as $c) {
-                            $q->orWhereJsonContains('country_ids', $c);
+                            $q->orWhereJsonContains('country_id', $c);
                         }
                     })
                     ->where(function ($q) use ($clientId) {
                         foreach ($clientId as $c) {
-                            $q->orWhereJsonContains('client_ids', $c);
+                            $q->orWhereJsonContains('client_id', $c);
                         }
                     })
                     ->where(function ($q) use ($departmentId) {
                         foreach ($departmentId as $d) {
-                            $q->orWhereJsonContains('department_ids', $d);
+                            $q->orWhereJsonContains('department_id', $d);
                         }
                     })
                     ->exists();
@@ -398,9 +398,9 @@ class UserController extends Controller
                         'model_type'        => User::class,
                         'model_id'          => $userId,
                         'role_selection'    => null,
-                        'country_ids'       => json_encode($countryId),
-                        'client_ids'        => json_encode($clientId),
-                        'department_ids'    => json_encode($departmentId),
+                        'country_id'       => json_encode($countryId),
+                        'client_id'        => json_encode($clientId),
+                        'department_id'    => json_encode($departmentId),
                         'org_hier_level_id' => null,
                     ]);
                 } else {
