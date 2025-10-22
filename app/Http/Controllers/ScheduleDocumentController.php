@@ -34,9 +34,7 @@ class ScheduleDocumentController extends Controller
                 })
                 ->addColumn('file', function ($file) {
                     $filePath = asset($file->file); // full public path
-                    return '<a href="' . $filePath . '" download>
-                                <img src="' . $filePath . '" alt="PDF" width="50" height="50">
-                            </a>';
+                    return '<a href="' . $filePath . '" title="Download PDF" download>PDF</a>';
                 })
                 ->addColumn('language', function ($data) {
                     return $data->translations
@@ -227,9 +225,13 @@ class ScheduleDocumentController extends Controller
 
     public function show(string $id, Request $request)
     {
-        $schedule_document = ScheduleDocument::orderBy('created_at', 'desc')->paginate(20);
-
-        // Pass translation and data to view
+        $locale = session()->get('app_locale', 'ENG');
+        $schedule_document = ScheduleDocument::with([
+            'translations' => function ($query) use ($locale) {
+                $query->where('language', $locale);
+            }
+        ])->where('is_enable', 1)->orderBy('created_at', 'desc')->paginate(20);
+        
         return view('admin.schedule-document.show', [
             'documents' => $schedule_document,
         ]);
