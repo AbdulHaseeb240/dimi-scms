@@ -59,20 +59,40 @@ $(document).ready(function () {
         let id = button.data('id'); // HTML index
         let role_id = button.data('role_id'); // HTML index
 
-        if (confirm('Are you sure you want to delete this permission?')) {
-            $.ajax({
-                url: window.AppRoutes.users_remove_permissions, // Replace with actual API URL
-                method: 'POST',              // or 'DELETE' based on backend
-                data: { id: id, role_id: role_id, userId: userId },
-                success: function (response) {
-                    alert('Deleted successfully!');
-                    button.parent().parent().remove();
-                },
-                error: function (xhr) {
-                    alert('Something went wrong while deleting.');
-                }
-            });
-        }
+        // Replace confirm with SweetAlert
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: window.AppRoutes.users_remove_permissions, // Replace with actual API URL
+                    method: 'POST',              // or 'DELETE' based on backend
+                    data: { id: id, role_id: role_id, userId: userId },
+                    success: function (response) {
+                        Swal.fire(
+                            'Deleted!',
+                            'Permission has been deleted successfully.',
+                            'success'
+                        );
+                        button.parent().parent().remove();
+                    },
+                    error: function (xhr) {
+                        Swal.fire(
+                            'Error!',
+                            'Something went wrong while deleting.',
+                            'error'
+                        );
+                    }
+                });
+            }
+        });
     });
 
     // Clear error on dropdown or textarea change

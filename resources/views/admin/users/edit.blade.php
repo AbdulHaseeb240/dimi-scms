@@ -23,6 +23,20 @@
                 /* Maintain alignment */
             }
         }
+        /* Buttons group alignment */
+        .d-flex.gap-2.flex-wrap button {
+            min-width: 140px;
+        }
+
+        /* Mobile: stack buttons nicely */
+        @media (max-width: 767.98px) {
+            .d-flex.gap-2.flex-wrap {
+                justify-content: center !important;
+            }
+            .d-flex.gap-2.flex-wrap button {
+                width: 100%;
+            }
+        }
     </style>
 
 @endsection
@@ -49,50 +63,40 @@
                                 novalidate>
                                 @csrf
                                 @method('PATCH')
-                                <div class="row">
+                                <div class="row g-3 align-items-end">
                                     <!-- Username -->
-                                    <div class="col-md-3">
-                                        <label class="form-label" for="username">Username</label><br>
-                                        <input class="form-control" value="{{ $data['user']->username }}"
-                                            placeholder="Account Title" readonly disabled>
+                                    <div class="col-lg-3 col-md-4 col-sm-6">
+                                        <label class="form-label" for="username">Username</label>
+                                        <input class="form-control" value="{{ $data['user']->username }}" placeholder="Account Title" readonly disabled>
                                     </div>
-
                                     <!-- Account Title -->
-                                    <div class="col-md-3">
-                                        <label class="col-form-label pt-0" for="account_title">Account Title</label>
-                                        <input class="form-control account_title" id="account_title" name="account_title"
-                                            type="text" value="{{ $data['user']->account_title }}"
-                                            aria-describedby="account_title Help" placeholder="Account Title" required>
+                                    <div class="col-lg-3 col-md-4 col-sm-6">
+                                        <label class="form-label" for="account_title">Account Title</label>
+                                        <input class="form-control account_title" id="account_title" name="account_title" type="text"
+                                            value="{{ $data['user']->account_title }}" placeholder="Account Title" required>
                                         <div class="invalid-feedback">Please Enter a Title.</div>
                                     </div>
+                                    <!-- Buttons Group -->
+                                    <div class="col-lg-6 col-md-12">
+                                        <div class="d-flex flex-wrap gap-2 justify-content-lg-end justify-content-md-start justify-content-center">
+                                            <button type="button" class="btn btn-outline-primary flex-fill" id="addPermission">
+                                                Add Permission
+                                            </button>
 
-                                    <!-- Buttons -->
-                                    <div class="col-md-6 d-flex align-items-end">
-                                        <div class="w-100">
-                                            <div class="row">
-                                                <div class="col-md-4">
-                                                    <button type="button" class="btn btn-outline-primary btn-sm w-100"
-                                                        id="addPermission">Add Permission</button>
-                                                </div>
-                                                @can('user-update')
-                                                    <div class="col-md-4">
-                                                        <button type="button" class="btn btn-outline-primary btn-sm w-100"
-                                                            id="add_rukne_shura">Add Rukne Shura</button>
-                                                    </div>
-                                                @endcan
-                                                @can('user-update')
-                                                    <div class="col-md-4">
-                                                        <button type="submit" class="btn btn-outline-primary btn-sm b-r-22 w-100"
-                                                            id="update">Update</button>
-                                                    </div>
-                                                @endcan
-                                            </div>
+                                            @can('user-update')
+                                                <button type="submit" class="btn btn-outline-primary b-r-22 flex-fill" id="update">
+                                                    Update
+                                                </button>
+                                            @endcan
+
+                                            @can('user-update')
+                                                <button type="button" class="btn btn-outline-primary flex-fill" id="add_rukne_shura">
+                                                    Add Rukne Shura
+                                                </button>
+                                            @endcan
                                         </div>
                                     </div>
                                 </div>
-
-
-
                                 <div class="table-responsive" id="permissionsContainer">
                                     <table class="table table-bordered table-striped align-middle mb-0 mt-4">
                                         <thead>
