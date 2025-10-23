@@ -1,6 +1,7 @@
 $(function () {
   //  **------Load customizer**
-  $.get("../assets/customizer.txt", function (html_string) {
+  const customizerPath = window.location.origin + "/assets/customizer.txt";
+  $.get(customizerPath, function (html_string) {
     let customizer = $("#customizer");
     if (customizer.length > 0) {
       customizer.html(html_string);
