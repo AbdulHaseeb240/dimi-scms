@@ -14,9 +14,9 @@ $(document).ready(function() {
     const date = container.data('date');
     const index = container.data('index');
    // Dynamically construct the name attribute of the hidden input
-   const hlIdInputName = `task_selected_hl_id[${date}][${index}]`;
+   const hlIdInputName = `task_selected_hd_id[${date}][${index}]`;
    //  Find the input and get its value
-   const task_selected_hl_id = $(`input[name="${hlIdInputName}"]`).val();
+   const task_selected_hd_id = $(`input[name="${hlIdInputName}"]`).val();
     // Remove previous hierarchy or department field
     workSelect.closest('.field-container').find('.org-hier-select, .dept-display').remove();
     // Reset visibility for "place" field (show it by default)
@@ -31,7 +31,9 @@ $(document).ready(function() {
                 <input type="hidden" name="org_hierarchy[${date}][${index}]" value="everyone">
             </div>
         `;
-        workSelect.closest('.col-md-3').after(html);
+        // workSelect.closest('.col-md-3').after(html);
+        const insertAfter = container.find('.dept-display').length ? container.find('.dept-display') : workSelect.closest('.col-md-3');
+        insertAfter.after(html);
         return;
     }
     //  Case 3: meeting_type = 1 & level_task = 1 → Fetch hierarchy from API
@@ -54,7 +56,7 @@ $(document).ready(function() {
                     `;
 
                     $.each(response.hlDetails, function (key, value) {
-                        const selected = (task_selected_hl_id != null && task_selected_hl_id == key) ? 'selected' : '';
+                        const selected = (task_selected_hd_id != null && task_selected_hd_id == key) ? 'selected' : '';
                         html += `<option value="${key}"  ${selected}>${value}</option>`;
                     });
 
@@ -87,7 +89,7 @@ $(document).ready(function() {
                         </div>
                     `;
 
-                    placeCol.before(html);
+                    workSelect.closest('.col-md-3').after(html);
                 }
             },
             error: function(xhr) {
@@ -147,13 +149,13 @@ $(function () {
         
             const selectedOption = lastField.find('select[name^="work"] option:selected');
         
-            const task_selected_hl_id = lastField.find(`input[name="task_selected_hl_id[${date}][${index - 1}]"]`).val() || '';
+            const task_selected_hd_id = lastField.find(`input[name="task_selected_hd_id[${date}][${index - 1}]"]`).val() || '';
             const task_dept_id = lastField.find(`input[name="task_dept_id[${date}][${index - 1}]"]`).val() || '';
             const selected_work = selectedOption.val() || '';
             const task_id = selectedOption.data('id') || '';
         
             const newRow = $(newFieldHTML(date, index, {
-                task_selected_hl_id,
+                task_selected_hd_id,
                 task_dept_id,
                 selected_work,
                 task_id
@@ -248,7 +250,7 @@ $(function () {
     // }
     function newFieldHTML(date, index, params = {}) {
         const {
-            task_selected_hl_id = '',
+            task_selected_hd_id = '',
             task_dept_id = '',
             selected_work = '',
             task_id = ''
@@ -264,7 +266,7 @@ $(function () {
                 data-meeting-type="${work.meeting_type}"
                 data-level-task="${work.level_task}"
                 data-level-id="${work.level}"
-                data-task-selected-hl-id="${work.task_selected_hl_id || ''}"
+                data-task-selected-hl-id="${work.task_selected_hd_id || ''}"
             >
                 ${work.heading} (Target: ${work.target})
             </option>`;
@@ -272,7 +274,7 @@ $(function () {
     
         return `
         <div class="col-12 field-container mt-2" data-date="${date}" data-index="${index}">
-            <input type="hidden" name="task_selected_hl_id[${date}][${index}]" value="${task_selected_hl_id}">
+            <input type="hidden" name="task_selected_hd_id[${date}][${index}]" value="${task_selected_hd_id}">
             <input type="hidden" name="task_dept_id[${date}][${index}]" value="${task_dept_id}">
             
             <div class="row g-3 field-row">

@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'JD Check')
-@section('heading', 'JD Check')
+@section('title', 'JD Check Rukne Shura')
+@section('heading', 'JD Check Rukne Shura')
 <style>
     /* Responsive adjustments for breadcrumb and button */
     @media (max-width: 767.98px) {
