@@ -34,10 +34,11 @@ class JadwalPermissionController extends Controller
 
     public function index(Request $request)
     {
-
+        
         if ($request->ajax()) {
             $userSession = session('user_role_levels');
             $hierarchyDetails = $userSession['hierarchy_details'];
+
             // Check if hierarchy_details is a string (JSON) or already an array
             if (is_string($hierarchyDetails)) {
                 $hierarchyDetails = json_decode($hierarchyDetails, true); // Decode JSON string to array
@@ -45,6 +46,7 @@ class JadwalPermissionController extends Controller
 
             $orgHierIds = array_column($hierarchyDetails, 'org_hier_id'); // Extract org_hier_id values
             $orgHierIdsJson = json_encode($orgHierIds); // Convert to JSON array format: ["29681", "29784"]
+
             $query = JadwalPermission::select(
                 'id',
                 'pms_country_id',

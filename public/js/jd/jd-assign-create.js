@@ -52,7 +52,9 @@ $(document).ready(function () {
         const selectedYear = $(this).val();
         populateMonths(selectedYear);
     });
-    $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
+    if ($('input[name="rukny_shura_dept"]').val() != 'true' && $('input[name="rukny_shura"]').val() != 'true') {
+        $('#pms_country_id, #client_id, #department_id, #level').prop('disabled', true);
+    }
 
     $('select').on('change', function () {
         $(`#${this.id}_error`).text('');
@@ -88,11 +90,12 @@ function validateSaveForm() {
             isValid = false;
         }
     });
-
-    if ($('#searchResults .result-checkbox:checked').length === 0) {
-        $('#validationErrorMessage').text('At least one checkbox must be selected');
-        $('#validationError').removeClass('d-none');
-        isValid = false;
+    if ($('input[name="rukny_shura"]').val() != 'true') {
+        if ($('#searchResults .result-checkbox:checked').length === 0) {
+            $('#validationErrorMessage').text('At least one checkbox must be selected');
+            $('#validationError').removeClass('d-none');
+            isValid = false;
+        }
     }
 
     return isValid;

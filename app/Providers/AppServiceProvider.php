@@ -129,6 +129,7 @@ class AppServiceProvider extends ServiceProvider
                             $permission->hierarchy_name = 'Unknown';
                         }
                     }
+
                 }
 
                 session(['cached_header_data' => $data]);

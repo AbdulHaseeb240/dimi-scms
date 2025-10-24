@@ -11,6 +11,7 @@ $(document).ready(function () {
             user_dept_id: selected.data('user-dept-id')
         };
 
+
         $.ajax({
             url: '/select-role',
             type: 'POST',

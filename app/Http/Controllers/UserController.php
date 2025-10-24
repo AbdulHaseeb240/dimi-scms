@@ -64,7 +64,12 @@ class UserController extends Controller
                     'users.keycloak_id',
                     'users.account_title',
                     'users.username as username',
-                    DB::raw('GROUP_CONCAT(CONCAT(roles.name, " (", model_has_roles.role_selection, ")") SEPARATOR ", ") as role_name'),
+                    DB::raw('GROUP_CONCAT(
+                        IF(model_has_roles.role_selection IS NOT NULL AND model_has_roles.role_selection != "",
+                            CONCAT(roles.name, " (", model_has_roles.role_selection, ")"),
+                            roles.name
+                        ) SEPARATOR ", "
+                    ) as role_name'),
                     'users.province_title',
                     'users.division_title',
                     'users.district_title',
@@ -173,8 +178,15 @@ class UserController extends Controller
         // Fetch the latest permissions, ensuring no caching issues
         $data['authUserPerms'] = AuthUserPerms::where('user_id', $id)
             ->latest('id')
-            ->get();
-
+            ->get()
+            ->map(function ($perm) {
+                // Decode JSON fields if stored as JSON
+                $perm->country_id   = $this->decodeJson($perm->country_id);
+                $perm->client_id    = $this->decodeJson($perm->client_id);
+                $perm->user_dept_id = $this->decodeJson($perm->user_dept_id);
+        
+                return $perm;
+        });
         foreach ($data['authUserPerms'] as $permission) {
             $permission->hierarchy_name = '';
 
@@ -237,9 +249,15 @@ class UserController extends Controller
                 }
             }
         }
+  
+        
         return view('admin.users.edit', compact('data', 'countries', 'selections', 'userId'));
     }
-
+    private function decodeJson($value)
+    {
+        if (empty($value)) return [];
+        return is_array($value) ? $value : json_decode($value, true);
+    }
     public function update(Request $request, $id)
     {
         DB::beginTransaction();
@@ -252,6 +270,7 @@ class UserController extends Controller
 
             if ($request->has('permissions') && is_array($request->permissions) && count($request->permissions)) {
                 foreach ($request->permissions as $permission) {
+                    $is_rukny_shura = $permission['is_rukny_shura'] ?? '';
                     $roleId = $permission['role'] ?? null;
                     $roleSelection = $permission['role_selection'] ?? null;
                     $countryId = $permission['pms_country_id'] ?? null;
@@ -260,6 +279,7 @@ class UserController extends Controller
                     $hlId = $permission['level'] ?? null;
                     $hierarchyDetails = isset($permission['hierarchy_details']) ? json_decode($permission['hierarchy_details'], true) : [];
                     $duplicateMessages = [];
+                    if($is_rukny_shura != 1){
                     if (!$roleId || !$hlId) {
                         continue;
                     }
@@ -316,6 +336,82 @@ class UserController extends Controller
                     } else {
                         $duplicateMessages[] = "Already Added";
                     }
+                }else{
+                // Encode arrays into JSON for AuthUserPerms
+                    $countryId    = isset($permission['pms_country_id']) ? $permission['pms_country_id'] : [];
+                    $clientId     = isset($permission['client_id']) ? $permission['client_id'] : [];
+                    $departmentId = isset($permission['department_id']) ? $permission['department_id'] : [];
+                    
+                    $existsInAuthUserPerms = AuthUserPerms::where('user_id', $userId)
+                    ->where('role_id', $roleId)
+                    ->where(function ($q) use ($countryId) {
+                        foreach ($countryId as $c) {
+                            $q->orWhereJsonContains('country_id', $c);
+                        }
+                    })
+                    ->where(function ($q) use ($clientId) {
+                        foreach ($clientId as $c) {
+                            $q->orWhereJsonContains('client_id', $c);
+                        }
+                    })
+                    ->where(function ($q) use ($departmentId) {
+                        foreach ($departmentId as $d) {
+                            $q->orWhereJsonContains('user_dept_id', $d);
+                        }
+                    })
+                    ->exists();
+                    if (!$existsInAuthUserPerms) {
+                        AuthUserPerms::create([
+                            'user_id'           => $userId,
+                            'role_id'           => $roleId,
+                            'user_type'         => null,
+                            'country_id'        => json_encode($countryId),
+                            'client_id'         => json_encode($clientId),
+                            'user_dept_id'      => json_encode($departmentId),
+                            'org_hier_level_id' => null,
+                            'hierarchy_details' => null,
+                        ]);
+                    } else {
+                        $duplicateMessages[] = "Already Added (AuthUserPerms)";
+                    }
+
+                    // Check for duplicate in model_has_roles using JSON contains
+                    $existsInModelHasRoles = DB::table('model_has_roles')
+                        ->where('role_id', $roleId)
+                        ->where('model_type', User::class)
+                        ->where('model_id', $userId)
+                        ->where(function ($q) use ($countryId) {
+                            foreach ($countryId as $c) {
+                                $q->orWhereJsonContains('country_id', $c);
+                            }
+                        })
+                        ->where(function ($q) use ($clientId) {
+                            foreach ($clientId as $c) {
+                                $q->orWhereJsonContains('client_id', $c);
+                            }
+                        })
+                        ->where(function ($q) use ($departmentId) {
+                            foreach ($departmentId as $d) {
+                                $q->orWhereJsonContains('department_id', $d);
+                            }
+                        })
+                        ->exists();
+
+                    if (!$existsInModelHasRoles) {
+                        DB::table('model_has_roles')->insert([
+                            'role_id'           => $roleId,
+                            'model_type'        => User::class,
+                            'model_id'          => $userId,
+                            'role_selection'    => null,
+                            'country_id'       => json_encode($countryId),
+                            'client_id'        => json_encode($clientId),
+                            'department_id'    => json_encode($departmentId),
+                            'org_hier_level_id' => null,
+                        ]);
+                    } else {
+                        $duplicateMessages[] = "Already Added (model_has_roles)";
+                    }
+                }
                 }
             }
             DB::commit();
@@ -330,8 +426,6 @@ class UserController extends Controller
             return back()->with('error', 'Something went wrong: ' . $e->getMessage());
         }
     }
-
-
 
     public function generate_keycloak_token()
     {
@@ -360,8 +454,6 @@ class UserController extends Controller
             return response()->json('No Keycloak environment found', 404);
         }
     }
-
-
 
     public function keycloak_users_list(Request $request)
     {
@@ -490,68 +582,6 @@ class UserController extends Controller
             'message' => 'Role and permission removed successfully.'
         ]);
     }
-
-    public function users_fetch_heierarchy(Request $request)
-    {
-        $id = $request->id;
-        $user = $request->users;
-
-        $permission = AuthUserPerms::where('id', $id)->latest('id')->firstOrFail();
-
-        $hierarchyNames = $user['hierarchy_details'] ? Cache::remember("hierarchy_names_{$permission->id}", now()->addHours(24), function () use ($permission) {
-            try {
-                // Ensure hierarchy_levels is parsed as array
-                $hierarchy_levels = is_array($permission['hierarchy_details'])
-                    ? $permission['hierarchy_details']
-                    : json_decode($permission['hierarchy_details'], true);
-                $names = [];
-
-                // Fetch hierarchy level IDs from controller
-                $request = Request::create('/hierLevels', 'GET', ['clientId' => $permission->client_id]);
-                $levels_response = app(HierarchyController::class)->getClientHierLevels($request)->getData(true);
-                $levels = $levels_response['success'] ? $levels_response['data'] : [];
-
-                foreach ($hierarchy_levels as $index => $level) {
-                    $hd_id = isset($level['org_hier_id']) ? (string) $level['org_hier_id'] : null;
-                    $hl_id = isset($level['org_hier_level_id']) ? (string) $level['org_hier_level_id'] : null;
-
-                    if (!$hd_id || !$hl_id) {
-                        $names[] = 'Unknown (Missing ID)';
-                        continue;
-                    }
-
-                    $parent_hd_id = $index > 0 && isset($hierarchy_levels[$index - 1]['org_hier_id'])
-                        ? $hierarchy_levels[$index - 1]['org_hier_id']
-                        : null;
-
-                    $request = Request::create('/orgHierDetail', 'GET', [
-                        'hl_id' => $hl_id,
-                        'parent_hd_id' => $parent_hd_id,
-                        'clientId' => $permission->client_id,
-                        'countryId' => $permission->pms_country_id,
-                    ]);
-
-                    $response = app(HierarchyController::class)->orgHierDetail($request)->getData(true);
-
-                    if ($response['success'] && isset($response['hlDetails'][$hd_id])) {
-                        $names[] = $response['hlDetails'][$hd_id];
-                    } else {
-                        $names[] = 'Unknown';
-                    }
-                }
-                return implode(' ، ', $names);
-            } catch (\Exception $e) {
-                return 'Unknown';
-            }
-        }) : '';
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'hierarchy' => $hierarchyNames,
-            ]
-        ]);
-    }
-
 
     public function updateScheduleDelay(Request $request)
     {

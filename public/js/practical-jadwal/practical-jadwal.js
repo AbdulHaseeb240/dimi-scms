@@ -143,9 +143,12 @@ $(document).ready(function () {
                                 `;
                             showQuestions = task.total && task.get && !isNaN(task.total) && !isNaN(task.get) && parseFloat(task.total) > 0 && parseFloat(task.get) > 0;
                         }
-    
+                        const bgColor = task.task_selected_hd_id != null ? (task.role_id === 44 || task.role_id === 45 ? '#fab5ee'  
+                        : '#f3f4c6')  : 'transparent';
+                        
                         rows += `
-                            <tr class="${task.mashwara_subject ? 'table-success' : ''}" data-task-id="${task.id}" data-reply-option="${task.reply_option}">
+                            <tr style="background-color: ${bgColor};" class="${task.mashwara_subject ? 'table-success' : ''}${task.task_selected_hd_id != null ? 'rukne-shura-assign' : ''}" data-task-id="${task.id}" data-reply-option="${task.reply_option}">
+                                <input type="hidden" class="task_selected_hd_id" value="${task.task_selected_hd_id ?? ''}">  
                                 <td data-label="Work">${task.work ?? task.mashwara_subject}</td>
                                 <td data-label="Place">${task.place ?? ''}</td>
                                 <td data-label="Start Time"><input type="time" class="form-control start-time" value="${task.start_time ?? ''}" ${isReadonly}></td>
@@ -190,7 +193,7 @@ $(document).ready(function () {
                         }
     
                         let hasQuestions = task.questions && task.questions.length > 0;
-    
+
                         if (hasQuestions) {
                             let questionsContent = `<ul class="list-unstyled questions-list">` +
                                 task.questions.map((q, qIndex) => `
@@ -207,7 +210,7 @@ $(document).ready(function () {
                                         <div class="error-message error-message-question-${task.id}-${qIndex}" style="display: none;">Please select an answer</div>
                                     </li>`).join('') +
                                 `</ul>`;
-    
+
                             rows += `
                                 <tr class="questions-row ${!showQuestions ? 'hidden' : ''}" data-task-id="${task.id}">
                                     <td colspan="6">
@@ -227,10 +230,15 @@ $(document).ready(function () {
                     if (res.isJadwalSubmitted === true) {
                         $('.jadwal-submiited-alert').removeClass('d-none');
                         $('.submitted-jadwal-msg').text('Jadwal Submitted');
-                        if (res.scheduleDelayPerms === false ) {
+                        if (res.scheduleDelayPerms === false) {
                             $('#tasks-body').find('input, textarea, select, button').prop('disabled', true).addClass('readonly-lock');
                             $('.save-all-btn').prop('disabled', true);
                         }
+                    } else {
+                        if (res.jadwalSubmittedDateCross === true && res.scheduleDelayPerms === false) {
+                            $('#tasks-body').find('input, textarea, select, button').prop('disabled', true).addClass('readonly-lock');
+                            $('.save-all-btn').prop('disabled', true);
+                        } 
                     }
                 } else {
                     $('#tasks-body').html('<tr><td colspan="6" class="no-tasks">No advance jadwal received on this date</td></tr>');
@@ -324,12 +332,12 @@ $(document).ready(function () {
     $('#tasks-body tr[data-task-id]').each(function () {
         let row = $(this);
         let taskId = row.data('task-id');
-        // console.log(taskId);
+        console.log(taskId);
         let replyOption = row.data('reply-option');
         //code for attendace implementation
         let attendance = row.find('.attendance-radio:checked, .task-attendance-radio:checked');
         let reason = row.find('.reason-input').val() || '';
-
+        let task_selected_hd_id = row.find('.task_selected_hd_id').val();
         // Case 1: Normal attendance
         if (row.find('.attendance-radio').length > 0 && replyOption !== 2 && replyOption !== 3) {
             if (attendance.length === 0) {
@@ -531,7 +539,8 @@ $(document).ready(function () {
             madni_mashwara_id: attendance.length ? attendance.data('mashwara-id') : null,
             hierarchy_detail_id : attendance.length ? attendance.data('hierarchy-detail-id') : null,
             attendance_status: attendance.length ? (attendance.val() === 'yes' ? 1 : 0) : null,
-            attendance_reason: (attendance.length && attendance.val() === 'no') ? reason : null
+            attendance_reason: (attendance.length && attendance.val() === 'no') ? reason : null,
+            task_selected_hd_id: task_selected_hd_id.length ? task_selected_hd_id : null,
         });
     });
     if (hasError) {
@@ -549,6 +558,7 @@ $(document).ready(function () {
             _token: csrfToken
         },
         success: function (res) {
+            console.log(res);
             if (res.success) {
                 const Toast = Swal.mixin({
                     toast: true,
@@ -636,6 +646,9 @@ $(document).ready(function () {
 });
 
     $(document).on('click', '.submit-jadwal-btn', function () {
+        let dateText = $("#selected-date").text(); 
+        let [year, month] = dateText.split("-");
+        let yearMonth = year + '-' + month;
         Swal.fire({
             title: 'Follow',
             text: 'Stop! Please confirm your practice Jadwal. Editing will not be possible after uploading.',
@@ -651,7 +664,7 @@ $(document).ready(function () {
                     url: submitUrl,
                     method: 'POST',
                     data: {
-                        month: currentMonth,
+                        month: yearMonth,
                         _token: csrfToken
                     },
                     success: function (res) {
