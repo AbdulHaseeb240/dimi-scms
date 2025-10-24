@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'Advance Jadwal Entry Form')
-@section('heading', 'Advance Jadwal Entry Form')
+@section('title', 'Advance Jadwal Entry Form Rukne Shura')
+@section('heading', 'Advance Jadwal Entry Form Rukne Shura')
 
 @section('css')
     <style>
@@ -276,7 +276,7 @@
                                                 value="{{ $entry['id'] }}">
                                         @endif
                                         <div class="row g-3 field-row">
-                                            <input type="hidden" name="task_selected_hl_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_selected_hl_id'] ?? '' }}">
+                                            <input type="hidden" name="task_selected_hd_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_selected_hd_id'] ?? '' }}">
                                             <input type="hidden" name="task_dept_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_dept_id'] ?? '' }}">
 
                                             <div class="col-md-3">
@@ -296,7 +296,7 @@
                                                         data-meeting-type ="{{ $workType['meeting_type'] }}"
                                                         data-level-task="{{ $workType['level_task'] }}"
                                                         data-level-id="{{ $workType['level'] }}"
-                                                        data-task-selected-hl-id="{{ $workType['task_selected_hl_id'] ?? '' }}"
+                                                        data-task-selected-hl-id="{{ $workType['task_selected_hd_id'] ?? '' }}"
                                                         {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
                                                         {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                                         </option>

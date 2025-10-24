@@ -1,7 +1,7 @@
 @extends('layout.master')
 
-@section('title', 'JD Check')
-@section('heading', 'JD Check')
+@section('title', 'JD Check Rukne Shura')
+@section('heading', 'JD Check Rukne Shura')
 <style>
     /* Responsive adjustments for breadcrumb and button */
     @media (max-width: 767.98px) {
@@ -75,7 +75,7 @@
                             </div>
                         </div>
 
-                        @if (in_array(session('user_role_levels.role_id'), [29, 30]))
+                        @if (in_array(session('user_role_levels.role_id'), [44, 45]))
                         @include('admin.custom.get_shura_wise_hierarchy_data')
                         @endif
                         

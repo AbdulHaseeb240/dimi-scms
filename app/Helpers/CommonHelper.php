@@ -81,7 +81,7 @@ class CommonHelper
         $response = $kpisApiService->getCountries($params);
         $countriesData = $response['status'] === 'success' ? $response['data'] : [];
         $countries = null;
-        if ($role_id == 30) {
+        if ($role_id == 45) {
             $countries = $countriesData;
         } elseif (!empty($session_country_id)) {
             

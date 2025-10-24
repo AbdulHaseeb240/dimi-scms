@@ -1,3 +1,109 @@
+$(document).ready(function() {
+    $(document).on('change', 'select[name^="work"]', function () {
+       
+    const workSelect = $(this);
+    const selectedOption = workSelect.find(':selected');
+
+    const hlId = selectedOption.data('level-id');
+    const clientId = selectedOption.data('client-id');
+    const countryId = selectedOption.data('country-id');
+    const deptId = selectedOption.data('dept-id');
+    const meetingType = selectedOption.data('meeting-type');
+    const levelTask = selectedOption.data('level-task');
+    const container = workSelect.closest('.field-container');
+    const date = container.data('date');
+    const index = container.data('index');
+   // Dynamically construct the name attribute of the hidden input
+   const hlIdInputName = `task_selected_hd_id[${date}][${index}]`;
+   //  Find the input and get its value
+   const task_selected_hd_id = $(`input[name="${hlIdInputName}"]`).val();
+    // Remove previous hierarchy or department field
+    workSelect.closest('.field-container').find('.org-hier-select, .dept-display').remove();
+    // Reset visibility for "place" field (show it by default)
+    container.find('input[name^="place"]').closest('.col-md-3').show();
+    //  Case 1: level_task = 2 → Do nothing
+    if (levelTask == 2) return;
+    // 🧍 Case 2: meeting_type = 2 & level_task = 1 → Show Everyone (readonly)
+    if (meetingType == 2 && levelTask == 1) {
+        const html = `
+            <div class="col-md-3 org-hier-select">
+                <input type="text" class="form-control" value="Everyone" readonly>
+                <input type="hidden" name="org_hierarchy[${date}][${index}]" value="everyone">
+            </div>
+        `;
+        // workSelect.closest('.col-md-3').after(html);
+        const insertAfter = container.find('.dept-display').length ? container.find('.dept-display') : workSelect.closest('.col-md-3');
+        insertAfter.after(html);
+        return;
+    }
+    //  Case 3: meeting_type = 1 & level_task = 1 → Fetch hierarchy from API
+    if (meetingType == 1 && levelTask == 1) {
+           
+        if (!hlId || !clientId || !countryId) return;
+
+        const url = `/orgHierDetail?hl_id=${hlId}&clientId=${clientId}&countryId=${countryId}`;
+
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function (response) {
+                
+                if (response && response.hlDetails && Object.keys(response.hlDetails).length > 0) {
+                    console.log(response);
+                    let html = `
+                        <div class="col-md-3 org-hier-select">
+                            <select name="org_hierarchy[${date}][${index}]" class="form-control">
+                    `;
+
+                    $.each(response.hlDetails, function (key, value) {
+                        const selected = (task_selected_hd_id != null && task_selected_hd_id == key) ? 'selected' : '';
+                        html += `<option value="${key}"  ${selected}>${value}</option>`;
+                    });
+
+                    html += `</select></div>`;
+                    workSelect.closest('.col-md-3').after(html);
+                }
+            },
+            error: function(xhr) {
+                console.error('Error fetching orgHierDetail:', xhr);
+            }
+        });
+    }
+    if (deptId && clientId) {
+        $.ajax({
+            url: `/client-departments?clientId=${clientId}`,
+            method: 'GET',
+            success: function(res) {
+                if (res && res.data && res.data[deptId]) {
+                    const deptName = res.data[deptId];
+
+                    // Hide place input
+                    const placeCol = container.find('input[name^="place"]').closest('.col-md-3');
+                    placeCol.hide();
+
+                    // Add department display field
+                    const html = `
+                        <div class="col-md-3 dept-display">
+                            <input type="text" class="form-control" value="${deptName}" readonly>
+                            <input type="hidden" name="department[${date}][${index}]" value="${deptId}">
+                        </div>
+                    `;
+
+                    workSelect.closest('.col-md-3').after(html);
+                }
+            },
+            error: function(xhr) {
+                console.error('Error fetching client departments:', xhr);
+            }
+        });
+    }
+});
+$('select[name^="work"]').each(function () {
+    const selectedOption = $(this).find(':selected');
+    if (selectedOption.val()) {
+        $(this).trigger('change');
+    }
+});  
 $(function () {
   
     // Buttons / Events init
@@ -12,11 +118,14 @@ $(function () {
             const index = container.data('index');
 
             if (extra.is(':visible')) {
-                extra.slideUp().empty(); // Clear content and hide
+                // extra.slideUp().empty(); // Clear content and hide
+                extra.slideUp();
                 btn.text('More Information');
             } else {
                 if (container.hasClass('madani-mashwara')) {
                     extra.html(madaniExtraFieldsHTML(date, index)).slideDown();
+                } else if (container.hasClass('hierarchy-selected')) {
+                    extra.html(herSelectedExtraFieldsHTML(date, index)).slideDown();
                 } else {
                     extra.html(extraFieldsHTML(date, index)).slideDown();
                 }
@@ -52,15 +161,15 @@ $(function () {
 
         return `
             <div class="row g-3">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label>Start Time</label>
                     <input class="form-control" name="start_time[${date}][${index}]" type="time" value="${existingStartTime}">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label>End Time</label>
                     <input class="form-control" name="end_time[${date}][${index}]" type="time" value="${existingEndTime}">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label>More Information</label>
                     <input class="form-control" name="more_info[${date}][${index}]" type="text" placeholder="More Information" value="${existingMoreInfo}">
                 </div>
@@ -75,21 +184,42 @@ $(function () {
 
         return `
             <div class="row g-3">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label>Start Time</label>
                     <input class="form-control" name="madani_start_time[${date}][${index}]" type="time" value="${existingStartTime}" readonly>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-">
                     <label>End Time</label>
                     <input class="form-control" name="madani_end_time[${date}][${index}]" type="time" value="${existingEndTime}">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label>More Info</label>
                     <input class="form-control" name="madani_more_info[${date}][${index}]" type="text" value="${existingMoreInfo}" readonly>
                 </div>
             </div>`;
     }
+    function herSelectedExtraFieldsHTML(date, index) {
+        const existingPlace = $('input[name="selected_place[' + date + '][' + index + ']"]').val() || '';
+        const existingStartTime = $('input[name="selected_start_time[' + date + '][' + index + ']"]').val() || '';
+        const existingEndTime = $('input[name="selected_end_time[' + date + '][' + index + ']"]').val() || '';
+        const existingMoreInfo = $('input[name="selected_more_info[' + date + '][' + index + ']"]').val() || '';
 
+        return `
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label>Start Time</label>
+                    <input class="form-control" name="selected_start_time[${date}][${index}]" type="time" value="${existingStartTime}" readonly>
+                </div>
+                <div class="col-md-3">
+                    <label>End Time</label>
+                    <input class="form-control" name="selected_end_time[${date}][${index}]" type="time" value="${existingEndTime}">
+                </div>
+                <div class="col-md-3">
+                    <label>More Info</label>
+                    <input class="form-control" name="selected_more_info[${date}][${index}]" type="text" value="${existingMoreInfo}" readonly>
+                </div>
+            </div>`;
+    }
     // New row HTML
     function newFieldHTML(date, index) {
         const options = window.workTypes.map(t =>
@@ -100,17 +230,17 @@ $(function () {
         return `
         <div class="col-12 field-container mt-2" data-date="${date}" data-index="${index}">
             <div class="row g-3 field-row">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <select class="form-control" name="work[${date}][${index}]">
                         <option value="" disabled selected>Select the work</option>
                         ${options}
                     </select>
                     <input type="hidden" name="task_id[${date}][${index}]" value="${defaultId}">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <input class="form-control" name="place[${date}][${index}]" type="text" placeholder="Enter the place">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <button type="button" class="btn btn-outline-secondary toggle-btn">More Information</button>
                 </div>
             </div>
@@ -153,13 +283,38 @@ $(function () {
     });
 
     // Form validation
+    // $('#jadwalForm').on('submit', function (e) {
+    //     e.preventDefault();
+    //     let error = false;
+
+    //     $('select[name^="work"]').each(function () {
+    //         const place = $(this).closest('.field-row').find('input[name^="place"]');
+    //         if ($(this).val() && !place.val()) {
+    //             error = true;
+    //             place.addClass('is-invalid');
+    //             if (!place.next('.invalid-feedback').length) {
+    //                 place.after('<div class="invalid-feedback">Please fill the place too.</div>');
+    //             }
+    //         } else {
+    //             place.removeClass('is-invalid').next('.invalid-feedback').remove();
+    //         }
+    //     });
+
+    //     if (!error) this.submit();
+    // });
     $('#jadwalForm').on('submit', function (e) {
         e.preventDefault();
         let error = false;
-
+    
         $('select[name^="work"]').each(function () {
-            const place = $(this).closest('.field-row').find('input[name^="place"]');
-            if ($(this).val() && !place.val()) {
+            const $fieldRow = $(this).closest('.field-row');
+            const place = $fieldRow.find('input[name^="place"]');
+            const department = $fieldRow.find('input[name^="department"]');
+            const workSelected = $(this).val();
+            const placeValue = place.val();
+            const departmentValue = department.val()?.trim(); // optional chaining + trim
+    
+            if (workSelected && !placeValue && (!departmentValue || departmentValue === '')) {
                 error = true;
                 place.addClass('is-invalid');
                 if (!place.next('.invalid-feedback').length) {
@@ -178,13 +333,13 @@ $(function () {
         const month = $(this).val();
         history.pushState({}, '', '?month=' + month);
         $.post(window.jadwalGetDatesUrl, { month, _token: window.csrfToken }, res => {
-            // ✅ sirf "html" property inject karo
+            //  sirf "html" property inject karo
             $('#formsContainer').html(res.html);
 
             $('#jadwalForm input[name="selected_month"]').val(month);
             initUI();
 
-            // ✅ error message handle karo
+            // error message handle karo
             if (res.error) {
                 Swal.fire({
                     title: "",
@@ -201,4 +356,5 @@ $(function () {
         }).fail(() => alert('Error loading dates.'));
     });
     initUI();
+});
 });

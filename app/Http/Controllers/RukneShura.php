@@ -189,7 +189,7 @@ class RukneShura extends Controller
     {
         $year  = $request->year;
         $month = $request->month;
-
+        $user_id = session('user_role_levels')['user_id'] ?? null;
         // Convert request year-month to Carbon instance
         $selectedDate = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
 
@@ -224,6 +224,9 @@ class RukneShura extends Controller
                 ->select('j.jadwal_title', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
                 ->where('ja.year', $year)
                 ->where('ja.month', $month)
+                ->where('is_latest',0)
+                ->where('admin_id',$user_id)
+                ->whereNull('pms_country_id')
                 ->get();
         }
 
@@ -274,7 +277,6 @@ class RukneShura extends Controller
             });
 
             $lastLevel = end($levels);
-
             $results = DB::table('jadwal_assigns as ja')
                 ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
                 ->select('j.jadwal_title', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
@@ -317,37 +319,12 @@ class RukneShura extends Controller
         $selectedMonth = $request->input('month', now()->format('Y-m'));
         $ad_month = substr($selectedMonth, 5, 2);
         $ad_year = substr($selectedMonth, 0, 4);
-
-        // 🔹 Permission check
-        // $result = $this->checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year);
-
-        // if (empty($result)) {
-        //     return view('advance-jadwal.create', [
-        //         'workTypes' => [],
-        //         'dates' => [],
-        //         'savedEntries' => [],
-        //         'usedWorkTypes' => [],
-        //     ])->with('error', 'Your schedule has not been set. Please contact the admin!');
-        // }
-        // if (!empty($result)) {
-
-        //     if ($result->jadwal_permission == 2) {
-        //         return view('advance-jadwal.create', [
-        //             'workTypes' => [],
-        //             'dates' => [],
-        //             'savedEntries' => [],
-        //             'usedWorkTypes' => [],
-        //         ])->with('error', 'You don’t have permission to fill this!');
-        //     }
-        // }
-
-       
-        // 🔹 Month + Dates + Saved Entries
+        //  Month + Dates + Saved Entries
         $user_id = Auth::id();
         $monthOptions = Helper::getMonthOptions($user_id);
         $selectedOption = collect($monthOptions)->firstWhere('value', $selectedMonth);
         $month = $selectedOption ? $selectedOption['value'] : $selectedMonth;
-         // 🔹 WorkTypes load
+         //  WorkTypes load
         $workTypes = $this->getWorkTypes($country_id, $client_id,  $hierarchyDetails, $user_dept_id,$month);
         
         $dates = Helper::getDatesInMonth($month);
@@ -356,7 +333,6 @@ class RukneShura extends Controller
         // Extract used work types
         $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
         // $madaniMashwaraEntries = $this->getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails, $user_type);
-        // return view('advance-jadwal.create', compact('workTypes', 'dates', 'savedEntries', 'usedWorkTypes', 'madaniMashwaraEntries'));
         return view('advance-jadwal-shura.create', compact('workTypes', 'dates','savedEntries','usedWorkTypes'));
     }
     private function getWorkTypes($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month = null)
@@ -381,10 +357,8 @@ class RukneShura extends Controller
             $year = $matches[1];
             $monthNum = ltrim($matches[2], '0');
         }
-        DB::enableQueryLog();
         //  Base query
         $query = JadwalAssign::query()->where('is_latest', 0);
-    
         // Filters
         if ($year && $monthNum) {
             $query->where('jadwal_assigns.year', $year)
@@ -396,7 +370,6 @@ class RukneShura extends Controller
                   ->orWhereNull('jadwal_assigns.pms_country_id');
             });
         }
-    
         // Client filter (include nulls)
         if (!empty($client_id)) {
             $query->where(function ($q) use ($client_id) {
@@ -413,21 +386,8 @@ class RukneShura extends Controller
                   ->orWhereNull('jadwal_assigns.department_id');
             });
         }
-    
-        // $query->where('jadwal_assigns.level', $org_hier_level_id)
-        //       ->where('jadwal_assigns.role_selection', $user_type);
-        // dd($org_hier_level_id);
-        // if (!empty($hierarchyDetails)) {
-        //     $query->where(function ($q) use ($hierarchyDetails) {
-        //         foreach ($hierarchyDetails as $id) {
-        //             $q->orWhereJsonContains('jadwal_assigns.hierarchy_levels', $id);
-        //         }
-        //     });
-        // }
-    
-    
         // Final join + select
-           return $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
+          return  $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
                 ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
                 ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id') 
                 ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id','jadwal_tasks.pms_country_id','jadwal_tasks.client_id','jadwal_tasks.level','jadwal_tasks.level_task','jadwal_tasks.meeting_type','task_departments.department_id')
@@ -447,41 +407,12 @@ class RukneShura extends Controller
                     ];
                 })
                 ->toArray();
-            // $sql = str_replace_array('?', $query->getBindings(), $query->toSql());
-            // dd($query->toSql());
-        // dd(DB::getQueryLog());
     }
     private function getSavedEntries($user_id, $org_hier_level_id, $month)
     {
         if (!$user_id)
             return [];
 
-        // return AdvanceJadwal::where('user_id', $user_id)
-        //     ->where('org_hier_level_id', $org_hier_level_id)
-        //     ->where('is_practical', 0)
-        //     ->whereYear('date', substr($month, 0, 4))
-        //     ->whereMonth('date', substr($month, 5, 2))
-        //     ->whereNotNull('task_id')
-        //     ->orderBy('id', 'asc')
-        //     ->get()
-        //     ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
-        //     ->groupBy('date')
-        //     ->map(function ($group) {
-        //         return $group->map(function ($entry) {
-        //             return [
-        //                 'id' => $entry->id,
-        //                 'work' => $entry->work,
-        //                 'place' => $entry->place,
-        //                 'start_time' => $entry->start_time,
-        //                 'end_time' => $entry->end_time,
-        //                 'more_info' => $entry->more_info,
-        //                 'task_id' => $entry->task_id,
-        //                 'task_selected_hl_id' => $entry->task_selected_hl_id,
-        //                 'task_dept_id' => $entry->task_dept_id
-        //             ];
-        //         })->values();
-        //     })
-        //     ->toArray();
             return AdvanceJadwal::select(
                 'advance_jadwals.*',
                 'jadwal_tasks.pms_country_id',
@@ -512,7 +443,7 @@ class RukneShura extends Controller
                         'end_time' => $entry->end_time,
                         'more_info' => $entry->more_info,
                         'task_id' => $entry->task_id,
-                        'task_selected_hl_id' => $entry->task_selected_hl_id,
+                        'task_selected_hd_id' => $entry->task_selected_hd_id,
                         'task_dept_id' => $entry->task_dept_id,
     
                         // New fields from joins
@@ -599,7 +530,7 @@ class RukneShura extends Controller
             $end_times = $request->input('end_time', []);
             $more_infos = $request->input('more_info', []);
             $task_ids = $request->input('task_id', []);
-            $task_selected_hl_id = $request->input('org_hierarchy', []);
+            $task_selected_hd_id = $request->input('org_hierarchy', []);
             $task_dept_id = $request->input('department', []);
             // $madani_places = $request->input('madani_place', []);
             // $madani_start_times = $request->input('madani_start_time', []);
@@ -637,10 +568,9 @@ class RukneShura extends Controller
                         'more_info' => $more_infos[$date][$index] ?? null,
                         'task_id' => $task_ids[$date][$index] ?? null,
                         'is_change' => 0,
-                        'task_selected_hl_id' => $task_selected_hl_id[$date][$index] ?? null,
+                        'task_selected_hd_id' => (($task_selected_hd_id[$date][$index] ?? null) === 'everyone') ? 0 : ($task_selected_hd_id[$date][$index] ?? null),
                         'task_dept_id' => $task_dept_id[$date][$index] ?? null,
                     ];
-
                     $entryId = $ids[$date][$index] ?? null;
 
                     if ($entryId) {
@@ -688,7 +618,7 @@ class RukneShura extends Controller
                             ->where('end_time', $entryData['end_time'])
                             ->where('more_info', $entryData['more_info'])
                             ->where('task_id', $entryData['task_id'])
-                            ->where('task_selected_hl_id', $entryData['task_selected_hl_id'])
+                            ->where('task_selected_hd_id', $entryData['task_selected_hd_id'])
                             ->where('task_dept_id', $entryData['task_dept_id'])
                             ->first();
 
@@ -804,66 +734,7 @@ class RukneShura extends Controller
             return redirect()->back()->withErrors(['error' => 'Failed to save entries: ' . $e->getMessage()]);
         }
     }
-    // public function practicalJadwal()
-    // {
-    //     foreach (['country_id', 'client_id', 'user_dept_id', 'hierarchyDetails'] as $var) {
-    //         if (is_string($$var)) {
-    //             $$var = json_decode($$var, true);
-    //         }
-    //     }
-    
-    //     // 🔹 Normalize to arrays
-    //     $country_id = is_array($country_id) ? $country_id : ($country_id ? [$country_id] : []);
-    //     $client_id = is_array($client_id) ? $client_id : ($client_id ? [$client_id] : []);
-    //     $user_dept_id = is_array($user_dept_id) ? $user_dept_id : ($user_dept_id ? [$user_dept_id] : []);
-    //     $hierarchyDetails = is_array($hierarchyDetails) ? $hierarchyDetails : [];
-    
-    //     $userRoleLevels = session('user_role_levels');
-    //     $country_id = $userRoleLevels['country_id'] ?? null;
-    //     $client_id = $userRoleLevels['client_id'] ?? null;
-    //     $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
-    //     $user_type = $userRoleLevels['user_type'] ?? null;
-    //     $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
-    //     $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
-    //     $hierarchyDetails = is_array($hierarchy_details) ? array_column($hierarchy_details, 'org_hier_id') : [];
-
-    //     $month = now()->format('Y-m');
-    //     $dates = Helper::getDatesInMonth($month);
-
-
-    //     // Query to fetch heading and target from jadwal_tasks
-    //     $query = JadwalAssign::where('jadwal_assigns.pms_country_id', $country_id)
-    //         ->where('jadwal_assigns.client_id', $client_id)
-    //         ->where('jadwal_assigns.level', $org_hier_level_id)
-    //         ->where('jadwal_assigns.role_selection', $user_type)
-    //         ->whereJsonContains('jadwal_assigns.hierarchy_levels', $hierarchyDetails);
-
-    //     // Handle department_id null case
-    //     if (is_null($user_dept_id)) {
-    //         $query->whereNull('jadwal_assigns.department_id');
-    //     } else {
-    //         $query->where('jadwal_assigns.department_id', $user_dept_id);
-    //     }
-    //     // DB::enableQueryLog();
-    //     // $workTypes = $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
-    //     //     ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
-    //     //     ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id')
-    //     //     ->distinct()
-    //     //     ->get()
-    //     //     ->map(function ($item) {
-    //     //         return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
-    //     //     })
-    //     //     ->toArray();
-    //     // $workTypes = !empty($workTypes) ? $workTypes : [];
-    //     $workTypes = $this->getWorkTypes($country_id, $client_id, $hierarchyDetails, $user_dept_id,$month);
-    //     $dates = [];
-
-    //     $usedWorkTypes = [];
-
-    //     return view('advance-jadwal-shura.practical-jadwal', compact('dates',  'workTypes', 'usedWorkTypes'));
-    // }
-    public function practicalJadwal()
-    {
+    public function practicalJadwal(){
         $userRoleLevels = session('user_role_levels');
         $country_id = $userRoleLevels['country_id'] ?? null;
         $client_id = $userRoleLevels['client_id'] ?? null;
@@ -876,18 +747,6 @@ class RukneShura extends Controller
                 $$var = json_decode($$var, true);
             }
         }
-
-        // Query to fetch heading and target from jadwal_tasks
-        // $query = JadwalAssign::where('jadwal_assigns.pms_country_id', $country_id)
-        //     ->where('jadwal_assigns.client_id', $client_id)
-        //     ->where('jadwal_assigns.is_latest', 0);
-        // // Handle department_id null case
-        // if (is_null($user_dept_id)) {
-        //     $query->whereNull('jadwal_assigns.department_id');
-        // } else {
-        //     $query->where('jadwal_assigns.department_id', $user_dept_id);
-        // }
-        // DB::enableQueryLog();
         $query = JadwalAssign::where('jadwal_assigns.is_latest', 0);
         if (!empty($country_id)) {
             is_array($country_id)
