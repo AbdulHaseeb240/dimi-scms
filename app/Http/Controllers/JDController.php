@@ -516,7 +516,6 @@ $ad_month = substr($selectedMonth, 5, 2);
         ->whereYear('advance_jadwals.date', substr($month, 0, 4))
         ->whereMonth('advance_jadwals.date', substr($month, 5, 2))
         ->whereNotNull('advance_jadwals.task_id')
-        ->whereNull('advance_jadwals.task_selected_hd_id')
         ->orderBy('advance_jadwals.id', 'asc')
         ->get()
         ->groupBy('date')
