@@ -286,6 +286,7 @@ class RukneShura extends Controller
                 ->where('ja.client_id', $request->client_id)
                 ->where('ja.level', $request->level)
                 ->where('ja.is_latest', 0)
+                ->whereNull('ja.role_selection')
                 ->get()
                 ->filter(function ($item) use ($lastLevel) {
                     $dbLevels = collect(json_decode($item->hierarchy_detail_id));
