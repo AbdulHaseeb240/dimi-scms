@@ -198,73 +198,69 @@ class JDController extends Controller
         $year  = $request->year;
         $month = $request->month;
 
-        // Convert request year-month to Carbon instance
-        $selectedDate = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
+        $date = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
+        $records = collect();
 
-        $master = null;
-
-        // backtrack loop (max 12 months tak, infinite loop se bachne ke liye)
         for ($i = 0; $i < 12; $i++) {
-            $year  = $selectedDate->year;
-            $month = $selectedDate->month;
+            $records = JadwalAssign::where([
+                'year'            => $date->year,
+                'month'           => $date->month,
+                'role_selection'  => $request->role_selection,
+                'pms_country_id'  => $request->pms_country_id,
+                'client_id'       => $request->client_id,
+                'level'           => $request->level,
+                'is_latest'       => 0,
+            ])->get();
 
-            $master = JadwalAssign::where([
-                ['year', '=', $year],
-                ['month', '=', $month],
-                ['role_selection', '=', $request->role_selection],
-                ['pms_country_id', '=', $request->pms_country_id],
-                ['client_id', '=', $request->client_id],
-                ['level', '=', $request->level],
-                ['is_latest', '=', 0],
-            ])->first();
+            if ($records->isNotEmpty()) break;
 
-            if ($master) {
-                break; // jaise hi record mil jaye loop se bahar aa jao
-            }
-
-            // ek month peeche chale jao
-            $selectedDate->subMonth();
+            $date->subMonth();
         }
 
-        if (!$master) {
-            return response()->json(['message' => 'No record found.', 'success' => false]);
+        if ($records->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'No record found.']);
         }
 
-        if ($master && $master->jadwal_id) {
-            $levels = array_filter($request->input('hierarchy_levels'), function ($item) {
-                return !is_null($item) && $item !== '';
-            });
-
-            $lastLevel = end($levels);
-
-            $results = DB::table('jadwal_assigns as ja')
-                ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
-                ->select('j.jadwal_title', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
-                ->where('ja.year', $year)
-                ->where('ja.month', $month)
-                ->where('ja.role_selection', $request->role_selection)
-                ->where('ja.pms_country_id', $request->pms_country_id)
-                ->where('ja.client_id', $request->client_id)
-                ->where('ja.level', $request->level)
-                ->where('ja.is_latest', 0)
-                ->get()
-                ->filter(function ($item) use ($lastLevel) {
-                    $dbLevels = collect(json_decode($item->hierarchy_detail_id));
-                    return $dbLevels->contains($lastLevel);
-                });
-        }
-        if ($results->isEmpty()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No records found.'
-            ]);
+        $hierarchyLevels = array_values(array_filter($request->hierarchy_levels ?? []));
+        if (empty($hierarchyLevels)) {
+            return response()->json(['success' => false, 'message' => 'No hierarchy levels provided.']);
         }
 
-        return response()->json([
-            'success' => true,
-            'data' => $results,
-        ]);
+        $lastLevel = end($hierarchyLevels);
+
+        $base = DB::table('jadwal_assigns as ja')
+            ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
+            ->select('j.jadwal_title', 'ja.hierarchy_levels', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
+            ->where([
+                'ja.year'           => $date->year,
+                'ja.month'          => $date->month,
+                'ja.role_selection' => $request->role_selection,
+                'ja.pms_country_id' => $request->pms_country_id,
+                'ja.client_id'      => $request->client_id,
+                'ja.level'          => $request->level,
+                'ja.is_latest'      => 0,
+            ])->get();
+
+        // Exact match
+        $userLevels = collect($hierarchyLevels)->sort()->values();
+        $exact = $base->filter(fn($item) =>
+            collect(json_decode($item->hierarchy_levels ?? '[]'))->sort()->values()->toArray() === $userLevels->toArray()
+        );
+
+        if ($exact->isNotEmpty()) {
+            return response()->json(['success' => true, 'data' => $exact, 'match_type' => 'exact']);
+        }
+
+        // Fallback: last level in detail IDs
+        $fallback = $base->first(fn($item) =>
+            collect(json_decode($item->hierarchy_detail_id ?? '[]'))->contains($lastLevel)
+        );
+
+        return $fallback
+            ? response()->json(['success' => true, 'data' => [$fallback], 'match_type' => 'fallback'])
+            : response()->json(['success' => false, 'message' => 'No records found.']);
     }
+
     public function view($id)
     {
         $jadwal = Jadwal::with([
