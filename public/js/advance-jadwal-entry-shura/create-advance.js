@@ -22,9 +22,20 @@ $(document).ready(function() {
     // Reset visibility for "place" field (show it by default)
     container.find('input[name^="place"]').closest('.col-md-3').show();
     //  Case 1: level_task = 2 → Do nothing
-    if (levelTask == 2) return;
+    const fieldRow = container.find('.field-row');    
+    if (levelTask == 2) {
+        fieldRow.find('.col-md-3, .col-md-6, .col-md-12, .col-md-4').each(function() {
+            $(this).removeClass('col-md-3 col-md-6 col-md-12').addClass('col-md-4');
+        });
+        return;
+    } 
     // 🧍 Case 2: meeting_type = 2 & level_task = 1 → Show Everyone (readonly)
     if (meetingType == 2 && levelTask == 1) {
+         
+        // Change layout: make all fields col-md-3
+        fieldRow.find('.col-md-4, .col-md-6, .col-md-12').each(function() {
+            $(this).removeClass('col-md-4 col-md-6 col-md-12').addClass('col-md-3');
+        });    
         const html = `
             <div class="col-md-3 org-hier-select">
                 <input type="text" class="form-control" value="Everyone" readonly>
@@ -38,7 +49,9 @@ $(document).ready(function() {
     }
     //  Case 3: meeting_type = 1 & level_task = 1 → Fetch hierarchy from API
     if (meetingType == 1 && levelTask == 1) {
-           
+        fieldRow.find('.col-md-4, .col-md-6, .col-md-12').each(function() {
+            $(this).removeClass('col-md-4 col-md-6 col-md-12').addClass('col-md-3');
+        });     
         if (!hlId || !clientId || !countryId) return;
 
         const url = `/orgHierDetail?hl_id=${hlId}&clientId=${clientId}&countryId=${countryId}`;
@@ -61,7 +74,7 @@ $(document).ready(function() {
                     });
 
                     html += `</select></div>`;
-                    workSelect.closest('.col-md-3').after(html);
+                    workSelect.closest('[class*="col-md-"]').after(html);
                 }
             },
             error: function(xhr) {
@@ -78,7 +91,7 @@ $(document).ready(function() {
                     const deptName = res.data[deptId];
 
                     // Hide place input
-                    const placeCol = container.find('input[name^="place"]').closest('.col-md-3');
+                    const placeCol = container.find('input[name^="place"]').closest('[class*="col-md-"]');
                     placeCol.hide();
 
                     // Add department display field
@@ -89,7 +102,7 @@ $(document).ready(function() {
                         </div>
                     `;
 
-                    workSelect.closest('.col-md-3').after(html);
+                    workSelect.closest('[class*="col-md-"]').after(html);
                 }
             },
             error: function(xhr) {
@@ -116,7 +129,7 @@ $(function () {
             const index = container.data('index');
 
             if (extra.is(':visible')) {
-                extra.slideUp().empty(); // Clear content and hide
+                extra.slideUp();
                 btn.text('More Information');
             } else {
                 if (container.hasClass('madani-mashwara')) {
@@ -129,16 +142,6 @@ $(function () {
             }
         });
 
-        // Add new row
-        // $('.add-field-btn').off('click').on('click', function () {
-        //     const header = $(this).closest('.date-header');
-        //     const date = header.next('.field-container').data('date');
-        //     const index = header.nextUntil('.date-header').length;
-        //     const newRow = $(newFieldHTML(date, index)).hide();
-        //     header.nextUntil('.date-header').last().after(newRow);
-        //     newRow.css({ opacity: 0 }).slideDown(300).animate({ opacity: 1 }, { queue: false, duration: 500 });
-        //     initUI();
-        // });
         $('.add-field-btn').off('click').on('click', function () {
             const header = $(this).closest('.date-header');
             const firstContainer = header.next('.field-container');
@@ -180,18 +183,23 @@ $(function () {
         const existingStartTime = $('input[name="start_time[' + date + '][' + index + ']"]').val() || '';
         const existingEndTime = $('input[name="end_time[' + date + '][' + index + ']"]').val() || '';
         const existingMoreInfo = $('input[name="more_info[' + date + '][' + index + ']"]').val() || '';
-
+        // Get current selected option to detect meetingType and levelTask
+        const selectedOption = $(`select[name="work[${date}][${index}]"]`).find(':selected');
+        const meetingType = selectedOption.data('meeting-type');
+        const levelTask = selectedOption.data('level-task');
+        // Decide column size dynamically
+        const colSize = (levelTask == 1) ? 'col-md-3' : 'col-md-4';
         return `
             <div class="row g-3">
-                <div class="col-md-3">
+                <div class="${colSize}">
                     <label>Start Time</label>
                     <input class="form-control" name="start_time[${date}][${index}]" type="time" value="${existingStartTime}">
                 </div>
-                <div class="col-md-3">
+                <div class="${colSize}">
                     <label>End Time</label>
                     <input class="form-control" name="end_time[${date}][${index}]" type="time" value="${existingEndTime}">
                 </div>
-                <div class="col-md-3">
+                <div class="${colSize}">
                     <label>More Information</label>
                     <input class="form-control" name="more_info[${date}][${index}]" type="text" placeholder="More Information" value="${existingMoreInfo}">
                 </div>
@@ -220,34 +228,6 @@ $(function () {
                 </div>
             </div>`;
     }
-
-    // New row HTML
-    // function newFieldHTML(date, index) {
-    //     const options = window.workTypes.map(t =>
-    //         `<option value="${t.heading}" data-id="${t.id}">${t.heading} (Target: ${t.target})</option>`
-    //     ).join('');
-    //     const defaultId = window.workTypes[0]?.id || '';
-
-    //     return `
-    //     <div class="col-12 field-container mt-2" data-date="${date}" data-index="${index}">
-    //         <div class="row g-3 field-row">
-    //             <div class="col-md-3">
-    //                 <select class="form-control" name="work[${date}][${index}]">
-    //                     <option value="" disabled selected>Select the work</option>
-    //                     ${options}
-    //                 </select>
-    //                 <input type="hidden" name="task_id[${date}][${index}]" value="${defaultId}">
-    //             </div>
-    //             <div class="col-md-3">
-    //                 <input class="form-control" name="place[${date}][${index}]" type="text" placeholder="Enter the place">
-    //             </div>
-    //             <div class="col-md-3">
-    //                 <button type="button" class="btn btn-outline-secondary toggle-btn">More Information</button>
-    //             </div>
-    //         </div>
-    //         <div class="additional-fields" style="display: none;"></div>
-    //     </div>`;
-    // }
     function newFieldHTML(date, index, params = {}) {
         const {
             task_selected_hd_id = '',
@@ -332,27 +312,6 @@ $(function () {
             }).fail(() => Swal.fire('Error!', 'Error deleting entry.', 'error'));
         });
     });
-
-    // Form validation
-    // $('#jadwalForm').on('submit', function (e) {
-    //     e.preventDefault();
-    //     let error = false;
-
-    //     $('select[name^="work"]').each(function () {
-    //         const place = $(this).closest('.field-row').find('input[name^="place"]');
-    //         const department = $(this).closest('.field-row').find('input[name^="department"]');
-    //         if ($(this).val() && !place.val() && department.val() === '') {
-    //             error = true;
-    //             place.addClass('is-invalid');
-    //             if (!place.next('.invalid-feedback').length) {
-    //                 place.after('<div class="invalid-feedback">Please fill the place too.</div>');
-    //             }
-    //         } else {
-    //             place.removeClass('is-invalid').next('.invalid-feedback').remove();
-    //         }
-    //     });
-    //     if (!error) this.submit();
-    // });
     $('#jadwalForm').on('submit', function (e) {
         e.preventDefault();
         let error = false;
@@ -384,13 +343,13 @@ $(function () {
         const month = $(this).val();
         history.pushState({}, '', '?month=' + month);
         $.post(window.jadwalGetDatesUrl, { month, _token: window.csrfToken }, res => {
-            // ✅ sirf "html" property inject karo
+            //  sirf "html" property inject karo
             $('#formsContainer').html(res.html);
 
             $('#jadwalForm input[name="selected_month"]').val(month);
             initUI();
 
-            // ✅ error message handle karo
+            //  error message handle karo
             if (res.error) {
                 Swal.fire({
                     title: "",

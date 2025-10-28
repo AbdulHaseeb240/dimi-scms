@@ -20,11 +20,22 @@ $(document).ready(function() {
     // Remove previous hierarchy or department field
     workSelect.closest('.field-container').find('.org-hier-select, .dept-display').remove();
     // Reset visibility for "place" field (show it by default)
-    container.find('input[name^="place"]').closest('.col-md-3').show();
+    container.find('input[name^="place"]').closest('[class*="col-md-"]').show();
     //  Case 1: level_task = 2 → Do nothing
-    if (levelTask == 2) return;
+    const fieldRow = container.find('.field-row');
+    //  Case 1: levelTask = 2 → Change layout to 3-column (col-md-4)
+    if (levelTask == 2) {
+        fieldRow.find('.col-md-3, .col-md-6, .col-md-12, .col-md-4').each(function() {
+            $(this).removeClass('col-md-3 col-md-6 col-md-12').addClass('col-md-4');
+        });
+        return;
+    }
     // 🧍 Case 2: meeting_type = 2 & level_task = 1 → Show Everyone (readonly)
     if (meetingType == 2 && levelTask == 1) {
+        // Change layout: make all fields col-md-3
+        fieldRow.find('.col-md-4, .col-md-6, .col-md-12').each(function() {
+            $(this).removeClass('col-md-4 col-md-6 col-md-12').addClass('col-md-3');
+        });
         const html = `
             <div class="col-md-3 org-hier-select">
                 <input type="text" class="form-control" value="Everyone" readonly>
@@ -32,12 +43,15 @@ $(document).ready(function() {
             </div>
         `;
         // workSelect.closest('.col-md-3').after(html);
-        const insertAfter = container.find('.dept-display').length ? container.find('.dept-display') : workSelect.closest('.col-md-3');
+        const insertAfter = container.find('.dept-display').length ? container.find('.dept-display') : workSelect.closest('[class*="col-md-"]');
         insertAfter.after(html);
         return;
     }
     //  Case 3: meeting_type = 1 & level_task = 1 → Fetch hierarchy from API
     if (meetingType == 1 && levelTask == 1) {
+        fieldRow.find('.col-md-4, .col-md-6, .col-md-12').each(function() {
+            $(this).removeClass('col-md-4 col-md-6 col-md-12').addClass('col-md-3');
+        });    
            
         if (!hlId || !clientId || !countryId) return;
 
@@ -61,7 +75,8 @@ $(document).ready(function() {
                     });
 
                     html += `</select></div>`;
-                    workSelect.closest('.col-md-3').after(html);
+                    // workSelect.closest('.col-md-3').after(html);
+                    workSelect.closest('[class*="col-md-"]').after(html);
                 }
             },
             error: function(xhr) {
@@ -78,7 +93,7 @@ $(document).ready(function() {
                     const deptName = res.data[deptId];
 
                     // Hide place input
-                    const placeCol = container.find('input[name^="place"]').closest('.col-md-3');
+                    const placeCol = container.find('input[name^="place"]').closest('[class*="col-md-"]');
                     placeCol.hide();
 
                     // Add department display field
@@ -89,7 +104,8 @@ $(document).ready(function() {
                         </div>
                     `;
 
-                    workSelect.closest('.col-md-3').after(html);
+                    // workSelect.closest('.col-md-3').after(html);
+                    workSelect.closest('[class*="col-md-"]').after(html);
                 }
             },
             error: function(xhr) {
@@ -158,18 +174,23 @@ $(function () {
         const existingStartTime = $('input[name="start_time[' + date + '][' + index + ']"]').val() || '';
         const existingEndTime = $('input[name="end_time[' + date + '][' + index + ']"]').val() || '';
         const existingMoreInfo = $('input[name="more_info[' + date + '][' + index + ']"]').val() || '';
-
+        // Get current selected option to detect meetingType and levelTask
+        const selectedOption = $(`select[name="work[${date}][${index}]"]`).find(':selected');
+        const meetingType = selectedOption.data('meeting-type');
+        const levelTask = selectedOption.data('level-task');
+        // Decide column size dynamically
+        const colSize = (levelTask == 1) ? 'col-md-3' : 'col-md-4';
         return `
             <div class="row g-3">
-                <div class="col-md-3">
+                <div class="${colSize}">
                     <label>Start Time</label>
                     <input class="form-control" name="start_time[${date}][${index}]" type="time" value="${existingStartTime}">
                 </div>
-                <div class="col-md-3">
+                <div class="${colSize}">
                     <label>End Time</label>
                     <input class="form-control" name="end_time[${date}][${index}]" type="time" value="${existingEndTime}">
                 </div>
-                <div class="col-md-3">
+                <div class="${colSize}">
                     <label>More Information</label>
                     <input class="form-control" name="more_info[${date}][${index}]" type="text" placeholder="More Information" value="${existingMoreInfo}">
                 </div>
@@ -184,15 +205,15 @@ $(function () {
 
         return `
             <div class="row g-3">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label>Start Time</label>
                     <input class="form-control" name="madani_start_time[${date}][${index}]" type="time" value="${existingStartTime}" readonly>
                 </div>
-                <div class="col-md-">
+                <div class="col-md-4">
                     <label>End Time</label>
                     <input class="form-control" name="madani_end_time[${date}][${index}]" type="time" value="${existingEndTime}">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label>More Info</label>
                     <input class="form-control" name="madani_more_info[${date}][${index}]" type="text" value="${existingMoreInfo}" readonly>
                 </div>
@@ -206,15 +227,15 @@ $(function () {
 
         return `
             <div class="row g-3">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label>Start Time</label>
                     <input class="form-control" name="selected_start_time[${date}][${index}]" type="time" value="${existingStartTime}" readonly>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label>End Time</label>
                     <input class="form-control" name="selected_end_time[${date}][${index}]" type="time" value="${existingEndTime}">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label>More Info</label>
                     <input class="form-control" name="selected_more_info[${date}][${index}]" type="text" value="${existingMoreInfo}" readonly>
                 </div>
