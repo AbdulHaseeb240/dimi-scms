@@ -20,8 +20,6 @@ class RukneShura extends Controller
     {
         $this->kpisApiService = $kpisApiService;
 
-        $this->middleware('permission:jd-assign-create', ['only' => ['create']]);
-        $this->middleware('permission:jd-assign-store', ['only' => ['store']]);
         $this->middleware('permission:check_jd_shura_dept', ['only' => ['check_jd_shura_dept']]);
         $this->middleware('permission:selected_jd_shura_dept', ['only' => ['searchSelectedDeptJd']]);
         $this->middleware('permission:selected_jd_shura', ['only' => ['searchSelectedJd']]);
@@ -32,8 +30,11 @@ class RukneShura extends Controller
         $this->middleware('permission:practical-shura-jadwal-update-task', ['only' => ['updatePracticalJadwal']]);
         $this->middleware('permission:shura-submit-practical-jadwal', ['only' => ['submitPracticalJadwal']]);
         $this->middleware('permission:attendance-shura-practical-jadwal', ['only' => ['saveAttendancePracticalJadwal']]);
-        
-        
+        $this->middleware('permission:jd-assign-rukn-shura', ['only' => ['createJdShura']]);
+        $this->middleware('permission:jd-assign-rukn-shura-dept', ['only' => ['createJdShuraDept']]);
+        $this->middleware('permission:jd-assign-rukn-shura-store', ['only' => ['storeJdRukneShura']]);
+        $this->middleware('permission:advance-jadwal-entry-shura', ['only' => ['create_advance_jadwal']]);
+        $this->middleware('permission:check-jd-shura', ['only' => ['check_jd_shura']]);
     }
 
     public function createJdShuraDept()
