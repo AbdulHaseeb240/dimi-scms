@@ -198,73 +198,69 @@ class JDController extends Controller
         $year  = $request->year;
         $month = $request->month;
 
-        // Convert request year-month to Carbon instance
-        $selectedDate = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
+        $date = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
+        $records = collect();
 
-        $master = null;
-
-        // backtrack loop (max 12 months tak, infinite loop se bachne ke liye)
         for ($i = 0; $i < 12; $i++) {
-            $year  = $selectedDate->year;
-            $month = $selectedDate->month;
+            $records = JadwalAssign::where([
+                'year'            => $date->year,
+                'month'           => $date->month,
+                'role_selection'  => $request->role_selection,
+                'pms_country_id'  => $request->pms_country_id,
+                'client_id'       => $request->client_id,
+                'level'           => $request->level,
+                'is_latest'       => 0,
+            ])->get();
 
-            $master = JadwalAssign::where([
-                ['year', '=', $year],
-                ['month', '=', $month],
-                ['role_selection', '=', $request->role_selection],
-                ['pms_country_id', '=', $request->pms_country_id],
-                ['client_id', '=', $request->client_id],
-                ['level', '=', $request->level],
-                ['is_latest', '=', 0],
-            ])->first();
+            if ($records->isNotEmpty()) break;
 
-            if ($master) {
-                break; // jaise hi record mil jaye loop se bahar aa jao
-            }
-
-            // ek month peeche chale jao
-            $selectedDate->subMonth();
+            $date->subMonth();
         }
 
-        if (!$master) {
-            return response()->json(['message' => 'No record found.', 'success' => false]);
+        if ($records->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'No record found.']);
         }
 
-        if ($master && $master->jadwal_id) {
-            $levels = array_filter($request->input('hierarchy_levels'), function ($item) {
-                return !is_null($item) && $item !== '';
-            });
-
-            $lastLevel = end($levels);
-
-            $results = DB::table('jadwal_assigns as ja')
-                ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
-                ->select('j.jadwal_title', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
-                ->where('ja.year', $year)
-                ->where('ja.month', $month)
-                ->where('ja.role_selection', $request->role_selection)
-                ->where('ja.pms_country_id', $request->pms_country_id)
-                ->where('ja.client_id', $request->client_id)
-                ->where('ja.level', $request->level)
-                ->where('ja.is_latest', 0)
-                ->get()
-                ->filter(function ($item) use ($lastLevel) {
-                    $dbLevels = collect(json_decode($item->hierarchy_detail_id));
-                    return $dbLevels->contains($lastLevel);
-                });
-        }
-        if ($results->isEmpty()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No records found.'
-            ]);
+        $hierarchyLevels = array_values(array_filter($request->hierarchy_levels ?? []));
+        if (empty($hierarchyLevels)) {
+            return response()->json(['success' => false, 'message' => 'No hierarchy levels provided.']);
         }
 
-        return response()->json([
-            'success' => true,
-            'data' => $results,
-        ]);
+        $lastLevel = end($hierarchyLevels);
+
+        $base = DB::table('jadwal_assigns as ja')
+            ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
+            ->select('j.jadwal_title', 'ja.hierarchy_levels', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
+            ->where([
+                'ja.year'           => $date->year,
+                'ja.month'          => $date->month,
+                'ja.role_selection' => $request->role_selection,
+                'ja.pms_country_id' => $request->pms_country_id,
+                'ja.client_id'      => $request->client_id,
+                'ja.level'          => $request->level,
+                'ja.is_latest'      => 0,
+            ])->get();
+
+        // Exact match
+        $userLevels = collect($hierarchyLevels)->sort()->values();
+        $exact = $base->filter(fn($item) =>
+            collect(json_decode($item->hierarchy_levels ?? '[]'))->sort()->values()->toArray() === $userLevels->toArray()
+        );
+
+        if ($exact->isNotEmpty()) {
+            return response()->json(['success' => true, 'data' => $exact, 'match_type' => 'exact']);
+        }
+
+        // Fallback: last level in detail IDs
+        $fallback = $base->first(fn($item) =>
+            collect(json_decode($item->hierarchy_detail_id ?? '[]'))->contains($lastLevel)
+        );
+
+        return $fallback
+            ? response()->json(['success' => true, 'data' => [$fallback], 'match_type' => 'fallback'])
+            : response()->json(['success' => false, 'message' => 'No records found.']);
     }
+
     public function view($id)
     {
         $jadwal = Jadwal::with([
@@ -1047,21 +1043,61 @@ $ad_month = substr($selectedMonth, 5, 2);
             ->whereDate('date', $date)
             ->pluck('task_id')
             ->toArray();
-        // dd($org_hier_level_id);
-            // Step 2: Fetch user’s own tasks + assigned tasks (excluding duplicates)
-        // DB::enableQueryLog();
+        // Step 2: Fetch user’s own tasks + assigned tasks (excluding duplicates)
         $rawTasks = AdvanceJadwal::query()->with('role')
             ->whereDate('advance_jadwals.date', $date)
-            ->where(function ($q) use ($user_id, $org_hier_level_id, $lastOrgHierId, $userTaskIds) {
-                $q->where(function ($sub) use ($user_id, $org_hier_level_id) {
-                    //  Current user’s own tasks
+            ->where(function ($q) use ($user_id, $org_hier_level_id, $lastOrgHierId, $userTaskIds, $country_id, $client_id, $dept_id) {
+                //  Current user’s own tasks
+                $q->where(function ($sub) use ($user_id, $org_hier_level_id,$lastOrgHierId) {
                     $sub->where('advance_jadwals.user_id', $user_id)
-                        ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id);
+                        ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id)
+                        ->where('hierarchy_details',$lastOrgHierId);
                 })
-                ->orWhere(function ($sub) use ($lastOrgHierId, $userTaskIds) {
-                        //  Assigned tasks for same hierarchy OR for "everyone"
-                        $sub->whereIn('advance_jadwals.task_selected_hd_id', [0, $lastOrgHierId])
-                            ->whereNotIn('advance_jadwals.task_id', $userTaskIds);
+                //  Assigned tasks (for same hierarchy or "everyone")
+                ->orWhere(function ($sub) use ($lastOrgHierId, $userTaskIds, $country_id, $client_id, $dept_id, $org_hier_level_id) {
+
+                    // Tasks for same hierarchy ---
+                    $sub->where(function ($q1) use ($lastOrgHierId, $userTaskIds, $country_id, $client_id, $dept_id) {
+                        $q1->where('advance_jadwals.task_selected_hd_id', $lastOrgHierId)
+                            ->whereNotIn('advance_jadwals.task_id', $userTaskIds)
+                            ->where(function ($f1) use ($country_id, $client_id, $dept_id) {
+                                $f1->where(function ($x) use ($country_id) {
+                                    $x->whereRaw('JSON_CONTAINS(advance_jadwals.country_id, ?)', ['"' . $country_id . '"'])
+                                      ->orWhere('advance_jadwals.country_id', $country_id);
+                                })
+                                ->where(function ($x) use ($client_id) {
+                                    $x->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"'])
+                                      ->orWhere('advance_jadwals.client_id', $client_id);
+                                })
+                                ->where(function ($x) use ($dept_id) {
+                                    $x->whereNull('advance_jadwals.user_dept_id')
+                                      ->orWhereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $dept_id . '"'])
+                                      ->orWhere('advance_jadwals.user_dept_id', $dept_id);
+                                });
+                            });
+                    })
+    
+                    //  "Everyone" tasks but level-based ---
+                    ->orWhere(function ($q2) use ($userTaskIds, $country_id, $client_id, $dept_id, $org_hier_level_id) {
+                        $q2->where('advance_jadwals.task_selected_hd_id', 0)
+                            ->where('jadwal_tasks.level', $org_hier_level_id) //  match user's org level
+                            ->whereNotIn('advance_jadwals.task_id', $userTaskIds)
+                            ->where(function ($f2) use ($country_id, $client_id, $dept_id) {
+                                $f2->where(function ($x) use ($country_id) {
+                                    $x->whereRaw('JSON_CONTAINS(advance_jadwals.country_id, ?)', ['"' . $country_id . '"'])
+                                      ->orWhere('advance_jadwals.country_id', $country_id);
+                                })
+                                ->where(function ($x) use ($client_id) {
+                                    $x->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"'])
+                                      ->orWhere('advance_jadwals.client_id', $client_id);
+                                })
+                                ->where(function ($x) use ($dept_id) {
+                                    $x->whereNull('advance_jadwals.user_dept_id')
+                                      ->orWhereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $dept_id . '"'])
+                                      ->orWhere('advance_jadwals.user_dept_id', $dept_id);
+                                });
+                            });
+                    });
                 });
             })
             ->where('advance_jadwals.date', $date)
@@ -1070,21 +1106,6 @@ $ad_month = substr($selectedMonth, 5, 2);
             ->leftJoin('jadwal_questions', 'task_questions.question_id', '=', 'jadwal_questions.id')
             ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
             ->leftJoin('event_attendance', 'madani_mashwaras.id', '=', 'event_attendance.madani_mashwara_id')
-            ->where(function ($q) use ($country_id, $client_id, $org_hier_level_id) {
-                //  Filter by country, client, and level from jadwal_tasks
-                $q->where(function ($sub) use ($country_id) {
-                    $sub->whereNull('jadwal_tasks.pms_country_id')
-                        ->orWhere('jadwal_tasks.pms_country_id', $country_id);
-                })
-                ->where(function ($sub) use ($client_id) {
-                    $sub->whereNull('jadwal_tasks.client_id')
-                        ->orWhere('jadwal_tasks.client_id', $client_id);
-                })
-                ->where(function ($sub) use ($org_hier_level_id) {
-                    $sub->whereNull('jadwal_tasks.level')
-                        ->orWhere('jadwal_tasks.level', $org_hier_level_id);
-                });
-            })
             ->select(
                 'advance_jadwals.id',
                 'advance_jadwals.work',

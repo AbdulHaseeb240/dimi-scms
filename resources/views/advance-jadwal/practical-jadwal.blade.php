@@ -529,11 +529,13 @@
                         </div>
                     </div>
     </main>
+    @php $lastOrgHierId = collect(session('user_role_levels.hierarchy_details'))->last()['org_hier_id'] ?? null @endphp
 @endsection
 
 @section('script')
     <script>
         window.workTypes = @json($workTypes);
+        window.lastOrgHierId = @json($lastOrgHierId);
     </script>
     <script src="{{ asset('js/practical-jadwal/practical-jadwal.js') }}"></script>
 @endsection

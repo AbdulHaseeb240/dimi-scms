@@ -279,7 +279,7 @@
                                             <input type="hidden" name="task_selected_hd_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_selected_hd_id'] ?? '' }}">
                                             <input type="hidden" name="task_dept_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_dept_id'] ?? '' }}">
 
-                                            <div class="col-md-3">
+                                            <div class="col-md-4">
                                                 
                                                 <select class="form-control" name="work[{{ $dateString }}][{{ $index }}]">
                                                     <option value="" disabled {{ empty($entry['work']) ? 'selected' : '' }}>
@@ -312,7 +312,7 @@
                                                 <input type="hidden" name="task_id[{{ $dateString }}][{{ $index }}]"
                                                     value="{{ $entry['task_id'] ?? '' }}"> <!-- Add this -->
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col-md-4">
                                                 <input class="form-control" name="place[{{ $dateString }}][{{ $index }}]"
                                                     type="text" placeholder="Enter the place"
                                                     value="{{ $entry['place'] ?? '' }}">
@@ -418,7 +418,7 @@
                                     @if (empty($entries))
                                         <div class="col-12 field-container mt-2" data-index="0" data-date="{{ $dateString }}">
                                             <div class="row g-3 field-row">
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <select class="form-control" name="work[{{ $dateString }}][0]">
                                                             <option value="" disabled selected>Select the work</option>
                                                             @foreach ($workTypes as $workType)
@@ -440,28 +440,28 @@
                                                         <!-- Add this -->
                                                     </div>
                                                 
-                                                <div class="col-md-3">
+                                                <div class="col-md-4">
                                                     <input class="form-control" name="place[{{ $dateString }}][0]" type="text"
                                                         placeholder="Enter the place">
                                                 </div>
-                                                <div class="col-md-3">
+                                                <div class="col-md-4">
                                                     <button type="button" class="btn btn-outline-secondary b-r-22 toggle-btn">More
                                                         Information</button>
                                                 </div>
                                             </div>
                                             <div class="additional-fields" style="display: none;">
                                                 <div class="row g-3 additional-fields-group">
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <label class="form-label">Start Time</label>
                                                         <input class="form-control" name="start_time[{{ $dateString }}][0]"
                                                             type="time">
                                                     </div>
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <label class="form-label">End Time</label>
                                                         <input class="form-control" name="end_time[{{ $dateString }}][0]"
                                                             type="time">
                                                     </div>
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <label class="form-label">More Information</label>
                                                         <input class="form-control" name="more_info[{{ $dateString }}][0]"
                                                             type="text" placeholder="More Information">
