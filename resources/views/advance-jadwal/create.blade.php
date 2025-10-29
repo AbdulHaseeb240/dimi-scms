@@ -417,7 +417,7 @@
                                     @php
                                     // Determine background class based on role_id
                                     $bgColor = in_array($selected['role_id'] ?? null, [44, 45]) 
-                                        ? 'fab5ee' 
+                                        ? '#fab5ee' 
                                         : '#f3f4c6';
                                     $role_name = in_array($selected['role_id'] ?? null, [44, 45]) 
                                         ? $selected['role_name'] 
