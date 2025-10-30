@@ -258,7 +258,7 @@ $(function () {
             <input type="hidden" name="task_dept_id[${date}][${index}]" value="${task_dept_id}">
             
             <div class="row g-3 field-row">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <select class="form-control" name="work[${date}][${index}]">
                         <option value="" disabled ${!selected_work ? 'selected' : ''}>Select the work</option>
                         ${options}
@@ -266,11 +266,11 @@ $(function () {
                     <input type="hidden" name="task_id[${date}][${index}]" value="${task_id}">
                 </div>
     
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <input class="form-control" name="place[${date}][${index}]" type="text" placeholder="Enter the place">
                 </div>
     
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <button type="button" class="btn btn-outline-secondary toggle-btn">More Information</button>
                 </div>
             </div>

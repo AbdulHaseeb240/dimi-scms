@@ -10,6 +10,7 @@ class JadwalAssign extends Model
         'year',
         'month',
         'role_selection',
+        'role_id',
         'pms_country_id',
         'client_id',
         'department_id',

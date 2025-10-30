@@ -251,17 +251,17 @@ $(function () {
         return `
         <div class="col-12 field-container mt-2" data-date="${date}" data-index="${index}">
             <div class="row g-3 field-row">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <select class="form-control" name="work[${date}][${index}]">
                         <option value="" disabled selected>Select the work</option>
                         ${options}
                     </select>
                     <input type="hidden" name="task_id[${date}][${index}]" value="${defaultId}">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <input class="form-control" name="place[${date}][${index}]" type="text" placeholder="Enter the place">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <button type="button" class="btn btn-outline-secondary toggle-btn">More Information</button>
                 </div>
             </div>

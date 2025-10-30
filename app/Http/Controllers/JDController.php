@@ -1069,10 +1069,12 @@ $ad_month = substr($selectedMonth, 5, 2);
                                     $x->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"'])
                                       ->orWhere('advance_jadwals.client_id', $client_id);
                                 })
-                                ->where(function ($x) use ($dept_id) {
+                                ->when($dept_id, function ($x) use ($dept_id) {    
+                                $x->where(function ($x) use ($dept_id) {
                                     $x->whereNull('advance_jadwals.user_dept_id')
                                       ->orWhereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $dept_id . '"'])
                                       ->orWhere('advance_jadwals.user_dept_id', $dept_id);
+                                });
                                 });
                             });
                     })
@@ -1091,10 +1093,12 @@ $ad_month = substr($selectedMonth, 5, 2);
                                     $x->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"'])
                                       ->orWhere('advance_jadwals.client_id', $client_id);
                                 })
-                                ->where(function ($x) use ($dept_id) {
-                                    $x->whereNull('advance_jadwals.user_dept_id')
-                                      ->orWhereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $dept_id . '"'])
-                                      ->orWhere('advance_jadwals.user_dept_id', $dept_id);
+                                ->when($dept_id, function ($x) use ($dept_id) {
+                                    $x->where(function ($x) use ($dept_id) {
+                                        $x->whereNull('advance_jadwals.user_dept_id')
+                                        ->orWhereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $dept_id . '"'])
+                                        ->orWhere('advance_jadwals.user_dept_id', $dept_id);
+                                    });
                                 });
                             });
                     });

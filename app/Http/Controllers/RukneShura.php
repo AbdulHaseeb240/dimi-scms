@@ -20,8 +20,6 @@ class RukneShura extends Controller
     {
         $this->kpisApiService = $kpisApiService;
 
-        $this->middleware('permission:jd-assign-create', ['only' => ['create']]);
-        $this->middleware('permission:jd-assign-store', ['only' => ['store']]);
         $this->middleware('permission:check_jd_shura_dept', ['only' => ['check_jd_shura_dept']]);
         $this->middleware('permission:selected_jd_shura_dept', ['only' => ['searchSelectedDeptJd']]);
         $this->middleware('permission:selected_jd_shura', ['only' => ['searchSelectedJd']]);
@@ -32,8 +30,11 @@ class RukneShura extends Controller
         $this->middleware('permission:practical-shura-jadwal-update-task', ['only' => ['updatePracticalJadwal']]);
         $this->middleware('permission:shura-submit-practical-jadwal', ['only' => ['submitPracticalJadwal']]);
         $this->middleware('permission:attendance-shura-practical-jadwal', ['only' => ['saveAttendancePracticalJadwal']]);
-        
-        
+        $this->middleware('permission:jd-assign-rukn-shura', ['only' => ['createJdShura']]);
+        $this->middleware('permission:jd-assign-rukn-shura-dept', ['only' => ['createJdShuraDept']]);
+        $this->middleware('permission:jd-assign-rukn-shura-store', ['only' => ['storeJdRukneShura']]);
+        $this->middleware('permission:advance-jadwal-entry-shura', ['only' => ['create_advance_jadwal']]);
+        $this->middleware('permission:check-jd-shura', ['only' => ['check_jd_shura']]);
     }
 
     public function createJdShuraDept()
@@ -101,11 +102,12 @@ class RukneShura extends Controller
             $encodedHierarchyIds = json_encode($hierarchyIds);
             $hierarchyLevels = array_filter($request->input('hierarchy_levels', []));
             $encodedHierarchyLevels = json_encode($hierarchyLevels);
-
+            $role_id = session('user_role_levels')['role_id'];
             $latestRecord = JadwalAssign::where([
                 'year' => $request->year,
                 'month' => $request->month,
                 'role_selection' => $request->role_selection,
+                'role_id' => $role_id,
                 'pms_country_id' => $request->pms_country_id,
                 'client_id' => $request->client_id,
                 'department_id' => $request->input('department_id', null),
@@ -125,6 +127,7 @@ class RukneShura extends Controller
                 'year' => $request->year,
                 'month' => $request->month,
                 'role_selection' => $request->role_selection,
+                'role_id' => $role_id,
                 'pms_country_id' => $request->pms_country_id,
                 'client_id' => $request->client_id,
                 'department_id' => $request->input('department_id', null),
@@ -194,7 +197,7 @@ class RukneShura extends Controller
         $selectedDate = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
 
         $master = null;
-
+        $role_id = session('user_role_levels')['role_id'];
         // backtrack loop (max 12 months tak, infinite loop se bachne ke liye)
         for ($i = 0; $i < 12; $i++) {
             $year  = $selectedDate->year;
@@ -204,6 +207,7 @@ class RukneShura extends Controller
                 ['year', '=', $year],
                 ['month', '=', $month],
                 ['is_latest', '=', 0],
+                ['role_id', '=', $role_id]
             ])->first();
             
             if ($master) {
@@ -226,6 +230,7 @@ class RukneShura extends Controller
                 ->where('ja.month', $month)
                 ->where('is_latest',0)
                 ->where('admin_id',$user_id)
+                ->where('role_id',$role_id)
                 ->whereNull('pms_country_id')
                 ->get();
         }
@@ -246,65 +251,79 @@ class RukneShura extends Controller
     {
         $year  = $request->year;
         $month = $request->month;
-        // Convert request year-month to Carbon instance
-        $selectedDate = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
-        $master = null;
-        // backtrack loop (max 12 months tak, infinite loop se bachne ke liye)
+        $date = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
+        $records = collect();
+        $role_id = session('user_role_levels')['role_id'];
         for ($i = 0; $i < 12; $i++) {
-            $year  = $selectedDate->year;
-            $month = $selectedDate->month;
-            $master = JadwalAssign::where([
-                ['year', '=', $year],
-                ['month', '=', $month],
-                ['pms_country_id', '=', $request->pms_country_id],
-                ['client_id', '=', $request->client_id],
-                ['level', '=', $request->level],
-                ['is_latest', '=', 0],
-            ])->first();
-            if ($master) {
-                break; 
-            }
-            $selectedDate->subMonth();
+            $records = JadwalAssign::where([
+                'year'            => $date->year,
+                'month'           => $date->month,
+                'role_selection'  => $request->role_selection,
+                'role_id'         => $role_id,
+                'pms_country_id'  => $request->pms_country_id,
+                'client_id'       => $request->client_id,
+                'level'           => $request->level,
+                'is_latest'       => 0,
+            ])->get();
+
+            if ($records->isNotEmpty()) break;
+
+            $date->subMonth();
+        }
+        if ($records->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'No record found.']);
+        }
+        $hierarchyLevels = array_values(array_filter($request->hierarchy_levels ?? []));
+        if (empty($hierarchyLevels)) {
+            return response()->json(['success' => false, 'message' => 'No hierarchy levels provided.']);
         }
 
-        if (!$master) {
-            return response()->json(['message' => 'No record found.', 'success' => false]);
-        }
+        $lastLevel = end($hierarchyLevels);
 
-        if ($master && $master->jadwal_id) {
-            $levels = array_filter($request->input('hierarchy_levels'), function ($item) {
-                return !is_null($item) && $item !== '';
-            });
+        $base = DB::table('jadwal_assigns as ja')
+            ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
+            ->select('j.jadwal_title', 'ja.hierarchy_levels', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
+            ->where([
+                'ja.year'           => $date->year,
+                'ja.month'          => $date->month,
+                'ja.role_selection' => $request->role_selection,
+                'ja.role_id'        => $role_id,
+                'ja.pms_country_id' => $request->pms_country_id,
+                'ja.client_id'      => $request->client_id,
+                'ja.level'          => $request->level,
+                'ja.is_latest'      => 0,
+            ])->get();
+        $userLevels = collect($hierarchyLevels)
+        ->map(fn($lvl) => (string) $lvl) // cast to string for consistent comparison
+        ->sort()
+        ->values();
 
-            $lastLevel = end($levels);
-            $results = DB::table('jadwal_assigns as ja')
-                ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
-                ->select('j.jadwal_title', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
-                ->where('ja.year', $year)
-                ->where('ja.month', $month)
-                ->where('ja.pms_country_id', $request->pms_country_id)
-                ->where('ja.client_id', $request->client_id)
-                ->where('ja.level', $request->level)
-                ->where('ja.is_latest', 0)
-                ->whereNull('ja.role_selection')
-                ->get()
-                ->filter(function ($item) use ($lastLevel) {
-                    $dbLevels = collect(json_decode($item->hierarchy_detail_id));
-                    return $dbLevels->contains($lastLevel);
-                });
-        }
-
-        if ($results->isEmpty()) {
+        $exact = $base->filter(function ($item) use ($userLevels) {
+            $levels = collect(json_decode($item->hierarchy_levels ?? '[]'))
+                ->map(fn($lvl) => (string) $lvl);
+        
+            // Check if all user levels exist in DB levels
+            $isSubset = $userLevels->every(fn($lvl) => $levels->contains($lvl));
+        
+            return $isSubset;
+        });
+        
+        if ($exact->isNotEmpty()) {
             return response()->json([
-                'success' => false,
-                'message' => 'No records found.'
+                'success' => true,
+                'data' => $exact->values(),
+                'match_type' => 'exact',
             ]);
         }
 
-        return response()->json([
-            'success' => true,
-            'data' => $results,
-        ]);
+        // Fallback: last level in detail IDs
+        $fallback = $base->first(fn($item) =>
+            collect(json_decode($item->hierarchy_detail_id ?? '[]'))->contains($lastLevel)
+        );
+
+        return $fallback
+            ? response()->json(['success' => true, 'data' => [$fallback], 'match_type' => 'fallback'])
+            : response()->json(['success' => false, 'message' => 'No records found.']);
     }
     public function create_advance_jadwal(Request $request)
     {
@@ -350,7 +369,7 @@ class RukneShura extends Controller
         $client_id = is_array($client_id) ? $client_id : ($client_id ? [$client_id] : []);
         $user_dept_id = is_array($user_dept_id) ? $user_dept_id : ($user_dept_id ? [$user_dept_id] : []);
         $hierarchyDetails = is_array($hierarchyDetails) ? $hierarchyDetails : [];
-    
+        $role_id = session('user_role_levels')['role_id'] ?? null;
         //  Extract year and month (if provided)
         $year = null;
         $monthNum = null;
@@ -359,7 +378,7 @@ class RukneShura extends Controller
             $monthNum = ltrim($matches[2], '0');
         }
         //  Base query
-        $query = JadwalAssign::query()->where('is_latest', 0);
+        $query = JadwalAssign::query()->where('is_latest', 0)->where('role_id',$role_id);
         // Filters
         if ($year && $monthNum) {
             $query->where('jadwal_assigns.year', $year)
@@ -743,12 +762,13 @@ class RukneShura extends Controller
         $user_type = $userRoleLevels['user_type'] ?? null;
         $month = now()->format('Y-m');
         $dates = Helper::getDatesInMonth($month);
+        $role_id = session('user_role_levels')['role_id'] ?? null;
         foreach (['country_id', 'client_id', 'user_dept_id'] as $var) {
             if (is_string($$var) && str_starts_with($$var, '[')) {
                 $$var = json_decode($$var, true);
             }
         }
-        $query = JadwalAssign::where('jadwal_assigns.is_latest', 0);
+        $query = JadwalAssign::where('jadwal_assigns.is_latest', 0)->where('role_id',$role_id);
         if (!empty($country_id)) {
             is_array($country_id)
                 ? $query->whereIn('jadwal_assigns.pms_country_id', $country_id)
