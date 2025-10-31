@@ -43,7 +43,7 @@ class PermissionController extends Controller
         // $permissions = Permission::all();
         if ($request->ajax()) {
             // Query to fetch the roles excluding role ID 1
-            $query = Permission::select('id', 'name', 'parent_id')
+            $query = Permission::select('id', 'title','name', 'parent_id')
                 ->orderByRaw('
                 CASE 
                     WHEN parent_id IS NULL THEN id 
@@ -75,6 +75,7 @@ class PermissionController extends Controller
     {
         // Create a new permission
         Permission::create([
+            'title' => $request->title,
             'name' => $request->name,
             'route' => $request->route,
             'guard_name' => 'web',
@@ -97,6 +98,7 @@ class PermissionController extends Controller
     public function update(Request $request, $id): RedirectResponse
     {
         $permission = Permission::find($id);
+        $post_data['title'] = $request->title;
         $post_data['name'] = $request->name;
         $post_data['guard_name'] = 'web';
         $post_data['route'] = $request->route;

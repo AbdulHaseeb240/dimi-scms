@@ -50,6 +50,15 @@
 
                                 <div class="row g-3">
                                     <div class="col-md-12">
+                                        <label class="form-label" for="title">Permission Title</label>
+                                        <input class="form-control" id="title" name="title" type="text"
+                                            placeholder="Permission Title" required>
+                                        <div class="valid-feedback">Looks good!</div>
+                                        <div class="invalid-feedback">Please enter a Permission Title.</div>
+                                    </div>
+                                </div>
+                                 <div class="row g-3">
+                                    <div class="col-md-12">
                                         <label class="form-label" for="name">Permission Name</label>
                                         <input class="form-control" id="name" name="name" type="text"
                                             placeholder="Permission Name" required>

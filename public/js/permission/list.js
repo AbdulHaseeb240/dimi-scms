@@ -14,6 +14,10 @@ $(document).ready(function () {
                     return meta.row + meta.settings._iDisplayStart + 1;
                 },
             },
+              {
+                data: "title",
+                name: "title",
+            },
             {
                 data: "name",
                 name: "name",
