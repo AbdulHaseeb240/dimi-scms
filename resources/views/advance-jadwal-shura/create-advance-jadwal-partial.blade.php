@@ -15,6 +15,8 @@
                     <input type="hidden" name="id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['id'] }}">
                 @endif
                 <div class="row g-3 field-row">
+                    <input type="hidden" name="task_selected_hd_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_selected_hd_id'] ?? '' }}">
+                    <input type="hidden" name="task_dept_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_dept_id'] ?? '' }}">
                     <div class="col-md-4">
                         <select class="form-control" name="work[{{ $dateString }}][{{ $index }}]">
                             <option value="" disabled {{ empty($entry['work']) ? 'selected' : '' }}>Select the work</option>
@@ -22,7 +24,15 @@
                                 @php
                                     $isUsedInMonth = !empty($usedWorkTypes) && in_array($workType['heading'], $usedWorkTypes);
                                 @endphp
-                                <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}" {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
+                                <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}" 
+                                data-client-id="{{ $workType['client_id'] }}"
+                                data-country-id="{{ $workType['pms_country_id'] }}"
+                                data-dept-id="{{ $workType['department_id'] }}"
+                                data-meeting-type ="{{ $workType['meeting_type'] }}"
+                                data-level-task="{{ $workType['level_task'] }}"
+                                data-level-id="{{ $workType['level'] }}"
+                                data-task-selected-hl-id="{{ $workType['task_selected_hd_id'] ?? '' }}"
+                                {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
                                     {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                 </option>
                                 <style>
@@ -112,7 +122,14 @@
                         <select class="form-control" name="work[{{ $dateString }}][0]">
                             <option value="" disabled selected>Select the work</option>
                             @foreach ($workTypes as $workType)
-                                <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}">
+                                <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}"
+                                data-country-id ="{{ $workType['pms_country_id'] }}"
+                                data-client-id ="{{ $workType['client_id'] }}"
+                                data-level-id ="{{ $workType['level'] }}"
+                                data-dept-id ="{{ $workType['department_id'] }}"
+                                data-meeting-type ="{{ $workType['meeting_type'] }}"
+                                data-level-task ="{{ $workType['level_task'] }}"
+                                >
                                     {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                 </option>
                             @endforeach
@@ -145,3 +162,9 @@
             </div>
         @endif
 @endforeach
+<script>
+    $('select[name^="work"]').each(function () {
+     const selectedOption = $(this).find(':selected');
+     if (selectedOption.val()) $(this).trigger('change');
+    });  
+ </script>

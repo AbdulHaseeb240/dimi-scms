@@ -128,7 +128,12 @@
     window.years = @json($years);
     window.months = @json($months);
     window.hierarchyDetails = @json($hierarchyDetails);
-    window.sessionUserRoleId = {{ session('user_role_levels.role_id') ?? 'null' }};
+    window.sessionData = {
+        country_id: @json(session('user_role_levels.country_id')),
+        client_id: @json(session('user_role_levels.client_id')),
+        user_dept_id: @json(session('user_role_levels.user_dept_id')),
+        role_id: @json(session('user_role_levels.role_id')),
+    };
 </script>
 <script src="{{ asset('js/jd/jd-assign-create.js') }}"></script>
 <script src="{{ asset('js/custom/shura_wise_data.js') }}"></script>

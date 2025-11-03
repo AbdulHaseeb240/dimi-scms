@@ -1,124 +1,125 @@
 $(document).ready(function() {
-    $(document).on('change', 'select[name^="work"]', function () {
-       
+$(document).on('change', 'select[name^="work"]', function () {
     const workSelect = $(this);
     const selectedOption = workSelect.find(':selected');
-
     const hlId = selectedOption.data('level-id');
     const clientId = selectedOption.data('client-id');
     const countryId = selectedOption.data('country-id');
     const deptId = selectedOption.data('dept-id');
     const meetingType = selectedOption.data('meeting-type');
     const levelTask = selectedOption.data('level-task');
+    const lastOrgHierId = selectedOption.data('last-org-hierid');
     const container = workSelect.closest('.field-container');
     const date = container.data('date');
     const index = container.data('index');
-   // Dynamically construct the name attribute of the hidden input
-   const hlIdInputName = `task_selected_hd_id[${date}][${index}]`;
-   //  Find the input and get its value
-   const task_selected_hd_id = $(`input[name="${hlIdInputName}"]`).val();
-    // Remove previous hierarchy or department field
-    workSelect.closest('.field-container').find('.org-hier-select, .dept-display').remove();
-    // Reset visibility for "place" field (show it by default)
-    container.find('input[name^="place"]').closest('[class*="col-md-"]').show();
-    //  Case 1: level_task = 2 → Do nothing
+
+    const hlIdInputName = `task_selected_hd_id[${date}][${index}]`;
+    const task_selected_hd_id = $(`input[name="${hlIdInputName}"]`).val();
+
+    container.find('.org-hier-select, .dept-display').remove();
+    container.find('input[name^="place"]').closest('.col-md-3').show();
+
     const fieldRow = container.find('.field-row');
-    //  Case 1: levelTask = 2 → Change layout to 3-column (col-md-4)
+
     if (levelTask == 2) {
-        fieldRow.find('.col-md-3, .col-md-6, .col-md-12, .col-md-4').each(function() {
-            $(this).removeClass('col-md-3 col-md-6 col-md-12').addClass('col-md-4');
-        });
+        fieldRow.find('.col-md-3, .col-md-6, .col-md-12, .col-md-4')
+            .removeClass('col-md-3 col-md-6 col-md-12')
+            .addClass('col-md-4');
         return;
     }
-    // 🧍 Case 2: meeting_type = 2 & level_task = 1 → Show Everyone (readonly)
+
+    fieldRow.find('.col-md-4, .col-md-6, .col-md-12')
+        .removeClass('col-md-4 col-md-6 col-md-12')
+        .addClass('col-md-3');
+
+    // Common department loader promise
+    const deptPromise = new Promise((resolve) => {
+        if (deptId && clientId) {
+            $.ajax({
+                url: `/client-departments?clientId=${clientId}`,
+                method: 'GET',
+                success: function (res) {
+                    if (res && res.data && res.data[deptId]) {
+                        const deptName = res.data[deptId];
+                        const placeCol = container.find('input[name^="place"]').closest('[class*="col-md-"]');
+                        placeCol.hide();
+
+                        const html = `
+                            <div class="col-md-3 dept-display">
+                                <input type="text" class="form-control" value="${deptName}" readonly>
+                                <input type="hidden" name="department[${date}][${index}]" value="${deptId}">
+                            </div>
+                        `;
+                        workSelect.closest('[class*="col-md-"]').after(html);
+                    }
+                    resolve();
+                },
+                error: function () {
+                    console.error('Error fetching client departments');
+                    resolve();
+                }
+            });
+        } else {
+            resolve();
+        }
+    });
+
+    // Case 1: Everyone
     if (meetingType == 2 && levelTask == 1) {
-        // Change layout: make all fields col-md-3
-        fieldRow.find('.col-md-4, .col-md-6, .col-md-12').each(function() {
-            $(this).removeClass('col-md-4 col-md-6 col-md-12').addClass('col-md-3');
+        deptPromise.then(() => {
+            const html = `
+                <div class="col-md-3 org-hier-select">
+                    <input type="text" class="form-control" value="Everyone" readonly>
+                    <input type="hidden" name="org_hierarchy[${date}][${index}]" value="everyone">
+                </div>
+            `;
+            const insertAfter = container.find('.dept-display').length
+                ? container.find('.dept-display')
+                : workSelect.closest('.col-md-3');
+            insertAfter.after(html);
         });
-        const html = `
-            <div class="col-md-3 org-hier-select">
-                <input type="text" class="form-control" value="Everyone" readonly>
-                <input type="hidden" name="org_hierarchy[${date}][${index}]" value="everyone">
-            </div>
-        `;
-        // workSelect.closest('.col-md-3').after(html);
-        const insertAfter = container.find('.dept-display').length ? container.find('.dept-display') : workSelect.closest('[class*="col-md-"]');
-        insertAfter.after(html);
         return;
     }
-    //  Case 3: meeting_type = 1 & level_task = 1 → Fetch hierarchy from API
+
+    // Case 2: Normal hierarchy
     if (meetingType == 1 && levelTask == 1) {
-        fieldRow.find('.col-md-4, .col-md-6, .col-md-12').each(function() {
-            $(this).removeClass('col-md-4 col-md-6 col-md-12').addClass('col-md-3');
-        });    
-           
-        if (!hlId || !clientId || !countryId) return;
+        deptPromise.then(() => {
+            if (!hlId || !clientId || !countryId) return;
 
-        const url = `/orgHierDetail?hl_id=${hlId}&clientId=${clientId}&countryId=${countryId}`;
-
-        $.ajax({
-            url: url,
-            method: 'GET',
-            success: function (response) {
-                
-                if (response && response.hlDetails && Object.keys(response.hlDetails).length > 0) {
-                    console.log(response);
-                    let html = `
-                        <div class="col-md-3 org-hier-select">
-                            <select name="org_hierarchy[${date}][${index}]" class="form-control">
-                    `;
-
-                    $.each(response.hlDetails, function (key, value) {
-                        const selected = (task_selected_hd_id != null && task_selected_hd_id == key) ? 'selected' : '';
-                        html += `<option value="${key}"  ${selected}>${value}</option>`;
-                    });
-
-                    html += `</select></div>`;
-                    // workSelect.closest('.col-md-3').after(html);
-                    workSelect.closest('[class*="col-md-"]').after(html);
+            const url = `/orgHierDetail?hl_id=${hlId}&clientId=${clientId}&countryId=${countryId}`;
+            $.ajax({
+                url: url,
+                method: 'GET',
+                success: function (response) {
+                    if (response && response.hlDetails && Object.keys(response.hlDetails).length > 0) {
+                        let html = `
+                            <div class="col-md-3 org-hier-select">
+                                <select name="org_hierarchy[${date}][${index}]" class="form-control">
+                        `;
+                        $.each(response.hlDetails, function (key, value) {
+                            const selected = (task_selected_hd_id != null && task_selected_hd_id == key)
+                                ? 'selected'
+                                : '';
+                            html += `<option value="${key}" ${selected}>${value}</option>`;
+                        });
+                        html += `</select></div>`;
+                        const insertAfter = container.find('.dept-display').length
+                            ? container.find('.dept-display')
+                            : workSelect.closest('.col-md-3');
+                        insertAfter.after(html);
+                    }
+                },
+                error: function (xhr) {
+                    console.error('Error fetching orgHierDetail:', xhr);
                 }
-            },
-            error: function(xhr) {
-                console.error('Error fetching orgHierDetail:', xhr);
-            }
-        });
-    }
-    if (deptId && clientId) {
-        $.ajax({
-            url: `/client-departments?clientId=${clientId}`,
-            method: 'GET',
-            success: function(res) {
-                if (res && res.data && res.data[deptId]) {
-                    const deptName = res.data[deptId];
-
-                    // Hide place input
-                    const placeCol = container.find('input[name^="place"]').closest('[class*="col-md-"]');
-                    placeCol.hide();
-
-                    // Add department display field
-                    const html = `
-                        <div class="col-md-3 dept-display">
-                            <input type="text" class="form-control" value="${deptName}" readonly>
-                            <input type="hidden" name="department[${date}][${index}]" value="${deptId}">
-                        </div>
-                    `;
-
-                    // workSelect.closest('.col-md-3').after(html);
-                    workSelect.closest('[class*="col-md-"]').after(html);
-                }
-            },
-            error: function(xhr) {
-                console.error('Error fetching client departments:', xhr);
-            }
+            });
         });
     }
 });
+// Trigger change for already-selected values
 $('select[name^="work"]').each(function () {
     const selectedOption = $(this).find(':selected');
-    if (selectedOption.val()) {
-        $(this).trigger('change');
-    }
+    if (selectedOption.val()) $(this).trigger('change');
 });  
 $(function () {
   

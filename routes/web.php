@@ -183,4 +183,5 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/update-shura-practical-jadwal', [RukneShura::class, 'updatePracticalJadwal'])->name('jadwal.update-shura-practical-jadwal');
     Route::post('/jadwal/submit-shura-practical-jadwal', [RukneShura::class, 'submitPracticalJadwal'])->name('jadwal.submit-shura-practical-jadwal');
     Route::post('/attendance-shuraPracticalJadwal', [RukneShura::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.shuraPracticalJadwal');
+    Route::post('/advance-jadwal/shura/get-dates', [RukneShura::class, 'getDates'])->name('advance.jadwal.shura.getDates');
 });

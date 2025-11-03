@@ -485,7 +485,7 @@
 
 @section('script')
     <script>
-        window.jadwalGetDatesUrl = '{{ route("advance.jadwal.getDates") }}';
+        window.jadwalGetDatesUrl = '{{ route("advance.jadwal.shura.getDates") }}';
         window.csrfToken = '{{ csrf_token() }}';
         window.workTypes = @json($workTypes);
     </script>

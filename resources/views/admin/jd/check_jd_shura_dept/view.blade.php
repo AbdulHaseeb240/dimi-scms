@@ -97,6 +97,12 @@
     window.years = JSON.parse('{!! json_encode($years) !!}');
     window.monthNames = JSON.parse('{!! json_encode($months) !!}');
     window.hierarchyDetails = @json($hierarchyDetails);
+    window.sessionData = {
+        country_id: @json(session('user_role_levels.country_id')),
+        client_id: @json(session('user_role_levels.client_id')),
+        user_dept_id: @json(session('user_role_levels.user_dept_id')),
+        role_id: @json(session('user_role_levels.role_id')),
+    };
 </script>
 <script src="{{ asset('js/jd/jd-check-shura-view.js') }}"></script>
 <script src="{{ asset('js/custom/shura_wise_data.js') }}"></script>

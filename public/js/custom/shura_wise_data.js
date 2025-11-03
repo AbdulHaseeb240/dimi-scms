@@ -1,5 +1,5 @@
 $(document).ready(function () {
-    const sessionRoleId = parseInt(window.sessionRoleId);
+    
     loadClients();
     const dropdowns = [{
         id: 'pms_country_id',
@@ -32,17 +32,7 @@ $(document).ready(function () {
             placeholder: d.placeholder,
             allowClear: false
         });
-
-        // Set selected value after initialization
-        // const selectedValue = $select.find('option[selected]').val();
-        // console.log(selectedValue);
-        // if (selectedValue) {
-        //     $select.val(selectedValue).trigger('change');
-        // }
     });
-    // Toggle dropdowns
-
-
 })
 
 // Load clients
@@ -67,8 +57,16 @@ function loadClients() {
             console.log('Clients response:', response); // Debugging
             $clientDropdown.empty().append('<option value="">Select Client</option>');
             if (response.success && response.data) {
+                const sessionClientIds = JSON.parse(window.sessionData.client_id || "[]");
+                const sessionRoleId = parseInt(window.sessionData.role_id);
                 $.each(response.data, (key, client) => {
-                    $clientDropdown.append(`<option value="${key}">${client}</option>`);
+                    if (sessionRoleId === 44) {
+                        if (sessionClientIds.includes(key.toString())) {
+                            $clientDropdown.append(`<option value="${key}">${client}</option>`);
+                        }
+                    } else {
+                        $clientDropdown.append(`<option value="${key}">${client}</option>`);
+                    }
                 });
                 $clientDropdown.prop('disabled', false).trigger('change.select2');
             } else {
@@ -108,20 +106,21 @@ function loadHierarchyLevels() {
             success: function (response) {
                 $deptDropdown.empty().append('<option value="">Select Department</option>');
                 if (response.success && response.data) {
-                    // Check if sessionDepartmentId exists in response.data
-                    if (sessionDepartmentId && response.data[sessionDepartmentId]) {
-                        // Only append the pre-filled department option
-                        $deptDropdown.append(
-                            `<option value="${sessionDepartmentId}" selected>${response.data[sessionDepartmentId]}</option>`
-                        );
-                    } else {
-                        // If sessionDepartmentId is not valid, append all departments
-                        $.each(response.data, (key, dept) => {
-                            const isSelected = key == sessionDepartmentId ? 'selected' : '';
-                            $deptDropdown.append(`<option value="${key}" ${isSelected}>${dept}</option>`);
-                        });
-                    }
-                    $deptDropdown.prop('disabled', false).val(sessionDepartmentId).trigger('change.select2');
+                    const sessionDeptIds = JSON.parse(window.sessionData.user_dept_id || "[]");
+                    const sessionRoleId = parseInt(window.sessionData.role_id);
+                    $.each(response.data, (key, dept) => {
+                        // session wise departments
+                        if (sessionRoleId === 44) {
+                            if (sessionDeptIds.includes(key.toString())) {
+                                $deptDropdown.append(`<option value="${key}">${dept}</option>`);
+                            }
+                        } else {
+                            $deptDropdown.append(`<option value="${key}">${dept}</option>`);
+                        }
+                    });
+                    if ($deptDropdown.find('option').length > 1) {
+                        $deptDropdown.prop('disabled', false).trigger('change.select2');
+                    } 
                 } else {
                     $('#validationErrorMessage').text('No departments found! Please select a different client.');
                     $('#validationError').removeClass('d-none');

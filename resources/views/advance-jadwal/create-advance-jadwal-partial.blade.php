@@ -8,6 +8,7 @@
             $entries = $savedEntries[$dateString] ?? [];
             $entryCount = count($entries);
             $madaniDayEntries = $madaniEntries[$dateString] ?? [];
+            $selectedEntries = $selectedHierarchyEntries[$dateString] ?? [];
         @endphp
         @foreach ($entries as $index => $entry)
             <div class="col-12 field-container mt-2" data-index="{{ $index }}" data-date="{{ $dateString }}">
@@ -15,14 +16,22 @@
                     <input type="hidden" name="id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['id'] }}">
                 @endif
                 <div class="row g-3 field-row">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <select class="form-control" name="work[{{ $dateString }}][{{ $index }}]">
                             <option value="" disabled {{ empty($entry['work']) ? 'selected' : '' }}>Select the work</option>
                             @foreach ($workTypes as $workType)
                                 @php
                                     $isUsedInMonth = !empty($usedWorkTypes) && in_array($workType['heading'], $usedWorkTypes);
                                 @endphp
-                                <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}" {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
+                                <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}"
+                                data-client-id="{{ $workType['client_id'] }}"
+                                data-country-id="{{ $workType['pms_country_id'] }}"
+                                data-dept-id="{{ $workType['department_id'] }}"
+                                data-meeting-type ="{{ $workType['meeting_type'] }}"
+                                data-level-task="{{ $workType['level_task'] }}"
+                                data-level-id="{{ $workType['level'] }}"
+                                data-task-selected-hl-id="{{ $workType['task_selected_hd_id'] ?? '' }}"
+                                {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
                                     {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                 </option>
                                 <style>
@@ -34,7 +43,7 @@
                         </select>
                         <input type="hidden" name="task_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_id'] ?? '' }}"> <!-- Add this -->
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <input class="form-control" name="place[{{ $dateString }}][{{ $index }}]" type="text" placeholder="Enter the place" value="{{ $entry['place'] ?? '' }}">
                     </div>
                     <div class="col-md-2">
@@ -65,6 +74,75 @@
                     </div>
                 </div>
             </div>
+        @endforeach
+        @foreach ($selectedEntries as $index => $selected)
+        @php
+        // Determine background class based on role_id
+        $bgColor = in_array($selected['role_id'] ?? null, [44, 45]) 
+            ? '#fab5ee' 
+            : '#f3f4c6';
+        $role_name = in_array($selected['role_id'] ?? null, [44, 45]) 
+            ? $selected['role_name'] 
+            : 'Nigran';    
+         @endphp
+        <div class="col-12 field-container mt-2 hierarchy-selected" 
+        data-date="{{ $dateString }}" data-index="{{ $index }}" style="background-color: {{ $bgColor }};">
+        <div class="row g-3 field-row">
+            <div class="col-md-4">
+                <input class="form-control" type="text" 
+                    value="{{ $selected['work'] }}" readonly>
+                <input type="hidden" name="selected_ad_jd_id[{{ $dateString }}][{{ $index }}]" 
+                    value="{{ $selected['id'] }}">
+                <input type="hidden" name="selected_task_id[{{ $dateString }}][{{ $index }}]" 
+                    value="{{ $selected['task_id'] }}">
+                <input type="hidden" name="selected_work[{{ $dateString }}][{{ $index }}]" 
+                    value="{{ $selected['work'] }}">
+                <input type="hidden" name="selected_task_selected_hd_id[{{ $dateString }}][{{ $index }}]" 
+                    value="{{ $selected['task_selected_hd_id']}}">      
+                      
+            </div>
+            <div class="col-md-4">
+                <input class="form-control" type="text" name="selected_place[{{ $dateString }}][{{ $index }}]" 
+                    value="{{ $selected['place'] }}" readonly>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-outline-secondary b-r-22 toggle-btn">
+                    More Information
+                </button>
+            </div>
+            <div class="col-md-2">
+                <span class="badge bg-secondary">{{ $role_name }}</span>
+            </div>
+        </div>
+
+        <div class="additional-fields"
+        style="display:none">
+            <div class="row g-3 additional-fields-group">
+                <div class="col-md-3">
+                    <label class="form-label">Start Time</label>
+                    <input class="form-control" 
+                        name="selected_start_time[{{ $dateString }}][{{ $index }}]" 
+                        type="time" 
+                        value="{{ $selected['start_time'] ?? '' }}" readonly>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">End Time</label>
+                    <input class="form-control" 
+                        name="selected_end_time[{{ $dateString }}][{{ $index }}]" 
+                        type="time" 
+                        value="{{ $selected['end_time'] ?? '' }}" readonly>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">More Information</label>
+                    <input class="form-control" 
+                        name="selected_more_info[{{ $dateString }}][{{ $index }}]" 
+                        type="text" 
+                        placeholder="More Information" 
+                        value="{{ $selected['more_info'] ?? '' }}" readonly>
+                </div>
+            </div>
+        </div>
+        </div>
         @endforeach
         {{-- 🔹 Madani Mashwara entries --}}
         @foreach ($madaniDayEntries as $index => $madaniEntry)
@@ -112,7 +190,15 @@
                         <select class="form-control" name="work[{{ $dateString }}][0]">
                             <option value="" disabled selected>Select the work</option>
                             @foreach ($workTypes as $workType)
-                                <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}">
+                                <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}" 
+                                data-client-id="{{ $workType['client_id'] }}"
+                                data-country-id="{{ $workType['pms_country_id'] }}"
+                                data-dept-id="{{ $workType['department_id'] }}"
+                                data-meeting-type="{{ $workType['meeting_type'] }}"
+                                data-level-task="{{ $workType['level_task'] }}"
+                                data-level-id="{{ $workType['level'] }}"
+                                data-task-selected-hl-id="{{ $workType['task_selected_hd_id'] ?? '' }}"
+                                >
                                     {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                 </option>
                             @endforeach
@@ -145,3 +231,10 @@
             </div>
         @endif
 @endforeach
+<script>
+   $('select[name^="work"]').each(function () {
+    const selectedOption = $(this).find(':selected');
+    if (selectedOption.val()) $(this).trigger('change');
+   });  
+</script>
+    

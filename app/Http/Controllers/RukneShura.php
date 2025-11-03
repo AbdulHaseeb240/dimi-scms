@@ -35,6 +35,7 @@ class RukneShura extends Controller
         $this->middleware('permission:jd-assign-rukn-shura-store', ['only' => ['storeJdRukneShura']]);
         $this->middleware('permission:advance-jadwal-entry-shura', ['only' => ['create_advance_jadwal']]);
         $this->middleware('permission:check-jd-shura', ['only' => ['check_jd_shura']]);
+        $this->middleware('permission:advance-jadwal-shura-getDates', ['only' => ['getDates']]);
     }
 
     public function createJdShuraDept()
@@ -327,7 +328,7 @@ class RukneShura extends Controller
         $selectedOption = collect($monthOptions)->firstWhere('value', $selectedMonth);
         $month = $selectedOption ? $selectedOption['value'] : $selectedMonth;
          //  WorkTypes load
-        $workTypes = $this->getWorkTypes($country_id, $client_id,  $hierarchyDetails, $user_dept_id,$month);
+        $workTypes = $this->getWorkTypes($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month);
         
         $dates = Helper::getDatesInMonth($month);
         $savedEntries = $this->getSavedEntries($user_id, $org_hier_level_id, $month);
@@ -336,6 +337,51 @@ class RukneShura extends Controller
         $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
         // $madaniMashwaraEntries = $this->getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails, $user_type);
         return view('advance-jadwal-shura.create', compact('workTypes', 'dates','savedEntries','usedWorkTypes'));
+    }
+    public function getDates(Request $request)
+    {
+        $userRoleLevels = session('user_role_levels');
+        $country_id = $userRoleLevels['country_id'] ?? null;
+        $client_id = $userRoleLevels['client_id'] ?? null;
+        $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
+        $role_id = $userRoleLevels['role_id'] ?? '';
+        $user_type = $userRoleLevels['user_type'] ?? null;
+        $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
+        $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+        $hierarchyDetails = is_array($hierarchy_details) ? array_column($hierarchy_details, 'org_hier_id') : [];
+
+        $selectedMonth = $request->input('month', now()->format('Y-m'));
+        $ad_month = substr($selectedMonth, 5, 2);
+        $ad_year = substr($selectedMonth, 0, 4);
+
+        //  WorkTypes load
+        $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
+
+        //  Dates + Saved Entries
+        $user_id = Auth::id();
+        $dates = Helper::getDatesInMonth($selectedMonth);
+        $savedEntries = $this->getSavedEntries($user_id, $org_hier_level_id, $selectedMonth);
+
+        // Extract used work types
+        $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
+        // $madaniEntries = $this->getMadaniMashwaraEntries(
+        //     $user_id,
+        //     $org_hier_level_id,
+        //     $selectedMonth,
+        //     $hierarchyDetails,
+        //     $user_type
+        // );
+        $viewData = [
+            'workTypes'    => $workTypes,
+            'dates'        => $dates,
+            'savedEntries' => $savedEntries,
+            'usedWorkTypes' => $usedWorkTypes,
+            // 'madaniEntries' => $madaniEntries
+        ];
+        return response()->json(data: [
+            'html'  => view('advance-jadwal-shura.create-advance-jadwal-partial', $viewData)->render(),
+            'error' => null,
+        ]);
     }
     private function getWorkTypes($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month = null)
     {

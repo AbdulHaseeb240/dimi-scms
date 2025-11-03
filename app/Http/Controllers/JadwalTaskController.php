@@ -29,7 +29,11 @@ class jadwalTaskController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = JadwalTask::with('enrollerUser')->select('id', 'heading', 'work_type', 'work_time', 'created_by', 'is_enable as status', 'created_at');
+            $query = JadwalTask::with('enrollerUser')->select('id', 'heading', 'work_type', 'work_time', 'created_by', 'is_enable as status', 'created_at')
+                ->orderBy('created_at', 'desc');
+            if (Auth::id() != 1) {
+                $query->where('created_by', Auth::id());
+            };
 
             return DataTables::of($query)
                 ->editColumn('work_type', function ($task) {

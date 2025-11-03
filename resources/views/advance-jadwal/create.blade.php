@@ -267,6 +267,10 @@
                                         $entryCount = count($entries);
                                         $madaniEntries = $madaniMashwaraEntries[$dateString] ?? [];
                                         $selectedEntries = $selectedHierarchyEntries[$dateString] ?? [];
+                                        $userRoleLevels =  session('user_role_levels');
+                                        $hierarchyDetails = isset($userRoleLevels['hierarchy_details']) ? (array) $userRoleLevels['hierarchy_details'] : [];
+                                        $lastOrgHier = end($hierarchyDetails);
+                                        $lastOrgHierId = $lastOrgHier['org_hier_id'] ?? null;
                                     @endphp
                                     
                                     @foreach ($entries as $index => $entry)
@@ -496,6 +500,7 @@
                                                                 data-dept-id ="{{ $workType['department_id'] }}"
                                                                 data-meeting-type ="{{ $workType['meeting_type'] }}"
                                                                 data-level-task ="{{ $workType['level_task'] }}"
+                                                                data-last-org-hierId = {{ $lastOrgHierId }}
                                                                 >
                                                                 {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                                             </option>
