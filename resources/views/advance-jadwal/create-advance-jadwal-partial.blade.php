@@ -1,4 +1,5 @@
 @foreach ($dates as $date)
+
         <div class="date-header">
             <span>{{ $date->format('d M y, D') }}</span>
             <button type="button" class="add-field-btn"><span class="plus-icon"></span></button>

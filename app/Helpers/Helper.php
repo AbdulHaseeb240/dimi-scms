@@ -382,8 +382,8 @@ class Helper
        *
        * @return array
        */
-public static function getMonthOptions($userId = null)
-{
+  public static function getMonthOptions($userId = null)
+  {
     $months = [];
     $currentMonth = \Carbon\Carbon::now();
 
@@ -392,19 +392,19 @@ public static function getMonthOptions($userId = null)
     $includeLastMonth = false;
 
     if ($userId) {
-        $schedule = \App\Models\ScheduleDelay::where('user_id', $userId)->first();
+      $schedule = \App\Models\ScheduleDelay::where('user_id', $userId)->first();
 
-        if ($schedule && $schedule->schedule_delay == 1 && is_null($schedule->deactivated_at)) {
-            // Agar aaj month ka pehla din hai to current month select hoga
-            if ($currentMonth->day == 1) {
-                $defaultSelectedMonth = $currentMonth->format('Y-m');
-            } else {
-                // warna last month select hoga
-                $defaultSelectedMonth = $currentMonth->copy()->subMonth()->format('Y-m');
-            }
-
-            $includeLastMonth = true;
+      if ($schedule && $schedule->schedule_delay == 1 && is_null($schedule->deactivated_at)) {
+        // Agar aaj month ka pehla din hai to current month select hoga
+        if ($currentMonth->day == 1) {
+          $defaultSelectedMonth = $currentMonth->format('Y-m');
+        } else {
+          // warna last month select hoga
+          $defaultSelectedMonth = $currentMonth->copy()->subMonth()->format('Y-m');
         }
+
+        $includeLastMonth = true;
+      }
     }
 
     // Start month set karo
@@ -412,22 +412,22 @@ public static function getMonthOptions($userId = null)
 
     // 12 consecutive months generate karo
     for ($i = 0; $i < 12; $i++) {
-        $month = $startMonth->copy()->addMonthsNoOverflow($i);
-        $value = $month->format('Y-m');
+      $month = $startMonth->copy()->addMonthsNoOverflow($i);
+      $value = $month->format('Y-m');
 
-        // duplicate avoid karne ke liye ensure unique
-        if (!isset($months[$value])) {
-            $months[$value] = [
-                'value'    => $value,
-                'label'    => $month->format('F Y'),
-                'selected' => $value == $defaultSelectedMonth,
-            ];
-        }
+      // duplicate avoid karne ke liye ensure unique
+      if (!isset($months[$value])) {
+        $months[$value] = [
+          'value'    => $value,
+          'label'    => $month->format('F Y'),
+          'selected' => $value == $defaultSelectedMonth,
+        ];
+      }
     }
 
     // return array values only
     return array_values($months);
-}
+  }
 
   /**
        * Get an array of dates for a given month.
@@ -444,7 +444,6 @@ public static function getMonthOptions($userId = null)
     for ($day = 1; $day <= $daysInMonth; $day++) {
       $dates[] = $date->copy()->setDay($day);
     }
-
     return collect($dates);
   }
 }
