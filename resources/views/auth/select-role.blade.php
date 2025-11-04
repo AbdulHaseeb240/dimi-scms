@@ -127,6 +127,8 @@
                             @php
                             // Get the active role from session
                             $activeRoleId = session('active_role_id');
+                            $userRoleLevel = session('user_role_levels') ?? [];
+                            $roleSelection = $userRoleLevel['user_type'] ?? '';
                             @endphp
                             
                             @foreach($data['header_roles'] as $role)
@@ -150,10 +152,10 @@
                             $hierarchy = $matchedPerm->hierarchy_name ?? '';
                             $client_id = $matchedPerm->client_id ?? '';
                             $country_id = $matchedPerm->country_id ?? '';
-                            $user_type = $matchedPerm->user_type ?? '';
+                            $user_type = $user_type ?? '';
                             
                             // Check if this is the currently active role
-                            $isSelected = ($role_id == $activeRoleId);
+                            $isSelected = ($role_id == $activeRoleId && $user_type == $roleSelection);
                             @endphp
 
                             <option value="{{ $role->id }}"
@@ -163,7 +165,18 @@
                                 data-user-type="{{ $user_type }}"
                                 data-user-dept-id="{{ $user_dept_id }}"
                                 {{ $isSelected ? 'selected' : '' }}>
-                                {{ $role->name }} ({{ $pivot->role_selection ?? '' }}) - ({{ $hierarchy }})
+                                {{ $role->name }} 
+                                @if(!empty($pivot->role_selection) || !empty($hierarchy))
+                                    @if(!empty($pivot->role_selection))
+                                        ({{ $pivot->role_selection }})
+                                    @endif
+                                    @if(!empty($pivot->role_selection) && !empty($hierarchy))
+                                        -
+                                    @endif
+                                    @if(!empty($hierarchy))
+                                        ({{ $hierarchy }})
+                                    @endif
+                                @endif
                             </option>
                             @endforeach
                         </select>

@@ -109,7 +109,7 @@
                                                         data-parent="{{ $parent->id }}"
                                                         name="permission[]"
                                                         {{ in_array($parent->id, $rolePermissions) ? 'checked' : '' }}>
-                                                    <label class="form-check-label fw-semibold">{{ $parent->name }}</label>
+                                                    <label class="form-check-label fw-semibold">{{ $parent->title ?? $parent->name }}</label>
                                                 </div>
 
                                                 @if($parent->children->count())
@@ -135,7 +135,7 @@
                                                                     value="{{ $child->id }}"
                                                                     data-parent="{{ $parent->id }}"
                                                                     {{ in_array($child->id, $rolePermissions) ? 'checked' : '' }}>
-                                                                <label class="form-check-label">{{ $child->name }}</label>
+                                                                <label class="form-check-label">{{ $child->title ??   $child->name }}</label>
                                                             </div>
                                                         @endforeach
                                                     </div>
@@ -144,7 +144,6 @@
                                         </div>
                                     @endforeach
                                 </div>
-
                                 @can('role-update')
                                     <div class="card-footer text-center mt-3">
                                         <button class="btn btn-outline-primary b-r-22" type="submit">Update</button>
