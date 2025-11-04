@@ -231,7 +231,7 @@ class JDController extends Controller
 
     $base = DB::table('jadwal_assigns as ja')
       ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
-      ->select('j.jadwal_title', 'ja.hierarchy_levels', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
+      ->select('j.jadwal_title', 'ja.hierarchy_levels', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month','ja.created_at')
       ->where([
         'ja.year' => $date->year,
         'ja.month' => $date->month,
@@ -257,7 +257,7 @@ class JDController extends Controller
         'match_type' => 'exact'
       ]);
     }
-
+    
     // Fallback: last level in detail IDs
     $fallback = $base->first(
       fn($item) =>

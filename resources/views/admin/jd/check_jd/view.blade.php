@@ -66,6 +66,7 @@
                                         <thead>
                                             <tr>
                                                 <th>JD Name</th>
+                                                <th>JD Created At</th>
                                             </tr>
                                         </thead>
                                         <tbody id="jdTableBody">
