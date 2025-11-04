@@ -195,7 +195,7 @@ class JDController extends Controller
   }
   public function searchSelectedJd(Request $request)
   {
-    $year  = $request->year;
+    $year = $request->year;
     $month = $request->month;
 
     $date = \Carbon\Carbon::createFromFormat('Y-m', "$year-$month");
@@ -203,16 +203,17 @@ class JDController extends Controller
 
     for ($i = 0; $i < 12; $i++) {
       $records = JadwalAssign::where([
-        'year'            => $date->year,
-        'month'           => $date->month,
-        'role_selection'  => $request->role_selection,
-        'pms_country_id'  => $request->pms_country_id,
-        'client_id'       => $request->client_id,
-        'level'           => $request->level,
-        'is_latest'       => 0,
+        'year' => $date->year,
+        'month' => $date->month,
+        'role_selection' => $request->role_selection,
+        'pms_country_id' => $request->pms_country_id,
+        'client_id' => $request->client_id,
+        'level' => $request->level,
+        'is_latest' => 0,
       ])->get();
 
-      if ($records->isNotEmpty()) break;
+      if ($records->isNotEmpty())
+        break;
 
       $date->subMonth();
     }
@@ -232,29 +233,36 @@ class JDController extends Controller
       ->join('jadwals as j', 'j.id', '=', 'ja.jadwal_id')
       ->select('j.jadwal_title', 'ja.hierarchy_levels', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
       ->where([
-        'ja.year'           => $date->year,
-        'ja.month'          => $date->month,
+        'ja.year' => $date->year,
+        'ja.month' => $date->month,
         'ja.role_selection' => $request->role_selection,
         'ja.pms_country_id' => $request->pms_country_id,
-        'ja.client_id'      => $request->client_id,
-        'ja.level'          => $request->level,
-        'ja.is_latest'      => 0,
+        'ja.client_id' => $request->client_id,
+        'ja.level' => $request->level,
+        'ja.is_latest' => 0,
       ])->get();
 
     // Exact match
     $userLevels = collect($hierarchyLevels)->sort()->values();
-    $exact = $base->filter(fn($item) =>
-                           collect(json_decode($item->hierarchy_levels ?? '[]'))->sort()->values()->toArray() === $userLevels->toArray()
-                          );
+
+    $exact = $base->filter(function ($item) use ($userLevels) {
+      $itemLevels = collect(json_decode($item->hierarchy_levels ?? '[]'))->sort()->values();
+      return $userLevels->diff($itemLevels)->isEmpty();
+    });
 
     if ($exact->isNotEmpty()) {
-      return response()->json(['success' => true, 'data' => $exact, 'match_type' => 'exact']);
+      return response()->json([
+        'success' => true,
+        'data' => $exact,
+        'match_type' => 'exact'
+      ]);
     }
 
     // Fallback: last level in detail IDs
-    $fallback = $base->first(fn($item) =>
-                             collect(json_decode($item->hierarchy_detail_id ?? '[]'))->contains($lastLevel)
-                            );
+    $fallback = $base->first(
+      fn($item) =>
+      collect(json_decode($item->hierarchy_detail_id ?? '[]'))->contains($lastLevel)
+    );
 
     return $fallback
       ? response()->json(['success' => true, 'data' => [$fallback], 'match_type' => 'fallback'])
