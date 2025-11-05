@@ -817,24 +817,24 @@ class RukneShura extends Controller
                 $$var = json_decode($$var, true);
             }
         }
-        // $query = JadwalAssign::where('jadwal_assigns.is_latest', 0)->where('role_id',$role_id);
-        // if (!empty($country_id)) {
-        //     is_array($country_id)
-        //         ? $query->whereIn('jadwal_assigns.pms_country_id', $country_id)
-        //         : $query->where('jadwal_assigns.pms_country_id', $country_id);
-        // }
-        // if (!empty($client_id)) {
-        //     is_array($client_id)
-        //         ? $query->whereIn('jadwal_assigns.client_id', $client_id)
-        //         : $query->where('jadwal_assigns.client_id', $client_id);
-        // }
-        // if (is_null($user_dept_id)) {
-        //     $query->whereNull('jadwal_assigns.department_id');
-        // } else {
-        //     is_array($user_dept_id)
-        //         ? $query->whereIn('jadwal_assigns.department_id', $user_dept_id)
-        //         : $query->where('jadwal_assigns.department_id', $user_dept_id);
-        // }
+        $query = JadwalAssign::where('jadwal_assigns.is_latest', 0)->where('role_id',$role_id);
+        if (!empty($country_id)) {
+            is_array($country_id)
+                ? $query->whereIn('jadwal_assigns.pms_country_id', $country_id)
+                : $query->where('jadwal_assigns.pms_country_id', $country_id);
+        }
+        if (!empty($client_id)) {
+            is_array($client_id)
+                ? $query->whereIn('jadwal_assigns.client_id', $client_id)
+                : $query->where('jadwal_assigns.client_id', $client_id);
+        }
+        if (is_null($user_dept_id)) {
+            $query->whereNull('jadwal_assigns.department_id');
+        } else {
+            is_array($user_dept_id)
+                ? $query->whereIn('jadwal_assigns.department_id', $user_dept_id)
+                : $query->where('jadwal_assigns.department_id', $user_dept_id);
+        }
         
         //Use the same getWorkTypes method as in create_advance_jadwal
         $workTypes = $this->getWorkTypes($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month);    
