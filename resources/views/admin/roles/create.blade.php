@@ -106,13 +106,13 @@
                                         <input type="checkbox" class="form-check-input parent-checkbox"
                                             value="{{ $parent->id }}" data-parent="{{ $parent->id }}"
                                             name="permission[]">
-                                        <label class="form-check-label fw-semibold">
+                                        <label for="{{ $parent->id }}" class="form-check-label fw-semibold" style="cursor: pointer;">
                                             {{ $parent->title ?? $parent->name }}
                                         </label>
                                     </div>
 
                                     @if($parent->children->count())
-                                    <button class="btn btn-outline-primary b-r-22" type="button" data-bs-toggle="collapse"
+                                    <button id="{{ $parent->id }}" class="btn btn-outline-primary b-r-22" type="button" data-bs-toggle="collapse"
                                         data-bs-target="#collapse{{ $parent->id }}" aria-expanded="false"
                                         aria-controls="collapse{{ $parent->id }}">
                                         <i class="fa-solid fa-angle-down fa-fw"></i>
