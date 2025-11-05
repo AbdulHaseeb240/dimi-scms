@@ -167,7 +167,7 @@ $(document).ready(function () {
                                             <div class="col-md-4">
                                                 <select class="form-control select-work" name="select_work_${task.id}" data-task-id="${task.id}">
                                                     <option value="">Select the Work</option>
-                                                    ${window.workTypes ? window.workTypes.map(work => `<option value="${work.heading}" data-task-id="${work.id}">${work.heading} (Target: ${work.target})</option>`).join('') : ''}
+                                                    ${window.workTypes ? window.workTypes.map(work => `<option value="${work.heading}" data-task-id="${work.id}" data-client-id="${work.client_id}" data-country-id="${work.pms_country_id}" data-dept-id="${work.department_id}" data-meeting-type="${work.meeting_type}" data-level-task="${work.level_task}" data-level-id="${work.level}">${work.heading} (Target: ${work.target})</option>`).join('') : ''}
                                                 </select>
                                                 <div class="error-message error-message-select-work-${task.id}"></div>
                                             </div>
@@ -249,7 +249,14 @@ $(document).ready(function () {
     }
 
     $('#work').on('change', function () {
-        $('#task_id').val($(this).find('option:selected').data('task-id'));
+        const selectedOption = $(this).find('option:selected');
+        $('#task_id').val(selectedOption.data('id'));
+        
+        // Set additional hidden fields if needed
+        // For example, you could set other hidden fields with the additional data
+        // $('#country_id').val(selectedOption.data('country-id'));
+        // $('#client_id').val(selectedOption.data('client-id'));
+        // etc.
     });
 
     $(document).on('change', '.reply-radio', function () {
