@@ -523,7 +523,7 @@ class RukneShura extends Controller
       'advance_jadwals.user_dept_id',
       'advance_jadwals.hierarchy_details', 
       'advance_jadwals.madni_mashwara_id',
-      'advance_jadwals.task_selected_hl_id',
+      'advance_jadwals.task_selected_hd_id',
       'advance_jadwals.reply_value',
       'advance_jadwals.comparison_data',
       'advance_jadwals.question_answers',
