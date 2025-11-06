@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Log;
-use App\Models\{WelcomeMessage, WelcomeMessageDetail};
+use Illuminate\Support\Facades\Auth;
+use App\Models\{WelcomeMessage, WelcomeMessageDetail, AdvanceJadwal, Jadwal, User, ScheduleDocument};
 
 class DashboardController extends Controller
 {
@@ -16,11 +17,13 @@ class DashboardController extends Controller
 
         $locale = session()->get('app_locale', 'ENG');
 
-        $roleSelected = Session::has('role_selected');
-        // dd($roleSelected);
-        // if ($roleSelected) {
-        //     Session::forget('role_selected');
-        // }
+        // Check if role was just selected (only show welcome message once)
+        $roleJustSelected = Session::get('role_selected', false);
+        
+        // Remove the session variable so the welcome message doesn't show again
+        if ($roleJustSelected) {
+            Session::forget('role_selected');
+        }
 
         $welcomeMessage = WelcomeMessage::where('is_enable', 1)->first();
         if ($welcomeMessage) {
@@ -29,7 +32,8 @@ class DashboardController extends Controller
                 ->first();
 
             if ($welcomeDetail) {
-                $showWelcomeModal = $roleSelected && $welcomeMessage->is_enable == 1;
+                // Only show welcome modal if role was just selected
+                $showWelcomeModal = $roleJustSelected && $welcomeMessage->is_enable == 1;
 
                 $welcomeModal = (object) [
                     'message' => $welcomeDetail->message,
@@ -41,6 +45,31 @@ class DashboardController extends Controller
             Log::warning('No active welcome message found in welcome_messages table');
         }
 
-        return view('dashboard.index', compact('showWelcomeModal', 'welcomeModal'));
+        // Fetch dashboard data
+        $userId = Auth::id();
+        
+        // Get total user count
+        $userCount = User::count();
+        
+        // Get users with role permissions (users who have roles assigned)
+        $usersWithRolesCount = User::whereHas('roles')->count();
+        
+        // Get schedule documents count
+        $scheduleDocumentCount = ScheduleDocument::count();
+        
+        // Get counts for different types of data
+        $advanceJadwalCount = AdvanceJadwal::where('user_id', $userId)
+            ->where('is_practical', 0)
+            ->whereYear('date', now()->year)
+            ->whereMonth('date', now()->month)
+            ->count();
+            
+        $practicalJadwalCount = AdvanceJadwal::where('user_id', $userId)
+            ->where('is_practical', 1)
+            ->whereYear('date', now()->year)
+            ->whereMonth('date', now()->month)
+            ->count();
+
+        return view('dashboard.index', compact('showWelcomeModal', 'welcomeModal', 'userCount', 'usersWithRolesCount', 'scheduleDocumentCount', 'practicalJadwalCount'));
     }
 }
