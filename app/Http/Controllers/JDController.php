@@ -938,16 +938,13 @@ class JDController extends Controller
             ->where('hierarchy_detail_id', $lastOrgHierId)
             ->exists();
         if ($isJadwalSubmitted) {
-            if ($scheduleDelay && $scheduleDelay->activated_at) {
-                $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
-                $currentDate = now()->toDateString();
-                $currentMonthYear = \Carbon\Carbon::parse($currentDate)->format('Y-m');
-                if ($scheduleMonth === $currentMonthYear) {
-                    $scheduleDelayPerms = true;
-                }
+            if ($this->hasScheduleDelayPermission($scheduleDelay)) {
+                $scheduleDelayPerms = true;
             }
         }else{
-            if(!$scheduleDelay){
+            if ($this->hasScheduleDelayPermission($scheduleDelay)) {
+                $scheduleDelayPerms = true;
+            } else {
                 $requestDate = \Carbon\Carbon::parse($date);
                 $nextMonth5 = $requestDate->copy()->addMonth()->day(5)->endOfDay();
                 if (now()->greaterThan($nextMonth5)) {
@@ -1067,7 +1064,15 @@ class JDController extends Controller
         // dd($tasks);
         return response()->json(['success' => true, 'tasks' => $allTasks,'scheduleDelayPerms' => $scheduleDelayPerms,'isJadwalSubmitted' => $isJadwalSubmitted,'jadwalSubmittedDateCross' => $jadwalSubmittedDateCross]);
     }
-
+    private function hasScheduleDelayPermission($scheduleDelay): bool
+    {
+        if ($scheduleDelay && $scheduleDelay->activated_at) {
+            $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
+            $currentMonthYear = now()->format('Y-m');
+            return $scheduleMonth >= $currentMonthYear;
+        }
+        return false;
+    }
     public function updatePracticalJadwal(Request $request)
     {
         $tasks = $request->input('tasks');
