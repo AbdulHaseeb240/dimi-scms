@@ -539,7 +539,6 @@ class RukneShura extends Controller
       'advance_jadwals.end_time',
       'advance_jadwals.more_info',
       'advance_jadwals.task_id',
-      'advance_jadwals.task_selected_hd_id',
       'advance_jadwals.task_dept_id',
       'advance_jadwals.org_hier_level_id',
       'advance_jadwals.is_practical',
@@ -576,7 +575,7 @@ class RukneShura extends Controller
             'meeting_type' => $entry->meeting_type,
 
             // Correct field name (was department_id)
-            'department_id' => $entry->department_id,
+            'department_id' => $entry->department_ids,
           ];
         })->values();
       })
