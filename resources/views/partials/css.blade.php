@@ -39,6 +39,10 @@
     <!-- flatpickr calender-->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
+    <!-- slick css -->
+    <link href="{{ asset('assets/vendor/slick/slick.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/slick/slick-theme.css') }}" rel="stylesheet">
+
     <!-- custom css-->
     <link href="{{ asset('css/custom-style.css') }}" rel=" stylesheet" type="text/css">
     

@@ -51,6 +51,9 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
+<!-- slick-file -->
+<script src="{{ asset('assets/vendor/slick/slick.min.js') }}"></script>
+
 <!-- custom js-->
 <script src="{{ asset('js/custom-script.js') }}"></script>
 
