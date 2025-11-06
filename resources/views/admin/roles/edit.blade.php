@@ -109,11 +109,11 @@
                                                         data-parent="{{ $parent->id }}"
                                                         name="permission[]"
                                                         {{ in_array($parent->id, $rolePermissions) ? 'checked' : '' }}>
-                                                    <label class="form-check-label fw-semibold">{{ $parent->title ?? $parent->name }}</label>
+                                                    <label for="{{ $parent->id }}" class="form-check-label fw-semibold" style="cursor: pointer;">{{ $parent->title ?? $parent->name }}</label>
                                                 </div>
 
                                                 @if($parent->children->count())
-                                                    <button class="btn btn-outline-primary b-r-22" type="button"
+                                                    <button id="{{ $parent->id }}" class="btn btn-outline-primary b-r-22" type="button"
                                                         data-bs-toggle="collapse"
                                                         data-bs-target="#collapse{{ $parent->id }}"
                                                         aria-expanded="false"

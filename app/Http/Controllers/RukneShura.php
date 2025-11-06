@@ -806,6 +806,9 @@ class RukneShura extends Controller
         $client_id = $userRoleLevels['client_id'] ?? null;
         $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
         $user_type = $userRoleLevels['user_type'] ?? null;
+        $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
+        $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+        $hierarchyDetails = is_array($hierarchy_details) ? array_column($hierarchy_details, 'org_hier_id') : [];
         $month = now()->format('Y-m');
         $dates = Helper::getDatesInMonth($month);
         $role_id = session('user_role_levels')['role_id'] ?? null;
@@ -832,17 +835,9 @@ class RukneShura extends Controller
                 ? $query->whereIn('jadwal_assigns.department_id', $user_dept_id)
                 : $query->where('jadwal_assigns.department_id', $user_dept_id);
         }
-        // DB::enableQueryLog();
-        $workTypes = $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
-            ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
-            ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id')
-            ->distinct()
-            ->get()
-            ->map(function ($item) {
-                return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id];
-            })
-            ->toArray();
-        // dd(DB::getQueryLog());    
+        
+        //Use the same getWorkTypes method as in create_advance_jadwal
+        $workTypes = $this->getWorkTypes($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month);    
         $workTypes = !empty($workTypes) ? $workTypes : [];
 
         $dates = [];
