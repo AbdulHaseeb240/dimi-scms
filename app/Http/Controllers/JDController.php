@@ -510,33 +510,57 @@ class JDController extends Controller
     if (!$user_id)
       return [];
     $lastOrgHdId = end($hierarchyDetails);
-    return AdvanceJadwal::select(
-      'advance_jadwals.*',
-      'jadwal_tasks.pms_country_id',
-      'jadwal_tasks.client_id',
-      'jadwal_tasks.level',
-      'jadwal_tasks.level_task',
-      'jadwal_tasks.meeting_type',
-       DB::raw('GROUP_CONCAT(task_departments.department_id) as department_ids')
-    )
-      ->join('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
-      ->leftJoin('task_departments', 'jadwal_tasks.id', '=', 'task_departments.jadwal_task_id')
-      ->where('advance_jadwals.user_id', $user_id)
-      ->where('advance_jadwals.role_id', $role_id)
-      ->where('advance_jadwals.hierarchy_details',$lastOrgHdId)
-      ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id)
-      ->where('advance_jadwals.is_practical', 0)
-      ->whereYear('advance_jadwals.date', substr($month, 0, 4))
-      ->whereMonth('advance_jadwals.date', substr($month, 5, 2))
-      ->when($user_dept_id, fn($q) => $q->where('advance_jadwals.user_dept_id', $user_dept_id))
-      ->whereNotNull('advance_jadwals.task_id')
-      ->groupBy('advance_jadwals.id')
-      ->orderBy('advance_jadwals.id', 'asc')
-      ->get()
-      ->groupBy('date')
-      ->map(function ($group) {
-        return $group->map(function ($entry) {
-          return [
+   return AdvanceJadwal::select([
+        'advance_jadwals.id',
+        'advance_jadwals.date',
+        'advance_jadwals.work',
+        'advance_jadwals.place',
+        'advance_jadwals.start_time',
+        'advance_jadwals.end_time',
+        'advance_jadwals.more_info',
+        'advance_jadwals.task_id',
+        'advance_jadwals.task_selected_hd_id',
+        'advance_jadwals.task_dept_id',
+        'jadwal_tasks.pms_country_id',
+        'jadwal_tasks.client_id',
+        'jadwal_tasks.level',
+        'jadwal_tasks.level_task',
+        'jadwal_tasks.meeting_type',
+        DB::raw('GROUP_CONCAT(task_departments.department_id) AS department_ids'),
+    ])
+    ->join('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
+    ->leftJoin('task_departments', 'jadwal_tasks.id', '=', 'task_departments.jadwal_task_id')
+    ->where('advance_jadwals.user_id', $user_id)
+    ->where('advance_jadwals.role_id', $role_id)
+    ->where('advance_jadwals.hierarchy_details', $lastOrgHdId)
+    ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id)
+    ->where('advance_jadwals.is_practical', 0)
+    ->whereYear('advance_jadwals.date', substr($month, 0, 4))
+    ->whereMonth('advance_jadwals.date', substr($month, 5, 2))
+    ->when($user_dept_id, fn($q) => $q->where('advance_jadwals.user_dept_id', $user_dept_id))
+    ->whereNotNull('advance_jadwals.task_id')
+    ->groupBy([
+        'advance_jadwals.id',
+        'advance_jadwals.date',
+        'advance_jadwals.work',
+        'advance_jadwals.place',
+        'advance_jadwals.start_time',
+        'advance_jadwals.end_time',
+        'advance_jadwals.more_info',
+        'advance_jadwals.task_id',
+        'advance_jadwals.task_selected_hd_id',
+        'advance_jadwals.task_dept_id',
+        'jadwal_tasks.pms_country_id',
+        'jadwal_tasks.client_id',
+        'jadwal_tasks.level',
+        'jadwal_tasks.level_task',
+        'jadwal_tasks.meeting_type',
+    ])
+    ->orderBy('advance_jadwals.id', 'asc')
+    ->get()
+    ->groupBy('date')
+    ->map(function ($group) {
+        return $group->map(fn($entry) => [
             'id' => $entry->id,
             'work' => $entry->work,
             'place' => $entry->place,
@@ -546,20 +570,18 @@ class JDController extends Controller
             'task_id' => $entry->task_id,
             'task_selected_hd_id' => $entry->task_selected_hd_id,
             'task_dept_id' => $entry->task_dept_id,
-
-            // New fields from joins
             'pms_country_id' => $entry->pms_country_id,
             'client_id' => $entry->client_id,
             'level' => $entry->level,
             'level_task' => $entry->level_task,
             'meeting_type' => $entry->meeting_type,
             'department_id' => $entry->department_ids,
-          ];
-        })->values();
-      })
-      ->toArray();
+        ])->values();
+    })
+    ->toArray();
 
   }
+ 
 
   private function extractUsedWorkTypes($savedEntries)
   {
