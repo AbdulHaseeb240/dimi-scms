@@ -151,31 +151,12 @@ $(function () {
 
         $('.add-field-btn').off('click').on('click', function () {
             const header = $(this).closest('.date-header');
-            const firstContainer = header.next('.field-container');
-            const date = firstContainer.data('date');
+            const date = header.next('.field-container').data('date');
             const index = header.nextUntil('.date-header').length;
-        
-            const lastField = header.nextUntil('.date-header').last();
-        
-            const selectedOption = lastField.find('select[name^="work"] option:selected');
-        
-            const task_selected_hd_id = lastField.find(`input[name="task_selected_hd_id[${date}][${index - 1}]"]`).val() || '';
-            const task_dept_id = lastField.find(`input[name="task_dept_id[${date}][${index - 1}]"]`).val() || '';
-            const selected_work = selectedOption.val() || '';
-            const task_id = selectedOption.data('id') || '';
-        
-            const newRow = $(newFieldHTML(date, index, {
-                task_selected_hd_id,
-                task_dept_id,
-                selected_work,
-                task_id
-            })).hide();
-        
+            const newRow = $(newFieldHTML(date, index)).hide();
             header.nextUntil('.date-header').last().after(newRow);
-        
             newRow.css({ opacity: 0 }).slideDown(300).animate({ opacity: 1 }, { queue: false, duration: 500 });
-        
-            initUI(); // Re-bind events
+            initUI();
         });
 
         // Work change → update hidden task_id
