@@ -309,6 +309,7 @@ class JDController extends Controller
   public function create_advance_jadwal(Request $request)
   {
     $userRoleLevels = session('user_role_levels');
+    $role_id = $userRoleLevels['role_id'] ?? '';
     $country_id = $userRoleLevels['country_id'] ?? null;
     $client_id = $userRoleLevels['client_id'] ?? null;
     $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
@@ -354,12 +355,12 @@ class JDController extends Controller
     $selectedOption = collect($monthOptions)->firstWhere('value', $selectedMonth);
     $month = $selectedOption ? $selectedOption['value'] : $selectedMonth;
     $dates = Helper::getDatesInMonth($month);
-    $savedEntries = $this->getSavedEntries($user_id, $org_hier_level_id, $month,$hierarchyDetails);
+    $savedEntries = $this->getSavedEntries($user_id, $role_id,$org_hier_level_id, $month,$hierarchyDetails,$user_dept_id);
 
     // Extract used work types
     $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
     $madaniMashwaraEntries = $this->getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails, $user_type);
-    $selectedHierarchyEntries = $this->getSelectedHierarchyEntries($country_id,$client_id,$org_hier_level_id,$hierarchyDetails, $month);
+    $selectedHierarchyEntries = $this->getSelectedHierarchyEntries($user_id,$role_id,$country_id,$client_id,$org_hier_level_id,$user_dept_id,$hierarchyDetails, $month);
     return view('advance-jadwal.create', compact('workTypes', 'dates', 'savedEntries', 'usedWorkTypes', 'madaniMashwaraEntries','selectedHierarchyEntries'));
   }
 
@@ -367,6 +368,7 @@ class JDController extends Controller
   public function getDates(Request $request)
   {
     $userRoleLevels = session('user_role_levels');
+    $role_id = $userRoleLevels['role_id'] ?? '';
     $country_id = $userRoleLevels['country_id'] ?? null;
     $client_id = $userRoleLevels['client_id'] ?? null;
     $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
@@ -390,11 +392,11 @@ class JDController extends Controller
     // 🔹 Dates + Saved Entries
     $user_id = Auth::id();
     $dates = Helper::getDatesInMonth($selectedMonth);
-    $savedEntries = $this->getSavedEntries($user_id, $org_hier_level_id, $selectedMonth,$hierarchyDetails);
+    $savedEntries = $this->getSavedEntries($user_id, $role_id,$org_hier_level_id, $selectedMonth,$hierarchyDetails,$user_dept_id);
 
     // Extract used work types
     $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
-    $selectedHierarchyEntries = $this->getSelectedHierarchyEntries($country_id,$client_id,$org_hier_level_id,$hierarchyDetails, $selectedMonth);
+    $selectedHierarchyEntries = $this->getSelectedHierarchyEntries($user_id,$role_id,$country_id,$client_id,$org_hier_level_id,$user_dept_id,$hierarchyDetails, $selectedMonth);
     $madaniEntries = $this->getMadaniMashwaraEntries(
       $user_id,
       $org_hier_level_id,
@@ -482,16 +484,20 @@ class JDController extends Controller
     return $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
       ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
       ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id') 
-      ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id','jadwal_tasks.client_id','jadwal_tasks.pms_country_id','jadwal_tasks.level_task' , 'jadwal_tasks.meeting_type' , 'jadwal_tasks.level' , 'task_departments.department_id')
-      ->distinct()
+      ->selectRaw('jadwal_tasks.id,jadwal_tasks.heading,jadwal_tasks.target,jadwal_tasks.pms_country_id,jadwal_tasks.client_id,
+      jadwal_tasks.level,jadwal_tasks.level_task,jadwal_tasks.meeting_type,GROUP_CONCAT(DISTINCT task_departments.department_id ORDER BY task_departments.department_id SEPARATOR ",") AS department_ids
+      ')
+      ->groupBy('jadwal_tasks.id','jadwal_tasks.heading','jadwal_tasks.target','jadwal_tasks.pms_country_id','jadwal_tasks.client_id',
+      'jadwal_tasks.level','jadwal_tasks.level_task','jadwal_tasks.meeting_type'
+      )
       ->get()
       ->map(function ($item) {
-        return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id ,'client_id' => $item->client_id,'pms_country_id' => $item->pms_country_id,'level_task' => $item->level_task,'meeting_type' => $item->meeting_type,'level' => $item->level,'department_id' => $item->department_id];
+        return ['heading' => $item->heading, 'target' => $item->target, 'id' => $item->id ,'client_id' => $item->client_id,'pms_country_id' => $item->pms_country_id,'level_task' => $item->level_task,'meeting_type' => $item->meeting_type,'level' => $item->level,'department_id' => $item->department_ids];
       })
       ->toArray();
   }
 
-  private function getSavedEntries($user_id, $org_hier_level_id, $month,$hierarchyDetails)
+  private function getSavedEntries($user_id, $role_id,$org_hier_level_id, $month,$hierarchyDetails,$user_dept_id)
   {
     if (!$user_id)
       return [];
@@ -503,17 +509,20 @@ class JDController extends Controller
       'jadwal_tasks.level',
       'jadwal_tasks.level_task',
       'jadwal_tasks.meeting_type',
-      'task_departments.department_id'
+       DB::raw('GROUP_CONCAT(task_departments.department_id) as department_ids')
     )
       ->join('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
       ->leftJoin('task_departments', 'jadwal_tasks.id', '=', 'task_departments.jadwal_task_id')
       ->where('advance_jadwals.user_id', $user_id)
+      ->where('advance_jadwals.role_id', $role_id)
       ->where('advance_jadwals.hierarchy_details',$lastOrgHdId)
       ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id)
       ->where('advance_jadwals.is_practical', 0)
       ->whereYear('advance_jadwals.date', substr($month, 0, 4))
       ->whereMonth('advance_jadwals.date', substr($month, 5, 2))
+      ->when($user_dept_id, fn($q) => $q->where('advance_jadwals.user_dept_id', $user_dept_id))
       ->whereNotNull('advance_jadwals.task_id')
+      ->groupBy('advance_jadwals.id')
       ->orderBy('advance_jadwals.id', 'asc')
       ->get()
       ->groupBy('date')
@@ -536,7 +545,7 @@ class JDController extends Controller
             'level' => $entry->level,
             'level_task' => $entry->level_task,
             'meeting_type' => $entry->meeting_type,
-            'department_id' => $entry->department_id,
+            'department_id' => $entry->department_ids,
           ];
         })->values();
       })
@@ -589,7 +598,7 @@ class JDController extends Controller
       })
       ->toArray();
   }
-  private function getSelectedHierarchyEntries($country_id,$client_id,$org_hier_level_id,$hierarchyDetails, $month)
+  private function getSelectedHierarchyEntries($user_id,$role_id,$country_id,$client_id,$org_hier_level_id,$user_dept_id,$hierarchyDetails, $month)
   {
     $selectedHlId = end($hierarchyDetails);
     // dd($selectedHlId);
@@ -603,6 +612,22 @@ class JDController extends Controller
       ->whereMonth('date', substr($month, 5, 2))
       ->whereIn('task_selected_hd_id', [$selectedHlId, 0])
       ->whereNotNull('task_id')
+      // Exclude entries created by the same user with same context
+      ->where(function ($q) use ($user_id,$role_id,$country_id, $client_id, $org_hier_level_id, $hierarchyDetails,$user_dept_id) {
+        $lastHier = end($hierarchyDetails);
+        $q->where(function ($sub) use ($user_id,$role_id,$country_id, $client_id, $org_hier_level_id, $lastHier,$user_dept_id) {
+            $sub->where('advance_jadwals.country_id', '!=', $country_id)
+                ->orWhere('advance_jadwals.client_id', '!=', $client_id)
+                ->orWhere('advance_jadwals.org_hier_level_id', '!=', $org_hier_level_id)
+                ->orWhere('advance_jadwals.hierarchy_details', '!=', $lastHier)
+                ->orWhere('advance_jadwals.user_id', '!=', $user_id)
+                ->orWhere('advance_jadwals.role_id', '!=', $role_id);
+        });
+        //  Only add dept check when not null
+        if ($user_dept_id) {
+            $q->orWhere('advance_jadwals.user_dept_id', '!=', $user_dept_id);
+        }
+      })
       ->where(function ($q) use ($client_id, $org_hier_level_id, $country_id) {
         //  Match country (or NULL = global)
         $q->where(function ($sub) use ($country_id) {
@@ -1003,7 +1028,7 @@ class JDController extends Controller
     $date = $request->input('date');
     $user_id = Auth::id();
     $country_id = $userRoleLevels['country_id'];
-
+    $role_id = $userRoleLevels['role_id'];
     if (!$date || !$user_id) {
       return response()->json(['success' => false, 'message' => 'Invalid request']);
     }
@@ -1042,7 +1067,13 @@ class JDController extends Controller
     // Step 1: Get all task_ids the user already has for this date
     $userTaskIds = AdvanceJadwal::where('user_id', $user_id)
       ->where('org_hier_level_id', $org_hier_level_id)
-      ->whereDate('date', $date)
+      ->where('country_id', $country_id)
+      ->where('client_id', $client_id)
+      ->where('hierarchy_details', $lastOrgHierId);
+      if($dept_id){
+        $userTaskIds->where('user_dept_id',$dept_id);
+      }
+      $userTaskIds = $userTaskIds->whereDate('date', $date)
       ->pluck('task_id')
       ->toArray();
     // Step 2: Fetch user’s own tasks + assigned tasks (excluding duplicates)
@@ -1050,11 +1081,14 @@ class JDController extends Controller
       ->whereDate('advance_jadwals.date', $date)
       ->where(function ($q) use ($user_id, $org_hier_level_id, $lastOrgHierId, $userTaskIds, $country_id, $client_id, $dept_id) {
         //  Current user’s own tasks
-        $q->where(function ($sub) use ($user_id, $org_hier_level_id,$lastOrgHierId) {
+        $q->where(function ($sub) use ($user_id, $org_hier_level_id, $lastOrgHierId, $country_id, $client_id, $dept_id) {
           $sub->where('advance_jadwals.user_id', $user_id)
             ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id)
-            ->where('hierarchy_details',$lastOrgHierId);
-        })
+            ->where('hierarchy_details', $lastOrgHierId)
+            ->where('advance_jadwals.country_id', $country_id)
+            ->where('advance_jadwals.client_id', $client_id)
+            ->when($dept_id, fn($q) => $q->where('advance_jadwals.user_dept_id', $dept_id));
+          })
           //  Assigned tasks (for same hierarchy or "everyone")
           ->orWhere(function ($sub) use ($lastOrgHierId, $userTaskIds, $country_id, $client_id, $dept_id, $org_hier_level_id) {
 
@@ -1089,17 +1123,20 @@ class JDController extends Controller
                   ->where(function ($f2) use ($country_id, $client_id, $dept_id) {
                     $f2->where(function ($x) use ($country_id) {
                       $x->whereRaw('JSON_CONTAINS(advance_jadwals.country_id, ?)', ['"' . $country_id . '"'])
-                        ->orWhere('advance_jadwals.country_id', $country_id);
+                      ->orWhere('advance_jadwals.country_id', $country_id)
+                      ->orWhere('jadwal_tasks.pms_country_id', $country_id);
                     })
                       ->where(function ($x) use ($client_id) {
                         $x->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"'])
-                          ->orWhere('advance_jadwals.client_id', $client_id);
+                        ->orWhere('advance_jadwals.client_id', $client_id)
+                        ->orWhere('jadwal_tasks.client_id', $client_id);
                       })
                       ->when($dept_id, function ($x) use ($dept_id) {
                         $x->where(function ($x) use ($dept_id) {
                           $x->whereNull('advance_jadwals.user_dept_id')
                             ->orWhereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $dept_id . '"'])
-                            ->orWhere('advance_jadwals.user_dept_id', $dept_id);
+                            ->orWhere('advance_jadwals.user_dept_id', $dept_id)
+                            ->orWhere('task_departments.department_id', $dept_id);
                         });
                       });
                   });
@@ -1108,6 +1145,7 @@ class JDController extends Controller
       })
       ->where('advance_jadwals.date', $date)
       ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
+      ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id')
       ->leftJoin('task_questions', 'jadwal_tasks.id', '=', 'task_questions.jadwal_task_id')
       ->leftJoin('jadwal_questions', 'task_questions.question_id', '=', 'jadwal_questions.id')
       ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
@@ -1133,7 +1171,7 @@ class JDController extends Controller
       'advance_jadwals.task_selected_hd_id',
       'role_id'
     )
-      ->get();
+    ->get();
     $tasks = $rawTasks->groupBy('id')->map(function ($group) use ($lastOrgHierId){
       $first = $group->first();
       $comparison_data = json_decode($first->comparison_data, true);

@@ -16,17 +16,32 @@ $(document).on('change', 'select[name^="work"]', function () {
     container.find('.org-hier-select, .dept-display').remove();
     container.find('input[name^="place"]').closest('.col-md-3').show();
     const fieldRow = container.find('.field-row');
-    if (levelTask == 2) {
+    if (levelTask == 2 || (levelTask == 1 && meetingType == 2)) {
         fieldRow.find('.col-md-3, .col-md-6, .col-md-12, .col-md-4')
             .removeClass('col-md-3 col-md-6 col-md-12')
             .addClass('col-md-4');
-        return;
     }
-    fieldRow.find('.col-md-4, .col-md-6, .col-md-12')
-        .removeClass('col-md-4 col-md-6 col-md-12')
-        .addClass('col-md-3');
     // Common department loader promise
     const deptPromise = new Promise((resolve) => {
+        const placeCol = container.find('input[name^="place"]').closest('[class*="col-md-"]');
+        // Everyone case (single hidden input with all dept IDs)
+        if (meetingType == 2 && levelTask == 1) {
+            placeCol.show(); // keep place visible
+            // Always add hidden department field (inside field-row)
+            if (deptId) {
+                // deptId may be "121,124,129"
+                const hiddenDept = `<input type="hidden" name="department[${date}][${index}]" value="${deptId}">`;
+                //  make sure it’s inside the .field-row
+                const existing = fieldRow.find(`input[name="department[${date}][${index}]"]`);
+                if (!existing.length) {
+                    fieldRow.append(hiddenDept);
+                }
+            }
+            // No AJAX required
+            resolve();
+            return;
+        }
+        //  Normal case — fetch and show department name
         if (deptId && clientId) {
             $.ajax({
                 url: `/client-departments?clientId=${clientId}`,
@@ -34,7 +49,9 @@ $(document).on('change', 'select[name^="work"]', function () {
                 success: function (res) {
                     if (res && res.data && res.data[deptId]) {
                         const deptName = res.data[deptId];
-                        const placeCol = container.find('input[name^="place"]').closest('[class*="col-md-"]');
+                        fieldRow.find('.col-md-4, .col-md-6, .col-md-12')
+                            .removeClass('col-md-4 col-md-6 col-md-12')
+                            .addClass('col-md-3');
                         placeCol.hide();
 
                         const html = `
@@ -59,16 +76,11 @@ $(document).on('change', 'select[name^="work"]', function () {
     // Case 1: Everyone
     if (meetingType == 2 && levelTask == 1) {
         deptPromise.then(() => {
-            const html = `
-                <div class="col-md-3 org-hier-select">
-                    <input type="text" class="form-control" value="Everyone" readonly>
-                    <input type="hidden" name="org_hierarchy[${date}][${index}]" value="everyone">
-                </div>
-            `;
-            const insertAfter = container.find('.dept-display').length
-                ? container.find('.dept-display')
-                : workSelect.closest('.col-md-3');
-            insertAfter.after(html);
+            const html = `<input type="hidden" name="org_hierarchy[${date}][${index}]" value="everyone">`;
+            const fieldRow = container.find('.field-row');
+            // remove old duplicate input if exists
+            fieldRow.find(`input[name="org_hierarchy[${date}][${index}]"]`).remove();
+            fieldRow.append(html); 
         });
         return;
     }
@@ -183,7 +195,7 @@ $(function () {
         const meetingType = selectedOption.data('meeting-type');
         const levelTask = selectedOption.data('level-task');
         // Decide column size dynamically
-        const colSize = (levelTask == 1) ? 'col-md-3' : 'col-md-4';
+        const colSize = (levelTask == 1 && meetingType == 1) ? 'col-md-3' : 'col-md-4';
         return `
             <div class="row g-3">
                 <div class="${colSize}">
@@ -315,11 +327,12 @@ $(function () {
             const $fieldRow = $(this).closest('.field-row');
             const place = $fieldRow.find('input[name^="place"]');
             const department = $fieldRow.find('input[name^="department"]');
+            const orgHierarchy = $fieldRow.find('input[name^="org_hierarchy"]'); 
             const workSelected = $(this).val();
             const placeValue = place.val();
-            const departmentValue = department.val()?.trim(); // optional chaining + trim
-    
-            if (workSelected && !placeValue && (!departmentValue || departmentValue === '')) {
+            const departmentValue = department.val(); // optional chaining + trim
+            const hierarchyValue = orgHierarchy.val();
+            if (workSelected && !placeValue && (hierarchyValue === 'everyone' || !departmentValue || departmentValue === '')) {
                 error = true;
                 place.addClass('is-invalid');
                 if (!place.next('.invalid-feedback').length) {

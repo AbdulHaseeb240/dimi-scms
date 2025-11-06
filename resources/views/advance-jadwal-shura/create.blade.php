@@ -264,7 +264,6 @@
                                     @php
                                         $dateString = $date->format('Y-m-d');
                                         $entries = $savedEntries[$dateString] ?? [];
-                                        // print_r($entries);
                                         $entryCount = count($entries);
                                         $madaniEntries = $madaniMashwaraEntries[$dateString] ?? [];
                                     @endphp
@@ -428,9 +427,7 @@
                                                                 data-level-id ="{{ $workType['level'] }}"
                                                                 data-dept-id ="{{ $workType['department_id'] }}"
                                                                 data-meeting-type ="{{ $workType['meeting_type'] }}"
-                                                                data-level-task ="{{ $workType['level_task'] }}"
-                                                                
-                                                                >
+                                                                data-level-task ="{{ $workType['level_task'] }}">
 
                                                                     {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                                                 </option>

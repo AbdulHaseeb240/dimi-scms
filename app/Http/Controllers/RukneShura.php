@@ -373,7 +373,7 @@ class RukneShura extends Controller
         $ad_year = substr($selectedMonth, 0, 4);
 
         //  WorkTypes load
-        $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
+        $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails);
 
         //  Dates + Saved Entries
         $user_id = Auth::id();
@@ -456,8 +456,27 @@ class RukneShura extends Controller
           return  $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
                 ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
                 ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id') 
-                ->select('jadwal_tasks.heading', 'jadwal_tasks.target', 'jadwal_tasks.id','jadwal_tasks.pms_country_id','jadwal_tasks.client_id','jadwal_tasks.level','jadwal_tasks.level_task','jadwal_tasks.meeting_type','task_departments.department_id')
-                ->distinct()
+                ->selectRaw('
+                jadwal_tasks.id,
+                jadwal_tasks.heading,
+                jadwal_tasks.target,
+                jadwal_tasks.pms_country_id,
+                jadwal_tasks.client_id,
+                jadwal_tasks.level,
+                jadwal_tasks.level_task,
+                jadwal_tasks.meeting_type,
+                GROUP_CONCAT(DISTINCT task_departments.department_id ORDER BY task_departments.department_id SEPARATOR ",") AS department_ids
+                ')
+                ->groupBy(
+                    'jadwal_tasks.id',
+                    'jadwal_tasks.heading',
+                    'jadwal_tasks.target',
+                    'jadwal_tasks.pms_country_id',
+                    'jadwal_tasks.client_id',
+                    'jadwal_tasks.level',
+                    'jadwal_tasks.level_task',
+                    'jadwal_tasks.meeting_type'
+                )
                 ->get()
                 ->map(function ($item) {
                     return [
@@ -469,7 +488,7 @@ class RukneShura extends Controller
                         'level'           => $item->level,
                         'level_task'      => $item->level_task,
                         'meeting_type'    => $item->meeting_type,
-                        'department_id'   => $item->department_id
+                        'department_id'    => $item->department_ids
                     ];
                 })
                 ->toArray();
@@ -486,7 +505,7 @@ class RukneShura extends Controller
                 'jadwal_tasks.level',
                 'jadwal_tasks.level_task',
                 'jadwal_tasks.meeting_type',
-                'task_departments.department_id'
+                DB::raw('GROUP_CONCAT(task_departments.department_id) as department_ids')
             )
             ->join('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
             ->leftJoin('task_departments', 'jadwal_tasks.id', '=', 'task_departments.jadwal_task_id')
@@ -496,6 +515,7 @@ class RukneShura extends Controller
             ->whereYear('advance_jadwals.date', substr($month, 0, 4))
             ->whereMonth('advance_jadwals.date', substr($month, 5, 2))
             ->whereNotNull('advance_jadwals.task_id')
+            ->groupBy('advance_jadwals.id')
             ->orderBy('advance_jadwals.id', 'asc')
             ->get()
             ->groupBy('date')
