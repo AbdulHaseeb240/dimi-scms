@@ -490,12 +490,17 @@
 
                                             <div class="mb-3">
                                                 <label for="work" class="form-label">Work:</label>
-                                                <select id="work" name="work" class="form-select" required>
-                                                    <option value="">Select Work</option>
-                                                    @foreach ($workTypes as $work)
-                                                        <option value="{{ $work['heading'] }}"
-                                                            data-task-id="{{ $work['id'] }}">{{ $work['heading'] }}
-                                                            (Target:{{ $work['target'] }})
+                                                <select class="form-control" name="work" id="work">
+                                                    <option value="" disabled selected>Select the work</option>
+                                                    @foreach ($workTypes as $workType)
+                                                        <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}"
+                                                        data-client-id="{{ $workType['client_id'] }}"
+                                                        data-country-id="{{ $workType['pms_country_id'] }}"
+                                                        data-dept-id="{{ $workType['department_id'] }}"
+                                                        data-meeting-type ="{{ $workType['meeting_type'] }}"
+                                                        data-level-task="{{ $workType['level_task'] }}"
+                                                        data-level-id="{{ $workType['level'] }}">
+                                                        {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                                         </option>
                                                     @endforeach
                                                 </select>

@@ -163,6 +163,9 @@ $("body")
                                     <i class="fas fa-copy"></i>
                                 </button>
                             </td>
+                                <td>
+                                    <span class="copyable-text">${item.created_at}</span>
+                                </td>
                         </tr>
                     `);
                     });
@@ -210,7 +213,7 @@ $("body")
                     $("#jdTableBody").empty();
                     $("#jdTableBody").html(`
                     <tr>
-                        <td>
+                        <td colspan="2">
                             <span class="copyable-text">No results found</span>
                         </td>
                     </tr>
