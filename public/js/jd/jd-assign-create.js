@@ -5,12 +5,6 @@ $(document).ready(function () {
         { id: 'jadwal_list', placeholder: 'Select Jadwal' },
         { id: 'month', placeholder: 'Select Month' },
     ];
-    // dropdowns.forEach(d => {
-    //     $(`#${d.id}`).select2({
-    //         placeholder: d.placeholder,
-    //         allowClear: false
-    //     });
-    // });
 
     const years = window.years || [];
     const currentYear = new Date().getFullYear();
@@ -61,10 +55,96 @@ $(document).ready(function () {
         $('#validationError').addClass('d-none');
     });
 
+
+    // Add form submit handler to prevent multiple submissions
     $('#searchForm').on('submit', function (e) {
         e.preventDefault();
-        if (validateSaveForm()) this.submit();
+
+        // Get the submit button
+        const $button = $('#saveButton');
+
+        // Prevent multiple submissions
+        if ($button.prop('disabled')) {
+            return;
+        }
+
+        // Validate form
+        if (!validateSaveForm()) {
+            return;
+        }
+
+        // Disable button to prevent multiple submissions
+        $button.prop('disabled', true);
+        const originalText = $button.text();
+        $button.text('Saving...');
+
+        // Submit form via AJAX
+        const $form = $(this);
+        $.ajax({
+            url: $form.attr('action'),
+            type: $form.attr('method'),
+            data: new FormData($form[0]),
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                // Show success toast
+                showToast('success', 'JD Assign successfully!');
+
+                var ruknVal = $('input[name="rukny_shura_dept"]').val();
+
+                if (ruknVal === "true") {
+                    setTimeout(function () {
+                        window.location.href = '/jd-assign-rukn-shura-dept';
+                    }, 1000);
+                } else {
+                    setTimeout(function () {
+                        window.location.href = '/jd-assign/create';
+                    }, 1000);
+                }
+            },
+            error: function (xhr) {
+                // Handle error - re-enable button and show error message
+                $button.text(originalText);
+                $button.prop('disabled', false);
+
+                // Show error message
+                let errorMessage = 'An error occurred. Please try again.';
+                if (xhr.responseJSON) {
+                    if (xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    } else if (xhr.responseJSON.errors) {
+                        // Handle Laravel validation errors
+                        const errors = xhr.responseJSON.errors;
+                        errorMessage = Object.values(errors)[0][0] || errorMessage;
+                    }
+                }
+
+                // Show error in validation area
+                $('#validationErrorMessage').text(errorMessage);
+                $('#validationError').removeClass('d-none');
+            }
+        });
     });
+
+    function showToast(icon, message) {
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 5000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer);
+                toast.addEventListener('mouseleave', Swal.resumeTimer);
+            }
+        });
+
+        Toast.fire({
+            icon: icon,
+            title: message
+        });
+    }
+
 });
 
 function clearSearchResults() {
@@ -231,7 +311,3 @@ function toggleSelectAll() {
     }
 }
 
-document.getElementById('searchForm').addEventListener('submit', function () {
-    document.getElementById('saveButton').disabled = true;
-    document.getElementById('saveButton').innerText = 'Submitting...';
-});
