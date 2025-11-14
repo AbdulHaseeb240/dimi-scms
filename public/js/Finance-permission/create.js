@@ -25,7 +25,7 @@ $('#searchForm').on('submit', function (e) {
 
     if (validateSaveForm()) {
         
-        $('#saveButton').prop('disabled', true).text('Submitting...');        
+        $('#saveButton').prop('disabled', true).text('Saving...');        
         this.submit(); 
     } else {        
         $('#saveButton').prop('disabled', false).text('Save');
