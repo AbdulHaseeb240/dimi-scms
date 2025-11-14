@@ -85,14 +85,14 @@ class RukneShura extends Controller
         'hierarchy_ids' => 'required|array',
         'hierarchy_levels' => 'required|array'
       ]);
+      $roleSelection = 'Shuba Zimadar';
     } elseif ($request->has('rukny_shura')) {
-      // rukny_shura case
-      // $sucess_msg = 
       $validated = $request->validate([
         'year' => 'required|integer',
         'month' => 'required|integer|between:1,12',
         'jadwal_id' => 'required|integer',
       ]);
+      $roleSelection = '';
     } 
 
     try {
@@ -107,7 +107,7 @@ class RukneShura extends Controller
       $latestRecord = JadwalAssign::where([
         'year' => $request->year,
         'month' => $request->month,
-        'role_selection' => $request->role_selection,
+        'role_selection' => $roleSelection,
         'role_id' => $role_id,
         'pms_country_id' => $request->pms_country_id,
         'client_id' => $request->client_id,
@@ -127,7 +127,7 @@ class RukneShura extends Controller
       $newAssign = JadwalAssign::create([ 
         'year' => $request->year,
         'month' => $request->month,
-        'role_selection' => $request->role_selection,
+        'role_selection' => $roleSelection,
         'role_id' => $role_id,
         'pms_country_id' => $request->pms_country_id,
         'client_id' => $request->client_id,
@@ -1065,7 +1065,7 @@ class RukneShura extends Controller
   }
   private function hasScheduleDelayPermission($scheduleDelay): bool
   {
-    if ($scheduleDelay && $scheduleDelay->activated_at) {
+    if ($scheduleDelay && $scheduleDelay->activated_at && is_null($scheduleDelay->deactivated_at)) {
       $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
       $currentMonthYear = now()->format('Y-m');
       return $scheduleMonth >= $currentMonthYear;
@@ -1240,9 +1240,7 @@ class RukneShura extends Controller
         continue;
 
       // Alternate Work Case
-      if (isset($data['alternate_work']) && (($data['reply_value'] ?? null) === '0'
-                                             || ($task->reply_option == 3 && ($data['get'] ?? null) == 0)
-                                            )) {
+      if (isset($data['alternate_work']) && (($data['reply_value'] ?? null) === '0' || ($task->reply_option == 3 && ($data['get'] ?? null) == 0))) {
         $alt = $data['alternate_work'];
 
         $isChanged = (
@@ -1353,7 +1351,7 @@ class RukneShura extends Controller
         ->first();
 
       if ($alreadySubmitted) {
-        if ($scheduleDelay && $scheduleDelay->activated_at) {
+        if ($scheduleDelay && $scheduleDelay->activated_at && is_null($scheduleDelay->deactivated_at)) {
           $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
           $requestMonthYear = \Carbon\Carbon::parse($month)->format('Y-m');
           if ($scheduleMonth === $requestMonthYear) {

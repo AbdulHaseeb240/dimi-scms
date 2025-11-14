@@ -1293,7 +1293,7 @@ class JDController extends Controller
   }
   private function hasScheduleDelayPermission($scheduleDelay): bool
   {
-    if ($scheduleDelay && $scheduleDelay->activated_at) {
+    if ($scheduleDelay && $scheduleDelay->activated_at && is_null($scheduleDelay->deactivated_at)) {
       $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
       $currentMonthYear = now()->format('Y-m');
       return $scheduleMonth >= $currentMonthYear;
@@ -1541,7 +1541,7 @@ class JDController extends Controller
         ->first();
 
       if ($alreadySubmitted) {
-        if ($scheduleDelay && $scheduleDelay->activated_at) {
+        if ($scheduleDelay && $scheduleDelay->activated_at && is_null($scheduleDelay->deactivated_at)) {
           $scheduleMonth = \Carbon\Carbon::parse($scheduleDelay->activated_at)->format('Y-m');
           $requestMonthYear = \Carbon\Carbon::parse($month)->format('Y-m');
           if ($scheduleMonth === $requestMonthYear) {
