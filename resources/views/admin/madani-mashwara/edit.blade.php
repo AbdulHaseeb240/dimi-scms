@@ -50,7 +50,7 @@
                                     <div class="col-md-3">
                                         <label class="form-label" for="subject">Subject:</label>
                                         <input type="text" name="subject" id="subject" class="form-control"
-                                            value="{{ old('subject', $madanimashwara->subject) }}">
+                                            value="{{ old('subject', $madanimashwara->subject) }}" placeholder="Enter subject">
                                         <span class="text-danger error-message" id="subject_error"></span>
                                         @error('subject')
                                             <span class="text-danger">{{ $message }}</span>
@@ -59,7 +59,7 @@
                                     <div class="col-md-3">
                                         <label class="form-label" for="work_details">Work Details:</label>
                                         <input type="text" name="work_details" id="work_details" class="form-control"
-                                            value= "{{ old('work_details', $madanimashwara->work_details) }}">
+                                            value= "{{ old('work_details', $madanimashwara->work_details) }}" placeholder="Enter work details">
                                         <span class="text-danger error-message" id="work_details_error"></span>
                                         @error('work_details')
                                             <span class="text-danger">{{ $message }}</span>
@@ -68,7 +68,7 @@
                                     <div class="col-md-3">
                                         <label class="form-label" for="location">Location:</label>
                                         <input type="text" name="location" id="location" class="form-control"
-                                            value="{{ old('location', $madanimashwara->location) }}">
+                                            value="{{ old('location', $madanimashwara->location) }}" placeholder="Enter location">
                                         <span class="text-danger error-message" id="location_error"></span>
                                         @error('location')
                                             <span class="text-danger">{{ $message }}</span>
