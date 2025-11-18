@@ -83,11 +83,12 @@
                             $userRoleLevel = session('user_role_levels') ?? [];
                             $roleSelection = $userRoleLevel['user_type'] ?? '';
                             $roleName = session('active_role_name');
+                            $org_hier_level_id = $userRoleLevel['org_hier_level_id'] ?? '';
                             $roleHierarchy = '';
 
                             if (isset($data['authUserPerms'])) {
                                 foreach ($data['authUserPerms'] as $perm) {
-                                    if ($perm->role_id == $activeRoleId && $perm->user_type == $roleSelection) {
+                                    if ($perm->role_id == $activeRoleId && $perm->user_type == $roleSelection && $perm->org_hier_level_id == $org_hier_level_id) {
                                         $roleHierarchy = $perm->hierarchy_name ?? '';
                                         break;
                                     }
