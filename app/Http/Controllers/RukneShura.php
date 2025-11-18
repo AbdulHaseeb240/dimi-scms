@@ -835,19 +835,38 @@ class RukneShura extends Controller
         ->whereMonth('date', $month)
         ->distinct('date')
         ->count('date');
-
+    
       if ($submitted_days >= $required_days) {
-        DB::table('jadwal_submission_details')->insert([
-          'jadwal_type' => 1,
-          'month' => $month,
-          'year' => $year,
-          'ym_index' => $year . str_pad($month, 2, '0', STR_PAD_LEFT),
-          'numbers' => 3,
-          'submission_date' => now()->toDateString(),
-          'created_by' => $user_id,
-          'created_at' => now(),
-          'updated_at' => now(),
-        ]);
+
+        $exists = DB::table('jadwal_submission_details')
+          ->where('month', $month)
+          ->where('year', $year)
+          ->where('role_id', $role_id)
+          ->where('country_id', $country_id)
+          ->where('client_id', $client_id)
+          ->where('user_dept_id', $user_dept_id)
+          ->where('org_hier_level_id', $org_hier_level_id)
+          ->exists();
+
+        if (!$exists) {
+          DB::table('jadwal_submission_details')->insert([
+            'jadwal_type' => 1,
+            'month' => $month,
+            'year' => $year,
+            'ym_index' => $year . str_pad($month, 2, '0', STR_PAD_LEFT),
+            'numbers' => 3,
+            'submission_date' => now()->toDateString(),
+            'created_by' => $user_id,
+            'role_id' => $role_id,
+            'country_id' => $country_id,
+            'client_id' => $client_id,
+            'user_dept_id' => $user_dept_id,
+            'org_hier_level_id' => $org_hier_level_id,
+            'hierarchy_details' => $lastOrgHierId,
+            'created_at' => now(),
+            'updated_at' => now(),
+          ]);
+        }
       }
 
       return redirect()->route('advance.jadwal.entry.shura', ['month' => $selectedMonth])
@@ -913,6 +932,8 @@ class RukneShura extends Controller
     $client_id = $userRoleLevels['client_id'] ?? null;
     $dept_id = $userRoleLevels['user_dept_id'] ?? null;
     $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+    $country_id = $userRoleLevels['country_id'];
+    $role_id = $userRoleLevels['role_id'];
     // $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null;
     $date = $request->input('date');
     $user_id = Auth::id();
@@ -935,7 +956,11 @@ class RukneShura extends Controller
       ->where('month', $requestMonth)
       ->where('year', $requestYear)
       ->where('created_by', $user_id)
-      // ->where('hierarchy_detail_id', $lastOrgHierId)
+      ->where('role_id', $role_id)
+      ->where('country_id', $country_id)
+      ->where('client_id', $client_id)
+      ->where('user_dept_id', $dept_id)
+      ->where('org_hier_level_id', $org_hier_level_id)
       ->exists();
     if ($isJadwalSubmitted) {
       if ($this->hasScheduleDelayPermission($scheduleDelay)) {
@@ -1323,6 +1348,10 @@ class RukneShura extends Controller
     $org_hier_level_id = session('user_role_levels')['org_hier_level_id'] ?? null;
     $hierarchy_details = session('user_role_levels')['hierarchy_details'] ?? [];
     $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null;
+    $client_id = session('user_role_levels')['client_id'] ?? null;
+    $dept_id = session('user_role_levels')['user_dept_id'] ?? null;
+    $country_id = session('user_role_levels')['country_id'];
+    $role_id = session('user_role_levels')['role_id'];
     $month = $request->input('month');
     $year = substr($month, 0, 4);
     $month_number = substr($month, 5, 2);
@@ -1348,6 +1377,11 @@ class RukneShura extends Controller
         ->where('year', $year)
         ->where('created_by', $user_id)
         ->where('hierarchy_detail_id', $lastOrgHierId)
+        ->where('role_id', $role_id)
+        ->where('country_id', $country_id)
+        ->where('client_id', $client_id)
+        ->where('user_dept_id', $dept_id)
+        ->where('org_hier_level_id', $org_hier_level_id)
         ->first();
 
       if ($alreadySubmitted) {
@@ -1383,6 +1417,11 @@ class RukneShura extends Controller
         'ym_index' => $year . str_pad($month_number, 2, '0', STR_PAD_LEFT),
         'numbers' => 3,
         'submission_date' => now()->toDateString(),
+        'role_id' => $role_id,
+        'country_id' => $country_id,
+        'client_id' => $client_id,
+        'user_dept_id' => $dept_id,
+        'org_hier_level_id' => $org_hier_level_id,
         'hierarchy_detail_id' => $lastOrgHierId,
         'created_by' => $user_id,
         'created_at' => now(),
