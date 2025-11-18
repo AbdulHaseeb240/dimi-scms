@@ -862,7 +862,6 @@ class RukneShura extends Controller
             'client_id' => $client_id,
             'user_dept_id' => $user_dept_id,
             'org_hier_level_id' => $org_hier_level_id,
-            'hierarchy_details' => $lastOrgHierId,
             'created_at' => now(),
             'updated_at' => now(),
           ]);
