@@ -38,7 +38,7 @@ $(document).ready(function () {
 });
 document.getElementById('saveForm').addEventListener('submit', function () {
     document.getElementById('saveButton').disabled = true;
-    document.getElementById('saveButton').innerText = 'Submitting...';
+    document.getElementById('saveButton').innerText = 'Saving...';
 });
 
 
