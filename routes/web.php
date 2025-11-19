@@ -105,7 +105,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('/keycloak-users-list', [UserController::class, 'keycloak_users_list'])->name('users.keycloak_users_list');
     Route::post('/keycloak-users-list/update', [UserController::class, 'keycloak_users_list_update'])->name('users.keycloak_users_list_update');
     Route::post('/update-schedule-delay', [UserController::class, 'updateScheduleDelay'])->name('users.update_schedule_delay');
-    
+
     // Fuel Prices
     Route::resource('petrol-price', PetrolPriceController::class);
 
@@ -123,7 +123,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('madani-mashwara/update-status', [MadaniMashwaraController::class, 'update_status'])->name('madani-mashwara.update_status');
 
     // Event Attendance 
-    Route::resource('event-attendance', EventAttendanceController::class);    
+    Route::resource('event-attendance', EventAttendanceController::class);
     Route::post('/event-attendance/update-attendance', [EventAttendanceController::class, 'updateAttendance'])->name('event-attendance.update-attendance');
 
     // Welcome Message
@@ -184,4 +184,11 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/submit-shura-practical-jadwal', [RukneShura::class, 'submitPracticalJadwal'])->name('jadwal.submit-shura-practical-jadwal');
     Route::post('/attendance-shuraPracticalJadwal', [RukneShura::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.shuraPracticalJadwal');
     Route::post('/advance-jadwal/shura/get-dates', [RukneShura::class, 'getDates'])->name('advance.jadwal.shura.getDates');
+
+
+
+Route::get('bulk-advance-jadwal-entry', [JDController::class, 'bulk_create_advance_jadwal'])->name('bulk-advance.jadwal.entry');
+    Route::post('jadwal/bulk-store-advance-entry', [JDController::class, 'bulk_storeAdvanceJadwal'])->name('jadwal.bulk-store.advance.shura');
+
 });
+    
