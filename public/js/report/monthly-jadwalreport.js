@@ -1,77 +1,6 @@
-// $(document).ready(function () {
-//     // Populate Year Dropdown
-//     const currentYear = new Date().getFullYear();
-//     const yearDropdown = $("#year");
-//     yearDropdown
-//         .empty()
-//         .append('<option value="" disabled>Select Year</option>');
-//     years.forEach((year) => {
-//         yearDropdown.append(`<option value="${year}">${year}</option>`);
-//     });
-//     yearDropdown
-//         .val(currentYear)
-//         .prop("disabled", false)
-//         .trigger("change.select2");
 
-//     function populateMonths(selectedYear) {
-//         const currentMonth = new Date().getMonth() + 1;
-//         const currentYear = new Date().getFullYear();
-//         const monthDropdown = $("#month");
-//         monthDropdown
-//             .empty()
-//             .append('<option value="" disabled>Select Month</option>');
-
-//         // If selected year is the current year, show months from current month onwards
-//         if (parseInt(selectedYear) === currentYear) {
-//             for (
-//                 let index = currentMonth - 1;
-//                 index < monthNames.length;
-//                 index++
-//             ) {
-//                 const monthValue = index + 1;
-//                 monthDropdown.append(
-//                     `<option value="${monthValue}">${monthNames[index]}</option>`
-//                 );
-//             }
-//             monthDropdown
-//                 .val(currentMonth)
-//                 .prop("disabled", false)
-//                 .trigger("change.select2");
-//         } else if (parseInt(selectedYear) > currentYear) {
-//             // If selected year is in the future, show all months
-//             for (let index = 0; index < monthNames.length; index++) {
-//                 const monthValue = index + 1;
-//                 monthDropdown.append(
-//                     `<option value="${monthValue}">${monthNames[index]}</option>`
-//                 );
-//             }
-//             monthDropdown
-//                 .val(1)
-//                 .prop("disabled", false)
-//                 .trigger("change.select2");
-//         }
-//     }
-
-//     // Populate months on page load
-//     populateMonths(yearDropdown.val());
-
-//     // Update months when year changes
-//     yearDropdown.on("change", function () {
-//         const selectedYear = $(this).val();
-//         populateMonths(selectedYear);
-//     });
-
-//     // Clear errors on change
-//     $("select").on("change", function () {
-//         $(`#${this.id}_error`).text("");
-//         $("#validationError").addClass("d-none");
-//     });
-// });
-
-// Clear search results
 
 $(document).ready(function () {
-
 
     const currentYear = new Date().getFullYear();
     const startYear = currentYear - 4;
@@ -89,7 +18,6 @@ $(document).ready(function () {
         yearDropdown.append(`<option value="${year}">${year}</option>`);
     });
 
-    // Set Current Year as Selected 
     yearDropdown
         .val(currentYear)
         .prop("disabled", false)
@@ -104,7 +32,6 @@ $(document).ready(function () {
             .empty()
             .append('<option value="" disabled>Select Month</option>');
 
-        // Always show full all months 
         for (let index = 0; index < monthNames.length; index++) {
             const monthValue = index + 1;
             monthDropdown.append(
@@ -112,23 +39,19 @@ $(document).ready(function () {
             );
         }
 
-        // Set Current Month Automatically 
         monthDropdown
             .val(currentMonth)
             .prop("disabled", false)
             .trigger("change.select2");
     }
 
-    // Populate months on page load
     populateMonths(yearDropdown.val());
 
-    // Update months when year changes
     yearDropdown.on("change", function () {
         const selectedYear = $(this).val();
         populateMonths(selectedYear);
     });
 
-    // Clear errors on change
     $("select").on("change", function () {
         $(`#${this.id}_error`).text("");
         $("#validationError").addClass("d-none");
