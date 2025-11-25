@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Http;
 Route::get('schedule-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])
     ->name('monthly.jadwal.report');
 
-Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('montly-get.jadwal-report');
+Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
 
 
 
