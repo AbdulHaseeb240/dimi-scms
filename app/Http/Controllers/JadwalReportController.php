@@ -2,22 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Helpers\Helper;
-use Illuminate\Http\Request;
 use App\Helpers\CommonHelper;
+use App\Helpers\Helper;
+use App\Models\User;
 use App\Services\KpisApiService;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class JadwalReportController extends Controller
 {
     protected $kpisApiService;
+    protected $baseUrlProfile;
+    protected $token;
 
     public function __construct(KpisApiService $kpisApiService)
     {
         $this->kpisApiService = $kpisApiService;
+        $this->baseUrlProfile = env('PROFILE_BASE_URL');
         // $this->middleware('permission:jadwal-list', ['only' => ['index']]);
 
     }
@@ -113,6 +117,7 @@ class JadwalReportController extends Controller
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }
+
     
     public function monthlyGetJadwalReport(Request $request)
     {
@@ -126,34 +131,88 @@ class JadwalReportController extends Controller
         $departmentId  = $request->department_id;
 
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
+      
+        $profileApi = [];
 
-        DB::enableQueryLog();
+        try {
 
+            $params = [];
+
+            if ($request->keycloakId) {   
+                $params['keycloakId'] = $request->keycloakId;
+            }
+
+            if (!isset($params['keycloakId']) && Auth::user()->keycloak_id) {
+                $params['keycloakId'] = Auth::user()->keycloak_id;
+            }
+
+            $response = Http::withToken($this->token)
+                ->get(env('PROFILE_BASE_URL') . 'get_profile', $params);
+
+            if ($response->successful()) {
+
+                $json = $response->json();   
+
+                $profileApi = [
+                    'status'  => 'success',
+                    'message' => 'Profile fetched successfully',
+                    'data'    => $json['data'] ?? $json  
+                ];
+            } else {
+
+                $profileApi = [
+                    'status'  => 'error',
+                    'message' => $response->json()['message'] ?? 'Failed fetching profile',
+                    'data'    => []
+                ];
+            }
+        } catch (\Exception $e) {
+
+            Log::error('Profile API Error', [
+                'error' => $e->getMessage(),
+            ]);
+
+            $profileApi = [
+                'status'  => 'error',
+                'message' => 'Service unavailable. Please try again later.',
+                'data'    => []
+            ];
+        }
+      
         $query = DB::table('advance_jadwals')
-            ->where('user_id', Auth::id())
-            ->where('org_hier_level_id', $levelId)
-            ->where('country_id', $countryId)
-            ->where('client_id', $clientId)
-            ->whereYear('date', (int)$year)
-            ->whereMonth('date', (int)$month);
+            ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
+            ->select(
+                'advance_jadwals.*',
+                DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work')
+            )
+            ->where('advance_jadwals.user_id', Auth::id())
+            ->where('advance_jadwals.org_hier_level_id', $levelId)
+            ->where('advance_jadwals.country_id', $countryId)
+            ->where('advance_jadwals.client_id', $clientId)
+            ->whereYear('advance_jadwals.date', (int)$year)
+            ->whereMonth('advance_jadwals.date', (int)$month);
 
         if ($role == "Shuba Zimadar" && !empty($departmentId)) {
-            $query->where('user_dept_id', $departmentId);
+            $query->where('advance_jadwals.user_dept_id', $departmentId);
         }
 
         if ($lastHierarchyId) {
-            $query->where('hierarchy_details', (int)$lastHierarchyId);
+            $query->where('advance_jadwals.hierarchy_details', (int)$lastHierarchyId);
         }
 
         $results = $query->get();
-        
-        // Generate all dates for the selected month
+
+         dd($profileApi, $results); 
+
         $dates = $this->generateMonthDates($year, $month);
-        
-        // Group results by date
         $groupedResults = $results->groupBy('date');
-        return view('admin.report.jadwal-report', compact('groupedResults', 'dates', 'year', 'month'));
+
+        return view('admin.report.jadwal-report', compact(
+            'groupedResults',
+            'dates',
+            'year',
+            'month',
+            'profileApi'
+        ));
     }
-    
-    
 }

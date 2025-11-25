@@ -32,7 +32,7 @@
                 <div class="card">
                     <div class="card-body">
                         <form class="app-form rounded-control row g-3" method="POST"
-                            action="{{ route('monthly-get.jadwal-report') }}">
+                            action="{{ route('montly-get.jadwal-report') }}">
                             @csrf
                             <div class="row g-3 first-row">
                                 <div class="col-md-6">
