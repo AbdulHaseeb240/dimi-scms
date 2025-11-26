@@ -93,7 +93,7 @@ class JadwalReportController extends Controller
             'day'   => $hd
         ];
     }
-    
+
     public function monthlyCreateJadwalreport()
     { 
         try {
@@ -129,15 +129,12 @@ class JadwalReportController extends Controller
         $levelId       = $request->level;
         $hierarchyIds  = $request->hierarchy_levels;
         $departmentId  = $request->department_id;
-
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
-      
+    
         $profileApi = [];
-
         try {
 
             $params = [];
-
             if ($request->keycloakId) {   
                 $params['keycloakId'] = $request->keycloakId;
             }
@@ -148,7 +145,6 @@ class JadwalReportController extends Controller
 
             $response = Http::withToken($this->token)
                 ->get(env('PROFILE_BASE_URL') . 'get_profile', $params);
-
             if ($response->successful()) {
 
                 $json = $response->json();   
@@ -195,15 +191,12 @@ class JadwalReportController extends Controller
         if ($role == "Shuba Zimadar" && !empty($departmentId)) {
             $query->where('advance_jadwals.user_dept_id', $departmentId);
         }
-
         if ($lastHierarchyId) {
             $query->where('advance_jadwals.hierarchy_details', (int)$lastHierarchyId);
         }
 
         $results = $query->get();
-
-         dd($profileApi, $results); 
-
+        dd($results);
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $results->groupBy('date');
 
@@ -214,5 +207,6 @@ class JadwalReportController extends Controller
             'month',
             'profileApi'
         ));
+
     }
 }
