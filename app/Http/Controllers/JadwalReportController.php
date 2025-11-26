@@ -205,11 +205,9 @@ class JadwalReportController extends Controller
         }
 
         $results = $query->get();
-        // dd($results);
-
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $results->groupBy('date');
-
+        
         return view('admin.report.jadwal-report', compact(
             'groupedResults',
             'dates',
