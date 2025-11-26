@@ -31,27 +31,27 @@ class JadwalReportController extends Controller
     {
         $dates = [];
         $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
-        
+
         for ($day = 1; $day <= $daysInMonth; $day++) {
             $dateString = sprintf('%04d-%02d-%02d', $year, $month, $day);
             $timestamp = strtotime($dateString);
             $dayName = date('l', $timestamp); // English day name
             $urduDayName = $this->getUrduDayName($dayName);
-            
+
             // Generate Islamic date and extract just the day
             $hijriDate = $this->gregorianToHijri($year, $month, $day);
             $islamicDay = $hijriDate['day'];
-            
+
             $dates[] = [
                 'gregorian_date' => $dateString,
                 'day_name' => $urduDayName,
                 'islamic_day' => $islamicDay
             ];
         }
-        
+
         return $dates;
     }
-    
+
     // Function to get Urdu day names
     private function getUrduDayName($englishDay)
     {
@@ -64,10 +64,10 @@ class JadwalReportController extends Controller
             'Saturday' => 'ہفتہ',
             'Sunday' => 'اتوار'
         ];
-        
+
         return $urduDays[$englishDay] ?? $englishDay;
     }
-    
+
     private function gregorianToHijri($gy, $gm, $gd)
     {
         $jd = gregoriantojd($gm, $gd, $gy); // built-in PHP function
@@ -78,7 +78,7 @@ class JadwalReportController extends Controller
         $l = $l - 10631 * $n + 354;
 
         $j = intval((10985 - $l) / 5316) * intval((50 * $l) / 17719)
-        + intval($l / 5670) * intval((43 * $l) / 15238);
+            + intval($l / 5670) * intval((43 * $l) / 15238);
 
         $l = $l - intval((30 - $j) / 15) * intval((17719 * $j) / 50)
             - intval($j / 16) * intval((15238 * $j) / 43) + 29;
@@ -95,7 +95,7 @@ class JadwalReportController extends Controller
     }
 
     public function monthlyCreateJadwalreport()
-    { 
+    {
         try {
             $years = Helper::getYears();
             $months = Helper::getMonths();
@@ -118,7 +118,6 @@ class JadwalReportController extends Controller
         }
     }
 
-    
     public function monthlyGetJadwalReport(Request $request)
     {
         $year          = $request->year;
@@ -129,13 +128,16 @@ class JadwalReportController extends Controller
         $levelId       = $request->level;
         $hierarchyIds  = $request->hierarchy_levels;
         $departmentId  = $request->department_id;
+
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
-    
+
         $profileApi = [];
+
         try {
 
             $params = [];
-            if ($request->keycloakId) {   
+
+            if ($request->keycloakId) {
                 $params['keycloakId'] = $request->keycloakId;
             }
 
@@ -145,14 +147,15 @@ class JadwalReportController extends Controller
 
             $response = Http::withToken($this->token)
                 ->get(env('PROFILE_BASE_URL') . 'get_profile', $params);
+
             if ($response->successful()) {
 
-                $json = $response->json();   
+                $json = $response->json();
 
                 $profileApi = [
                     'status'  => 'success',
                     'message' => 'Profile fetched successfully',
-                    'data'    => $json['data'] ?? $json  
+                    'data'    => $json['data'] ?? $json
                 ];
             } else {
 
@@ -174,12 +177,17 @@ class JadwalReportController extends Controller
                 'data'    => []
             ];
         }
-      
+
         $query = DB::table('advance_jadwals')
             ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
+
+            ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
+
             ->select(
                 'advance_jadwals.*',
-                DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work')
+                DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
+
+                'jadwal_tasks.reply_option'
             )
             ->where('advance_jadwals.user_id', Auth::id())
             ->where('advance_jadwals.org_hier_level_id', $levelId)
@@ -191,12 +199,14 @@ class JadwalReportController extends Controller
         if ($role == "Shuba Zimadar" && !empty($departmentId)) {
             $query->where('advance_jadwals.user_dept_id', $departmentId);
         }
+
         if ($lastHierarchyId) {
             $query->where('advance_jadwals.hierarchy_details', (int)$lastHierarchyId);
         }
 
         $results = $query->get();
-        dd($results);
+        // dd($results);
+
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $results->groupBy('date');
 
@@ -207,6 +217,5 @@ class JadwalReportController extends Controller
             'month',
             'profileApi'
         ));
-
     }
 }
