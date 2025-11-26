@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 use App\Http\Requests\PracticalJadwal\UpdatePracticalJadwal;
 use Illuminate\Support\Facades\Validator;
-use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail, TaskUpdateCount, MadaniMashwara};
+use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail, TaskUpdateCount, MadaniMashwara,JadwalSubmissionNumber};
 
 class JDController extends Controller
 {
@@ -42,6 +42,8 @@ class JDController extends Controller
     $this->middleware('permission:jadwal-get-tasks-by-date', ['only' => ['getTasksByDate']]);
     $this->middleware('permission:practical-jadwal-update-task', ['only' => ['updatePracticalJadwal']]);
     $this->middleware('permission:jadwal-submit-practical-jadwal', ['only' => ['submitPracticalJadwal']]);
+    $this->middleware('permission:jd-submission-no', ['only' => ['createJdSubmissionsNo']]);
+    $this->middleware('permission:jd-submission-no-store', ['only' => ['storeJdSubmissionNumber']]);
   }
   public function index(Request $request)
   {
@@ -977,12 +979,45 @@ class JDController extends Controller
           ->exists();
 
         if (!$exists) {
+          $latestSubmission = JadwalSubmissionNumber::where([
+            'role_selection' => $user_type, 
+            'pms_country_id' => $country_id,
+            'client_id' => $client_id,
+            'department_id' => $user_dept_id,
+            'level' => $org_hier_level_id,
+            'jadwal_type' => 1,
+            'is_latest' => 1,
+          ])->first();
+          $numberToAssign = 0;
+          if ($latestSubmission) {
+            $currentDay = now()->day;
+            $currentDate = \Carbon\Carbon::now(); 
+            $currentDay = $currentDate->day;
+            $currentMonth = $currentDate->month;
+            $currentYear = $currentDate->year;
+            $submittedMonth = $month;
+            $submittedYear = $year;
+            // Get all point settings for this submission
+            $points = $latestSubmission->pointSettings()->orderByDesc('number_obtain')->get();
+            $numberToAssign = 0;
+            $isNextMonth = $submittedYear > $currentYear || ($submittedYear == $currentYear && $submittedMonth > $currentMonth);
+            if ($isNextMonth) {
+              //  next month range-based
+              $pointSetting = $points->firstWhere(function ($point) use ($currentDay) {
+                return $currentDay >= $point->day_from && $currentDay <= $point->day_to;
+              });
+              $numberToAssign = $pointSetting->number_obtain ?? 0;
+            } else {
+              // Current month submission, last category (min number)
+              $numberToAssign = $points->last()->number_obtain ?? 0;
+            }
+          }
           DB::table('jadwal_submission_details')->insert([
             'jadwal_type' => 1,
             'month' => $month,
             'year' => $year,
             'ym_index' => $year . str_pad($month, 2, '0', STR_PAD_LEFT),
-            'numbers' => 3,
+            'numbers' => $numberToAssign ?? 0,
             'submission_date' => now()->toDateString(),
             'created_by' => $user_id,
             'role_id' => $role_id,
@@ -996,7 +1031,6 @@ class JDController extends Controller
           ]);
         }
       }
-
       return redirect()->route('advance.jadwal.entry', ['month' => $selectedMonth])
         ->with('success', 'Jadwal entries saved successfully!');
     } catch (\Exception $e) {
@@ -1562,6 +1596,7 @@ class JDController extends Controller
     $dept_id = session('user_role_levels')['user_dept_id'] ?? null;
     $country_id = session('user_role_levels')['country_id'];
     $role_id = session('user_role_levels')['role_id'];
+    $user_type = session('user_role_levels')['user_type'];
     $days_in_month = cal_days_in_month(CAL_GREGORIAN, $month_number, $year);
     $required_days = ($days_in_month == 31) ? 26 : 25;
     $submitted_days = AdvanceJadwal::where('user_id', $user_id)
@@ -1616,12 +1651,53 @@ class JDController extends Controller
           'message' => 'You have already submitted the Practical Jadwal for this month.'
         ]);
       }
+      $latestSubmission = JadwalSubmissionNumber::where([
+        'role_selection' => $user_type,
+        'pms_country_id' => $country_id,
+        'client_id' => $client_id,
+        'department_id' => $dept_id,
+        'level' => $org_hier_level_id,
+        'jadwal_type' => 2, // practical
+        'is_latest' => 1,
+      ])->first();
+      if ($latestSubmission) {
+        // get all point settings ordered by number_obtain descending (max first)
+        $points = $latestSubmission->pointSettings()->orderByDesc('number_obtain')->get();
+        if ($points->isEmpty()) {
+          $numbersToAssign = 0;
+        } else {
+          $currentDate = \Carbon\Carbon::now();
+          $currentDay = $currentDate->day;
+          $currentMonth = $currentDate->month;
+          $currentYear = $currentDate->year;
+          $submittedMonth = (int) $month_number; // from request
+          $submittedYear = (int) $year;
+          if ($submittedYear === $currentYear && $submittedMonth === $currentMonth) {
+            // Current month → assign max number
+            $numbersToAssign = (int) $points->first()->number_obtain;
+          } else {
+            // Next or previous month → match day_from / day_to dynamically
+            $pointSetting = $points->firstWhere(function ($point) use ($currentDay) {
+              return $currentDay >= $point->day_from && $currentDay <= $point->day_to;
+            });
+            if ($pointSetting) {
+              $numbersToAssign = (int) $pointSetting->number_obtain;
+            } else {
+              // Beyond all ranges → assign minimum number
+              $numbersToAssign = (int) $points->last()->number_obtain;
+            }
+          }
+        }
+      } else {
+        // No JadwalSubmissionNumber found → assign default
+        $numbersToAssign = 0;
+      }
       DB::table('jadwal_submission_details')->insert([
         'jadwal_type' => 2,
         'month' => $month_number,
         'year' => $year,
         'ym_index' => $year . str_pad($month_number, 2, '0', STR_PAD_LEFT),
-        'numbers' => 3,
+        'numbers' => $numbersToAssign,
         'submission_date' => now()->toDateString(),
         'role_id' => $role_id,
         'country_id' => $country_id,
@@ -1633,7 +1709,6 @@ class JDController extends Controller
         'created_at' => now(),
         // 'updated_at' => now(),
       ]);
-
       return response()->json(['success' => true, 'message' => 'Practical Jadwal submitted successfully.']);
     } else {
       $pending_days = $required_days - $submitted_days;
@@ -1871,5 +1946,68 @@ class JDController extends Controller
 
 
     return redirect()->back()->with('success', 'All entries saved successfully!');
+  }
+  public function createJdSubmissionsNo()
+  {
+      $params = [
+          'activate' => 1,
+          'order_by' => 'id',
+          'order_type' => 'asc',
+      ];
+      $years = Helper::getYears();
+      $months = Helper::getMonths();
+      $response = $this->kpisApiService->getCountries($params);
+      $countries = $response['status'] === 'success' ? $response['data'] : [];
+      return view('admin.jd-submission-number.create', compact( 'countries','years','months'));
+  }
+  public function storeJdSubmissionNumber(Request $request)
+  {
+    $request->validate([
+      'year' => 'required|integer',
+      'month' => 'required|integer',
+      'role_selection' => 'required|string',
+      'pms_country_id' => 'nullable|integer',
+      'client_id' => 'nullable|integer',
+      'department_id' => 'nullable|integer',
+      'level' => 'nullable|integer',
+      'jadwal_type' => 'nullable|integer',
+      'point_settings' => 'required|array|min:1',
+      'point_settings.*.day_to' => 'required|integer',
+      'point_settings.*.day_from' => 'required|integer',
+      'point_settings.*.number_obtain' => 'required|integer',
+      'point_settings.*.status' => 'required|integer',
+    ]);
+    $baseData = [
+      'year'           => $request->year,
+      'month'          => $request->month,
+      'role_selection' => $request->role_selection,
+      'pms_country_id' => $request->pms_country_id,
+      'client_id'      => $request->client_id,
+      'department_id'  => $request->department_id,
+      'level'          => $request->level,
+      'jadwal_type'    => $request->jadwal_type,
+    ];
+    $user_id = Auth::id();
+    DB::beginTransaction();
+    try {
+      //  Mark previous records as not latest
+      JadwalSubmissionNumber::where($baseData)->update(['is_latest' => 0]);
+      //  Create the new latest record
+      $submission = JadwalSubmissionNumber::create($baseData + ['is_latest' => 1,'created_by' => $user_id]);
+      // Save point settings
+      foreach ($request->point_settings as $point) {
+        $submission->pointSettings()->create([
+          'day_to' => $point['day_to'],
+          'day_from' => $point['day_from'],
+          'number_obtain' => $point['number_obtain'],
+          'status' => $point['status'],
+        ]);
+      }
+      DB::commit();
+      return redirect()->back()->with('success', 'Jadwal Submission Number saved successfully.');
+    } catch (\Exception $e) {
+      DB::rollBack();
+      return redirect()->back()->with('error', 'Something went wrong: ' . $e->getMessage());
+    }
   }
 }
