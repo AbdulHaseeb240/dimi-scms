@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\CommonHelper;
 use App\Helpers\Helper;
+use App\Models\AdvanceJadwal;
 use App\Models\User;
 use App\Services\KpisApiService;
 use Illuminate\Http\Request;
@@ -122,7 +123,6 @@ class JadwalReportController extends Controller
     {
         $year          = $request->year;
         $month         = $request->month;
-        $role          = $request->role_selection;
         $countryId     = $request->pms_country_id;
         $clientId      = $request->client_id;
         $levelId       = $request->level;
@@ -133,8 +133,8 @@ class JadwalReportController extends Controller
 
         $profileApi = [];
 
+        // Profile API fetch
         try {
-
             $params = [];
 
             if ($request->keycloakId) {
@@ -149,16 +149,13 @@ class JadwalReportController extends Controller
                 ->get(env('PROFILE_BASE_URL') . 'get_profile', $params);
 
             if ($response->successful()) {
-
                 $json = $response->json();
-
                 $profileApi = [
                     'status'  => 'success',
                     'message' => 'Profile fetched successfully',
                     'data'    => $json['data'] ?? $json
                 ];
             } else {
-
                 $profileApi = [
                     'status'  => 'error',
                     'message' => $response->json()['message'] ?? 'Failed fetching profile',
@@ -166,11 +163,7 @@ class JadwalReportController extends Controller
                 ];
             }
         } catch (\Exception $e) {
-
-            Log::error('Profile API Error', [
-                'error' => $e->getMessage(),
-            ]);
-
+            Log::error('Profile API Error', ['error' => $e->getMessage()]);
             $profileApi = [
                 'status'  => 'error',
                 'message' => 'Service unavailable. Please try again later.',
@@ -180,34 +173,49 @@ class JadwalReportController extends Controller
 
         $query = DB::table('advance_jadwals')
             ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
-
             ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
-
             ->select(
                 'advance_jadwals.*',
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
-
                 'jadwal_tasks.reply_option'
             )
             ->where('advance_jadwals.user_id', Auth::id())
             ->where('advance_jadwals.org_hier_level_id', $levelId)
-            ->where('advance_jadwals.country_id', $countryId)
-            ->where('advance_jadwals.client_id', $clientId)
             ->whereYear('advance_jadwals.date', (int)$year)
             ->whereMonth('advance_jadwals.date', (int)$month);
 
-        if ($role == "Shuba Zimadar" && !empty($departmentId)) {
-            $query->where('advance_jadwals.user_dept_id', $departmentId);
+        if ($countryId) {
+            $query->where(function ($q) use ($countryId) {
+                $q->where('advance_jadwals.country_id', $countryId)
+                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.country_id, '\"$countryId\"')");
+            });
         }
+
+        if ($clientId) {
+            $query->where(function ($q) use ($clientId) {
+                $q->where('advance_jadwals.client_id', $clientId)
+                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.client_id, '\"$clientId\"')");
+            });
+        }
+
+        if ($departmentId) {
+            $query->where(function ($q) use ($departmentId) {
+                $q->where('advance_jadwals.user_dept_id', $departmentId)
+                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.user_dept_id, '\"$departmentId\"')");
+            });
+        }      
 
         if ($lastHierarchyId) {
-            $query->where('advance_jadwals.hierarchy_details', (int)$lastHierarchyId);
-        }
+                     $query->where('advance_jadwals.hierarchy_details', (int)$lastHierarchyId);
+                 }
 
-        $results = $query->get();
+            $results = $query->get();
         // dd($results);
 
+        // Generate month dates
         $dates = $this->generateMonthDates($year, $month);
+
+        // Group by date
         $groupedResults = $results->groupBy('date');
 
         return view('admin.report.jadwal-report', compact(
