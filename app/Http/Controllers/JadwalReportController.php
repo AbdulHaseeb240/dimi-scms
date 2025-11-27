@@ -134,10 +134,41 @@ class JadwalReportController extends Controller
         $query = DB::table('advance_jadwals')
             ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
             ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
+            ->leftJoin('jadwal_submission_details', function ($join) use ($year, $month) {
+                $join->on('advance_jadwals.user_id', '=', 'jadwal_submission_details.created_by')
+                    ->on('advance_jadwals.org_hier_level_id', '=', 'jadwal_submission_details.org_hier_level_id')
+                    ->on('advance_jadwals.hierarchy_details', '=', 'jadwal_submission_details.hierarchy_detail_id')
+                    ->where('jadwal_submission_details.year', '=', $year)
+                    ->where('jadwal_submission_details.month', '=', $month);
+
+            if (!empty($countryId)) {
+                $join->where(function ($q) use ($countryId) {
+                    $q->where('jadwal_submission_details.country_id', $countryId)
+                        ->orWhereRaw("JSON_CONTAINS(jadwal_submission_details.country_id, '\"$countryId\"')");
+                });
+            }
+
+            if (!empty($clientId)) {
+                $join->where(function ($q) use ($clientId) {
+                    $q->where('jadwal_submission_details.client_id', $clientId)
+                        ->orWhereRaw("JSON_CONTAINS(jadwal_submission_details.client_id, '\"$clientId\"')");
+                });
+            }
+
+            if (!empty($departmentId)) {
+                $join->where(function ($q) use ($departmentId) {
+                    $q->where('jadwal_submission_details.user_dept_id', $departmentId)
+                        ->orWhereRaw("JSON_CONTAINS(jadwal_submission_details.user_dept_id, '\"$departmentId\"')");
+                });
+            }
+                    
+            })
             ->select(
                 'advance_jadwals.*',
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
-                'jadwal_tasks.reply_option'
+                'jadwal_tasks.reply_option',
+            'jadwal_submission_details.jadwal_type',
+                'jadwal_submission_details.submission_date'
             )
             ->where('advance_jadwals.user_id', Auth::id())
             ->where(function ($q) use ($levelId) {
@@ -176,6 +207,7 @@ class JadwalReportController extends Controller
         }
 
         $results = $query->get();
+        // dd($results);
         // Generate month dates
         $dates = $this->generateMonthDates($year, $month);
         // Group by date
@@ -250,4 +282,6 @@ class JadwalReportController extends Controller
             'userUrduFatherName'
         ));
     }
+
+    
 }
