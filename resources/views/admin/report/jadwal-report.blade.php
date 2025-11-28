@@ -574,7 +574,7 @@
                 </td>
                 <td style="border-top: 2px solid #8C76F0; border-bottom: 2px solid #8C76F0; border-right: 2px solid #8C76F0"
                     colspan="1" align="center" valign="middle" bgcolor="#F0E8FF">
-                    <font face="Alvi Nastaleeq" size="3" color="#000000"></font>
+                    <font face="Alvi Nastaleeq" size="3" color="#000000">{{ $advance ? $advance->created_at : '' }}</font>
                 </td>
                 <td style="border-top: 2px solid #8C76F0; border-bottom: 2px solid #8C76F0; border-right: 2px solid #8C76F0"
                     colspan="2" align="center" valign="middle" bgcolor="#F0E8FF">
@@ -643,7 +643,7 @@
                 </td>
                 <td style=" border-bottom: 2px solid #8C76F0; border-right: 2px solid #8C76F0" colspan="1"
                     align="center" valign="middle" bgcolor="#F0E8FF">
-                    <font face="Alvi Nastaleeq" size="3" color="#000000"></font>
+                    <font face="Alvi Nastaleeq" size="3" color="#000000">{{ $practical ? $practical->created_at : '' }}</font>
                 </td>
                 <td style=" border-bottom: 2px solid #8C76F0; border-right: 2px solid #8C76F0" colspan="2"
                     align="center" valign="middle" bgcolor="#F0E8FF">
