@@ -23,8 +23,8 @@ class JadwalReportController extends Controller
     {
         $this->kpisApiService = $kpisApiService;
         $this->baseUrlProfile = env('PROFILE_BASE_URL');
-        // $this->middleware('permission:jadwal-list', ['only' => ['index']]);
-
+        $this->middleware('permission:schedule-report', ['only' => ['monthlyCreateJadwalreport']]);
+        $this->middleware('permission:monthly-get-jadwal-report', ['only' => ['monthlyGetJadwalReport']]);
     }
 
     // Function to generate all dates for a given month with day names
@@ -197,11 +197,11 @@ class JadwalReportController extends Controller
         if ($lastHierarchyId) {
             $submissionQuery->where('hierarchy_detail_id', (int) $lastHierarchyId);
         }
-        
+
         $jadwal_submission_date = $submissionQuery->get();
         $advance = $jadwal_submission_date->firstWhere('jadwal_type', 1);
         $practical = $jadwal_submission_date->firstWhere('jadwal_type', 2);
-    
+
         // Profile API fetch
         $profileApi = [];
         try {
@@ -272,6 +272,8 @@ class JadwalReportController extends Controller
             'userUrduFatherName'
         ));
     }
+
+
 
     
 }
