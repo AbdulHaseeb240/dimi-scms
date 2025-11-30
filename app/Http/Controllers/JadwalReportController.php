@@ -220,12 +220,33 @@ class JadwalReportController extends Controller
             ];
         }
 
+        // Extract profile data into simpler variables
+        $userProfile = $profileApi['data']['user_profile'] ?? [];
+        $begTime = $userProfile['begTime'] ?? null;
+        $endTime = $userProfile['endTime'] ?? null;
+        $workTime = $userProfile['time'] ?? null;
+        $isEmployee = $userProfile['employee_at_dawateislami'] ?? null;
+        $phoneNumber = $profileApi['data']['phone'] ?? null;
+        $userName = $profileApi['data']['name'] ?? null;
+        $userUrduName = $profileApi['data']['urduName'] ?? null;
+        $fatherName = $profileApi['data']['fatherName'] ?? null;
+        $userUrduFatherName = $profileApi['data']['urduFatherName'] ?? null;
+
         return view('admin.report.jadwal-report', compact(
             'groupedResults',
             'dates',
             'year',
             'month',
-            'profileApi'
+            'profileApi',
+            'begTime',
+            'endTime',
+            'workTime',
+            'isEmployee',
+            'phoneNumber',
+            'userName',
+            'userUrduName',
+            'fatherName',
+            'userUrduFatherName'
         ));
     }
 }

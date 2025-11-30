@@ -93,8 +93,9 @@
                     valign="middle" bgcolor="#F8F8FF">
                     <font face="Alvi Nastaleeq" size="4" color="#000000">
                         {{ session('app_locale', 'ENG') === 'URD' ?
-    'فرمانِ امیرِ اہلسنّت دامت برکاتہم العالیہ: "جو یہ چاہتا ہے کہ میں اُس سے محبت کروں تو اُسے چاہئے کہ دعوتِ اسلامی کا مدنی کام کرے"۔' :
-    'Command of Amir-e-Ahl-e-Sunnat (May his blessings be exalted): Whoever wants me to love him should work for the cause of Islamic invitation' }}
+                            'فرمانِ امیرِ اہلسنّت دامت برکاتہم العالیہ: "جو یہ چاہتا ہے کہ میں اُس سے محبت کروں تو اُسے چاہئے کہ دعوتِ اسلامی کا مدنی کام کرے"۔' :
+                            'Command of Amir-e-Ahl-e-Sunnat (May his blessings be exalted): Whoever wants me to love him should work for the cause of Islamic invitation' 
+                        }}
                     </font>
                 </td>
             </tr>
@@ -119,26 +120,21 @@
                         {{ date('F, Y', mktime(0, 0, 0, $month, 1, $year)) }}
                     </font>
                 </td>
-                <td style="border-top: 2px solid #8C76F0; border-left: 1px solid #000000;" align="center"
+                <td style="border-top: 2px solid #8C76F0; border-left: 1px solid #000000;" colspan="2" align="center"
                     valign="middle" bgcolor="#F0E8FF">
                     <font face="Alvi Nastaleeq" color="#000000">
                         {{ session('app_locale', 'ENG') === 'URD' ? 'عیسوی ماہ وسن' : 'Gregorian Month & Year' }}
                     </font>
                 </td>
-                <td style="border-top: 2px solid #8C76F0; border-left: 1px solid #000000;" colspan="2" align="center"
+                <td style="border-top: 2px solid #8C76F0; border-left: 1px solid #000000;" colspan="" align="center"
                     valign="middle" bgcolor="#F0E8FF">
                     <font face="Alvi Nastaleeq" color="#000000">
-                        @php
-                            $beg = $profileApi['data']['user_profile']['begTime'];
-                            $end = $profileApi['data']['user_profile']['endTime'];
-                        @endphp
-
-                        @if($beg && $end)
-                            {{ Carbon::parse($beg)->format('h:i A') }} to {{ Carbon::parse($end)->format('h:i A') }}
-                        @elseif($beg)
-                            {{ Carbon::parse($beg)->format('h:i A') }}
-                        @elseif($end)
-                            {{ Carbon::parse($end)->format('h:i A') }}
+                        @if($begTime && $endTime)
+                            {{ Carbon::parse($begTime)->format('h:i A') }} to {{ Carbon::parse($endTime)->format('h:i A') }}
+                        @elseif($begTime)
+                            {{ Carbon::parse($begTime)->format('h:i A') }}
+                        @elseif($endTime)
+                            {{ Carbon::parse($endTime)->format('h:i A') }}
                         @endif
                     </font>
                 </td>
@@ -151,8 +147,8 @@
                 <td style="border-top: 2px solid #8C76F0; border-left: 1px solid #000000;" colspan="" align="center"
                     valign="middle" bgcolor="#F0E8FF">
                     <font face="Alvi Nastaleeq" color="#000000">
-                        @if (!is_null($profileApi['data']['user_profile']['time']))
-                                            {{ $profileApi['data']['user_profile']['time'] == '1' ?
+                        @if (!is_null($workTime))
+                                            {{ $workTime == '1' ?
                             (session('app_locale', 'ENG') === 'URD' ? 'کل وقتی' : 'Full Time') :
                             (session('app_locale', 'ENG') === 'URD' ? 'جزوقتی' : 'Part Time') }}
                         @endif
@@ -167,8 +163,8 @@
                 <td style="border-top: 2px solid #8C76F0; border-left: 1px solid #000000;" colspan="3" align="center"
                     valign="middle" bgcolor="#F0E8FF">
                     <font face="Alvi Nastaleeq" color="#000000">
-                        @if (!is_null($profileApi['data']['user_profile']['employee_at_dawateislami']))
-                                            {{ $profileApi['data']['user_profile']['employee_at_dawateislami'] == 'Yes' ?
+                        @if (!is_null($isEmployee))
+                                            {{ $isEmployee == 'Yes' ?
                             (session('app_locale', 'ENG') === 'URD' ? 'اجیر' : 'Employee') :
                             (session('app_locale', 'ENG') === 'URD' ? 'غیر اجیر' : 'Non-Employee') }}
                         @endif
@@ -182,7 +178,7 @@
                 </td>
                 <td style="border-top: 2px solid #8C76F0; border-left: 1px solid #000000;" colspan="4" align="center"
                     valign="middle" bgcolor="#F0E8FF" sdval="122346679" sdnum="1033;">
-                    <font face="Alvi Nastaleeq" color="#000000">{{ $profileApi['data']['phone'] ?? '' }}</font>
+                    <font face="Alvi Nastaleeq" color="#000000">{{ $phoneNumber ?? '' }}</font>
                 </td>
                 <td style="border-top: 2px solid #8C76F0; border-left: 1px solid #000000;" colspan="4" align="center"
                     valign="middle" bgcolor="#F0E8FF">
@@ -194,9 +190,9 @@
                     valign="middle" bgcolor="#F0E8FF">
                     <font face="Alvi Nastaleeq" color="#000000">
                         {{ session('app_locale', 'ENG') === 'URD'
-    ? ($profileApi['data']['urduName'] . ' ' . ($profileApi['data']['urduFatherName'] ?? ''))
-    : ($profileApi['data']['name'] . ' ' . ($profileApi['data']['fatherName'] ?? '')) 
-                    }}
+                            ? ($userUrduName . ' ' . ($userUrduFatherName ?? ''))
+                            : ($userName . ' ' . ($fatherName ?? '')) 
+                        }}
                     </font>
                 </td>
                 <td style="border-top: 2px solid #8C76F0; border-left: 1px solid #000000; border-right: 3px solid #8C76F0"
