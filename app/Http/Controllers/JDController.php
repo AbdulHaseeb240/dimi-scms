@@ -834,6 +834,7 @@ class JDController extends Controller
                 $entryData['history'] = json_encode([
                   'task_id' => $existingEntry->task_id,
                   'work' => $existingEntry->work,
+                  'place' => $existingEntry->place,
                   'updated_at' => now()->toDateTimeString()
                 ]);
 
@@ -1490,6 +1491,7 @@ class JDController extends Controller
           'history'    => $isChanged ? json_encode([
             'task_id' => $task->task_id,
             'work' => $task->work,
+            'place' => $task->place,
             'updated_at' => now()->toDateTimeString()
           ]) : $task->history,
           'reply_value'      => null,
