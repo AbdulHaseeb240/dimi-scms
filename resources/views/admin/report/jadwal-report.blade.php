@@ -413,7 +413,7 @@
 
                         <td class="report-font" style="border-top:2px solid #8C76F0; border-left:1px solid #000;"
                             bgcolor="#F8F8FF">
-                            {{ $dateInfo['day_name'] }}
+                            {{ session('app_locale', 'ENG') === 'URD' ? $dateInfo['urdu_day_name'] : $dateInfo['day_name'] }}
                         </td>
                         <td class="report-font" style="border-top:2px solid #8C76F0; border-left:1px solid #000;"
                             bgcolor="#F8F8FF">
@@ -484,7 +484,7 @@
                             @if ($i == 0)
                                 <td class="report-font" rowspan="{{ $rowspan }}"
                                     style="border-top:2px solid #8C76F0; border-left:1px solid #000;" bgcolor="#F8F8FF">
-                                    {{ $dateInfo['day_name'] }}
+                                    {{ session('app_locale', 'ENG') === 'URD' ? $dateInfo['urdu_day_name'] : $dateInfo['day_name'] }}
                                 </td>
                                 <td class="report-font" rowspan="{{ $rowspan }}"
                                     style="border-top:2px solid #8C76F0; border-left:1px solid #000;" bgcolor="#F8F8FF">

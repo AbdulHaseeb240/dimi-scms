@@ -45,7 +45,8 @@ class JadwalReportController extends Controller
 
             $dates[] = [
                 'gregorian_date' => $dateString,
-                'day_name' => $urduDayName,
+                'day_name' => $dayName,
+                'urdu_day_name' => $urduDayName,
                 'islamic_day' => $islamicDay
             ];
         }
