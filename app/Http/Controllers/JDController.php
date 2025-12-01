@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 use App\Http\Requests\PracticalJadwal\UpdatePracticalJadwal;
 use Illuminate\Support\Facades\Validator;
-use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail, TaskUpdateCount, MadaniMashwara,JadwalSubmissionNumber};
+use App\Models\{User, JadwalTask, Jadwal, JadwalAssign, JadwalAssignHierarchyDetail, TaskUpdateCount, MadaniMashwara, JadwalSubmissionNumber};
 
 class JDController extends Controller
 {
@@ -349,6 +349,7 @@ class JDController extends Controller
         return view('advance-jadwal.create', [
           'workTypes' => [],
           'dates' => [],
+          'bulk' => 0,
           'savedEntries' => [],
           'usedWorkTypes' => [],
         ])->with('error', 'You don’t have permission to fill this!');
@@ -975,12 +976,12 @@ class JDController extends Controller
           ->where('client_id', $client_id)
           ->where('user_dept_id', $user_dept_id)
           ->where('org_hier_level_id', $org_hier_level_id)
-          ->where( 'hierarchy_detail_id', $lastOrgHierId)
+          ->where('hierarchy_detail_id', $lastOrgHierId)
           ->exists();
 
         if (!$exists) {
           $latestSubmission = JadwalSubmissionNumber::where([
-            'role_selection' => $user_type, 
+            'role_selection' => $user_type,
             'pms_country_id' => $country_id,
             'client_id' => $client_id,
             'department_id' => $user_dept_id,
@@ -991,7 +992,7 @@ class JDController extends Controller
           $numberToAssign = 0;
           if ($latestSubmission) {
             $currentDay = now()->day;
-            $currentDate = \Carbon\Carbon::now(); 
+            $currentDate = \Carbon\Carbon::now();
             $currentDay = $currentDate->day;
             $currentMonth = $currentDate->month;
             $currentYear = $currentDate->year;
@@ -1949,16 +1950,16 @@ class JDController extends Controller
   }
   public function createJdSubmissionsNo()
   {
-      $params = [
-          'activate' => 1,
-          'order_by' => 'id',
-          'order_type' => 'asc',
-      ];
-      $years = Helper::getYears();
-      $months = Helper::getMonths();
-      $response = $this->kpisApiService->getCountries($params);
-      $countries = $response['status'] === 'success' ? $response['data'] : [];
-      return view('admin.jd-submission-number.create', compact( 'countries','years','months'));
+    $params = [
+      'activate' => 1,
+      'order_by' => 'id',
+      'order_type' => 'asc',
+    ];
+    $years = Helper::getYears();
+    $months = Helper::getMonths();
+    $response = $this->kpisApiService->getCountries($params);
+    $countries = $response['status'] === 'success' ? $response['data'] : [];
+    return view('admin.jd-submission-number.create', compact('countries', 'years', 'months'));
   }
   public function storeJdSubmissionNumber(Request $request)
   {
@@ -1993,7 +1994,7 @@ class JDController extends Controller
       //  Mark previous records as not latest
       JadwalSubmissionNumber::where($baseData)->update(['is_latest' => 0]);
       //  Create the new latest record
-      $submission = JadwalSubmissionNumber::create($baseData + ['is_latest' => 1,'created_by' => $user_id]);
+      $submission = JadwalSubmissionNumber::create($baseData + ['is_latest' => 1, 'created_by' => $user_id]);
       // Save point settings
       foreach ($request->point_settings as $point) {
         $submission->pointSettings()->create([
