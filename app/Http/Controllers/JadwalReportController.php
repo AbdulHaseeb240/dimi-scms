@@ -214,11 +214,11 @@ class JadwalReportController extends Controller
         if ($lastHierarchyId) {
             $submissionQuery->where('hierarchy_detail_id', (int) $lastHierarchyId);
         }
-        
+
         $jadwal_submission_date = $submissionQuery->get();
         $advance = $jadwal_submission_date->firstWhere('jadwal_type', 1);
         $practical = $jadwal_submission_date->firstWhere('jadwal_type', 2);
-    
+
         // Profile API fetch
         $profileApi = [];
         try {
@@ -491,6 +491,5 @@ class JadwalReportController extends Controller
             'Content-Disposition' => 'attachment; filename="jadwal-report-' . $year . '-' . $month . '.pdf"'
         ]);
     }
-
     
 }
