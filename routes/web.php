@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\App;
 use App\Http\Controllers\Auth\{AuthController, ForgotPasswordController};
+use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\{
     DashboardController,
     UserController,
@@ -27,14 +28,6 @@ use App\Http\Controllers\{
     JadwalReportController,
     RukneShura
 };
-use Illuminate\Support\Facades\Http;
-//jadwal Report
-Route::get('schedule-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])
-    ->name('monthly.jadwal.report');
-
-Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
-
-
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
@@ -193,11 +186,8 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/attendance-shuraPracticalJadwal', [RukneShura::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.shuraPracticalJadwal');
     Route::post('/advance-jadwal/shura/get-dates', [RukneShura::class, 'getDates'])->name('advance.jadwal.shura.getDates');
 
-
-
     Route::get('bulk-advance-jadwal-entry', [JDController::class, 'bulk_create_advance_jadwal'])->name('bulk-advance.jadwal.entry');
     Route::post('jadwal/bulk-store-advance-entry', [JDController::class, 'bulk_storeAdvanceJadwal'])->name('jadwal.bulk-store.advance.shura');
-
 
     //jadwal Monthly Report
     Route::get('schedule-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])->name('monthly.jadwal.report');
