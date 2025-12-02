@@ -61,10 +61,23 @@
                             @include('admin.custom.get_user_wise_hierarchy_data')
 
                             <div class="button-container">
-                                <button class="btn btn-outline-primary px-4" type="submit">Report</button>
+                                <button class="btn btn-outline-primary px-4" type="submit">View Report</button>
+                                <!-- PDF Download Button -->
+                                <button type="button" class="btn btn-outline-primary px-4" onclick="downloadPdf()">Download PDF</button>
                             </div>
                         </form>
-
+                        
+                        <!-- Hidden form for PDF download -->
+                        <form id="pdfDownloadForm" method="POST" action="{{ route('download.jadwal.report.pdf') }}" style="display: none;">
+                            @csrf
+                            <input type="hidden" name="year" id="pdf_year">
+                            <input type="hidden" name="month" id="pdf_month">
+                            <input type="hidden" name="pms_country_id" id="pdf_pms_country_id">
+                            <input type="hidden" name="client_id" id="pdf_client_id">
+                            <input type="hidden" name="level" id="pdf_level">
+                            <input type="hidden" name="hierarchy_levels" id="pdf_hierarchy_levels">
+                            <input type="hidden" name="department_id" id="pdf_department_id">
+                        </form>
                     </div>
                 </div>
             </div>
@@ -76,6 +89,38 @@
         window.years = JSON.parse('{!! json_encode($years) !!}');
         window.monthNames = JSON.parse('{!! json_encode($months) !!}');
         window.hierarchyDetails = @json($hierarchyDetails);
+        
+        // Function to handle PDF download
+        function downloadPdf() {
+            // Get form values
+            const year = document.getElementById('year').value;
+            const month = document.getElementById('month').value;
+            const pms_country_id = document.querySelector('[name="pms_country_id"]').value;
+            const client_id = document.querySelector('[name="client_id"]').value;
+            const level = document.querySelector('[name="level"]').value;
+            const hierarchy_levels = document.querySelector('[name="hierarchy_levels"]').value;
+            const department_id = document.querySelector('[name="department_id"]').value;
+            
+            // Set values in hidden form
+            document.getElementById('pdf_year').value = year;
+            document.getElementById('pdf_month').value = month;
+            document.getElementById('pdf_pms_country_id').value = pms_country_id;
+            document.getElementById('pdf_client_id').value = client_id;
+            document.getElementById('pdf_level').value = level;
+            
+            // Handle hierarchy_levels as array or string
+            try {
+                const parsed = JSON.parse(hierarchy_levels);
+                document.getElementById('pdf_hierarchy_levels').value = Array.isArray(parsed) ? JSON.stringify(parsed) : hierarchy_levels;
+            } catch (e) {
+                document.getElementById('pdf_hierarchy_levels').value = hierarchy_levels;
+            }
+            
+            document.getElementById('pdf_department_id').value = department_id;
+            
+            // Submit the form
+            document.getElementById('pdfDownloadForm').submit();
+        }
     </script>
     <script src="{{ asset('js/report/monthly-jadwalreport.js') }}"></script>
     <script src="{{ asset('js/custom/hierarchy_wise_data.js') }}"></script>
