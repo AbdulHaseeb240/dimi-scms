@@ -328,9 +328,16 @@ class JadwalReportController extends Controller
         $taskReport = DB::table('jadwal_assigns as ja')
             ->join('jadwal_works as jw', 'ja.jadwal_id', '=', 'jw.jadwal_id')
             ->join('jadwal_tasks as jt', 'jw.jadwal_task_id', '=', 'jt.id')
-            ->leftJoin('advance_jadwals as aj', function ($join) use ($lastHierarchyId, $startDate, $endDate) {
+            ->leftJoin('advance_jadwals as aj', function ($join) use ($countryId,$clientId,$department_id,$levelId, $lastHierarchyId, $startDate, $endDate) {
                 $join->on('aj.task_id', '=', 'jt.id')
                     ->where('aj.hierarchy_details', $lastHierarchyId)
+                    ->where('aj.country_id',$countryId)
+                    ->where('aj.client_id',$clientId)
+                    ->where('org_hier_level_id',$levelId)
+                    ->where(function ($q) use ($department_id) {
+                        $q->whereNull('aj.user_dept_id')
+                          ->orWhereIn('aj.user_dept_id', (array) $department_id);
+                    })
                     ->whereBetween('aj.date', [$startDate, $endDate]);
             })
             ->leftJoin('task_update_counts as tuc', function ($join) use ($year, $month,$countryId,$clientId,$lastHierarchyId,$department_id,$levelId) {
@@ -373,7 +380,6 @@ class JadwalReportController extends Controller
             ->groupBy('jt.id', 'jt.heading', 'jt.reply_option', 'jt.numbering_formula', 'jt.target')
             ->orderBy('jt.id')
             ->get();
-            // dd(DB::getQueryLog());      
         $taskIds = $taskReport->pluck('task_id')->toArray();
         $taskPoints = DB::table('task_point_settings')
             ->whereIn('jadwal_task_id', $taskIds)
