@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -200,4 +201,9 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('monthly-get-summary-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalSummaryReport'])->name('monthly-get-summary.jadwal-report');    
     Route::get('bulk-advance-jadwal-entry', [JDController::class, 'bulk_create_advance_jadwal'])->name('bulk-advance.jadwal.entry');
     Route::post('jadwal/bulk-store-advance-entry', [JDController::class, 'bulk_storeAdvanceJadwal'])->name('jadwal.bulk-store.advance.shura');
+
+
+    //jadwal Monthly Report
+    Route::get('schedule-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])->name('monthly.jadwal.report');
+    Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
 });

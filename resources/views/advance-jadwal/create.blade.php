@@ -251,6 +251,9 @@
                         </div>
 
                         <div class="col-md-10 app-form rounded-control" id="bulk_entry">
+                            @if (@$bulk !== 0)
+                             <a href="{{ route('bulk-advance.jadwal.entry') }}" class="btn btn-primary">Bulk Entries</a>
+                            @endif
                         </div>
                     </div>
 

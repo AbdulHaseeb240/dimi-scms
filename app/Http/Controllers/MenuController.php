@@ -115,6 +115,7 @@ class MenuController extends Controller
 
         $menu = Menu::find($id);
         $menu->title = $request->title;
+        $menu->icon = $request->icon;
         $menu->route = $request->filled('route') ? $request->route : null;
         $menu->permission_name = $request->permission_name;
         $menu->parent_id = $parentId;
