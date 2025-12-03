@@ -122,7 +122,7 @@
             document.getElementById('pdfDownloadForm').submit();
         }
     </script>
-    <script src="{{ asset('js/report/monthly-jadwalreport.js') }}"></script>
+    <script src="{{ asset('js/report/jadwal-report-form.js') }}"></script>
     <script src="{{ asset('js/custom/hierarchy_wise_data.js') }}"></script>
 
 @endsection

@@ -106,7 +106,7 @@ class JadwalReportController extends Controller
 
             $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
 
-            return view('admin.report.monthly-jadwalreport', array_merge([
+            return view('admin.report.jadwal-report-form', array_merge([
                 'years' => $years,
                 'months' => $months,
                 'users' => $users,
@@ -116,7 +116,7 @@ class JadwalReportController extends Controller
                 'message' => $e->getMessage(),
             ]);
             $countries = [];
-            return view('admin.report.monthly-jadwalreport', compact('countries', 'selections'))
+            return view('admin.report.jadwal-report-form', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }
