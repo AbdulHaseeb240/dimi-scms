@@ -29,6 +29,16 @@ use App\Http\Controllers\{
     RukneShura
 };
 use Illuminate\Support\Facades\Http;
+//jadwal Report
+Route::get('schedule-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])
+    ->name('monthly.jadwal.report');
+
+Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
+Route::get('monthly-summary-report', [JadwalReportController::class, 'monthlySummaryReport'])
+    ->name('monthly.summaryJadwal.report');
+Route::post('monthly-get-summary-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalSummaryReport'])->name('monthly-get-summary.jadwal-report');    
+
+
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 

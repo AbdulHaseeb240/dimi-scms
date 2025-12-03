@@ -272,8 +272,202 @@ class JadwalReportController extends Controller
             'userUrduFatherName'
         ));
     }
+    public function monthlySummaryReport()
+    {
+        try {
+            $years = Helper::getYears();
+            $months = Helper::getMonths();
+            $users = User::all();
 
+            $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
 
+            return view('admin.report.monthly-jadwalSummary', array_merge([
+                'years' => $years,
+                'months' => $months,
+                'users' => $users,
+            ], $getUserWiseHierarchyData));
+        } catch (\Exception $e) {
+            Log::error('Error in monthly Summary Report', [
+                'message' => $e->getMessage(),
+            ]);
+            $countries = [];
+            return view('admin.report.monthly-jadwalSummary', compact('countries', 'selections'))
+                ->with('error', 'Failed to fetch data: ' . $e->getMessage());
+        }
+    }
+    public function monthlyGetJadwalSummaryReport(Request $request)
+    {
+        // dd($request->all());
+        $year = $request->year;
+        $month = $request->month;
+        $countryId = $request->pms_country_id;
+        $clientId = $request->client_id;
+        $levelId = $request->level;
+        $role_selection = $request->role_selection;
+        $hierarchyIds = $request->hierarchy_levels;
+        $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
+        $department_id = $request->department_id;
+        $isRukneShura = false; // optional, if needed
+        $responseClients = app()->call(
+        'App\Http\Controllers\HierarchyController@getCountryClients',
+        [
+            'request' => request()->merge([
+                'countryId' => $countryId,
+                'isRukneShura' => $isRukneShura
+            ])
+        ]
+        );
+        $responseData = json_decode($responseClients->getContent(), true);
+        $clientName = null;
+        // Check if response is successful and contains the client id
+        if (!empty($responseData['success']) && !empty($responseData['data'][$clientId])) {
+        $clientName = $responseData['data'][$clientId];
+        }
+        $report_submision_data = DB::table('jadwal_submission_numbers as jsn')
+            ->leftJoin('jadwal_submission_number_points as jsnp', function ($join) {
+                $join->on('jsnp.submission_id', '=', 'jsn.id')
+                    ->where('jsnp.status', '=', '1');
+            })
+            ->leftJoin('jadwal_submission_details as jsd', function ($join) use ($year, $month, $lastHierarchyId) {
+                $join->on('jsd.jadwal_type', '=', 'jsn.jadwal_type')
+                    ->where('jsd.hierarchy_detail_id', '=', $lastHierarchyId)
+                    ->where(function ($q) use ($year) {
+                        $q->where('jsd.year', '=', $year)
+                            ->orWhereNull('jsd.year');
+                    })
+                    ->where(function ($q) use ($month) {
+                        $q->where('jsd.month', '=', $month)
+                            ->orWhereNull('jsd.month');
+                    });
+            })
+            ->whereIn('jsn.jadwal_type', [1, 2])
+            ->where('jsn.is_latest', 1)
+            ->where('jsn.pms_country_id', $countryId)
+            ->where('jsn.client_id', $clientId)
+            ->where('jsn.role_selection', $role_selection)
+            ->where('jsn.level', $levelId)
+            ->where(function ($q) use ($department_id) {
+                $q->whereNull('jsn.department_id')       
+                  ->orWhereIn('jsn.department_id', (array) $department_id); 
+            })
+            ->select(
+                'jsn.id as submission_id',
+                'jsn.jadwal_type',
+                'jsd.year',
+                'jsd.month',
+                'jsnp.day_from',
+                'jsnp.day_to',
+                'jsnp.number_obtain as total_number',
+                'jsd.created_by as user_id',
+                'jsd.numbers as user_number',
+                'jsd.submission_date'
+            )
+            ->orderBy('jsn.jadwal_type')
+            ->orderBy('jsd.year')
+            ->orderBy('jsd.month')
+            ->orderBy('jsnp.day_from')
+            ->get();
+         
+        $startDate = "$year-" . str_pad($month, 2, '0', STR_PAD_LEFT) . "-01";
+        $endDate = date('Y-m-d', strtotime("$startDate +1 month"));
 
-    
+        $taskReport = DB::table('jadwal_assigns as ja')
+            ->join('jadwal_works as jw', 'ja.jadwal_id', '=', 'jw.jadwal_id')
+            ->join('jadwal_tasks as jt', 'jw.jadwal_task_id', '=', 'jt.id')
+            ->leftJoin('advance_jadwals as aj', function ($join) use ($countryId,$clientId,$department_id,$levelId, $lastHierarchyId, $startDate, $endDate) {
+                $join->on('aj.task_id', '=', 'jt.id')
+                    ->where('aj.hierarchy_details', $lastHierarchyId)
+                    ->where('aj.country_id',$countryId)
+                    ->where('aj.client_id',$clientId)
+                    ->where('org_hier_level_id',$levelId)
+                    ->where(function ($q) use ($department_id) {
+                        $q->whereNull('aj.user_dept_id')
+                          ->orWhereIn('aj.user_dept_id', (array) $department_id);
+                    })
+                    ->whereBetween('aj.date', [$startDate, $endDate]);
+            })
+            ->leftJoin('task_update_counts as tuc', function ($join) use ($year, $month,$countryId,$clientId,$lastHierarchyId,$department_id,$levelId) {
+                $monthStr = "$year-" . str_pad($month, 2, '0', STR_PAD_LEFT);
+                $join->on('tuc.task_id', '=', 'jt.id')
+                    ->where('tuc.month', $monthStr)
+                    ->where('tuc.country_id', $countryId)
+                    ->where('tuc.client_id',$clientId)
+                    ->where('tuc.org_hier_level_id',$levelId)
+                    ->where('tuc.hierarchy_details',$lastHierarchyId)
+                    ->where(function ($q) use ($department_id) {
+                        $q->whereNull('tuc.user_dept_id')
+                          ->orWhereIn('tuc.user_dept_id', (array) $department_id);
+                    });
+                    
+            })
+            ->where('ja.pms_country_id', $countryId)
+            ->where('ja.client_id', $clientId)
+            ->where('ja.level', $levelId)
+            ->where('ja.is_latest', 0)
+            ->whereRaw("JSON_CONTAINS(ja.hierarchy_detail_id, '\"$lastHierarchyId\"')")
+            ->where('ja.role_selection', $role_selection)
+            ->where(function ($q) use ($department_id) {
+                $q->whereNull('ja.department_id')       
+                  ->orWhereIn('ja.department_id', (array) $department_id); 
+            })
+            ->select(
+                'jt.id as task_id',
+                'jt.heading',
+                'jt.reply_option',
+                'jt.numbering_formula',
+                'jt.target',
+                DB::raw('COALESCE(COUNT(aj.id), 0) as advance_jadwal_count'),
+                DB::raw('COALESCE(SUM(CASE WHEN aj.is_practical = 1 THEN aj.reply_value ELSE 0 END), 0) as performance'),
+                DB::raw('COALESCE(SUM(CASE WHEN JSON_EXTRACT(aj.comparison_data,"$.total") IS NOT NULL 
+                THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(aj.comparison_data,"$.total")) AS DECIMAL(10,0)) 
+                ELSE 0 END),0) as target_comparison_feild'),
+                DB::raw('COALESCE(SUM(tuc.count),0) as task_change')
+            )
+            ->groupBy('jt.id', 'jt.heading', 'jt.reply_option', 'jt.numbering_formula', 'jt.target')
+            ->orderBy('jt.id')
+            ->get();
+        $taskIds = $taskReport->pluck('task_id')->toArray();
+        $taskPoints = DB::table('task_point_settings')
+            ->whereIn('jadwal_task_id', $taskIds)
+            ->orderBy('start')
+            ->get()
+            ->groupBy('jadwal_task_id');
+        $taskMaxNumbers = DB::table('task_point_settings')
+            ->whereIn('jadwal_task_id', $taskIds)
+            ->where('status', 1)
+            ->pluck('number_obtain', 'jadwal_task_id');
+       
+        foreach ($taskReport as $task) {
+            $key = (string) $task->task_id;
+            $taskRanges = $taskPoints[$key] ?? collect();
+            $task->task_total_number = $taskMaxNumbers[$key] ?? 0;
+            $performance = (float) $task->performance;
+            $target = (float) $task->target_comparison_feild;
+            if ($task->numbering_formula == 1) {
+                $rawValue = $target > 0 ? ($performance / $target) * 100 : 0;
+            } else {
+                $rawValue = $performance;
+            }
+            // Match range
+            $userNumber = 0;
+            $matched = false;
+
+            foreach ($taskRanges as $range) {
+                if ($rawValue >= $range->start && $rawValue <= $range->end) {
+                    $userNumber = $range->number_obtain;
+                    $matched = true;
+                    break;
+                }
+            }
+            if (!$matched && $taskRanges->count() > 0) {
+                $lastRange = $taskRanges->sortByDesc('end')->first();
+                if ($rawValue > $lastRange->end) {
+                    $userNumber = $lastRange->number_obtain;
+                }
+            }
+            $task->calculated_value = round($rawValue, 2);
+            $task->user_obtain_number = $userNumber;
+        }
+        return view('admin.report.result-monthlyJadwalSummary', compact('report_submision_data', 'taskReport','clientName'));
+    }
 }
