@@ -23,6 +23,8 @@ class JadwalReportController extends Controller
     {
         $this->kpisApiService = $kpisApiService;
         $this->baseUrlProfile = env('PROFILE_BASE_URL');
+        $this->middleware('permission:monthly-summary-report', ['only' => ['monthlySummaryReport']]);
+        $this->middleware('permission:monthly-get-summary-report', ['only' => ['monthlyGetJadwalSummaryReport']]);
         $this->middleware('permission:schedule-report', ['only' => ['monthlyCreateJadwalreport']]);
         $this->middleware('permission:monthly-get-jadwal-report', ['only' => ['monthlyGetJadwalReport']]);
     }

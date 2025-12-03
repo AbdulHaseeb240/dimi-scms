@@ -34,9 +34,6 @@ Route::get('schedule-report', [JadwalReportController::class, 'monthlyCreateJadw
     ->name('monthly.jadwal.report');
 
 Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
-Route::get('monthly-summary-report', [JadwalReportController::class, 'monthlySummaryReport'])
-    ->name('monthly.summaryJadwal.report');
-Route::post('monthly-get-summary-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalSummaryReport'])->name('monthly-get-summary.jadwal-report');    
 
 
 
@@ -199,7 +196,9 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('/jd/submission-number', [JDController::class, 'createJdSubmissionsNo'])->name('jd.submission.no');
     Route::post('/jd/submission-number', [JDController::class, 'storeJdSubmissionNumber'])
     ->name('jd.submission.no.store');
-
+    Route::get('monthly-summary-report', [JadwalReportController::class, 'monthlySummaryReport'])
+    ->name('monthly.summaryJadwal.report');
+    Route::post('monthly-get-summary-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalSummaryReport'])->name('monthly-get-summary.jadwal-report');    
     Route::get('bulk-advance-jadwal-entry', [JDController::class, 'bulk_create_advance_jadwal'])->name('bulk-advance.jadwal.entry');
     Route::post('jadwal/bulk-store-advance-entry', [JDController::class, 'bulk_storeAdvanceJadwal'])->name('jadwal.bulk-store.advance.shura');
 
