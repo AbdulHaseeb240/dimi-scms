@@ -23,7 +23,7 @@ class JadwalReportController extends Controller
     {
         $this->kpisApiService = $kpisApiService;
         $this->baseUrlProfile = env('PROFILE_BASE_URL');
-        $this->middleware('permission:schedule-report', ['only' => ['monthlyCreateJadwalreport']]);
+        $this->middleware('permission:jadwal-report', ['only' => ['monthlyCreateJadwalreport']]);
         $this->middleware('permission:monthly-get-jadwal-report', ['only' => ['monthlyGetJadwalReport']]);
         $this->middleware('permission:download-jadwal-report-pdf', ['only' => ['monthlyGetJadwalReport']]);
     }
@@ -440,7 +440,7 @@ class JadwalReportController extends Controller
         $userUrduFatherName = $profileApi['data']['urduFatherName'] ?? null;
 
         // Render the PDF view to HTML
-        $html = view('admin.report.jadwal-report-pdf', compact(
+        $html = view('admin.report.jadwal-report', compact(
             'groupedResults',
             'advance',
             'practical',
@@ -479,7 +479,7 @@ class JadwalReportController extends Controller
         $mpdf->autoLangToFont = true;
         
         // Set document metadata
-        $mpdf->SetTitle(session('app_locale', 'ENG') === 'URD' ? 'ماہانہ جدول رپورٹ' : 'Monthly Jadwal Report');
+        $mpdf->SetTitle(session('app_locale', 'ENG') === 'URD' ? 'ماہانہ جدول رپورٹ' : 'Monthly Schedule Report');
         $mpdf->SetAuthor('Jadwal-o-Jaiza System');
 
         // Write HTML to PDF
