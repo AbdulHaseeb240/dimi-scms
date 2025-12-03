@@ -23,8 +23,8 @@ class JadwalReportController extends Controller
     {
         $this->kpisApiService = $kpisApiService;
         $this->baseUrlProfile = env('PROFILE_BASE_URL');
-        // $this->middleware('permission:jadwal-list', ['only' => ['index']]);
-
+        $this->middleware('permission:monthly-summary-report', ['only' => ['monthlySummaryReport']]);
+        $this->middleware('permission:monthly-get-summary-report', ['only' => ['monthlyGetJadwalSummaryReport']]);
     }
 
     // Function to generate all dates for a given month with day names
