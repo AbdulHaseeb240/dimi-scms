@@ -94,16 +94,13 @@
             <colgroup width="40"></colgroup>
             <colgroup width="46"></colgroup>
             <tr>
-                <td colspan="27" align="center" valign="middle" bgcolor="#F8F8FF">
+                <td colspan="27" align="center" valign="middle" bgcolor="#F8F8FF" style="padding: 10px;">
                     <font face="Al_Mushaf" size="4" color="#000000">
                         اَلْحَمْدُ لِلّٰہِ رَبِّ العٰلَمِیْنَ وَالصَّلٰوۃُ وَالسَّلَامُ عَلٰی سَیِّدِ الْمُرْسَلِیْنَ
                         اَمَّا بَعْدُ فَاَعُوْذُ بِاللہِ مِنَ الشَّیْطٰنِ الرَّجِیْمِ ط بِسْمِ اللہِ الرَّحْمٰنِ
                         الرَّحِیْمِ ط
                     </font>
-                </td>
-            </tr>
-            <tr>
-                <td colspan="27" align="center" valign="middle" bgcolor="#F8F8FF">
+                    <br>
                     <font face="Alvi Nastaleeq" size="4" color="#000000">
                         {{ session('app_locale', 'ENG') === 'URD'
                         ? 'فرمانِ امیرِ اہلسنّت دامت برکاتہم العالیہ: "جو یہ چاہتا ہے کہ میں اُس سے محبت کروں تو اُسے چاہئے کہ دعوتِ اسلامی کا مدنی کام کرے۔'
