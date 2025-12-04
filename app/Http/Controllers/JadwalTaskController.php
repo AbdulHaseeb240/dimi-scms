@@ -12,7 +12,7 @@ use App\Http\Requests\JadwalTask\JadwalTasksRequest;
 
 
 
-class jadwalTaskController extends Controller
+class JadwalTaskController extends Controller
 {
     protected $kpisApiService;
 
