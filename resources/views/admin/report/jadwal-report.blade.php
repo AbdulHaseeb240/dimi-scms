@@ -116,8 +116,8 @@
                 </td>
             </tr>
             <tr>
-                <td class="report-font-heading" align="left" valign="middle" bgcolor="#F0E8FF">
-                    {{ date('F, Y', mktime(0, 0, 0, $month, 1, $year)) }}
+                <td class="report-font-heading" align="left" valign="middle" bgcolor="#F0E8FF">  
+                    {{ session('app_locale', 'ENG') === 'URD' ? Carbon::createFromDate($year, $month, 1)->locale('ur')->isoFormat('MMMM, YYYY') : date('F, Y', mktime(0, 0, 0, $month, 1, $year)) }}
                 </td>
                 <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF">
                     {{ session('app_locale', 'ENG') === 'URD' ? 'عیسوی ماہ وسن' : 'Gregorian Month & Year' }}
