@@ -843,7 +843,17 @@ class JDController extends Controller
 
                 if ($existingEntry->task_id) {
                   $taskCount = TaskUpdateCount::firstOrCreate(
-                    ['task_id' => $existingEntry->task_id, 'month' => $selectedMonth],
+                    [
+                      'task_id'            => $existingEntry->task_id,
+                      'month'              => $selectedMonth,
+                      'user_id'            => $user_id,
+                      'role_id'            => $role_id,
+                      'country_id'         => $country_id,
+                      'client_id'          => $client_id,
+                      'user_dept_id'       => $user_dept_id,
+                      'org_hier_level_id'  => $org_hier_level_id,
+                      'hierarchy_details'  => $lastOrgHierId,
+                    ],
                     ['count' => 0]
                   );
                   $taskCount->increment('count');
@@ -1537,7 +1547,17 @@ class JDController extends Controller
 
         if ($isChanged && $task->task_id) {
           $taskCount = TaskUpdateCount::firstOrCreate(
-            ['task_id' => $task->task_id, 'month' => $selectedMonth],
+            [
+              'task_id'           => $task->task_id,
+              'month'             => $selectedMonth,
+              'user_id'           => $userId,
+              'role_id'           => $role_id,
+              'country_id'        => $country_id,
+              'client_id'         => $client_id,
+              'user_dept_id'      => $user_dept_id,
+              'org_hier_level_id' => $org_hier_level_id,
+              'hierarchy_details' => $lastOrgHierId,
+            ],
             ['count' => 0]
           );
           $taskCount->increment('count');
