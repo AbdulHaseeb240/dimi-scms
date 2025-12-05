@@ -61,9 +61,15 @@
                             @include('admin.custom.get_user_wise_hierarchy_data')
 
                             <div class="button-container">
-                                <button class="btn btn-outline-primary px-4" type="submit">View Report</button>
-                                <!-- PDF Download Button -->
-                                <button type="button" class="btn btn-outline-primary px-4" onclick="downloadPdf()">Download PDF</button>
+                                <button class="btn btn-outline-primary px-4" type="submit">
+                                    <i class="fas fa-eye"></i> Report
+                                </button>
+                                <button type="button" class="btn btn-outline-primary px-4" onclick="downloadPdf()">
+                                    <i class="fas fa-download"></i> PDF
+                                </button>
+                                <button type="button" class="btn btn-outline-primary px-4" onclick="downloadExcel()">
+                                    <i class="fas fa-download"></i> Excel
+                                </button>
                             </div>
                         </form>
                         
@@ -77,6 +83,18 @@
                             <input type="hidden" name="level" id="pdf_level">
                             <input type="hidden" name="hierarchy_levels" id="pdf_hierarchy_levels">
                             <input type="hidden" name="department_id" id="pdf_department_id">
+                        </form>
+
+                        <!-- Hidden form for Excel download -->
+                        <form id="excelDownloadForm" method="POST" action="{{ route('download.jadwal.report.excel') }}" style="display: none;">
+                            @csrf
+                            <input type="hidden" name="year" id="excel_year">
+                            <input type="hidden" name="month" id="excel_month">
+                            <input type="hidden" name="pms_country_id" id="excel_pms_country_id">
+                            <input type="hidden" name="client_id" id="excel_client_id">
+                            <input type="hidden" name="level" id="excel_level">
+                            <input type="hidden" name="hierarchy_levels" id="excel_hierarchy_levels">
+                            <input type="hidden" name="department_id" id="excel_department_id">
                         </form>
                     </div>
                 </div>
@@ -120,6 +138,38 @@
             
             // Submit the form
             document.getElementById('pdfDownloadForm').submit();
+        }
+
+        // Function to handle Excel download
+        function downloadExcel() {
+            // Get form values
+            const year = document.getElementById('year').value;
+            const month = document.getElementById('month').value;
+            const pms_country_id = document.querySelector('[name="pms_country_id"]').value;
+            const client_id = document.querySelector('[name="client_id"]').value;
+            const level = document.querySelector('[name="level"]').value;
+            const hierarchy_levels = document.querySelector('[name="hierarchy_levels"]').value;
+            const department_id = document.querySelector('[name="department_id"]').value;
+            
+            // Set values in hidden form
+            document.getElementById('excel_year').value = year;
+            document.getElementById('excel_month').value = month;
+            document.getElementById('excel_pms_country_id').value = pms_country_id;
+            document.getElementById('excel_client_id').value = client_id;
+            document.getElementById('excel_level').value = level;
+            
+            // Handle hierarchy_levels as array or string
+            try {
+                const parsed = JSON.parse(hierarchy_levels);
+                document.getElementById('excel_hierarchy_levels').value = Array.isArray(parsed) ? JSON.stringify(parsed) : hierarchy_levels;
+            } catch (e) {
+                document.getElementById('excel_hierarchy_levels').value = hierarchy_levels;
+            }
+            
+            document.getElementById('excel_department_id').value = department_id;
+            
+            // Submit the form
+            document.getElementById('excelDownloadForm').submit();
         }
     </script>
     <script src="{{ asset('js/report/jadwal-report-form.js') }}"></script>

@@ -192,5 +192,6 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     //jadwal Monthly Report
     Route::get('jadwal-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])->name('monthly.jadwal.report');
     Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
-    Route::post('download-jadwal-report-pdf', [JadwalReportController::class, 'downloadJadwalReportPdf'])->name('download.jadwal.report.pdf');
+    Route::post('/jadwal-report/pdf', [JadwalReportController::class, 'downloadJadwalReportPdf'])->name('download.jadwal.report.pdf');
+    Route::post('/jadwal-report/excel', [JadwalReportController::class, 'downloadJadwalReportExcel'])->name('download.jadwal.report.excel');
 });

@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-
+use App\Exports\JadwalReportExport;
+use Maatwebsite\Excel\Facades\Excel;
 class JadwalReportController extends Controller
 {
     protected $kpisApiService;
@@ -25,7 +26,8 @@ class JadwalReportController extends Controller
         $this->baseUrlProfile = env('PROFILE_BASE_URL');
         $this->middleware('permission:jadwal-report', ['only' => ['monthlyCreateJadwalreport']]);
         $this->middleware('permission:monthly-get-jadwal-report', ['only' => ['monthlyGetJadwalReport']]);
-        $this->middleware('permission:download-jadwal-report-pdf', ['only' => ['monthlyGetJadwalReport']]);
+        $this->middleware('permission:download-jadwal-report-pdf', ['only' => ['downloadJadwalReportPdf']]);
+        $this->middleware('permission:download-jadwal-report-excel', ['only' => ['downloadJadwalReportExcel']]);
     }
 
     // Function to generate all dates for a given month with day names
@@ -292,7 +294,6 @@ class JadwalReportController extends Controller
 
     public function downloadJadwalReportPdf(Request $request)
     {
-        // Reuse the same logic as monthlyGetJadwalReport
         $year = $request->year;
         $month = $request->month;
         $countryId = $request->pms_country_id;
@@ -490,6 +491,164 @@ class JadwalReportController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="jadwal-report-' . $year . '-' . $month . '.pdf"'
         ]);
+    }
+    public function downloadJadwalReportExcel(Request $request)
+    {
+        $year = $request->year;
+        $month = $request->month;
+        $countryId = $request->pms_country_id;
+        $clientId = $request->client_id;
+        $levelId = $request->level;
+
+        // Handle hierarchy_levels (array or JSON string)
+        $hierarchyLevelsInput = $request->hierarchy_levels;
+        $hierarchyIds = null;
+        if (is_array($hierarchyLevelsInput)) {
+            $hierarchyIds = $hierarchyLevelsInput;
+        } elseif (is_string($hierarchyLevelsInput)) {
+            $decoded = json_decode($hierarchyLevelsInput, true);
+            if (is_array($decoded)) {
+                $hierarchyIds = $decoded;
+            } else {
+                $hierarchyIds = [$hierarchyLevelsInput];
+            }
+        }
+
+        $departmentId = $request->department_id;
+        $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
+
+        $query = DB::table('advance_jadwals')
+            ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
+            ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
+            ->select(
+                'advance_jadwals.*',
+                DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
+                'jadwal_tasks.reply_option'
+            )
+            ->where('advance_jadwals.user_id', Auth::id())
+            ->where(function ($q) use ($levelId) {
+                $q->where('advance_jadwals.org_hier_level_id', $levelId)
+                    ->orWhereNull('advance_jadwals.org_hier_level_id');
+            })
+            ->whereYear('advance_jadwals.date', (int) $year)
+            ->whereMonth('advance_jadwals.date', (int) $month);
+
+        if ($countryId) {
+            $query->where(function ($q) use ($countryId) {
+                $q->where('advance_jadwals.country_id', $countryId)
+                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.country_id, '\"$countryId\"')");
+            });
+        }
+        if ($clientId) {
+            $query->where(function ($q) use ($clientId) {
+                $q->where('advance_jadwals.client_id', $clientId)
+                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.client_id, '\"$clientId\"')");
+            });
+        }
+        if ($departmentId) {
+            $query->where(function ($q) use ($departmentId) {
+                $q->where('advance_jadwals.user_dept_id', $departmentId)
+                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.user_dept_id, '\"$departmentId\"')");
+            });
+        }
+        if ($lastHierarchyId) {
+            $query->where(function ($q) use ($lastHierarchyId) {
+                $q->where('advance_jadwals.hierarchy_details', (int) $lastHierarchyId)
+                    ->orWhereNull('advance_jadwals.hierarchy_details');
+            });
+        }
+
+        $results = $query->get();
+        $dates = $this->generateMonthDates($year, $month);
+        $groupedResults = $results->groupBy('date');
+
+        // Jadwal submission dates
+        $submissionQuery = DB::table('jadwal_submission_details')
+            ->select('jadwal_type', 'submission_date', 'created_at')
+            ->where('year', (int) $year)
+            ->where('month', (int) $month);
+
+        if ($levelId)
+            $submissionQuery->where('org_hier_level_id', $levelId);
+        if ($countryId)
+            $submissionQuery->where('country_id', $countryId);
+        if ($clientId)
+            $submissionQuery->where('client_id', $clientId);
+        if ($departmentId)
+            $submissionQuery->where('user_dept_id', $departmentId);
+        if ($lastHierarchyId)
+            $submissionQuery->where('hierarchy_detail_id', (int) $lastHierarchyId);
+
+        $jadwal_submission_date = $submissionQuery->get();
+        $advance = $jadwal_submission_date->firstWhere('jadwal_type', 1);
+        $practical = $jadwal_submission_date->firstWhere('jadwal_type', 2);
+
+        // Profile API
+        $profileApi = [];
+        try {
+            $params = [];
+            if ($request->keycloakId) {
+                $params['keycloakId'] = $request->keycloakId;
+            }
+            if (!isset($params['keycloakId']) && Auth::user()->keycloak_id) {
+                $params['keycloakId'] = Auth::user()->keycloak_id;
+            }
+
+            $response = Http::withToken($this->token)
+                ->get(env('PROFILE_BASE_URL') . 'get_profile', $params);
+
+            if ($response->successful()) {
+                $json = $response->json();
+                $profileApi = [
+                    'status' => 'success',
+                    'message' => 'Profile fetched successfully',
+                    'data' => $json['data'] ?? $json
+                ];
+            } else {
+                $profileApi = [
+                    'status' => 'error',
+                    'message' => $response->json()['message'] ?? 'Failed fetching profile',
+                    'data' => []
+                ];
+            }
+        } catch (\Exception $e) {
+            Log::error('Profile API Error', ['error' => $e->getMessage()]);
+            $profileApi = ['status' => 'error', 'message' => 'Service unavailable.', 'data' => []];
+        }
+
+        $userProfile = $profileApi['data']['user_profile'] ?? [];
+        $begTime = $userProfile['begTime'] ?? null;
+        $endTime = $userProfile['endTime'] ?? null;
+        $workTime = $userProfile['time'] ?? null;
+        $isEmployee = $userProfile['employee_at_dawateislami'] ?? null;
+        $phoneNumber = $profileApi['data']['phone'] ?? null;
+        $userName = $profileApi['data']['name'] ?? null;
+        $userUrduName = $profileApi['data']['urduName'] ?? null;
+        $fatherName = $profileApi['data']['fatherName'] ?? null;
+        $userUrduFatherName = $profileApi['data']['urduFatherName'] ?? null;
+
+        $data = compact(
+            'groupedResults',
+            'advance',
+            'practical',
+            'dates',
+            'year',
+            'month',
+            'begTime',
+            'endTime',
+            'workTime',
+            'isEmployee',
+            'phoneNumber',
+            'userName',
+            'userUrduName',
+            'fatherName',
+            'userUrduFatherName'
+        );
+
+        $fileName = session('app_locale', 'ENG') === 'URD'
+            ? "ماہانہ_جدول_رپورٹ_{$year}_{$month}.xlsx"
+            : "Monthly_Jadwal_Report_{$year}_{$month}.xlsx";
+        return Excel::download(new JadwalReportExport($data), $fileName);
     }
     
 }
