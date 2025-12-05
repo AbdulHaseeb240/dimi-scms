@@ -112,7 +112,7 @@ class JDController extends Controller
       $query->where('heading', 'like', '%' . $search . '%');
     }
 
-    $tasks = $query->limit(10)->get();
+    $tasks = $query->limit(20)->get();
 
     return response()->json($tasks->map(function ($task) {
 
