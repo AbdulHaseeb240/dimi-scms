@@ -60,7 +60,9 @@
                             @include('admin.custom.get_user_wise_hierarchy_data')
 
                             <div class="button-container">
-                                <button class="btn btn-outline-primary px-4" type="submit">Report</button>
+                                <button id="openReport" type="button" class="btn btn-outline-primary px-4">Report</button>
+                                <button id="downloadExcel" type="button" class="btn btn-outline-primary px-4">Excel</button>
+                                <button id="downloadPdf" type="button" class="btn btn-outline-primary px-4">PDF</button>
                             </div>
                         </form>
 
@@ -75,8 +77,13 @@
         window.years = JSON.parse('{!! json_encode($years) !!}');
         window.monthNames = JSON.parse('{!! json_encode($months) !!}');
         window.hierarchyDetails = @json($hierarchyDetails);
+        window.routes = {
+            report: "{{ route('monthly-get-summary.jadwal-report') }}",
+            excel: "{{ route('monthly-summary.excel') }}",
+            pdf : "{{ route('monthly-summary.pdf') }}"
+        };
     </script>
-     <script src="{{ asset('js/report/monthly-jadwalreport.js') }}"></script>
+     <script src="{{ asset('js/report/montlySummary-jadwalReport.js') }}"></script>
     <script src="{{ asset('js/custom/hierarchy_wise_data.js') }}"></script>
 
 @endsection
