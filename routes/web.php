@@ -185,7 +185,12 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/submit-shura-practical-jadwal', [RukneShura::class, 'submitPracticalJadwal'])->name('jadwal.submit-shura-practical-jadwal');
     Route::post('/attendance-shuraPracticalJadwal', [RukneShura::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.shuraPracticalJadwal');
     Route::post('/advance-jadwal/shura/get-dates', [RukneShura::class, 'getDates'])->name('advance.jadwal.shura.getDates');
-
+    Route::get('/jd/submission-number', [JDController::class, 'createJdSubmissionsNo'])->name('jd.submission.no');
+    Route::post('/jd/submission-number', [JDController::class, 'storeJdSubmissionNumber'])
+    ->name('jd.submission.no.store');
+    Route::get('monthly-summary-report', [JadwalReportController::class, 'monthlySummaryReport'])
+    ->name('monthly.summaryJadwal.report');
+    Route::post('monthly-get-summary-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalSummaryReport'])->name('monthly-get-summary.jadwal-report');    
     Route::get('bulk-advance-jadwal-entry', [JDController::class, 'bulk_create_advance_jadwal'])->name('bulk-advance.jadwal.entry');
     Route::post('jadwal/bulk-store-advance-entry', [JDController::class, 'bulk_storeAdvanceJadwal'])->name('jadwal.bulk-store.advance.shura');
 

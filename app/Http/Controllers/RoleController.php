@@ -8,7 +8,7 @@ use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\View\View;
 use App\Http\Requests\Roles\{StoreRolesRules, UpdateRoleRequest};
 use Illuminate\Support\Facades\Cache;
-use Spatie\Permission\Models\Role;
+use App\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\{Auth, Session, Gate};
@@ -51,15 +51,23 @@ class RoleController extends Controller
         // dd(Auth::user()->getAllPermissions());
         if ($request->ajax()) {
             // Query to fetch the roles excluding role ID 1
-            $query = Role::whereNotIn('id', [0]);
-            // Return DataTable response for AJAX requests
+            $query = Role::query()
+                ->whereNotIn('id', [0]); // unnecessary but okay
+            // Normal user sirf apne banaye roles dekhega
+            if (Auth::id() != 1) {
+                $query->where('created_by', Auth::id());
+            }
             return DataTables::of($query)
                 ->addColumn('action', function ($role) {
                     if (Gate::allows('role-edit')) {
-                        return '<a href="' . route('roles.edit', $role->id) . '" class="btn btn-light-success icon-btn b-r-4">
-                                    <i class="ti ti-edit text-success"></i></a>';
+                        return '<a href="' . route('roles.edit', $role->id) . '" 
+                        class="btn btn-light-success icon-btn b-r-4">
+                        <i class="ti ti-edit text-success"></i>
+                    </a>';
                     }
+                    return '';
                 })
+                ->rawColumns(['action']) // important for HTML buttons
                 ->make(true);
         }
         // Return the view for non-AJAX requests
@@ -100,6 +108,7 @@ class RoleController extends Controller
                 'client_id' => $request->input('client_id'),
                 'country_id' => $request->input('pms_country_id'),
                 'department_id' => $request->input('department_id'),
+                'created_by' => Auth::id(),
                 'guard_name' => 'web'
             ]);
 
@@ -228,46 +237,48 @@ class RoleController extends Controller
         //     ->latest('id')
         //     ->first();
         $authUserPerms = AuthUserPerms::where('user_id', $user->id)
-        ->where('role_id', $request->role_id)
-        ->when($request->org_hier_level_id, fn($q) => 
-            $q->where('org_hier_level_id', $request->org_hier_level_id)
-        )
-        ->where('user_type', $request->user_type)
-        ->when($request->client_id, function ($q) use ($request) {
-            $clientIds = is_array($request->client_id) ? $request->client_id : [$request->client_id];
-            $q->where(function ($query) use ($clientIds) {
-                foreach ($clientIds as $id) {
-                    $query->orWhereRaw(
-                        "(JSON_VALID(client_id) AND JSON_CONTAINS(client_id, ?)) OR client_id = ? OR client_id = ?",
-                        [json_encode((string)$id), (int)$id, (string)$id]
-                    );
-                }
-            });
-        })
-        ->when($request->country_id, function ($q) use ($request) {
-            $countryIds = is_array($request->country_id) ? $request->country_id : [$request->country_id];
-            $q->where(function ($query) use ($countryIds) {
-                foreach ($countryIds as $id) {
-                    $query->orWhereRaw(
-                        "(JSON_VALID(country_id) AND JSON_CONTAINS(country_id, ?)) OR country_id = ? OR country_id = ?",
-                        [json_encode((string)$id), (int)$id, (string)$id]
-                    );
-                }
-            });
-        })
-        ->when($request->user_dept_id, function ($q) use ($request) {
-            $deptIds = is_array($request->user_dept_id) ? $request->user_dept_id : [$request->user_dept_id];
-            $q->where(function ($query) use ($deptIds) {
-                foreach ($deptIds as $id) {
-                    $query->orWhereRaw(
-                        "(JSON_VALID(user_dept_id) AND JSON_CONTAINS(user_dept_id, ?)) OR user_dept_id = ? OR user_dept_id = ?",
-                        [json_encode((string)$id), (int)$id, (string)$id]
-                    );
-                }
-            });
-        })
-        ->latest('id')
-        ->first();
+            ->where('role_id', $request->role_id)
+            ->when(
+                $request->org_hier_level_id,
+                fn($q) =>
+                $q->where('org_hier_level_id', $request->org_hier_level_id)
+            )
+            ->where('user_type', $request->user_type)
+            ->when($request->client_id, function ($q) use ($request) {
+                $clientIds = is_array($request->client_id) ? $request->client_id : [$request->client_id];
+                $q->where(function ($query) use ($clientIds) {
+                    foreach ($clientIds as $id) {
+                        $query->orWhereRaw(
+                            "(JSON_VALID(client_id) AND JSON_CONTAINS(client_id, ?)) OR client_id = ? OR client_id = ?",
+                            [json_encode((string)$id), (int)$id, (string)$id]
+                        );
+                    }
+                });
+            })
+            ->when($request->country_id, function ($q) use ($request) {
+                $countryIds = is_array($request->country_id) ? $request->country_id : [$request->country_id];
+                $q->where(function ($query) use ($countryIds) {
+                    foreach ($countryIds as $id) {
+                        $query->orWhereRaw(
+                            "(JSON_VALID(country_id) AND JSON_CONTAINS(country_id, ?)) OR country_id = ? OR country_id = ?",
+                            [json_encode((string)$id), (int)$id, (string)$id]
+                        );
+                    }
+                });
+            })
+            ->when($request->user_dept_id, function ($q) use ($request) {
+                $deptIds = is_array($request->user_dept_id) ? $request->user_dept_id : [$request->user_dept_id];
+                $q->where(function ($query) use ($deptIds) {
+                    foreach ($deptIds as $id) {
+                        $query->orWhereRaw(
+                            "(JSON_VALID(user_dept_id) AND JSON_CONTAINS(user_dept_id, ?)) OR user_dept_id = ? OR user_dept_id = ?",
+                            [json_encode((string)$id), (int)$id, (string)$id]
+                        );
+                    }
+                });
+            })
+            ->latest('id')
+            ->first();
         session([
             'active_role_id'   => $request->role_id,
             'active_role_name' => $role->name,

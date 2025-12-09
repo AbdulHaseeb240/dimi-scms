@@ -38,7 +38,6 @@
             }
         }
     </style>
-
 @endsection
 
 @section('main-content')

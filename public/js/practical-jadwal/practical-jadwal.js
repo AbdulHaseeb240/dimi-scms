@@ -144,7 +144,7 @@ $(document).ready(function () {
                             showQuestions = task.total && task.get && !isNaN(task.total) && !isNaN(task.get) && parseFloat(task.total) > 0 && parseFloat(task.get) > 0;
                         }
                         
-                        const bgColor = (task.task_selected_hd_id != null && (task.task_selected_hd_id === 0 || task.task_selected_hd_id == window.lastOrgHierId)) ? ((task.role_id === 44 || task.role_id === 45) ? '#fab5ee' : '#f3f4c6') : 'transparent';
+                        const bgColor = (task.task_selected_hd_id != null && (window.lastOrgHierId != task.hierarchy_details) && (task.task_selected_hd_id === 0 || task.task_selected_hd_id == window.lastOrgHierId)) ? ((task.role_id === 44 || task.role_id === 45) ? '#fab5ee' : '#f3f4c6') : 'transparent';
                         rows += `
                             <tr style="background-color: ${bgColor};" class="${task.mashwara_subject ? 'table-success' : ''}${task.task_selected_hd_id != null ? 'rukne-shura-assign' : ''}" data-task-id="${task.id}" data-reply-option="${task.reply_option}">
                                 <input type="hidden" class="task_selected_hd_id" value="${task.task_selected_hd_id ?? ''}">  
@@ -232,6 +232,7 @@ $(document).ready(function () {
                         if (res.scheduleDelayPerms === false) {
                             $('#tasks-body').find('input, textarea, select, button').prop('disabled', true).addClass('readonly-lock');
                             $('.save-all-btn').prop('disabled', true);
+                            $('.submit-jadwal-btn').prop('disabled', true);
                         }
                     } else {
                         if (res.jadwalSubmittedDateCross === true && res.scheduleDelayPerms === false) {
