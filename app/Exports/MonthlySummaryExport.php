@@ -25,7 +25,9 @@ class MonthlySummaryExport implements FromView, WithEvents
             'report_submision_data' => $this->data['report_submision_data'],
             'taskReport' => $this->data['taskReport'],
             'clientName' => $this->data['clientName'],
-            'view_type' => 'excel'
+            'monthName' => $this->data['monthName'],
+            'year'     =>  $this->data['year'],
+            'view_type' => 'excel',
         ]);
     }
 

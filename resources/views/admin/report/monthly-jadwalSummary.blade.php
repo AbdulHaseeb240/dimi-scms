@@ -60,9 +60,9 @@
                             @include('admin.custom.get_user_wise_hierarchy_data')
 
                             <div class="button-container">
-                                <button id="openReport" type="button" class="btn btn-outline-primary px-4">Report</button>
-                                <button id="downloadExcel" type="button" class="btn btn-outline-primary px-4">Excel</button>
-                                <button id="downloadPdf" type="button" class="btn btn-outline-primary px-4">PDF</button>
+                                <button id="openReport" type="button" class="btn btn-outline-primary px-4">  <i class="fas fa-eye"></i> Report</button>
+                                <button id="downloadPdf" type="button" class="btn btn-outline-primary px-4"> <i class="fas fa-download"></i> PDF</button>
+                                <button id="downloadExcel" type="button" class="btn btn-outline-primary px-4"><i class="fas fa-download"></i>  Excel</button>
                             </div>
                         </form>
 
