@@ -27,6 +27,8 @@ class JadwalReportController extends Controller
         $this->baseUrlProfile = env('PROFILE_BASE_URL');
         $this->middleware('permission:monthly-summary-report', ['only' => ['monthlySummaryReport']]);
         $this->middleware('permission:monthly-get-summary-report', ['only' => ['monthlyGetJadwalSummaryReport']]);
+        $this->middleware('permission:monthly-summary-excel', ['only' => ['downloadMonthlySummaryExcel']]);
+        $this->middleware('permission:monthly-summary-pdf', ['only' => ['downloadMonthlySummaryPdf']]);
         $this->middleware('permission:jadwal-report', ['only' => ['monthlyCreateJadwalreport']]);
         $this->middleware('permission:monthly-get-jadwal-report', ['only' => ['monthlyGetJadwalReport']]);
         $this->middleware('permission:download-jadwal-report-pdf', ['only' => ['downloadJadwalReportPdf']]);

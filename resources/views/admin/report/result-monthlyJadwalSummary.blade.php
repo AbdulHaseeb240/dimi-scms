@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="{{ session('app_locale', 'ENG') }}" dir="{{ session('app_locale', 'ENG') === 'ENG' ? 'ltr' : 'rtl' }}">
-
     <head>
         <meta charset="utf-8">
+        <link href="{{ asset('assets/images/logo/scms.png') }}" rel="icon" type="image/x-icon">
+        <link href="{{ asset('assets/images/logo/scms.png') }}" rel="shortcut icon" type="image/x-icon">
         <title>{{ session('app_locale', 'ENG') === 'URD' ? 'ماہانہ سمری رپورٹ' : 'Monthly Summary Report' }}</title>
     </head>
 
@@ -22,14 +23,12 @@
                         : asset(session('app_locale') === 'URD'
                             ? 'images/report/montly-summary/header-ur.png'
                             : 'images/report/montly-summary/header-en.png') }}" 
-                        alt="Header" style="width:100%;">
-                    
-
+                        alt="Header" style="width:100%;display:block;">
                     </td>
                 </tr>
 
                 <!-- Column Titles Row -->
-                <tr>
+                {{-- <tr>
                     <td style="padding:4px;"></td>
                     <td style="padding:4px; color:#014233; border:1px solid #00644e;text-align:center">
                         {{ session('app_locale') == 'URD' ? 'ڈسٹرکٹ ذمہ دار' : 'District In-Charge' }}
@@ -43,14 +42,14 @@
                         {{ session('app_locale') == 'URD' ? 'نام' : 'Name' }}
                     </td>
                     <td style="padding:4px;"></td>
-                </tr>
+                </tr> --}}
 
                 <tr>
                     <td colspan="10" style="height:20px;"></td>
                 </tr>
 
                 <!-- Info Row -->
-                <tr>
+                {{-- <tr>
                     <td style="padding:4px; color:#014233; border:1px solid #00644e;text-align:center">
                         {{ \Carbon\Carbon::now()->format(session('app_locale') == 'URD' ? 'F، Y' : 'F, Y') }}
                     </td>
@@ -76,7 +75,7 @@
                     <td style="padding:4px; color:#014233; font-weight:bold;text-align:center;">
                         {{ session('app_locale') == 'URD' ? 'صوبہ' : 'Province' }}
                     </td>
-                </tr>
+                </tr> --}}
 
                 <tr>
                     <td colspan="10" style="height:20px;"></td>
@@ -322,7 +321,7 @@
                 <tr>
                     <td colspan="10"
                         style="padding:4px; font-weight:bold; color:yellow; background:#00644e;text-align:center; border-bottom-left-radius:{{ session('app_locale') == 'URD' ? '20px' : '0' }}; border-bottom-right-radius:{{ session('app_locale') == 'URD' ? '20px' : '0' }};">
-                        {{ session('app_locale') == 'URD' ? 'حقیقی کارکردگی وہ ہے جس سے اسلامی بھائیوں میں عمل کا جذبہ پیدا ہو اور آخرت کی برکتیں ملیں۔' : 'True performance is that which inspires the spirit of action among the Islamic brothers and brings the blessings of the Hereafter (دامت برکاتہم العالیہ Statement of Ameer-e-Ahlesunnat) ' }}
+                        {{ session('app_locale') == 'URD' ? '(فرمانِ امیرِ اہلسنت دامت برکاتہم العالیہ )حقیقی کارکردگی وہ ہے جس سے اسلامی بھائیوں میں عمل کا جذبہ پیدا ہو اور آخرت کی برکتیں ملیں۔' : 'True performance is that which inspires the spirit of action among the Islamic brothers and brings the blessings of the Hereafter (دامت برکاتہم العالیہ Statement of Ameer-e-Ahlesunnat) ' }}
                     </td>
                 </tr>
 
