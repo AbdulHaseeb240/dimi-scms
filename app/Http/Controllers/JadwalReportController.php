@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-
+use App\Exports\JadwalReportExport;
+use Maatwebsite\Excel\Facades\Excel;
 class JadwalReportController extends Controller
 {
     protected $kpisApiService;
@@ -27,6 +28,8 @@ class JadwalReportController extends Controller
         $this->middleware('permission:monthly-get-summary-report', ['only' => ['monthlyGetJadwalSummaryReport']]);
         $this->middleware('permission:schedule-report', ['only' => ['monthlyCreateJadwalreport']]);
         $this->middleware('permission:monthly-get-jadwal-report', ['only' => ['monthlyGetJadwalReport']]);
+        $this->middleware('permission:download-jadwal-report-pdf', ['only' => ['downloadJadwalReportPdf']]);
+        $this->middleware('permission:download-jadwal-report-excel', ['only' => ['downloadJadwalReportExcel']]);
     }
 
     // Function to generate all dates for a given month with day names
@@ -107,7 +110,7 @@ class JadwalReportController extends Controller
 
             $getUserWiseHierarchyData = CommonHelper::getUserWiseHierarchyData($this->kpisApiService);
 
-            return view('admin.report.monthly-jadwalreport', array_merge([
+            return view('admin.report.jadwal-report-form', array_merge([
                 'years' => $years,
                 'months' => $months,
                 'users' => $users,
@@ -117,7 +120,7 @@ class JadwalReportController extends Controller
                 'message' => $e->getMessage(),
             ]);
             $countries = [];
-            return view('admin.report.monthly-jadwalreport', compact('countries', 'selections'))
+            return view('admin.report.jadwal-report-form', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }
@@ -129,7 +132,23 @@ class JadwalReportController extends Controller
         $countryId = $request->pms_country_id;
         $clientId = $request->client_id;
         $levelId = $request->level;
-        $hierarchyIds = $request->hierarchy_levels;
+        
+        // Handle hierarchy_levels properly (might be array or JSON string)
+        $hierarchyLevelsInput = $request->hierarchy_levels;
+        $hierarchyIds = null;
+        if (is_array($hierarchyLevelsInput)) {
+            $hierarchyIds = $hierarchyLevelsInput;
+        } elseif (is_string($hierarchyLevelsInput)) {
+            // Try to decode JSON string
+            $decoded = json_decode($hierarchyLevelsInput, true);
+            if (is_array($decoded)) {
+                $hierarchyIds = $decoded;
+            } else {
+                // If it's not JSON, treat as single value
+                $hierarchyIds = [$hierarchyLevelsInput];
+            }
+        }
+        
         $departmentId = $request->department_id;
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
 

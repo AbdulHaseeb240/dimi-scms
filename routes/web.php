@@ -1,10 +1,10 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\App;
 use App\Http\Controllers\Auth\{AuthController, ForgotPasswordController};
+use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\{
     DashboardController,
     UserController,
@@ -28,14 +28,6 @@ use App\Http\Controllers\{
     JadwalReportController,
     RukneShura
 };
-use Illuminate\Support\Facades\Http;
-//jadwal Report
-Route::get('schedule-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])
-    ->name('monthly.jadwal.report');
-
-Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
-
-
 
 Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middleware('auth')->name('switch-language');
 
@@ -140,7 +132,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     // Jadwal key kaam
     Route::resource('task', JadwalTaskController::class);
-    Route::post('task/update-status/{id}', [jadwalTaskController::class, 'taskUpdateStatus'])->name('task.update-status');
+    Route::post('task/update-status/{id}', [JadwalTaskController::class, 'taskUpdateStatus'])->name('task.update-status');
     Route::resource('question', QuestionController::class);
     Route::post('question/update-status/{id}', [QuestionController::class, 'questionUpdateStatus'])->name('question.update.status');
 
@@ -202,8 +194,9 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::get('bulk-advance-jadwal-entry', [JDController::class, 'bulk_create_advance_jadwal'])->name('bulk-advance.jadwal.entry');
     Route::post('jadwal/bulk-store-advance-entry', [JDController::class, 'bulk_storeAdvanceJadwal'])->name('jadwal.bulk-store.advance.shura');
 
-
     //jadwal Monthly Report
-    Route::get('schedule-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])->name('monthly.jadwal.report');
+    Route::get('jadwal-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])->name('monthly.jadwal.report');
     Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
+    Route::post('/jadwal-report/pdf', [JadwalReportController::class, 'downloadJadwalReportPdf'])->name('download.jadwal.report.pdf');
+    Route::post('/jadwal-report/excel', [JadwalReportController::class, 'downloadJadwalReportExcel'])->name('download.jadwal.report.excel');
 });
