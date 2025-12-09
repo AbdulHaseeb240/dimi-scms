@@ -433,10 +433,10 @@
                             @foreach ($selectedEntries as $index => $selected)
                             @php
                             // Determine background class based on role_id
-                            $bgColor = in_array($selected['role_id'] ?? null, [44, 45])
+                            $bgColor = in_array($selected['role_id'] ?? null, [44, 45,111])
                             ? '#fab5ee'
                             : '#f3f4c6';
-                            $role_name = in_array($selected['role_id'] ?? null, [44, 45])
+                            $role_name = in_array($selected['role_id'] ?? null, [44, 45,111])
                             ? $selected['role_name']
                             : 'Nigran';
                             @endphp

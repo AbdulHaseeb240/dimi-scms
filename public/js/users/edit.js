@@ -795,7 +795,7 @@ $('#add_rukne_shura').on('click', function () {
 function addRukneShuraPermissionSet(index) {
  
     let rolesOptions = window.AppRoles ? Object.entries(window.AppRoles)
-    .filter(([key, _]) => key === '44' || key === '45')
+    .filter(([key, _]) => key === '44' || key === '45' || key === '111')
     .map(([key, val]) => `<option value="${key}">${val}</option>`)
     .join('') : '';
 

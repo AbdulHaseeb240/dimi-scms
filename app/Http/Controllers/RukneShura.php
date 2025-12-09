@@ -10,7 +10,7 @@ use App\Services\KpisApiService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
-use App\Models\{User, JadwalAssign, Jadwal, AdvanceJadwal,TaskUpdateCount,MadaniMashwara,EventAttendance};
+use App\Models\{User, JadwalAssign, Jadwal, AdvanceJadwal, TaskUpdateCount, MadaniMashwara, EventAttendance};
 
 class RukneShura extends Controller
 {
@@ -93,7 +93,7 @@ class RukneShura extends Controller
         'jadwal_id' => 'required|integer',
       ]);
       $roleSelection = '';
-    } 
+    }
 
     try {
       DB::beginTransaction();
@@ -124,7 +124,7 @@ class RukneShura extends Controller
         $latestRecord->update(['is_latest' => 1]);
       }
 
-      $newAssign = JadwalAssign::create([ 
+      $newAssign = JadwalAssign::create([
         'year' => $request->year,
         'month' => $request->month,
         'role_selection' => $roleSelection,
@@ -167,7 +167,6 @@ class RukneShura extends Controller
     } catch (\Exception $e) {
       Log::error('Error in check_jd method', ['message' => $e->getMessage()]);
       return back()->with('error', 'Failed to load data: ' . $e->getMessage());
-
     }
   }
   public function check_jd_shura()
@@ -186,7 +185,6 @@ class RukneShura extends Controller
     } catch (\Exception $e) {
       Log::error('Error in check_jd method', ['message' => $e->getMessage()]);
       return back()->with('error', 'Failed to load data: ' . $e->getMessage());
-
     }
   }
   public function searchSelectedJd(Request $request)
@@ -229,9 +227,9 @@ class RukneShura extends Controller
         ->select('j.jadwal_title', 'ja.hierarchy_detail_id', 'ja.year', 'ja.month')
         ->where('ja.year', $year)
         ->where('ja.month', $month)
-        ->where('is_latest',0)
-        ->where('admin_id',$user_id)
-        ->where('role_id',$role_id)
+        ->where('is_latest', 0)
+        ->where('admin_id', $user_id)
+        ->where('role_id', $role_id)
         ->whereNull('pms_country_id')
         ->get();
     }
@@ -259,7 +257,7 @@ class RukneShura extends Controller
       $records = JadwalAssign::where([
         'year'            => $date->year,
         'month'           => $date->month,
-        'role_selection'  => $request->role_selection,
+        'role_selection' => $request->role_selection ?? 'Shuba Zimadar',
         'role_id'         => $role_id,
         'pms_country_id'  => $request->pms_country_id,
         'client_id'       => $request->client_id,
@@ -287,13 +285,14 @@ class RukneShura extends Controller
       ->where([
         'ja.year'           => $date->year,
         'ja.month'          => $date->month,
-        'ja.role_selection' => $request->role_selection,
+        'ja.role_selection' => $request->role_selection ?? 'Shuba Zimadar',
         'ja.role_id'        => $role_id,
         'ja.pms_country_id' => $request->pms_country_id,
         'ja.client_id'      => $request->client_id,
         'ja.level'          => $request->level,
         'ja.is_latest'      => 0,
       ])->get();
+
     $userLevels = collect($hierarchyLevels)
       ->map(fn($lvl) => (string) $lvl) // cast to string for consistent comparison
       ->sort()
@@ -318,9 +317,10 @@ class RukneShura extends Controller
     }
 
     // Fallback: last level in detail IDs
-    $fallback = $base->first(fn($item) =>
-                             collect(json_decode($item->hierarchy_detail_id ?? '[]'))->contains($lastLevel)
-                            );
+    $fallback = $base->first(
+      fn($item) =>
+      collect(json_decode($item->hierarchy_detail_id ?? '[]'))->contains($lastLevel)
+    );
 
     return $fallback
       ? response()->json(['success' => true, 'data' => [$fallback], 'match_type' => 'fallback'])
@@ -354,7 +354,7 @@ class RukneShura extends Controller
     // Extract used work types
     $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
     // $madaniMashwaraEntries = $this->getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails, $user_type);
-    return view('advance-jadwal-shura.create', compact('workTypes', 'dates','savedEntries','usedWorkTypes'));
+    return view('advance-jadwal-shura.create', compact('workTypes', 'dates', 'savedEntries', 'usedWorkTypes'));
   }
   public function getDates(Request $request)
   {
@@ -424,7 +424,7 @@ class RukneShura extends Controller
       $monthNum = ltrim($matches[2], '0');
     }
     //  Base query
-    $query = JadwalAssign::query()->where('is_latest', 0)->where('role_id',$role_id);
+    $query = JadwalAssign::query()->where('is_latest', 0)->where('role_id', $role_id);
     // Filters
     if ($year && $monthNum) {
       $query->where('jadwal_assigns.year', $year)
@@ -455,7 +455,7 @@ class RukneShura extends Controller
     // Final join + select
     return  $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
       ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
-      ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id') 
+      ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id')
       ->selectRaw('
                 jadwal_tasks.id,
                 jadwal_tasks.heading,
@@ -468,15 +468,15 @@ class RukneShura extends Controller
                 GROUP_CONCAT(DISTINCT task_departments.department_id ORDER BY task_departments.department_id SEPARATOR ",") AS department_ids
                 ')
       ->groupBy(
-      'jadwal_tasks.id',
-      'jadwal_tasks.heading',
-      'jadwal_tasks.target',
-      'jadwal_tasks.pms_country_id',
-      'jadwal_tasks.client_id',
-      'jadwal_tasks.level',
-      'jadwal_tasks.level_task',
-      'jadwal_tasks.meeting_type'
-    )
+        'jadwal_tasks.id',
+        'jadwal_tasks.heading',
+        'jadwal_tasks.target',
+        'jadwal_tasks.pms_country_id',
+        'jadwal_tasks.client_id',
+        'jadwal_tasks.level',
+        'jadwal_tasks.level_task',
+        'jadwal_tasks.meeting_type'
+      )
       ->get()
       ->map(function ($item) {
         return [
@@ -497,7 +497,7 @@ class RukneShura extends Controller
   {
     if (!$user_id)
       return [];
-	 return AdvanceJadwal::select(
+    return AdvanceJadwal::select(
       'advance_jadwals.*',
       'jadwal_tasks.pms_country_id',
       'jadwal_tasks.client_id',
@@ -515,41 +515,41 @@ class RukneShura extends Controller
       ->whereMonth('advance_jadwals.date', substr($month, 5, 2))
       ->whereNotNull('advance_jadwals.task_id')
       ->groupBy(
-      'advance_jadwals.id',
-      'advance_jadwals.user_id',
-      'advance_jadwals.role_id',
-      'advance_jadwals.country_id',
-      'advance_jadwals.client_id',
-      'advance_jadwals.user_dept_id',
-      'advance_jadwals.hierarchy_details', 
-      'advance_jadwals.madni_mashwara_id',
-      'advance_jadwals.task_selected_hd_id',
-      'advance_jadwals.reply_value',
-      'advance_jadwals.comparison_data',
-      'advance_jadwals.question_answers',
-      'advance_jadwals.is_change',
-      'advance_jadwals.history',
-      'advance_jadwals.created_at',
-      'advance_jadwals.updated_at',
+        'advance_jadwals.id',
+        'advance_jadwals.user_id',
+        'advance_jadwals.role_id',
+        'advance_jadwals.country_id',
+        'advance_jadwals.client_id',
+        'advance_jadwals.user_dept_id',
+        'advance_jadwals.hierarchy_details',
+        'advance_jadwals.madni_mashwara_id',
+        'advance_jadwals.task_selected_hd_id',
+        'advance_jadwals.reply_value',
+        'advance_jadwals.comparison_data',
+        'advance_jadwals.question_answers',
+        'advance_jadwals.is_change',
+        'advance_jadwals.history',
+        'advance_jadwals.created_at',
+        'advance_jadwals.updated_at',
 
-      'advance_jadwals.date',
-      'advance_jadwals.work',
-      'advance_jadwals.place',
-      'advance_jadwals.start_time',
-      'advance_jadwals.end_time',
-      'advance_jadwals.more_info',
-      'advance_jadwals.task_id',
-      'advance_jadwals.task_dept_id',
-      'advance_jadwals.org_hier_level_id',
-      'advance_jadwals.is_practical',
-      'advance_jadwals.deleted_at',
-      'jadwal_tasks.pms_country_id',
-      'jadwal_tasks.client_id',
-      'jadwal_tasks.level',
-      'jadwal_tasks.level_task',
-      'jadwal_tasks.meeting_type',
+        'advance_jadwals.date',
+        'advance_jadwals.work',
+        'advance_jadwals.place',
+        'advance_jadwals.start_time',
+        'advance_jadwals.end_time',
+        'advance_jadwals.more_info',
+        'advance_jadwals.task_id',
+        'advance_jadwals.task_dept_id',
+        'advance_jadwals.org_hier_level_id',
+        'advance_jadwals.is_practical',
+        'advance_jadwals.deleted_at',
+        'jadwal_tasks.pms_country_id',
+        'jadwal_tasks.client_id',
+        'jadwal_tasks.level',
+        'jadwal_tasks.level_task',
+        'jadwal_tasks.meeting_type',
 
-    )
+      )
 
       ->orderBy('advance_jadwals.id', 'asc')
       ->get()
@@ -844,7 +844,7 @@ class RukneShura extends Controller
         ->whereMonth('date', $month)
         ->distinct('date')
         ->count('date');
-    
+
       if ($submitted_days >= $required_days) {
 
         $exists = DB::table('jadwal_submission_details')
@@ -883,7 +883,8 @@ class RukneShura extends Controller
       return redirect()->back()->withErrors(['error' => 'Failed to save entries: ' . $e->getMessage()]);
     }
   }
-  public function practicalJadwal(){
+  public function practicalJadwal()
+  {
     $userRoleLevels = session('user_role_levels');
     $country_id = $userRoleLevels['country_id'] ?? null;
     $client_id = $userRoleLevels['client_id'] ?? null;
@@ -900,7 +901,7 @@ class RukneShura extends Controller
         $$var = json_decode($$var, true);
       }
     }
-    $query = JadwalAssign::where('jadwal_assigns.is_latest', 0)->where('role_id',$role_id);
+    $query = JadwalAssign::where('jadwal_assigns.is_latest', 0)->where('role_id', $role_id);
     if (!empty($country_id)) {
       is_array($country_id)
         ? $query->whereIn('jadwal_assigns.pms_country_id', $country_id)
@@ -920,7 +921,7 @@ class RukneShura extends Controller
     }
 
     //Use the same getWorkTypes method as in create_advance_jadwal
-    $workTypes = $this->getWorkTypes($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month);    
+    $workTypes = $this->getWorkTypes($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month);
     $workTypes = !empty($workTypes) ? $workTypes : [];
 
     $dates = [];
@@ -974,7 +975,7 @@ class RukneShura extends Controller
       if ($this->hasScheduleDelayPermission($scheduleDelay)) {
         $scheduleDelayPerms = true;
       }
-    }else{
+    } else {
       if ($this->hasScheduleDelayPermission($scheduleDelay)) {
         $scheduleDelayPerms = true;
       } else {
@@ -994,24 +995,24 @@ class RukneShura extends Controller
       // ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
       // ->leftJoin('event_attendance', 'madani_mashwaras.id', '=', 'event_attendance.madani_mashwara_id')
       ->select(
-      'advance_jadwals.id',
-      'advance_jadwals.work',
-      'advance_jadwals.place',
-      'advance_jadwals.start_time',
-      'advance_jadwals.end_time',
-      'advance_jadwals.more_info',
-      'advance_jadwals.task_id',
-      'advance_jadwals.reply_value',
-      'advance_jadwals.question_answers',
-      'advance_jadwals.comparison_data',
-      'advance_jadwals.madni_mashwara_id',
-      'jadwal_tasks.reply_option',
-      'jadwal_questions.question',
-      'advance_jadwals.hierarchy_details',
-      // 'madani_mashwaras.subject as mashwara_subject',
-      // 'event_attendance.status as event_attendance_status',
-      // 'event_attendance.reason'
-    )
+        'advance_jadwals.id',
+        'advance_jadwals.work',
+        'advance_jadwals.place',
+        'advance_jadwals.start_time',
+        'advance_jadwals.end_time',
+        'advance_jadwals.more_info',
+        'advance_jadwals.task_id',
+        'advance_jadwals.reply_value',
+        'advance_jadwals.question_answers',
+        'advance_jadwals.comparison_data',
+        'advance_jadwals.madni_mashwara_id',
+        'jadwal_tasks.reply_option',
+        'jadwal_questions.question',
+        'advance_jadwals.hierarchy_details',
+        // 'madani_mashwaras.subject as mashwara_subject',
+        // 'event_attendance.status as event_attendance_status',
+        // 'event_attendance.reason'
+      )
       ->get();
     $tasks = $rawTasks->groupBy('id')->map(function ($group) {
       $first = $group->first();
@@ -1055,18 +1056,18 @@ class RukneShura extends Controller
       ->where('department_id', $dept_id)
       ->where('madani_mashwaras.is_enable', 1)
       ->select(
-      'madani_mashwaras.id as madni_mashwara_id',
-      'madani_mashwaras.subject as mashwara_subject',
-      'madani_mashwaras.work_details',
-      'madani_mashwaras.location',
-      'madani_mashwaras.time_date',
-      'madani_mashwaras.hierarchy_detail_id',
-      // 'event_attendance.status as event_attendance_status',
-      // 'event_attendance.reason',
-      'madani_mashwaras.created_at',
-    )
+        'madani_mashwaras.id as madni_mashwara_id',
+        'madani_mashwaras.subject as mashwara_subject',
+        'madani_mashwaras.work_details',
+        'madani_mashwaras.location',
+        'madani_mashwaras.time_date',
+        'madani_mashwaras.hierarchy_detail_id',
+        // 'event_attendance.status as event_attendance_status',
+        // 'event_attendance.reason',
+        'madani_mashwaras.created_at',
+      )
       ->get()
-      ->map(function ($mashwara)  {
+      ->map(function ($mashwara) {
         return [
           'id' => null,
           'is_mashwara' => true,
@@ -1094,7 +1095,7 @@ class RukneShura extends Controller
     usort($allTasks, function ($a, $b) {
       return strtotime($b['created_at']) <=> strtotime($a['created_at']);
     });
-    return response()->json(['success' => true, 'tasks' => $allTasks,'scheduleDelayPerms' => $scheduleDelayPerms,'isJadwalSubmitted' => $isJadwalSubmitted,'jadwalSubmittedDateCross' => $jadwalSubmittedDateCross]);
+    return response()->json(['success' => true, 'tasks' => $allTasks, 'scheduleDelayPerms' => $scheduleDelayPerms, 'isJadwalSubmitted' => $isJadwalSubmitted, 'jadwalSubmittedDateCross' => $jadwalSubmittedDateCross]);
   }
   private function hasScheduleDelayPermission($scheduleDelay): bool
   {
@@ -1232,19 +1233,19 @@ class RukneShura extends Controller
       $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
       $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
       $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
-      $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null; 
-      $role_id = $userRoleLevels['role_id'] ?? null; 
+      $lastOrgHierId = optional(end($hierarchy_details))['org_hier_id'] ?? null;
+      $role_id = $userRoleLevels['role_id'] ?? null;
       if (!$task && !empty($data['madni_mashwara_id'])) {
         $mashwara = MadaniMashwara::find($data['madni_mashwara_id']);
         if ($mashwara) {
           $existingTask = AdvanceJadwal::where('user_id', $userId)
             ->where('madni_mashwara_id', $mashwara->id)
-            ->where('country_id',$country_id)
-            ->where('client_id',$client_id)
-            ->where('user_dept_id',$user_dept_id)
-            ->where('org_hier_level_id',$org_hier_level_id)
-            ->where('hierarchy_details',$lastOrgHierId)
-            ->where('role_id',$role_id)
+            ->where('country_id', $country_id)
+            ->where('client_id', $client_id)
+            ->where('user_dept_id', $user_dept_id)
+            ->where('org_hier_level_id', $org_hier_level_id)
+            ->where('hierarchy_details', $lastOrgHierId)
+            ->where('role_id', $role_id)
             ->first();
           if (!$existingTask) {
             $task = new AdvanceJadwal();
