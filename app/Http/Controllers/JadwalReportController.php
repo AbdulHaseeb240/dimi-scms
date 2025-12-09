@@ -12,7 +12,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-
+use App\Exports\MonthlySummaryExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Mpdf\Mpdf;
 class JadwalReportController extends Controller
 {
     protected $kpisApiService;
@@ -297,9 +299,8 @@ class JadwalReportController extends Controller
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
     }
-    public function monthlyGetJadwalSummaryReport(Request $request)
+    public function monthlyGetJadwalSummaryReport(Request $request,$returnDataOnly = false)
     {
-        // dd($request->all());
         $year = $request->year;
         $month = $request->month;
         $countryId = $request->pms_country_id;
@@ -470,6 +471,64 @@ class JadwalReportController extends Controller
             $task->calculated_value = round($rawValue, 2);
             $task->user_obtain_number = $userNumber;
         }
-        return view('admin.report.result-monthlyJadwalSummary', compact('report_submision_data', 'taskReport','clientName'));
+        if ($returnDataOnly) {
+            // Return data array instead of view
+            return [
+                'report_submision_data' => $report_submision_data,
+                'taskReport' => $taskReport,
+                'clientName' => $clientName,
+            ];
+        }
+    
+        return view('admin.report.result-monthlyJadwalSummary', [
+            'report_submision_data' => $report_submision_data,
+            'taskReport' => $taskReport,
+            'clientName' => $clientName,
+            'view_type' => 'web'    
+        ]);
+    }
+    public function downloadMonthlySummaryExcel(Request $request)
+    {
+        $reportData = $this->monthlyGetJadwalSummaryReport($request, true);
+
+        return Excel::download(
+            new MonthlySummaryExport($reportData),
+            'monthly_summary_'.$request->year.'_'.$request->month.'.xlsx'
+        );
+    }
+    public function downloadMonthlySummaryPdf(Request $request)
+    {
+        $reportData = $this->monthlyGetJadwalSummaryReport($request, true);
+        $html = view('admin.report.result-monthlyJadwalSummary', [
+            'report_submision_data' => $reportData['report_submision_data'],
+            'taskReport' => $reportData['taskReport'],
+            'clientName' => $reportData['clientName'],
+            'view_type' => 'pdf' // important for image paths & RTL
+        ])->render();
+        try {
+            $mpdf = new Mpdf([
+                'mode' => 'utf-8',
+                'format' => 'A4', 
+                'margin_left' => 1,
+                'margin_right' => 1,
+                'margin_top' => 2,
+                'margin_bottom' => 5,
+                'autoLangToFont' => true,
+                'autoScriptToLang' => true,
+                'default_font' => 'Alvi Nastaleeq'
+            ]);
+            
+            $mpdf->SetFooter(
+                '{DATE d/m/Y : h:i:s A} | Page {PAGENO} of {nb} | '
+            );
+            
+            $mpdf->WriteHTML($html);
+            return $mpdf->Output('monthly_summary_'.$request->year.'_'.$request->month.'.pdf', 'D');
+           
+            
+        
+        } catch (\Mpdf\MpdfException $e) {
+            dd($e->getMessage());
+        }
     }
 }
