@@ -516,7 +516,98 @@ class JDController extends Controller
       })
       ->toArray();
   }
+  private function getWorkTypesShura($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month = null)
+  {
+    // Decode JSON if coming as string
+    foreach (['country_id', 'client_id', 'user_dept_id', 'hierarchyDetails'] as $var) {
+      if (is_string($$var)) {
+        $$var = json_decode($$var, true);
+      }
+    }
 
+    //  Normalize to arrays
+    $country_id = is_array($country_id) ? $country_id : ($country_id ? [$country_id] : []);
+    $client_id = is_array($client_id) ? $client_id : ($client_id ? [$client_id] : []);
+    $user_dept_id = is_array($user_dept_id) ? $user_dept_id : ($user_dept_id ? [$user_dept_id] : []);
+    $hierarchyDetails = is_array($hierarchyDetails) ? $hierarchyDetails : [];
+    $role_id = session('user_role_levels')['role_id'] ?? null;
+    //  Extract year and month (if provided)
+    $year = null;
+    $monthNum = null;
+    if (!empty($month) && preg_match('/^(\d{4})-(\d{2})$/', $month, $matches)) {
+      $year = $matches[1];
+      $monthNum = ltrim($matches[2], '0');
+    }
+    //  Base query
+    $query = JadwalAssign::query()->where('is_latest', 0)->where('role_id', $role_id);
+    // Filters
+    if ($year && $monthNum) {
+      $query->where('jadwal_assigns.year', $year)
+        ->where('jadwal_assigns.month', $monthNum);
+    }
+    if (!empty($country_id)) {
+      $query->where(function ($q) use ($country_id) {
+        $q->whereIn('jadwal_assigns.pms_country_id', $country_id)
+          ->orWhereNull('jadwal_assigns.pms_country_id');
+      });
+    }
+    // Client filter (include nulls)
+    if (!empty($client_id)) {
+      $query->where(function ($q) use ($client_id) {
+        $q->whereIn('jadwal_assigns.client_id', $client_id)
+          ->orWhereNull('jadwal_assigns.client_id');
+      });
+    }
+    // Department filter (include nulls)
+    if (empty($user_dept_id)) {
+      $query->whereNull('jadwal_assigns.department_id');
+    } else {
+      $query->where(function ($q) use ($user_dept_id) {
+        $q->whereIn('jadwal_assigns.department_id', $user_dept_id)
+          ->orWhereNull('jadwal_assigns.department_id');
+      });
+    }
+    // Final join + select
+    return  $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
+      ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
+      ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id')
+      ->selectRaw('
+                jadwal_tasks.id,
+                jadwal_tasks.heading,
+                jadwal_tasks.target,
+                jadwal_tasks.pms_country_id,
+                jadwal_tasks.client_id,
+                jadwal_tasks.level,
+                jadwal_tasks.level_task,
+                jadwal_tasks.meeting_type,
+                GROUP_CONCAT(DISTINCT task_departments.department_id ORDER BY task_departments.department_id SEPARATOR ",") AS department_ids
+                ')
+      ->groupBy(
+        'jadwal_tasks.id',
+        'jadwal_tasks.heading',
+        'jadwal_tasks.target',
+        'jadwal_tasks.pms_country_id',
+        'jadwal_tasks.client_id',
+        'jadwal_tasks.level',
+        'jadwal_tasks.level_task',
+        'jadwal_tasks.meeting_type'
+      )
+      ->get()
+      ->map(function ($item) {
+        return [
+          'heading'         => $item->heading,
+          'target'          => $item->target,
+          'id'              => $item->id,
+          'pms_country_id'  => $item->pms_country_id,
+          'client_id'       => $item->client_id,
+          'level'           => $item->level,
+          'level_task'      => $item->level_task,
+          'meeting_type'    => $item->meeting_type,
+          'department_id'    => $item->department_ids
+        ];
+      })
+      ->toArray();
+  }
   private function getSavedEntries($user_id, $role_id, $org_hier_level_id, $month, $hierarchyDetails, $user_dept_id)
   {
     if (!$user_id)
@@ -1852,8 +1943,11 @@ class JDController extends Controller
     }
 
     // 🔹 WorkTypes load
-    $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
-
+    if (in_array($role_id, [RUKNE_SHURA, NIGRAN_RUKNE_SHURA, OVERSEAS])) {
+      $workTypes = $this->getWorkTypesShura($country_id, $client_id, $hierarchyDetails, $user_dept_id, $ad_month);
+    } else {
+      $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
+    }
     // 🔹 Month + Dates + Saved Entries
     $user_id = Auth::id();
     $monthOptions = Helper::getMonthOptions($user_id);

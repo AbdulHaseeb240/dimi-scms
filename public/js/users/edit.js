@@ -110,13 +110,13 @@ $(document).ready(function () {
         $(".rukne-shura-set .invalid-feedback").text("");
         $("#validationError").addClass("d-none");
         let isValid = true;
-    
+
         if (!$("#account_title").val()) {
             $("#account_title").addClass("is-invalid");
             $("#account_title").closest(".col-md-4").find(".invalid-feedback").text("Please Enter a Title.");
             isValid = false;
         }
-    
+
         $('.rukne-shura-set').each(function () {
             let $container = $(this);
             let index = $container.data('index');
@@ -126,7 +126,7 @@ $(document).ready(function () {
                 { id: `role_${index}`, message: "Please select a valid role." },
                 { id: `department_id_${index}`, message: "Please select at least one department." },
             ];
-    
+
             fields.forEach((field) => {
                 let $el = $container.find(`#${field.id}`);
                 let val = $el.val();
@@ -138,10 +138,10 @@ $(document).ready(function () {
                 }
             });
         });
-    
+
         return isValid;
     }
-    
+
     $("#userEditForm").on("submit", function (e) {
         e.preventDefault();
         let isValid;
@@ -179,7 +179,7 @@ function initializeSelect2(index) {
 }
 let isRukneShura = false;
 function initializeRukneShuraSelect2(index) {
-    isRukneShura = true;  
+    isRukneShura = true;
     let dropdowns = [
         { id: `pms_country_id_${index}`, placeholder: "Select Country" },
         { id: `client_id_${index}`, placeholder: "Select Client" },
@@ -207,9 +207,9 @@ function initializeRukneShuraSelect2(index) {
 }
 let permissionIndex = $(".permission-set").length;
 $('#add_rukne_shura').on('click', function () {
-    const idx = permissionIndex;  
+    const idx = permissionIndex;
     initializeRukneShuraSelect2(idx);
-    permissionIndex++;            
+    permissionIndex++;
 });
 
 // Add new permission set
@@ -398,7 +398,7 @@ function loadClients(index) {
         $.ajax({
             url: window.AppRoutes.clients,
             type: "GET",
-            data: { countryId , isRukneShura : isRukneShura},
+            data: { countryId, isRukneShura: isRukneShura },
             beforeSend: () => $clientDropdown.prop("disabled", true),
             success: function (response) {
                 // $clientDropdown.empty().append('<option value="" disabled selected>Select Client</option>');
@@ -793,11 +793,20 @@ $('#add_rukne_shura').on('click', function () {
 });
 
 function addRukneShuraPermissionSet(index) {
- 
-    let rolesOptions = window.AppRoles ? Object.entries(window.AppRoles)
-    .filter(([key, _]) => key === '44' || key === '45' || key === '111')
-    .map(([key, val]) => `<option value="${key}">${val}</option>`)
-    .join('') : '';
+    console.log(RUKNE_SHURA, NIGRAN_RUKNE_SHURA, OVERSEAS);
+
+    let rolesOptions = window.AppRoles
+        ? Object.entries(window.AppRoles)
+            .filter(([key, _]) =>
+                key === String(RUKNE_SHURA) ||
+                key === String(NIGRAN_RUKNE_SHURA) ||
+                key === String(OVERSEAS)
+            )
+            .map(([key, val]) => `<option value="${key}">${val}</option>`)
+            .join('')
+        : '';
+
+    console.log(window.AppRoles);
 
     let selectionsOptions = window.AppSelections ? Object.entries(window.AppSelections).map(([key, selection]) =>
         `<option value="${key}">${selection}</option>`
@@ -874,7 +883,7 @@ function loadMutipleDeptCnt(index) {
         const selectedDeptIds = $deptDropdown.data("selected_ids") || []; // support multiple preselect
 
         $deptDropdown.empty().append('<option value="" disabled>Select Department</option>')
-                     .prop("disabled", true).trigger("change");
+            .prop("disabled", true).trigger("change");
 
         if (!clientIds || clientIds.length === 0) return resolve();
 
