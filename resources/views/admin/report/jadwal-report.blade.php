@@ -308,7 +308,7 @@
                         <tr>
                             {{-- TOTAL EXPENSE (rowspan) --}}
                             @if ($i == 0)
-                                <td colspan="2" rowspan="{{ $rowspan }}" bgcolor="#F8F8FF">
+                                <td class="report-font" colspan="2" rowspan="{{ $rowspan }}" bgcolor="#F8F8FF">
                                     {{ $total }}
                                 </td>
                             @endif
