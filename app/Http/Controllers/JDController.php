@@ -2036,12 +2036,19 @@ class JDController extends Controller
       foreach ($works as $index => $work) {
         $taskId = $taskIds[$index] ?? null;
 
-        $existingEntry = AdvanceJadwal::where('user_id', $user_id)
+        $query = AdvanceJadwal::where('user_id', $user_id)
           ->where('date', $date)
-          ->where('work', $work)
-          ->first(); // only check minimal necessary columns
+          ->where('work', $work);
+
+        // Check role id and apply country filter
+        if (in_array($role_id, [RUKNE_SHURA, NIGRAN_RUKNE_SHURA, OVERSEAS])) {
+          $query->whereJsonContains('country_id', $country_id);
+        }
+
+        $existingEntry = $query->first();
 
         if (!$existingEntry) {
+
           AdvanceJadwal::create([
             'user_id' => $user_id,
             'role_id' => $role_id,
