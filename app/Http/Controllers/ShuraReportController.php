@@ -1,14 +1,13 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Exports\ShuraJadwalReportExport;
 use Mpdf\Mpdf;
 use App\Helpers\Helper;
 use Illuminate\Http\Request;
 use App\Helpers\CommonHelper;
 use App\Services\KpisApiService;
 use Illuminate\Support\Facades\DB;
-use App\Exports\JadwalReportExport;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -131,6 +130,7 @@ class ShuraReportController extends Controller
 
     public function generateShuraJadwalReport(Request $request)
     {
+        $user_id = session('user_role_levels')['user_id'] ?? null;
         $role_id = session('user_role_levels')['role_id'] ?? null;
         $year = $request->year;
         $month = $request->month;
@@ -141,6 +141,7 @@ class ShuraReportController extends Controller
                 'advance_jadwals.*',
                 'jadwal_tasks.reply_option'
             )
+            ->where('advance_jadwals.user_id', $user_id)
             ->where('advance_jadwals.role_id', $role_id)
             ->whereYear('advance_jadwals.date', (int) $year)
             ->whereMonth('advance_jadwals.date', (int) $month)
@@ -220,6 +221,7 @@ class ShuraReportController extends Controller
 
     public function downloadShuraJadwalReportPdf(Request $request)
     {
+        $user_id = session('user_role_levels')['user_id'] ?? null;
         $role_id = session('user_role_levels')['role_id'] ?? null;
         $year = $request->year;
         $month = $request->month;
@@ -230,6 +232,7 @@ class ShuraReportController extends Controller
                 'advance_jadwals.*',
                 'jadwal_tasks.reply_option'
             )
+            ->where('advance_jadwals.user_id', $user_id)
             ->where('advance_jadwals.role_id', $role_id)
             ->whereYear('advance_jadwals.date', (int) $year)
             ->whereMonth('advance_jadwals.date', (int) $month)
@@ -342,6 +345,7 @@ class ShuraReportController extends Controller
 
     public function downloadShuraJadwalReportExcel(Request $request)
     {
+        $user_id = session('user_role_levels')['user_id'] ?? null;
         $role_id = session('user_role_levels')['role_id'] ?? null;
         $year = $request->year;
         $month = $request->month;
@@ -352,6 +356,7 @@ class ShuraReportController extends Controller
                 'advance_jadwals.*',
                 'jadwal_tasks.reply_option'
             )
+            ->where('advance_jadwals.user_id', $user_id)
             ->where('advance_jadwals.role_id', $role_id)
             ->whereYear('advance_jadwals.date', (int) $year)
             ->whereMonth('advance_jadwals.date', (int) $month)
@@ -428,6 +433,6 @@ class ShuraReportController extends Controller
         );
 
         $fileName = session('app_locale', 'ENG') === 'URD' ? "ماہانہ_شوریٰ_جدول_رپورٹ_{$year}_{$month}.xlsx" : "Monthly_Shura_Schedule_Report_{$year}_{$month}.xlsx";
-        return Excel::download(new JadwalReportExport($data), $fileName);
+        return Excel::download(new ShuraJadwalReportExport($data), $fileName);
     }  
 }
