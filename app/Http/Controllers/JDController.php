@@ -1943,7 +1943,7 @@ class JDController extends Controller
     }
 
     // 🔹 WorkTypes load
-    if (in_array($role_id, [RUKNE_SHURA, NIGRAN_RUKNE_SHURA, OVERSEAS])) {
+    if (in_array($role_id, [44, 45, 111])) {
       $workTypes = $this->getWorkTypesShura($country_id, $client_id, $hierarchyDetails, $user_dept_id, $ad_month);
     } else {
       $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
