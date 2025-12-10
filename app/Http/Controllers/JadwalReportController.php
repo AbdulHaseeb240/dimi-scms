@@ -16,7 +16,7 @@ use App\Exports\MonthlySummaryExport;
 use App\Exports\JadwalReportExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Mpdf\Mpdf;
-use App\Exports\JadwalReportExport;
+
 class JadwalReportController extends Controller
 {
     protected $kpisApiService;
