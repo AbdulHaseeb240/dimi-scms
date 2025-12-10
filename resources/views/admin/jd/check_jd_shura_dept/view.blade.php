@@ -57,7 +57,7 @@
                             </div>
                         </div>
 
-                        @if (in_array(session('user_role_levels.role_id'), [44, 45,111]))
+                        @if (in_array(session('user_role_levels.role_id'), [RUKNE_SHURA, NIGRAN_RUKNE_SHURA, OVERSEAS]))
                         @include('admin.custom.get_shura_wise_hierarchy_data')
                         @endif
                         

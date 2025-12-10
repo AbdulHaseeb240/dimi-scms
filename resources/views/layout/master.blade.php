@@ -74,7 +74,7 @@
     </script>
     <!-- Bootstrap JS -->
     @include('partials.script')
-
+    <script src="/js/global-constants.js"></script>
 </body>
 
 </html>

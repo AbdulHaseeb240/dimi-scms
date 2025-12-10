@@ -16,6 +16,7 @@ use App\Exports\MonthlySummaryExport;
 use App\Exports\JadwalReportExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Mpdf\Mpdf;
+use App\Exports\JadwalReportExport;
 class JadwalReportController extends Controller
 {
     protected $kpisApiService;
@@ -706,6 +707,7 @@ class JadwalReportController extends Controller
         if (!empty($responseData['success']) && !empty($responseData['data'][$clientId])) {
             $clientName = $responseData['data'][$clientId];
         }
+        $monthName = date("F", mktime(0, 0, 0, $month, 1)); 
         $report_submision_data = DB::table('jadwal_submission_numbers as jsn')
             ->leftJoin('jadwal_submission_number_points as jsnp', function ($join) {
                 $join->on('jsnp.submission_id', '=', 'jsn.id')
@@ -856,6 +858,8 @@ class JadwalReportController extends Controller
                 'report_submision_data' => $report_submision_data,
                 'taskReport' => $taskReport,
                 'clientName' => $clientName,
+                'monthName' => $monthName,
+                'year'  => $year,
             ];
         }
     
@@ -863,6 +867,8 @@ class JadwalReportController extends Controller
             'report_submision_data' => $report_submision_data,
             'taskReport' => $taskReport,
             'clientName' => $clientName,
+            'monthName' => $monthName,
+            'year'  => $year,
             'view_type' => 'web'    
         ]);
     }
@@ -882,30 +888,32 @@ class JadwalReportController extends Controller
             'report_submision_data' => $reportData['report_submision_data'],
             'taskReport' => $reportData['taskReport'],
             'clientName' => $reportData['clientName'],
-            'view_type' => 'pdf' // important for image paths & RTL
+            'monthName' => $reportData['monthName'],
+            'year'  => $reportData['year'],
+            'view_type' => 'pdf' 
         ])->render();
         try {
             $mpdf = new Mpdf([
                 'mode' => 'utf-8',
-                'format' => 'A4', 
-                'margin_left' => 1,
-                'margin_right' => 1,
-                'margin_top' => 2,
-                'margin_bottom' => 5,
+                'format' => 'A4-L',
+                'default_font_size' => 12,
+                'dpi' => 96,
+                'img_dpi' => 96,
+                'shrink_tables_to_fit' => 0,
+                'margin_left' => 0,
+                'margin_right' => 0,
+                'margin_top' => 0,
+                'margin_bottom' => 0,
                 'autoLangToFont' => true,
                 'autoScriptToLang' => true,
-                'default_font' => 'Alvi Nastaleeq'
+                'default_font' => 'Alvi Nastaleeq',
             ]);
-            
-            $mpdf->SetFooter(
-                '{DATE d/m/Y : h:i:s A} | Page {PAGENO} of {nb} | '
-            );
-            
+            $mpdf->SetDisplayMode('fullpage'); 
+            if (session('app_locale') === 'URD') {
+                $mpdf->SetDirectionality('rtl');
+            }
             $mpdf->WriteHTML($html);
             return $mpdf->Output('monthly_summary_'.$request->year.'_'.$request->month.'.pdf', 'D');
-           
-            
-        
         } catch (\Mpdf\MpdfException $e) {
             dd($e->getMessage());
         }

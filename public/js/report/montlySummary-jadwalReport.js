@@ -104,21 +104,6 @@ function validateSearchForm() {
 
     return isValid;
 }
-// $("#downloadExcel").on("click", function (e) {
-//     e.preventDefault();
-//     var form = $("form");
-//     form.attr("action", window.routes.excel);
-//     form.attr("method", "POST");
-//     form.submit();
-// });
-// $("#downloadPdf").on("click", function (e) {
-//     e.preventDefault();
-//     var form = $("form");
-//     form.attr("action", window.routes.pdf);
-//     form.attr("method", "POST");
-//     form.submit();
-// });
-// ------- FUNCTION TO POST IN NEW TAB -------
 function postToNewTab(url) {
     let csrf = $('meta[name="csrf-token"]').attr('content');
 
@@ -169,28 +154,20 @@ function postToNewTab(url) {
     form.submit();
     form.remove();
 }
-
-
 // REPORT BUTTON
 $('#openReport').on('click', function () {
     postToNewTab(window.routes.report);
 });
-
 // EXCEL BUTTON
 $('#downloadExcel').on('click', function () {
     postToNewTab(window.routes.excel);
 });
-
 // PDF BUTTON
 $('#downloadPdf').on('click', function () {
     postToNewTab(window.routes.pdf);
 });
-
-
-
 // ---------- PDF BUTTON ----------
 $('#downloadPdf').on('click', function () {
-
     postToNewTab(window.routes.pdf, {
         year: $('#year').val(),
         month: $('#month').val()
