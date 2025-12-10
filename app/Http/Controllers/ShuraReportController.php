@@ -24,7 +24,11 @@ class ShuraReportController extends Controller
     {
         $this->kpisApiService = $kpisApiService;
         $this->baseUrlProfile = env('PROFILE_BASE_URL');
-        // $this->middleware('permission:shura-dept-jadwal-report', ['only' => ['shuraDeptJadwalReportForm']]);
+        $this->middleware('permission:shura-dept-jadwal-report', ['only' => ['shuraDeptJadwalReportForm']]);
+        $this->middleware('permission:shura-jadwal-report', ['only' => ['shuraJadwalReportForm']]);
+        $this->middleware('permission:generate-shura-jadwal-report', ['only' => ['generateShuraJadwalReport']]);
+        $this->middleware('permission:download-shura-jadwal-report-pdf', ['only' => ['downloadShuraJadwalReportPdf']]);
+        $this->middleware('permission:download-shura-jadwal-report-excel', ['only' => ['downloadShuraJadwalReportExcel']]);
     }
 
     // Function to generate all dates for a given month with day names

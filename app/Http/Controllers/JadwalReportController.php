@@ -32,10 +32,9 @@ class JadwalReportController extends Controller
         $this->middleware('permission:monthly-summary-excel', ['only' => ['downloadMonthlySummaryExcel']]);
         $this->middleware('permission:monthly-summary-pdf', ['only' => ['downloadMonthlySummaryPdf']]);
         $this->middleware('permission:jadwal-report', ['only' => ['monthlyCreateJadwalreport']]);
-        // $this->middleware('permission:shura-dept-jadwal-report', ['only' => ['shuraDeptJadwalReportForm']]);
-        // $this->middleware('permission:monthly-get-jadwal-report', ['only' => ['monthlyGetJadwalReport']]);
-        // $this->middleware('permission:download-jadwal-report-pdf', ['only' => ['downloadJadwalReportPdf']]);
-        // $this->middleware('permission:download-jadwal-report-excel', ['only' => ['downloadJadwalReportExcel']]);
+        $this->middleware('permission:monthly-get-jadwal-report', ['only' => ['monthlyGetJadwalReport']]);
+        $this->middleware('permission:download-jadwal-report-pdf', ['only' => ['downloadJadwalReportPdf']]);
+        $this->middleware('permission:download-jadwal-report-excel', ['only' => ['downloadJadwalReportExcel']]);
     }
 
     // Function to generate all dates for a given month with day names
