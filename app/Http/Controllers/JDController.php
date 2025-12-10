@@ -2041,7 +2041,7 @@ class JDController extends Controller
           ->where('work', $work);
 
         // Check role id and apply country filter
-        if (in_array($role_id, [RUKNE_SHURA, NIGRAN_RUKNE_SHURA, OVERSEAS])) {
+        if (in_array($role_id, [44, 45, 111])) {
           $query->whereJsonContains('country_id', $country_id);
         }
 

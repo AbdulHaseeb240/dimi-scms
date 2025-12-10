@@ -13,9 +13,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Exports\MonthlySummaryExport;
+use App\Exports\JadwalReportExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Mpdf\Mpdf;
-use App\Exports\JadwalReportExport;
+
 class JadwalReportController extends Controller
 {
     protected $kpisApiService;
@@ -164,7 +165,6 @@ class JadwalReportController extends Controller
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
                 'jadwal_tasks.reply_option',
             )
-            ->where('advance_jadwals.user_id', Auth::id())
             ->where(function ($q) use ($levelId) {
                 $q->where('advance_jadwals.org_hier_level_id', $levelId)
                     ->orWhereNull('advance_jadwals.org_hier_level_id');
@@ -332,7 +332,6 @@ class JadwalReportController extends Controller
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
                 'jadwal_tasks.reply_option',
             )
-            ->where('advance_jadwals.user_id', Auth::id())
             ->where(function ($q) use ($levelId) {
                 $q->where('advance_jadwals.org_hier_level_id', $levelId)
                     ->orWhereNull('advance_jadwals.org_hier_level_id');
@@ -532,7 +531,6 @@ class JadwalReportController extends Controller
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
                 'jadwal_tasks.reply_option'
             )
-            ->where('advance_jadwals.user_id', Auth::id())
             ->where(function ($q) use ($levelId) {
                 $q->where('advance_jadwals.org_hier_level_id', $levelId)
                     ->orWhereNull('advance_jadwals.org_hier_level_id');

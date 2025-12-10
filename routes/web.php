@@ -26,6 +26,7 @@ use App\Http\Controllers\{
     MadaniMashwaraController,
     EventAttendanceController,
     JadwalReportController,
+    ShuraReportController,
     RukneShura
 };
 
@@ -201,7 +202,14 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
 
     //jadwal Monthly Report
     Route::get('jadwal-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])->name('monthly.jadwal.report');
-    Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
     Route::post('/jadwal-report/pdf', [JadwalReportController::class, 'downloadJadwalReportPdf'])->name('download.jadwal.report.pdf');
     Route::post('/jadwal-report/excel', [JadwalReportController::class, 'downloadJadwalReportExcel'])->name('download.jadwal.report.excel');
+    Route::post('monthly-get-jadwal-report', [JadwalReportController::class, 'monthlyGetJadwalReport'])->name('monthly-get.jadwal-report');
+    // Shura jadwal Monthly Report
+    Route::get('shura-dept-jadwal-report', [ShuraReportController::class, 'shuraDeptJadwalReportForm'])->name('shura.dept.jadwal.report.form');
+    Route::get('shura-jadwal-report', [ShuraReportController::class, 'shuraJadwalReportForm'])->name('shura.jadwal.report.form');
+    Route::post('generate-shura-jadwal-report', [ShuraReportController::class, 'generateShuraJadwalReport'])->name('generate.shura.jadwal.report');
+    Route::post('/shura-jadwal-report/pdf', [ShuraReportController::class, 'downloadShuraJadwalReportPdf'])->name('download.shura.jadwal.report.pdf');
+    Route::post('/shura-jadwal-report/excel', [ShuraReportController::class, 'downloadShuraJadwalReportExcel'])->name('download.shura.jadwal.report.excel');
 });
+
