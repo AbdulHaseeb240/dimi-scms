@@ -34,7 +34,7 @@ Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middl
 // Attendance QR Code Scan
 Route::get('/event-attendance/{mashwara_id}/{responsibility_id}/scan', [EventAttendanceController::class, 'scanAttendance'])
     ->name('event-attendance.scan');
-
+Route::get('monthly-dept-summary-report', [JadwalReportController::class, 'monthlyDeptSummaryReport'])->name('monthly.dept.summary.report');
 Route::get('/check-keycloak-session', function () {
     $token = session('keycloak_access_token');
 
