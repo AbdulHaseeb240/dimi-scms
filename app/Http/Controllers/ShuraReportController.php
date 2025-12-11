@@ -434,7 +434,7 @@ class ShuraReportController extends Controller
         );
 
         $fileName = session('app_locale', 'ENG') === 'URD' ? "ماہانہ_شوریٰ_جدول_رپورٹ_{$year}_{$month}.xlsx" : "Monthly_Shura_Schedule_Report_{$year}_{$month}.xlsx";
-        return Excel::download(new JadwalReportExport($data), $fileName);
+        return Excel::download(new ShuraJadwalReportExport($data), $fileName);
     }
     public function shuraDeptMonthlySummary()
     {
