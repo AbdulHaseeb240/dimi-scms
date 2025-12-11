@@ -69,6 +69,7 @@
                                 </button>
                             </div>
                         </form>
+                        
                         <!-- Hidden form for PDF download -->
                         <form id="pdfDownloadForm" method="POST" action="{{ route('download.shura.jadwal.report.pdf') }}" style="display: none;">
                             @csrf
@@ -77,7 +78,7 @@
                         </form>
 
                         <!-- Hidden form for Excel download -->
-                        <form id="excelDownloadForm" method="POST" action="{{ route('download.jadwal.report.excel') }}" style="display: none;">
+                        <form id="excelDownloadForm" method="POST" action="{{ route('download.shura.jadwal.report.excel') }}" style="display: none;">
                             @csrf
                             <input type="hidden" name="year" id="excel_year">
                             <input type="hidden" name="month" id="excel_month">
@@ -96,20 +97,17 @@
     window.monthNames = JSON.parse('{!! json_encode($months) !!}');
     // Function to handle PDF download
     function downloadPdf() {
-        // Get form values
         const year = document.getElementById('year').value;
         const month = document.getElementById('month').value;
-        
         document.getElementById('pdf_year').value = year;
         document.getElementById('pdf_month').value = month;
         document.getElementById('pdfDownloadForm').submit();
     }
 
-    // // Function to handle Excel download
+    // Function to handle Excel download
     function downloadExcel() {
         const year = document.getElementById('year').value;
         const month = document.getElementById('month').value;
-        
         document.getElementById('excel_year').value = year;
         document.getElementById('excel_month').value = month;
         document.getElementById('excelDownloadForm').submit();
