@@ -13,9 +13,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Exports\MonthlySummaryExport;
+use App\Exports\JadwalReportExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Mpdf\Mpdf;
-use App\Exports\JadwalReportExport;
+
 class JadwalReportController extends Controller
 {
     protected $kpisApiService;
@@ -164,7 +165,6 @@ class JadwalReportController extends Controller
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
                 'jadwal_tasks.reply_option',
             )
-            ->where('advance_jadwals.user_id', Auth::id())
             ->where(function ($q) use ($levelId) {
                 $q->where('advance_jadwals.org_hier_level_id', $levelId)
                     ->orWhereNull('advance_jadwals.org_hier_level_id');
@@ -332,7 +332,6 @@ class JadwalReportController extends Controller
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
                 'jadwal_tasks.reply_option',
             )
-            ->where('advance_jadwals.user_id', Auth::id())
             ->where(function ($q) use ($levelId) {
                 $q->where('advance_jadwals.org_hier_level_id', $levelId)
                     ->orWhereNull('advance_jadwals.org_hier_level_id');
@@ -532,7 +531,6 @@ class JadwalReportController extends Controller
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
                 'jadwal_tasks.reply_option'
             )
-            ->where('advance_jadwals.user_id', Auth::id())
             ->where(function ($q) use ($levelId) {
                 $q->where('advance_jadwals.org_hier_level_id', $levelId)
                     ->orWhereNull('advance_jadwals.org_hier_level_id');
@@ -688,7 +686,7 @@ class JadwalReportController extends Controller
         $countryId = $request->pms_country_id;
         $clientId = $request->client_id;
         $levelId = $request->level;
-        $role_selection = $request->role_selection;
+        $role_selection = $request->role_selection ?? 'Shuba Zimadar'; //for rukne shura dept summary report need Shuba Zimadar
         $hierarchyIds = $request->hierarchy_levels;
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
         $department_id = $request->department_id;
@@ -714,8 +712,11 @@ class JadwalReportController extends Controller
                 $join->on('jsnp.submission_id', '=', 'jsn.id')
                     ->where('jsnp.status', '=', '1');
             })
-            ->leftJoin('jadwal_submission_details as jsd', function ($join) use ($year, $month, $lastHierarchyId) {
+            ->leftJoin('jadwal_submission_details as jsd', function ($join) use ($countryId, $clientId, $department_id, $year,$month, $lastHierarchyId) {
                 $join->on('jsd.jadwal_type', '=', 'jsn.jadwal_type')
+                    ->where('jsd.country_id', '=', $countryId)
+                    ->where('jsd.client_id', '=', $clientId)
+                    ->where('jsd.user_dept_id', '=', $department_id)
                     ->where('jsd.hierarchy_detail_id', '=', $lastHierarchyId)
                     ->where(function ($q) use ($year) {
                         $q->where('jsd.year', '=', $year)
@@ -732,9 +733,8 @@ class JadwalReportController extends Controller
             ->where('jsn.client_id', $clientId)
             ->where('jsn.role_selection', $role_selection)
             ->where('jsn.level', $levelId)
-            ->where(function ($q) use ($department_id) {
-                $q->whereNull('jsn.department_id')
-                    ->orWhereIn('jsn.department_id', (array) $department_id);
+            ->when(!is_null($department_id), function ($q) use ($department_id) {
+                $q->where('jsn.department_id', $department_id);
             })
             ->select(
                 'jsn.id as submission_id',
@@ -756,7 +756,6 @@ class JadwalReportController extends Controller
 
         $startDate = "$year-" . str_pad($month, 2, '0', STR_PAD_LEFT) . "-01";
         $endDate = date('Y-m-d', strtotime("$startDate +1 month"));
-
         $taskReport = DB::table('jadwal_assigns as ja')
             ->join('jadwal_works as jw', 'ja.jadwal_id', '=', 'jw.jadwal_id')
             ->join('jadwal_tasks as jt', 'jw.jadwal_task_id', '=', 'jt.id')
@@ -765,10 +764,9 @@ class JadwalReportController extends Controller
                     ->where('aj.hierarchy_details', $lastHierarchyId)
                     ->where('aj.country_id', $countryId)
                     ->where('aj.client_id', $clientId)
-                    ->where('org_hier_level_id', $levelId)
-                    ->where(function ($q) use ($department_id) {
-                        $q->whereNull('aj.user_dept_id')
-                            ->orWhereIn('aj.user_dept_id', (array) $department_id);
+                    ->where('aj.org_hier_level_id', $levelId)
+                    ->when(!is_null($department_id), function ($q) use ($department_id) {
+                        $q->whereIn('aj.user_dept_id', (array) $department_id);
                     })
                     ->whereBetween('aj.date', [$startDate, $endDate]);
             })
@@ -780,9 +778,8 @@ class JadwalReportController extends Controller
                     ->where('tuc.client_id', $clientId)
                     ->where('tuc.org_hier_level_id', $levelId)
                     ->where('tuc.hierarchy_details', $lastHierarchyId)
-                    ->where(function ($q) use ($department_id) {
-                        $q->whereNull('tuc.user_dept_id')
-                            ->orWhereIn('tuc.user_dept_id', (array) $department_id);
+                    ->when(!is_null($department_id), function ($q) use ($department_id) {
+                        $q->whereIn('tuc.user_dept_id', (array) $department_id);
                     });
             })
             ->where('ja.pms_country_id', $countryId)
@@ -791,9 +788,8 @@ class JadwalReportController extends Controller
             ->where('ja.is_latest', 0)
             ->whereRaw("JSON_CONTAINS(ja.hierarchy_detail_id, '\"$lastHierarchyId\"')")
             ->where('ja.role_selection', $role_selection)
-            ->where(function ($q) use ($department_id) {
-                $q->whereNull('ja.department_id')
-                    ->orWhereIn('ja.department_id', (array) $department_id);
+            ->when(!is_null($department_id), function ($q) use ($department_id) {
+                $q->whereIn('ja.department_id', (array) $department_id);
             })
             ->select(
                 'jt.id as task_id',
@@ -806,7 +802,7 @@ class JadwalReportController extends Controller
                 DB::raw('COALESCE(SUM(CASE WHEN JSON_EXTRACT(aj.comparison_data,"$.total") IS NOT NULL 
                 THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(aj.comparison_data,"$.total")) AS DECIMAL(10,0)) 
                 ELSE 0 END),0) as target_comparison_feild'),
-                DB::raw('COALESCE(SUM(tuc.count),0) as task_change')
+                DB::raw('SUM(DISTINCT tuc.count) AS task_change')
             )
             ->groupBy('jt.id', 'jt.heading', 'jt.reply_option', 'jt.numbering_formula', 'jt.target')
             ->orderBy('jt.id')
@@ -919,4 +915,5 @@ class JadwalReportController extends Controller
             dd($e->getMessage());
         }
     }
+
 }
