@@ -29,6 +29,7 @@ class ShuraReportController extends Controller
         $this->middleware('permission:generate-shura-jadwal-report', ['only' => ['generateShuraJadwalReport']]);
         $this->middleware('permission:download-shura-jadwal-report-pdf', ['only' => ['downloadShuraJadwalReportPdf']]);
         $this->middleware('permission:download-shura-jadwal-report-excel', ['only' => ['downloadShuraJadwalReportExcel']]);
+        $this->middleware('permission:shura-dept-monthly-summary', ['only' => ['shuraDeptMonthlySummary']]);
     }
 
     // Function to generate all dates for a given month with day names
@@ -429,5 +430,24 @@ class ShuraReportController extends Controller
 
         $fileName = session('app_locale', 'ENG') === 'URD' ? "ماہانہ_شوریٰ_جدول_رپورٹ_{$year}_{$month}.xlsx" : "Monthly_Shura_Schedule_Report_{$year}_{$month}.xlsx";
         return Excel::download(new JadwalReportExport($data), $fileName);
+    }
+    public function shuraDeptMonthlySummary()
+    {
+        try {
+            $years = Helper::getYears();
+            $months = Helper::getMonths();
+            $getShuraWiseHierarchyData = CommonHelper::getShuraWiseHierarchyData($this->kpisApiService);
+            return view('admin.shura-report.monthly-jadwalSummary', array_merge([
+                'years' => $years,
+                'months' => $months
+            ], $getShuraWiseHierarchyData));
+        } catch (\Exception $e) {
+            Log::error('Error in monthly Summary Report', [
+                'message' => $e->getMessage(),
+            ]);
+            $countries = [];
+            return view('admin.shura-report.monthly-jadwalSummary', compact('countries', 'selections'))
+                ->with('error', 'Failed to fetch data: ' . $e->getMessage());
+        }
     }  
 }

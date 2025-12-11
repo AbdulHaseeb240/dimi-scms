@@ -681,13 +681,12 @@ class JadwalReportController extends Controller
     }
     public function monthlyGetJadwalSummaryReport(Request $request,$returnDataOnly = false)
     {
-        
         $year = $request->year;
         $month = $request->month;
         $countryId = $request->pms_country_id;
         $clientId = $request->client_id;
         $levelId = $request->level;
-        $role_selection = $request->role_selection;
+        $role_selection = $request->role_selection ?? 'Shuba Zimadar'; //for rukne shura dept summary report need Shuba Zimadar
         $hierarchyIds = $request->hierarchy_levels;
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
         $department_id = $request->department_id;
@@ -713,7 +712,7 @@ class JadwalReportController extends Controller
                 $join->on('jsnp.submission_id', '=', 'jsn.id')
                     ->where('jsnp.status', '=', '1');
             })
-            ->leftJoin('jadwal_submission_details as jsd', function ($join) use ($countryId,$clientId,$department_id,$year, $month, $lastHierarchyId) {
+            ->leftJoin('jadwal_submission_details as jsd', function ($join) use ($countryId, $clientId, $department_id, $year,$month, $lastHierarchyId) {
                 $join->on('jsd.jadwal_type', '=', 'jsn.jadwal_type')
                     ->where('jsd.country_id', '=', $countryId)
                     ->where('jsd.client_id', '=', $clientId)
@@ -732,9 +731,7 @@ class JadwalReportController extends Controller
             ->where('jsn.is_latest', 1)
             ->where('jsn.pms_country_id', $countryId)
             ->where('jsn.client_id', $clientId)
-            ->when(!is_null($role_selection), function ($q) use ($role_selection) {
-                $q->where('jsn.role_selection', $role_selection);
-            })
+            ->where('jsn.role_selection', $role_selection)
             ->where('jsn.level', $levelId)
             ->when(!is_null($department_id), function ($q) use ($department_id) {
                 $q->where('jsn.department_id', $department_id);
@@ -759,7 +756,6 @@ class JadwalReportController extends Controller
 
         $startDate = "$year-" . str_pad($month, 2, '0', STR_PAD_LEFT) . "-01";
         $endDate = date('Y-m-d', strtotime("$startDate +1 month"));
-        DB::enableQueryLog();
         $taskReport = DB::table('jadwal_assigns as ja')
             ->join('jadwal_works as jw', 'ja.jadwal_id', '=', 'jw.jadwal_id')
             ->join('jadwal_tasks as jt', 'jw.jadwal_task_id', '=', 'jt.id')
@@ -791,10 +787,7 @@ class JadwalReportController extends Controller
             ->where('ja.level', $levelId)
             ->where('ja.is_latest', 0)
             ->whereRaw("JSON_CONTAINS(ja.hierarchy_detail_id, '\"$lastHierarchyId\"')")
-            // ->where('ja.role_selection', $role_selection)
-            ->when(!is_null($role_selection), function ($q) use ($role_selection) {
-                $q->where('ja.role_selection', $role_selection);
-            })
+            ->where('ja.role_selection', $role_selection)
             ->when(!is_null($department_id), function ($q) use ($department_id) {
                 $q->whereIn('ja.department_id', (array) $department_id);
             })
@@ -809,12 +802,11 @@ class JadwalReportController extends Controller
                 DB::raw('COALESCE(SUM(CASE WHEN JSON_EXTRACT(aj.comparison_data,"$.total") IS NOT NULL 
                 THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(aj.comparison_data,"$.total")) AS DECIMAL(10,0)) 
                 ELSE 0 END),0) as target_comparison_feild'),
-                DB::raw('COALESCE(SUM(tuc.count),0) as task_change')
+                DB::raw('SUM(DISTINCT tuc.count) AS task_change')
             )
             ->groupBy('jt.id', 'jt.heading', 'jt.reply_option', 'jt.numbering_formula', 'jt.target')
             ->orderBy('jt.id')
             ->get();
-        // dd(DB::getQueryLog());    
         $taskIds = $taskReport->pluck('task_id')->toArray();
         $taskPoints = DB::table('task_point_settings')
             ->whereIn('jadwal_task_id', $taskIds)
@@ -923,27 +915,5 @@ class JadwalReportController extends Controller
             dd($e->getMessage());
         }
     }
-    public function monthlyDeptSummaryReport()
-    {
-        try {
-            $years = Helper::getYears();
-            $months = Helper::getMonths();
-            $users = User::all();
-            // dd(session()->all());
-            $getShuraWiseHierarchyData = CommonHelper::getShuraWiseHierarchyData($this->kpisApiService);
 
-            return view('admin.shura-report.monthly-jadwalSummary', array_merge([
-                'years' => $years,
-                'months' => $months,
-                'users' => $users,
-            ], $getShuraWiseHierarchyData));
-        } catch (\Exception $e) {
-            Log::error('Error in monthly Summary Report', [
-                'message' => $e->getMessage(),
-            ]);
-            $countries = [];
-            return view('admin.shura-report.monthly-jadwalSummary', compact('countries', 'selections'))
-                ->with('error', 'Failed to fetch data: ' . $e->getMessage());
-        }
-    }
 }

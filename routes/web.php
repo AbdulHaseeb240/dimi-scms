@@ -35,7 +35,7 @@ Route::POST('/switch-locale', [LanguageController::class, 'swichLocale'])->middl
 // Attendance QR Code Scan
 Route::get('/event-attendance/{mashwara_id}/{responsibility_id}/scan', [EventAttendanceController::class, 'scanAttendance'])
     ->name('event-attendance.scan');
-Route::get('monthly-dept-summary-report', [JadwalReportController::class, 'monthlyDeptSummaryReport'])->name('monthly.dept.summary.report');
+
 Route::get('/check-keycloak-session', function () {
     $token = session('keycloak_access_token');
 
@@ -196,7 +196,9 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('download-monthly-summary-excel', [JadwalReportController::class, 'downloadMonthlySummaryExcel'])
     ->name('monthly-summary.excel');
     Route::post('download-monthly-summary-pdf', [JadwalReportController::class, 'downloadMonthlySummaryPdf'])
-    ->name('monthly-summary.pdf'); 
+    ->name('monthly-summary.pdf');
+    //monthly summary shura dept
+    Route::get('shura-dept-monthly-summary', [ShuraReportController::class, 'shuraDeptMonthlySummary'])->name('shura.dept.monthly.summary'); 
     Route::get('bulk-advance-jadwal-entry', [JDController::class, 'bulk_create_advance_jadwal'])->name('bulk-advance.jadwal.entry');
     Route::post('jadwal/bulk-store-advance-entry', [JDController::class, 'bulk_storeAdvanceJadwal'])->name('jadwal.bulk-store.advance.shura');
 
