@@ -34,12 +34,13 @@
                     <td style="padding:4px; color:#014233; font-weight:bold;text-align:center;">
                         {{ session('app_locale') == 'URD' ? 'نام' : 'Name' }}
                     </td>
-                    <td colspan="2" style="padding:4px; border-bottom: 1.5px solid black;;"></td>
+                    <td colspan="2" style="padding:4px; border-bottom: 1.5px solid black;;">{{ $responsibleName ?? '' }}</td>
                     <td colspan="2" style="padding:4px;"></td>
                     <td style="padding:4px; color:#014233; font-weight:bold;text-align:center;">
                         {{ session('app_locale') == 'URD' ? 'ذمہ داری' : 'Responsibility' }}
                     </td>
                     <td style="padding:4px; color:#014233; border-bottom: 1.5px solid black;;text-align:center">
+                        {{ $responsibilty ?? ''}}
                     </td>
                     <td style="padding:4px;"></td>
                 </tr>
@@ -51,31 +52,53 @@
 
                 <!-- Info Row -->
                 <tr>
-                    <td style="padding:4px; color:#014233; font-weight:bold;text-align:center;">
-                        {{ session('app_locale') == 'URD' ? 'صوبہ' : 'Province' }}
-                    </td>
-                    <td style="padding:4px; color:#014233; border-bottom: 1.5px solid black;;text-align:center">
-                    </td>
-                    <td style="padding:4px; color:#014233; font-weight:bold;text-align:center;">
-                        {{ session('app_locale') == 'URD' ? 'ڈویژن' : 'Division' }}
-                    </td>
-                    <td style="padding:4px; color:#014233; border-bottom: 1.5px solid black;;text-align:center">
-                    </td>
-                    <td style="padding:4px; color:#014233; font-weight:bold;text-align:center;">
+                    @php $tdCount = 0; @endphp
+                    {{-- Print Dynamic Hierarchy --}}
+                    @if(!empty($displayHierarchyLevels))
+                        @foreach($displayHierarchyLevels as $item)
+                            {{-- Label --}}
+                            <td style="padding:4px; color:#014233; font-weight:bold; text-align:center;">
+                                {{ $item['herLevel'] }}
+                            </td>
+                            {{-- Value --}}
+                            <td style="padding:4px; border-bottom:1.5px solid black; text-align:center;">
+                                {{ $item['herLevelName'] }}
+                            </td>
+                            @php $tdCount += 2; @endphp
+                            {{-- Start NEW ROW after every 10 TDs (5 items) --}}
+                            @if($tdCount % 10 == 0)
+                                </tr>
+                                <tr>
+                                    <td colspan="10" style="height:20px;"></td>
+                                </tr>
+                                <tr>
+                            @endif
+                        @endforeach
+                    @endif
+                    {{-- Department --}}
+                    
+                    <td style="padding:4px; color:#014233; font-weight:bold; text-align:center;">
                         {{ session('app_locale') == 'URD' ? 'شعبہ' : 'Department' }}
                     </td>
-                    <td style="padding:4px; color:#014233; border-bottom: 1.5px solid black;;text-align:center">
+                    <td style="padding:4px; border-bottom:1.5px solid black; text-align:center;">
+                        {{ $departmentName ?? '' }}
                     </td>
-                    <td colspan="2" style="padding:4px;"></td>
+                    @php $tdCount += 2; @endphp
+                    @if($tdCount % 10 == 0)
+                        </tr>
+                        <tr>
+                            <td colspan="10" style="height:20px;"></td>
+                        </tr>
+                        <tr>
+                    @endif
+                    {{-- Month & Year --}}
                     <td style="padding:4px; color:#014233; font-weight:bold;text-align:center;">
                         {{ session('app_locale') == 'URD' ? 'ماہ و سن' : 'Month & Year' }}
                     </td>
-                    <td style="padding:4px; color:#014233; border-bottom: 1.5px solid black;;text-align:center">
+                    <td style="padding:4px; color:#014233; border-bottom:1.5px solid black; text-align:center">
                         {{ session('app_locale') == 'URD' ? $year .' '. $monthName : $monthName .' '. $year }}
                     </td>
                 </tr>
-                
-
                 <tr>
                     <td colspan="10" style="height:20px;"></td>
                 </tr>
