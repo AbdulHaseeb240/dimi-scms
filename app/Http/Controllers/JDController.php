@@ -1067,6 +1067,9 @@ class JDController extends Controller
         ->where('is_practical', 0)
         ->whereYear('date', $year)
         ->whereMonth('date', $month)
+        ->when(!is_null($user_dept_id), function ($query) use ($user_dept_id) {
+          return $query->where('user_dept_id', $user_dept_id);
+        })
         ->distinct('date')
         ->count('date');
 
