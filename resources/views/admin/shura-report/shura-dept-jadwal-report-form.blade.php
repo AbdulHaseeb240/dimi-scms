@@ -122,7 +122,11 @@
         const pms_country_id = document.querySelector('[name="pms_country_id"]').value;
         const client_id = document.querySelector('[name="client_id"]').value;
         const level = document.querySelector('[name="level"]').value;
-        const hierarchy_levels = document.querySelector('[name="hierarchy_levels"]').value;
+        
+        // Get all hierarchy level values as array
+        const hierarchyElements = document.querySelectorAll('[name="hierarchy_levels[]"]');
+        const hierarchy_levels = Array.from(hierarchyElements).map(el => el.value).filter(val => val !== '');
+        
         const department_id = document.querySelector('[name="department_id"]').value;
         
         // Set values in hidden form
@@ -132,13 +136,8 @@
         document.getElementById('pdf_client_id').value = client_id;
         document.getElementById('pdf_level').value = level;
         
-        // Handle hierarchy_levels as array or string
-        try {
-            const parsed = JSON.parse(hierarchy_levels);
-            document.getElementById('pdf_hierarchy_levels').value = Array.isArray(parsed) ? JSON.stringify(parsed) : hierarchy_levels;
-        } catch (e) {
-            document.getElementById('pdf_hierarchy_levels').value = hierarchy_levels;
-        }
+        // Handle hierarchy_levels as array
+        document.getElementById('pdf_hierarchy_levels').value = JSON.stringify(hierarchy_levels);
         
         document.getElementById('pdf_department_id').value = department_id;
         
@@ -154,7 +153,11 @@
         const pms_country_id = document.querySelector('[name="pms_country_id"]').value;
         const client_id = document.querySelector('[name="client_id"]').value;
         const level = document.querySelector('[name="level"]').value;
-        const hierarchy_levels = document.querySelector('[name="hierarchy_levels"]').value;
+        
+        // Get all hierarchy level values as array
+        const hierarchyElements = document.querySelectorAll('[name="hierarchy_levels[]"]');
+        const hierarchy_levels = Array.from(hierarchyElements).map(el => el.value).filter(val => val !== '');
+        
         const department_id = document.querySelector('[name="department_id"]').value;
         
         // Set values in hidden form
@@ -164,13 +167,8 @@
         document.getElementById('excel_client_id').value = client_id;
         document.getElementById('excel_level').value = level;
         
-        // Handle hierarchy_levels as array or string
-        try {
-            const parsed = JSON.parse(hierarchy_levels);
-            document.getElementById('excel_hierarchy_levels').value = Array.isArray(parsed) ? JSON.stringify(parsed) : hierarchy_levels;
-        } catch (e) {
-            document.getElementById('excel_hierarchy_levels').value = hierarchy_levels;
-        }
+        // Handle hierarchy_levels as array
+        document.getElementById('excel_hierarchy_levels').value = JSON.stringify(hierarchy_levels);
         
         document.getElementById('excel_department_id').value = department_id;
         

@@ -122,57 +122,23 @@
                 <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF">
                     {{ session('app_locale', 'ENG') === 'URD' ? 'عیسوی ماہ وسن' : 'Gregorian Month & Year' }}
                 </td>
-                <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF">
-                    @if ($begTime && $endTime)
-                        {{ Carbon::parse($begTime)->format('h:i A') }} to {{ Carbon::parse($endTime)->format('h:i A') }}
-                    @elseif($begTime)
-                        {{ Carbon::parse($begTime)->format('h:i A') }}
-                    @elseif($endTime)
-                        {{ Carbon::parse($endTime)->format('h:i A') }}
-                    @endif
-                </td>
+                <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF"></td>
                 <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF">
                     {{ session('app_locale', 'ENG') === 'URD' ? 'اجارہ وقت' : 'Working Hours' }}
                 </td>
-                <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF">
-                    @if (!is_null($workTime))
-                                    {{ $workTime == '1'
-                        ? (session('app_locale', 'ENG') === 'URD'
-                            ? 'کل وقتی'
-                            : 'Full Time')
-                        : (session('app_locale', 'ENG') === 'URD'
-                            ? 'جزوقتی'
-                            : 'Part Time') }}
-                    @endif
-                </td>
+                <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF"></td>
                 <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF">
                     {{ session('app_locale', 'ENG') === 'URD' ? 'کل وقتی/ جز وقتی' : 'Full Time / Part Time' }}
                 </td>
-                <td class="report-font-heading" colspan="3" align="center" valign="middle" bgcolor="#F0E8FF">
-                    @if (!is_null($isEmployee))
-                                    {{ $isEmployee == 'Yes'
-                        ? (session('app_locale', 'ENG') === 'URD'
-                            ? 'اجیر'
-                            : 'Employee')
-                        : (session('app_locale', 'ENG') === 'URD'
-                            ? 'غیر اجیر'
-                            : 'Non-Employee') }}
-                    @endif
-                </td>
+                <td class="report-font-heading" colspan="3" align="center" valign="middle" bgcolor="#F0E8FF"></td>
                 <td class="report-font-heading" colspan="4" align="center" valign="middle" bgcolor="#F0E8FF">
                     {{ session('app_locale', 'ENG') === 'URD' ? 'اجیر / غیر اجیر' : 'Employee / Non-Employee' }}
                 </td>
-                <td class="report-font-heading" colspan="4" align="center" valign="middle" bgcolor="#F0E8FF" sdval="122346679" sdnum="1033;">
-                    {{ $phoneNumber ?? '' }}
-                </td>
+                <td class="report-font-heading" colspan="4" align="center" valign="middle" bgcolor="#F0E8FF" sdval="122346679" sdnum="1033;"></td>
                 <td class="report-font-heading" colspan="4" align="center" valign="middle" bgcolor="#F0E8FF">
                     {{ session('app_locale', 'ENG') === 'URD' ? 'فون نمبر' : 'Phone Number' }}
                 </td>
-                <td class="report-font-heading" colspan="3" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD'
-                    ? $userUrduName . ' ' . ($userUrduFatherName ?? '')
-                    : $userName . ' ' . ($fatherName ?? '') }}
-                </td>
+                <td class="report-font-heading" colspan="3" align="center" valign="middle" bgcolor="#F0E8FF"></td>
                 <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF">
                     {{ session('app_locale', 'ENG') === 'URD' ? 'نام مع ولدیت' : 'Full Name' }}
                 </td>
