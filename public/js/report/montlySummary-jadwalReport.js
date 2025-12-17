@@ -109,21 +109,34 @@ function postToNewTab(url) {
 
     // collect hierarchy levels dynamically
     let hierarchyLevels = [];
+    let displayHierarchyLevels = [];
     $('select[name="hierarchy_levels[]"]').each(function() {
         let val = $(this).val();
+        let label = $(this).find("option:selected").text();  
+        let fieldLabel = $(this).prev('label').text().replace(/:$/, '').trim();
         if (val) hierarchyLevels.push(val);
+        if (label) {
+            displayHierarchyLevels.push({
+                herLevel: fieldLabel,
+                herLevelName: label,           
+            });
+        }
     });
-
     let data = {
         _token: csrf,
         year: $('#year').val(),
         month: $('#month').val(),
+        monthName : $('#month option:selected').text(),
         pms_country_id: $('#pms_country_id').val(),
         client_id: $('#client_id').val(),
+        clientName: $('#client_id option:selected').text(),
         level: $('#level').val(),
-        role_selection: $('#role_selection').val(),
+        levelName: $('#level option:selected').text(),
+        role_selection: $('#role_selection').val() ?? 'Shuba Zimadar', //for rukne shura need Shuba Zimadar
         department_id: $('#department_id').val(),
-        hierarchy_levels: hierarchyLevels
+        departmentName: $('#department_id').val() ? $('#department_id option:selected').text() : '',
+        hierarchy_levels: hierarchyLevels,
+        displayHierarchyLevels:JSON.stringify(displayHierarchyLevels),
     };
 
     let form = $('<form>', {

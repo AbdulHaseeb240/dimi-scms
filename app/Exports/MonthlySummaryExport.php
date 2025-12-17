@@ -21,14 +21,7 @@ class MonthlySummaryExport implements FromView, WithEvents
 
     public function view(): \Illuminate\Contracts\View\View
     {
-        return view('admin.report.result-monthlyJadwalSummary', [
-            'report_submision_data' => $this->data['report_submision_data'],
-            'taskReport' => $this->data['taskReport'],
-            'clientName' => $this->data['clientName'],
-            'monthName' => $this->data['monthName'],
-            'year'     =>  $this->data['year'],
-            'view_type' => 'excel',
-        ]);
+        return view('admin.report.result-monthlyJadwalSummary', $this->data);
     }
 
     public function registerEvents(): array

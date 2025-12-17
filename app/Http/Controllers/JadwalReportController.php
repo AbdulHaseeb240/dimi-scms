@@ -638,27 +638,10 @@ class JadwalReportController extends Controller
         $countryId = $request->pms_country_id;
         $clientId = $request->client_id;
         $levelId = $request->level;
-        $role_selection = $request->role_selection ?? 'Shuba Zimadar'; //for rukne shura dept summary report need Shuba Zimadar
+        $role_selection = $request->role_selection;
         $hierarchyIds = $request->hierarchy_levels;
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
         $department_id = $request->department_id;
-        $isRukneShura = false; // optional, if needed
-        $responseClients = app()->call(
-            'App\Http\Controllers\HierarchyController@getCountryClients',
-            [
-                'request' => request()->merge([
-                    'countryId' => $countryId,
-                    'isRukneShura' => $isRukneShura
-                ])
-            ]
-        );
-        $responseData = json_decode($responseClients->getContent(), true);
-        $clientName = null;
-        // Check if response is successful and contains the client id
-        if (!empty($responseData['success']) && !empty($responseData['data'][$clientId])) {
-            $clientName = $responseData['data'][$clientId];
-        }
-        $monthName = date("F", mktime(0, 0, 0, $month, 1)); 
         $report_submision_data = DB::table('jadwal_submission_numbers as jsn')
             ->leftJoin('jadwal_submission_number_points as jsnp', function ($join) {
                 $join->on('jsnp.submission_id', '=', 'jsn.id')
@@ -801,30 +784,62 @@ class JadwalReportController extends Controller
             $task->calculated_value = round($rawValue, 2);
             $task->user_obtain_number = $userNumber;
         }
+        $displayFields = $this->displayFieldsMonthlySummary($request);
         if ($returnDataOnly) {
             // Return data array instead of view
             return [
                 'report_submision_data' => $report_submision_data,
                 'taskReport' => $taskReport,
-                'clientName' => $clientName,
-                'monthName' => $monthName,
-                'year'  => $year,
-            ];
+            ] + $displayFields;
         }
     
         return view('admin.report.result-monthlyJadwalSummary', [
             'report_submision_data' => $report_submision_data,
             'taskReport' => $taskReport,
-            'clientName' => $clientName,
-            'monthName' => $monthName,
-            'year'  => $year,
             'view_type' => 'web'    
-        ]);
+        ] + $displayFields);
+    }
+    private function displayFieldsMonthlySummary(Request $request)
+    {
+        $displayHierarchyLevels = json_decode($request->input('displayHierarchyLevels', '[]'), true);
+        $hierarchyLevels = $request->input('hierarchy_levels', []);
+        $placementParams = [
+            'client_id'     => $request->client_id,
+            'org_level_id'  => $request->level,
+            'org_detail_id' => !empty($hierarchyLevels) ? end($hierarchyLevels) : null,
+            'dept_id'       => $request->department_id,
+            'is_nigran'     => $request->role_selection === 'Nigran' ? 1 : 0,
+        ];
+        // Get responsible name (clean string)
+        $responsibleName = $this->placementProfileData($placementParams);
+        return [
+            'displayHierarchyLevels' => $displayHierarchyLevels,
+            'departmentName'         => $request->department_id ? ($request->departmentName ?? '') : '',
+            'clientName'             => $request->clientName ?? null,
+            'responsibilty'          => $request->role_selection . ' ' . ($request->levelName ?? ''),
+            'monthName'              => $request->monthName,
+            'year'                   => $request->year,
+            'responsibleName'        => $responsibleName,
+        ];
+    }
+    private function placementProfileData($params)
+    {
+        $response = $this->kpisApiService->getPlacementTransactions($params);
+        $placements = $response['data']['placementTransactions'] ?? [];
+        // No placement found → return default
+        if (empty($placements)) {
+            return 'Name Not Set';
+        }
+        $profile = $placements[0]['placement_profile'] ?? [];
+
+        $name = $profile['name'] ?? 'Name Not Set';
+        $father = $profile['father_name'] ?? '';
+        return trim("$name $father");
     }
     public function downloadMonthlySummaryExcel(Request $request)
     {
         $reportData = $this->monthlyGetJadwalSummaryReport($request, true);
-
+        $reportData['view_type'] = 'excel';
         return Excel::download(
             new MonthlySummaryExport($reportData),
             'monthly_summary_'.$request->year.'_'.$request->month.'.xlsx'
@@ -833,14 +848,9 @@ class JadwalReportController extends Controller
     public function downloadMonthlySummaryPdf(Request $request)
     {
         $reportData = $this->monthlyGetJadwalSummaryReport($request, true);
-        $html = view('admin.report.result-monthlyJadwalSummary', [
-            'report_submision_data' => $reportData['report_submision_data'],
-            'taskReport' => $reportData['taskReport'],
-            'clientName' => $reportData['clientName'],
-            'monthName' => $reportData['monthName'],
-            'year'  => $reportData['year'],
-            'view_type' => 'pdf' 
-        ])->render();
+        $reportData['view_type'] = 'pdf';
+    
+        $html = view('admin.report.result-monthlyJadwalSummary', $reportData)->render();
         try {
             $mpdf = new Mpdf([
                 'mode' => 'utf-8',
