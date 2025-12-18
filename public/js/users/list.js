@@ -24,7 +24,8 @@ $(document).ready(function () {
                 name: null,
                 render: function (data, type, row, meta) {
                     let uniqueId = 'check_' + row.id;
-                    let isChecked = (parseInt(row.schedule_delay) == 1 && (row.deactivated_at == null || row.deactivated_at == "" || row.deactivated_at == "null"))
+                    let isChecked = (parseInt(row.schedule_delay) == 1
+                        && (!row.deactivated_at || row.deactivated_at == "null"))
                         ? 'checked'
                         : '';
 
@@ -50,6 +51,9 @@ $(document).ready(function () {
                 searchable: false,
             },
         ],
+        search: {
+            regex: true
+        },
         initComplete: function () {
             var searchBox = $("#users-table_filter input");
 
@@ -105,10 +109,10 @@ $(document).ready(function () {
         bDestroy: true,
         searching: false,
         ajax: {
-            url: "/keycloak-users-list", 
+            url: "/keycloak-users-list",
             type: "GET",
             data: function (d) {
-                d.username = $("#username-search").val(); 
+                d.username = $("#username-search").val();
             },
         },
         columns: [
