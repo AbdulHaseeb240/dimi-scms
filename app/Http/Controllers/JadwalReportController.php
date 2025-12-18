@@ -130,6 +130,43 @@ class JadwalReportController extends Controller
         }
     }
 
+    private function getPlacementProfileData(Request $request)
+    {
+        $hierarchyLevelsInput = $request->hierarchy_levels;
+        // Handle hierarchy_levels properly (might be array or JSON string)
+        $hierarchyIds = null;
+        if (is_array($hierarchyLevelsInput)) {
+            $hierarchyIds = $hierarchyLevelsInput;
+        } elseif (is_string($hierarchyLevelsInput)) {
+            $decoded = json_decode($hierarchyLevelsInput, true);
+            if (is_array($decoded)) {
+                $hierarchyIds = $decoded;
+            } else {
+                // If it's not JSON, treat as single value
+                $hierarchyIds = [$hierarchyLevelsInput];
+            }
+        }
+        $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
+        $params = [
+            'client_id'     => $request->client_id,
+            'org_level_id'  => $request->level,
+            'org_detail_id' => $lastHierarchyId,
+            'dept_id'       => $request->department_id,
+            // 'is_nigran'     => $request->role_selection === 'Nigran' ? 1 : 0,
+        ];
+
+        $response = $this->kpisApiService->getPlacementTransactions($params);
+        $placement = $response['data']['placementTransactions'] ?? [];
+        $profile = $placement[0]['placement_profile'] ?? [];
+        
+        $name   = $profile['name'] ?? null;
+        $father_name = $profile['father_name'] ?? null;
+        $contactNo = $profile['contact_no'] ?? null;
+        $isEmployee = $placement[0]['is_employee'] ?? null;
+
+        return ['name' => $name, 'father_name' => $father_name, 'contact_no' => $contactNo, 'employee_status' => $isEmployee];
+    }
+
     public function monthlyGetJadwalReport(Request $request)
     {
         $year = $request->year;
@@ -268,6 +305,8 @@ class JadwalReportController extends Controller
         $advance = $jadwal_submission_date->firstWhere('jadwal_type', 1);
         $practical = $jadwal_submission_date->firstWhere('jadwal_type', 2);
 
+        $responsibleName = $this->getPlacementProfileData($request);
+
         return view('admin.report.jadwal-report', compact(
             'groupedResults',
             'advance',
@@ -276,7 +315,8 @@ class JadwalReportController extends Controller
             'year',
             'month',
             'displayHierarchyLevels',
-            'departmentName'
+            'departmentName',
+            'responsibleName'
         ));
     }
 
@@ -430,6 +470,8 @@ class JadwalReportController extends Controller
         $advance = $jadwal_submission_date->firstWhere('jadwal_type', 1);
         $practical = $jadwal_submission_date->firstWhere('jadwal_type', 2);
 
+        $responsibleName = $this->getPlacementProfileData($request);
+
         // Render the PDF view to HTML
         $html = view('admin.report.jadwal-report', compact(
             'groupedResults',
@@ -439,7 +481,8 @@ class JadwalReportController extends Controller
             'year',
             'month',
             'displayHierarchyLevels',
-            'departmentName'
+            'departmentName',
+            'responsibleName'
         ))->render();
 
         // Generate PDF using mPDF with proper Urdu font support
@@ -621,6 +664,8 @@ class JadwalReportController extends Controller
         $advance = $jadwal_submission_date->firstWhere('jadwal_type', 1);
         $practical = $jadwal_submission_date->firstWhere('jadwal_type', 2);
 
+        $responsibleName = $this->getPlacementProfileData($request);
+
         $data = compact(
             'groupedResults',
             'advance',
@@ -629,7 +674,8 @@ class JadwalReportController extends Controller
             'year',
             'month',
             'displayHierarchyLevels',
-            'departmentName'
+            'departmentName',
+            'responsibleName'
         );
 
         $fileName = session('app_locale', 'ENG') === 'URD'

@@ -118,85 +118,64 @@
 
             @if(!empty($displayHierarchyLevels) || isset($departmentName))
             <tr>
-                <td colspan="27" style="background-color:#F0E8FF; padding:12px 10px; border-bottom:3px #000;">
-                    <div style="font-family: 'Alvi Nastaleeq', sans-serif; font-size:17px; text-align:center; line-height:1.7;">
-                        @php
-                            $hierarchy = $displayHierarchyLevels ?? [];
-                            
-                        @endphp
-                        @foreach ($hierarchy as $level)
-                            <span style="display:inline-block; width:18%; min-width:130px; margin:0 0.5%;">
-                                <strong style="color:#000; font-size:18px;">
-                                    {{ $level['herLevel'] ?? '' }}:
-                                </strong>
-                                <span style="font-weight:600; color:#111; margin-left:4px; font-size:18px;">
-                                    {{ $level['herLevelName'] ?? '-' }}
-                                </span>
-                            </span>
-                        @endforeach
-                        @if(isset($departmentName) && $departmentName)
-                            <span style="display:inline-block; width:18%; min-width:130px; margin:0 0.5%;">
-                                <strong style="color:#000; font-size:18px;">
-                                    شعبہ:   <!-- فکس کر دیا، اب ہمیشہ "شعبہ" دکھے گا -->
-                                </strong>
-                                <span style="font-weight:600; color:#111; margin-left:4px; font-size:18px;">
-                                    {{ $departmentName }}
-                                </span>
-                            </span>
-                        @endif
-
-                    </div>
-                </td>
+                @php
+                    $hierarchy = $displayHierarchyLevels ?? [];
+                    $totalItems = count($hierarchy) + (isset($departmentName) && $departmentName ? 1 : 0);
+                    $colspanPerItem = floor(27 / $totalItems);
+                    $extraCols = 27 - ($colspanPerItem * $totalItems);
+                @endphp
+                
+                @foreach ($hierarchy as $index => $level)
+                    <td colspan="{{ $colspanPerItem + ($index < $extraCols ? 1 : 0) }}" class="report-font" align="center" valign="middle" bgcolor="#F0E8FF">
+                        {{ $level['herLevel'] ?? '' }}: {{ $level['herLevelName'] ?? '-' }}
+                    </td>
+                @endforeach
+                
+                @if(isset($departmentName) && $departmentName)
+                    @php
+                        $lastIndex = count($hierarchy);
+                    @endphp
+                    <td colspan="{{ $colspanPerItem + ($lastIndex < $extraCols ? 1 : 0) }}" class="report-font" align="center" valign="middle" bgcolor="#F0E8FF">
+                        {{ session('app_locale', 'ENG') === 'URD' ? 'شعبہ: ' . $departmentName : 'Department: ' . $departmentName }}
+                    </td>
+                @endif
             </tr>
             @endif
-            
+
             <tr>
-                <td colspan="27" style="background-color:#F0E8FF; padding:14px 10px; border-bottom:3px #000;">
-                    <div dir="{{ session('app_locale', 'ENG') === 'URD' ? 'rtl' : 'ltr' }}" 
-                        style="font-family: 'Alvi Nastaleeq', sans-serif; font-size:18px; text-align:center; line-height:1.8;">
-                        <span style="display:inline-block; width:19%; min-width:140px;">
-                            <strong style="font-size:18px; color:#000;">
-                                {{ session('app_locale', 'ENG') === 'URD' ? 'عیسوی ماہ وسن' : 'Gregorian Month & Year' }}:
-                            </strong>
-                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
-                                {{ session('app_locale', 'ENG') === 'URD' 
-                                    ? Carbon::createFromDate($year, $month, 1)->locale('ur')->isoFormat('MMMM, YYYY')
-                                    : date('F, Y', mktime(0, 0, 0, $month, 1, $year)) }}
-                            </span>
-                        </span>
-                        <span style="display:inline-block; width:19%; min-width:140px;">
-                            <strong style="font-size:18px; color:#000;">
-                                {{ session('app_locale', 'ENG') === 'URD' ? 'اجارہ وقت' : 'Working Hours' }}:
-                            </strong>
-                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
-                                {{ $workingHours ?? '' }}
-                            </span>
-                        </span>
-                        <span style="display:inline-block; width:19%; min-width:140px;">
-                            <strong style="font-size:18px; color:#000;">
-                                {{ session('app_locale', 'ENG') === 'URD' ? 'اجیر / غیر اجیر' : 'Employee / Non-Employee' }}:
-                            </strong>
-                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
-                                {{ $employeeStatus ?? '' }}
-                            </span>
-                        </span>
-                        <span style="display:inline-block; width:19%; min-width:140px;">
-                            <strong style="font-size:18px; color:#000;">
-                                {{ session('app_locale', 'ENG') === 'URD' ? 'فون نمبر' : 'Phone Number' }}:
-                            </strong>
-                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
-                                {{ $phoneNumber ?? '' }}
-                            </span>
-                        </span>
-                        <span style="display:inline-block; width:19%; min-width:140px;">
-                            <strong style="font-size:18px; color:#000;">
-                                {{ session('app_locale', 'ENG') === 'URD' ? 'نام مع ولدیت' : 'Full Name' }}:
-                            </strong>
-                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
-                                {{ $fullName ?? '' }}
-                            </span>
-                        </span>
-                    </div>
+                <td colspan="6" class="report-font" align="center" valign="middle" bgcolor="#F0E8FF">
+                    {{ session('app_locale', 'ENG') === 'URD' ? 'عیسوی ماہ وسن' : 'Gregorian Month & Year' }}: 
+                    {{ session('app_locale', 'ENG') === 'URD' 
+                        ? Carbon::createFromDate($year, $month, 1)->locale('ur')->isoFormat('MMMM, YYYY')
+                        : date('F, Y', mktime(0, 0, 0, $month, 1, $year)) }}
+                </td>
+                <td colspan="5" class="report-font" align="center" valign="middle" bgcolor="#F0E8FF">
+                    {{ session('app_locale', 'ENG') === 'URD' ? 'اجارہ وقت' : 'Working Hours' }}: 
+                </td>
+                <td colspan="6" class="report-font" align="center" valign="middle" bgcolor="#F0E8FF">
+                    {{ session('app_locale', 'ENG') === 'URD' ? 'اجیر / غیر اجیر' : 'Employee / Non-Employee' }}: 
+                    {{ 
+                        isset($responsibleName['employee_status'])
+                            ? (session('app_locale', 'ENG') === 'URD' 
+                                ? ($responsibleName['employee_status'] == '1' ? 'اجیر' : 'غیر اجیر')
+                                : ($responsibleName['employee_status'] == '1' ? 'Employee' : 'Non-Employee')
+                            )
+                            : (session('app_locale', 'ENG') === 'URD' ? 'شامل نہیں' : 'Not added')
+                    }}
+                </td>
+                <td colspan="5" class="report-font" align="center" valign="middle" bgcolor="#F0E8FF">
+                    {{ session('app_locale', 'ENG') === 'URD' ? 'فون نمبر' : 'Phone Number' }}: 
+                    {{ $responsibleName['contact_no'] ?? (session('app_locale', 'ENG') === 'URD' ? 'شامل نہیں' : 'Not added') }}
+                </td>
+                <td colspan="5" class="report-font" align="center" valign="middle" bgcolor="#F0E8FF">
+                    {{ session('app_locale', 'ENG') === 'URD' ? 'نام مع ولدیت' : 'Full Name' }}: 
+                    {{ 
+                        $responsibleName['name'] && $responsibleName['father_name'] 
+                            ? $responsibleName['name'] . ' ' . $responsibleName['father_name'] 
+                            : (session('app_locale', 'ENG') === 'URD'
+                                ? 'شامل نہیں'
+                                : 'Not added')
+                    }}
                 </td>
             </tr>
             <tr>

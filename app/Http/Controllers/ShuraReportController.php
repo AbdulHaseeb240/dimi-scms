@@ -129,6 +129,47 @@ class ShuraReportController extends Controller
             ]));
     }
 
+    // Function to fetch user profile
+    private function fetchUserProfile(Request $request)
+    {
+        $profileApi = [
+            'status' => 'error',
+            'message' => 'Service unavailable',
+            'data' => []
+        ];
+
+        try {
+            $params = [];
+
+            // Priority: request se keycloakId > Auth user ka keycloak_id
+            if ($request->filled('keycloakId')) {
+                $params['keycloakId'] = $request->keycloakId;
+            } elseif (Auth::check() && Auth::user()->keycloak_id) {
+                $params['keycloakId'] = Auth::user()->keycloak_id;
+            } else {
+                return $profileApi; // No keycloak ID available
+            }
+
+            $response = Http::withToken($this->token)
+                ->get(env('PROFILE_BASE_URL') . 'get_profile', $params);
+
+            if ($response->successful()) {
+                $json = $response->json();
+                $profileApi = [
+                    'status' => 'success',
+                    'message' => 'Profile fetched successfully',
+                    'data' => $json['data'] ?? $json
+                ];
+            } else {
+                $profileApi['message'] = $response->json()['message'] ?? 'Failed fetching profile';
+            }
+        } catch (\Exception $e) {
+            Log::error('Profile API Error', ['error' => $e->getMessage()]);
+            $profileApi['message'] = 'Service unavailable. Please try again later.';
+        }
+
+        return $profileApi;
+    }
     public function generateShuraJadwalReport(Request $request)
     {
         $user_id = session('user_role_levels')['user_id'] ?? null;
@@ -151,51 +192,10 @@ class ShuraReportController extends Controller
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $records->groupBy('date');
 
-        // Profile API fetch
-        $profileApi = [];
-        try {
-            $params = [];
-
-            if ($request->keycloakId) {
-                $params['keycloakId'] = $request->keycloakId;
-            }
-
-            if (!isset($params['keycloakId']) && Auth::user()->keycloak_id) {
-                $params['keycloakId'] = Auth::user()->keycloak_id;
-            }
-
-            $response = Http::withToken($this->token)
-                ->get(env('PROFILE_BASE_URL') . 'get_profile', $params);
-
-            if ($response->successful()) {
-                $json = $response->json();
-                $profileApi = [
-                    'status' => 'success',
-                    'message' => 'Profile fetched successfully',
-                    'data' => $json['data'] ?? $json
-                ];
-            } else {
-                $profileApi = [
-                    'status' => 'error',
-                    'message' => $response->json()['message'] ?? 'Failed fetching profile',
-                    'data' => []
-                ];
-            }
-        } catch (\Exception $e) {
-            Log::error('Profile API Error', ['error' => $e->getMessage()]);
-            $profileApi = [
-                'status' => 'error',
-                'message' => 'Service unavailable. Please try again later.',
-                'data' => []
-            ];
-        }
+        $profileApi = $this->fetchUserProfile($request);
 
         // Extract profile data into simpler variables
         $userProfile = $profileApi['data']['user_profile'] ?? [];
-        $begTime = $userProfile['begTime'] ?? null;
-        $endTime = $userProfile['endTime'] ?? null;
-        $workTime = $userProfile['time'] ?? null;
-        $isEmployee = $userProfile['employee_at_dawateislami'] ?? null;
         $phoneNumber = $profileApi['data']['phone'] ?? null;
         $userName = $profileApi['data']['name'] ?? null;
         $userUrduName = $profileApi['data']['urduName'] ?? null;
@@ -208,10 +208,6 @@ class ShuraReportController extends Controller
             'year',
             'month',
             'profileApi',
-            'begTime',
-            'endTime',
-            'workTime',
-            'isEmployee',
             'phoneNumber',
             'userName',
             'userUrduName',
@@ -242,51 +238,10 @@ class ShuraReportController extends Controller
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $records->groupBy('date');
 
-        // Profile API fetch
-        $profileApi = [];
-        try {
-            $params = [];
-
-            if ($request->keycloakId) {
-                $params['keycloakId'] = $request->keycloakId;
-            }
-
-            if (!isset($params['keycloakId']) && Auth::user()->keycloak_id) {
-                $params['keycloakId'] = Auth::user()->keycloak_id;
-            }
-
-            $response = Http::withToken($this->token)
-                ->get(env('PROFILE_BASE_URL') . 'get_profile', $params);
-
-            if ($response->successful()) {
-                $json = $response->json();
-                $profileApi = [
-                    'status' => 'success',
-                    'message' => 'Profile fetched successfully',
-                    'data' => $json['data'] ?? $json
-                ];
-            } else {
-                $profileApi = [
-                    'status' => 'error',
-                    'message' => $response->json()['message'] ?? 'Failed fetching profile',
-                    'data' => []
-                ];
-            }
-        } catch (\Exception $e) {
-            Log::error('Profile API Error', ['error' => $e->getMessage()]);
-            $profileApi = [
-                'status' => 'error',
-                'message' => 'Service unavailable. Please try again later.',
-                'data' => []
-            ];
-        }
+        $profileApi = $this->fetchUserProfile($request);
 
         // Extract profile data into simpler variables
         $userProfile = $profileApi['data']['user_profile'] ?? [];
-        $begTime = $userProfile['begTime'] ?? null;
-        $endTime = $userProfile['endTime'] ?? null;
-        $workTime = $userProfile['time'] ?? null;
-        $isEmployee = $userProfile['employee_at_dawateislami'] ?? null;
         $phoneNumber = $profileApi['data']['phone'] ?? null;
         $userName = $profileApi['data']['name'] ?? null;
         $userUrduName = $profileApi['data']['urduName'] ?? null;
@@ -300,10 +255,6 @@ class ShuraReportController extends Controller
             'year',
             'month',
             'profileApi',
-            'begTime',
-            'endTime',
-            'workTime',
-            'isEmployee',
             'phoneNumber',
             'userName',
             'userUrduName',
@@ -366,51 +317,10 @@ class ShuraReportController extends Controller
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $records->groupBy('date');
 
-        // Profile API fetch
-        $profileApi = [];
-        try {
-            $params = [];
-
-            if ($request->keycloakId) {
-                $params['keycloakId'] = $request->keycloakId;
-            }
-
-            if (!isset($params['keycloakId']) && Auth::user()->keycloak_id) {
-                $params['keycloakId'] = Auth::user()->keycloak_id;
-            }
-
-            $response = Http::withToken($this->token)
-                ->get(env('PROFILE_BASE_URL') . 'get_profile', $params);
-
-            if ($response->successful()) {
-                $json = $response->json();
-                $profileApi = [
-                    'status' => 'success',
-                    'message' => 'Profile fetched successfully',
-                    'data' => $json['data'] ?? $json
-                ];
-            } else {
-                $profileApi = [
-                    'status' => 'error',
-                    'message' => $response->json()['message'] ?? 'Failed fetching profile',
-                    'data' => []
-                ];
-            }
-        } catch (\Exception $e) {
-            Log::error('Profile API Error', ['error' => $e->getMessage()]);
-            $profileApi = [
-                'status' => 'error',
-                'message' => 'Service unavailable. Please try again later.',
-                'data' => []
-            ];
-        }
+        $profileApi = $this->fetchUserProfile($request);
 
         // Extract profile data into simpler variables
         $userProfile = $profileApi['data']['user_profile'] ?? [];
-        $begTime = $userProfile['begTime'] ?? null;
-        $endTime = $userProfile['endTime'] ?? null;
-        $workTime = $userProfile['time'] ?? null;
-        $isEmployee = $userProfile['employee_at_dawateislami'] ?? null;
         $phoneNumber = $profileApi['data']['phone'] ?? null;
         $userName = $profileApi['data']['name'] ?? null;
         $userUrduName = $profileApi['data']['urduName'] ?? null;
@@ -422,10 +332,6 @@ class ShuraReportController extends Controller
             'dates',
             'year',
             'month',
-            'begTime',
-            'endTime',
-            'workTime',
-            'isEmployee',
             'phoneNumber',
             'userName',
             'userUrduName',
