@@ -142,6 +142,14 @@ class JadwalReportController extends Controller
         $hierarchyLevelsInput = $request->hierarchy_levels;
         $lastHierarchyId = !empty($hierarchyLevelsInput) ? end($hierarchyLevelsInput) : null;
 
+        // Get display hierarchy levels for showing in the report
+        $displayHierarchyLevels = json_decode($request->input('displayHierarchyLevels', '[]'), true);
+
+        $departmentName = '';
+        if ($departmentId) {
+            $departmentName = $request->departmentName ?? '';
+        }
+
         $query = DB::table('advance_jadwals')
             ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
             ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
@@ -266,7 +274,9 @@ class JadwalReportController extends Controller
             'practical',
             'dates',
             'year',
-            'month'
+            'month',
+            'displayHierarchyLevels',
+            'departmentName'
         ));
     }
 
@@ -294,6 +304,14 @@ class JadwalReportController extends Controller
             }
         }
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
+
+        // Get display hierarchy levels for showing in the report
+        $displayHierarchyLevels = json_decode($request->input('displayHierarchyLevels', '[]'), true);
+
+        $departmentName = '';
+        if ($departmentId) {
+            $departmentName = $request->departmentName ?? '';
+        }
 
         $query = DB::table('advance_jadwals')
             ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
@@ -419,7 +437,9 @@ class JadwalReportController extends Controller
             'practical',
             'dates',
             'year',
-            'month'
+            'month',
+            'displayHierarchyLevels',
+            'departmentName'
         ))->render();
 
         // Generate PDF using mPDF with proper Urdu font support
@@ -479,6 +499,14 @@ class JadwalReportController extends Controller
             }
         }
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
+
+        // Get display hierarchy levels for showing in the report
+        $displayHierarchyLevels = json_decode($request->input('displayHierarchyLevels', '[]'), true);
+
+        $departmentName = '';
+        if ($departmentId) {
+            $departmentName = $request->departmentName ?? '';
+        }
 
         $query = DB::table('advance_jadwals')
             ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
@@ -599,7 +627,9 @@ class JadwalReportController extends Controller
             'practical',
             'dates',
             'year',
-            'month'
+            'month',
+            'displayHierarchyLevels',
+            'departmentName'
         );
 
         $fileName = session('app_locale', 'ENG') === 'URD'

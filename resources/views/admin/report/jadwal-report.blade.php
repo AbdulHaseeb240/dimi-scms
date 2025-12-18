@@ -115,66 +115,88 @@
                     </font>
                 </td>
             </tr>
+
+            @if(!empty($displayHierarchyLevels) || isset($departmentName))
             <tr>
-                <td class="report-font-heading" align="left" valign="middle" bgcolor="#F0E8FF">  
-                    {{ session('app_locale', 'ENG') === 'URD' ? Carbon::createFromDate($year, $month, 1)->locale('ur')->isoFormat('MMMM, YYYY') : date('F, Y', mktime(0, 0, 0, $month, 1, $year)) }}
-                </td>
-                <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'عیسوی ماہ وسن' : 'Gregorian Month & Year' }}
-                </td>
-                <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'اجارہ وقت' : 'Working Hours' }}
-                </td>
-                <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" colspan="" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'کل وقتی/ جز وقتی' : 'Full Time / Part Time' }}
-                </td>
-                <td class="report-font-heading" colspan="3" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" colspan="4" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'اجیر / غیر اجیر' : 'Employee / Non-Employee' }}
-                </td>
-                <td class="report-font-heading" colspan="4" align="center" valign="middle" bgcolor="#F0E8FF" sdval="122346679" sdnum="1033;"></td>
-                <td class="report-font-heading" colspan="4" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'فون نمبر' : 'Phone Number' }}
-                </td>
-                <td class="report-font-heading" colspan="3" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'نام مع ولدیت' : 'Full Name' }}
+                <td colspan="27" style="background-color:#F0E8FF; padding:12px 10px; border-bottom:3px #000;">
+                    <div style="font-family: 'Alvi Nastaleeq', sans-serif; font-size:17px; text-align:center; line-height:1.7;">
+                        @php
+                            $hierarchy = $displayHierarchyLevels ?? [];
+                            
+                        @endphp
+                        @foreach ($hierarchy as $level)
+                            <span style="display:inline-block; width:18%; min-width:130px; margin:0 0.5%;">
+                                <strong style="color:#000; font-size:18px;">
+                                    {{ $level['herLevel'] ?? '' }}:
+                                </strong>
+                                <span style="font-weight:600; color:#111; margin-left:4px; font-size:18px;">
+                                    {{ $level['herLevelName'] ?? '-' }}
+                                </span>
+                            </span>
+                        @endforeach
+                        @if(isset($departmentName) && $departmentName)
+                            <span style="display:inline-block; width:18%; min-width:130px; margin:0 0.5%;">
+                                <strong style="color:#000; font-size:18px;">
+                                    شعبہ:   <!-- فکس کر دیا، اب ہمیشہ "شعبہ" دکھے گا -->
+                                </strong>
+                                <span style="font-weight:600; color:#111; margin-left:4px; font-size:18px;">
+                                    {{ $departmentName }}
+                                </span>
+                            </span>
+                        @endif
+
+                    </div>
                 </td>
             </tr>
+            @endif
+            
             <tr>
-                <td class="report-font-heading" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'ذیلی حلقہ' : 'Sub-circle' }}
-                </td>
-                <td class="report-font-heading" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'وارڈ/ سب سیکٹر' : 'Ward/Sub Sector' }}
-                </td>
-                <td class="report-font-heading" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'یوسی/ سیکٹر' : 'UC/Sector' }}
-                </td>
-                <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'تحصیل ٹاون' : 'Tehsil Town' }}
-                </td>
-                <td class="report-font-heading" colspan="3" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'ڈسٹرکٹ' : 'District' }}
-                </td>
-                <td class="report-font-heading" colspan="4" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'ڈویژن' : 'Division' }}
-                </td>
-                <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'صوبہ' : 'Province' }}
-                </td>
-                <td class="report-font-heading" colspan="2" align="center" valign="middle" bgcolor="#F0E8FF"></td>
-                <td class="report-font-heading" align="center" valign="middle" bgcolor="#F0E8FF">
-                    {{ session('app_locale', 'ENG') === 'URD' ? 'شعبہ' : 'Department' }}
+                <td colspan="27" style="background-color:#F0E8FF; padding:14px 10px; border-bottom:3px #000;">
+                    <div dir="{{ session('app_locale', 'ENG') === 'URD' ? 'rtl' : 'ltr' }}" 
+                        style="font-family: 'Alvi Nastaleeq', sans-serif; font-size:18px; text-align:center; line-height:1.8;">
+                        <span style="display:inline-block; width:19%; min-width:140px;">
+                            <strong style="font-size:18px; color:#000;">
+                                {{ session('app_locale', 'ENG') === 'URD' ? 'عیسوی ماہ وسن' : 'Gregorian Month & Year' }}:
+                            </strong>
+                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
+                                {{ session('app_locale', 'ENG') === 'URD' 
+                                    ? Carbon::createFromDate($year, $month, 1)->locale('ur')->isoFormat('MMMM, YYYY')
+                                    : date('F, Y', mktime(0, 0, 0, $month, 1, $year)) }}
+                            </span>
+                        </span>
+                        <span style="display:inline-block; width:19%; min-width:140px;">
+                            <strong style="font-size:18px; color:#000;">
+                                {{ session('app_locale', 'ENG') === 'URD' ? 'اجارہ وقت' : 'Working Hours' }}:
+                            </strong>
+                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
+                                {{ $workingHours ?? '' }}
+                            </span>
+                        </span>
+                        <span style="display:inline-block; width:19%; min-width:140px;">
+                            <strong style="font-size:18px; color:#000;">
+                                {{ session('app_locale', 'ENG') === 'URD' ? 'اجیر / غیر اجیر' : 'Employee / Non-Employee' }}:
+                            </strong>
+                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
+                                {{ $employeeStatus ?? '' }}
+                            </span>
+                        </span>
+                        <span style="display:inline-block; width:19%; min-width:140px;">
+                            <strong style="font-size:18px; color:#000;">
+                                {{ session('app_locale', 'ENG') === 'URD' ? 'فون نمبر' : 'Phone Number' }}:
+                            </strong>
+                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
+                                {{ $phoneNumber ?? '' }}
+                            </span>
+                        </span>
+                        <span style="display:inline-block; width:19%; min-width:140px;">
+                            <strong style="font-size:18px; color:#000;">
+                                {{ session('app_locale', 'ENG') === 'URD' ? 'نام مع ولدیت' : 'Full Name' }}:
+                            </strong>
+                            <span style="font-size:19px; font-weight:bold; color:#111; margin-left:5px;">
+                                {{ $fullName ?? '' }}
+                            </span>
+                        </span>
+                    </div>
                 </td>
             </tr>
             <tr>
