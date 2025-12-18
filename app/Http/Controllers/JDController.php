@@ -737,45 +737,106 @@ class JDController extends Controller
     if (!$selectedHlId)
       return [];
 
-    return  AdvanceJadwal::with('role')
+    return AdvanceJadwal::with('role')
       ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
-      ->where('is_practical', 0)
       ->whereYear('date', substr($month, 0, 4))
+      //only for those which dept id match with task dept id
       ->whereMonth('date', substr($month, 5, 2))
-      ->whereIn('task_selected_hd_id', [$selectedHlId, 0])
       ->whereNotNull('task_id')
       // Exclude entries created by the same user with same context
-      ->where(function ($q) use ($user_id, $role_id, $country_id, $client_id, $org_hier_level_id, $hierarchyDetails, $user_dept_id) {
-        $lastHier = end($hierarchyDetails);
-        $q->where(function ($sub) use ($user_id, $role_id, $country_id, $client_id, $org_hier_level_id, $lastHier, $user_dept_id) {
-          $sub->where('advance_jadwals.country_id', '!=', $country_id)
-            ->orWhere('advance_jadwals.client_id', '!=', $client_id)
-            ->orWhere('advance_jadwals.org_hier_level_id', '!=', $org_hier_level_id)
-            ->orWhere('advance_jadwals.hierarchy_details', '!=', $lastHier)
-            ->orWhere('advance_jadwals.user_id', '!=', $user_id)
-            ->orWhere('advance_jadwals.role_id', '!=', $role_id);
+      ->where(function ($q) use ($user_id, $role_id, $country_id, $client_id, $org_hier_level_id, $selectedHlId, $user_dept_id) {
+        $q->where(function ($sub) use ($user_id, $role_id, $country_id, $client_id, $org_hier_level_id, $selectedHlId) {
+            $sub->where('advance_jadwals.country_id', '!=', $country_id)
+                ->orWhere('advance_jadwals.client_id', '!=', $client_id)
+                ->orWhere('advance_jadwals.org_hier_level_id', '!=', $org_hier_level_id)
+                ->orWhere('advance_jadwals.hierarchy_details', '!=', $selectedHlId)
+                ->orWhere('advance_jadwals.user_id', '!=', $user_id)
+                ->orWhere('advance_jadwals.role_id', '!=', $role_id);
         });
-        //  Only add dept check when not null
+        // Dept check, handle NULLs
         if ($user_dept_id) {
-          $q->orWhere('advance_jadwals.user_dept_id', '!=', $user_dept_id);
+            $q->orWhere(function ($subDept) use ($user_dept_id) {
+                $subDept->where('advance_jadwals.user_dept_id', '!=', $user_dept_id)
+                        ->orWhereNull('advance_jadwals.user_dept_id');
+            });
         }
-      })
-      ->where(function ($q) use ($client_id, $org_hier_level_id, $country_id) {
-        //  Match country (or NULL = global)
-        $q->where(function ($sub) use ($country_id) {
-          $sub->whereNull('jadwal_tasks.pms_country_id')
-            ->orWhere('jadwal_tasks.pms_country_id', $country_id);
+    })
+      ->where(function ($q) use ($selectedHlId, $country_id, $client_id, $user_dept_id, $org_hier_level_id) {
+        // ---- Tasks for the same hierarchy ----
+        $q->where(function ($q1) use ($selectedHlId, $country_id, $client_id, $user_dept_id, $org_hier_level_id) {
+          $q1->where('advance_jadwals.task_selected_hd_id', $selectedHlId)
+            ->where('jadwal_tasks.level', $org_hier_level_id)
+            ->whereRaw("FIND_IN_SET(?, advance_jadwals.task_dept_id) > 0", [$user_dept_id])
+            ->where(function ($f1) use ($country_id, $client_id, $user_dept_id) {
+              $f1->where(function ($x) use ($country_id) {
+                $x->whereRaw('JSON_CONTAINS(advance_jadwals.country_id, ?)', ['"' . $country_id . '"'])
+                  ->orWhere('advance_jadwals.country_id', $country_id);
+                })
+                ->where(function ($x) use ($client_id) {
+                  $x->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"'])
+                    ->orWhere('advance_jadwals.client_id', $client_id);
+                })
+                ->where(function ($x) use ($user_dept_id) {
+                  $x->whereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $user_dept_id . '"'])
+                    ->orWhere('advance_jadwals.user_dept_id', $user_dept_id)
+                    ->orWhereRaw("FIND_IN_SET(?, advance_jadwals.task_dept_id) > 0", [$user_dept_id]);
+                });
+            });
         })
-          //  Match client (or NULL = global)
-          ->where(function ($sub) use ($client_id) {
-            $sub->whereNull('jadwal_tasks.client_id')
-              ->orWhere('jadwal_tasks.client_id', $client_id);
-          })
-          //  Match level (or NULL = global)
-          ->where(function ($sub) use ($org_hier_level_id) {
-            $sub->whereNull('jadwal_tasks.level')
-              ->orWhere('jadwal_tasks.level', $org_hier_level_id);
-          });
+        // ---- Tasks for everyone (task_selected_hd_id = 0) ----
+        ->orWhere(function ($q2) use ($country_id, $client_id, $user_dept_id, $org_hier_level_id) {
+          $q2->where('advance_jadwals.task_selected_hd_id', 0)
+            ->where('jadwal_tasks.level', $org_hier_level_id)
+            ->where(function ($f2) use ($country_id, $client_id, $user_dept_id) {
+              // Country filter
+              $f2->where(function ($x) use ($country_id) {
+                $x->where(function ($c) use ($country_id) {
+                  $c->where('advance_jadwals.role_id', RUKNE_SHURA)
+                    ->whereRaw('JSON_CONTAINS(advance_jadwals.country_id, ?)', ['"' . $country_id . '"']);
+                })
+                ->orWhere(function ($c) use ($country_id) {
+                  $c->where('advance_jadwals.role_id', '!=', RUKNE_SHURA)
+                    ->where(function ($y) use ($country_id) {
+                      $y->where('advance_jadwals.country_id', $country_id)
+                        ->orWhere('jadwal_tasks.pms_country_id', $country_id);
+                  });
+                });
+              });
+              // Client filter
+              $f2->where(function ($x) use ($client_id) {
+                $x->where(function ($c) use ($client_id) {
+                  $c->where('advance_jadwals.role_id', RUKNE_SHURA)
+                    ->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"']);
+                })
+                ->orWhere(function ($c) use ($client_id) {
+                  $c->where('advance_jadwals.role_id', '!=', RUKNE_SHURA)
+                  ->where(function ($y) use ($client_id) {
+                    $y->where('advance_jadwals.client_id', $client_id)
+                      ->orWhere('jadwal_tasks.client_id', $client_id);
+                  });
+                });
+              });
+              //Department filter
+              $f2->where(function ($x) use ($user_dept_id) {
+                // ROLE = RUKNE_SHURA (44) → match from user_dept_id (JSON)
+                $x->where(function ($c) use ($user_dept_id) {
+                  $c->where('advance_jadwals.role_id', RUKNE_SHURA)
+                    ->whereRaw(
+                      'JSON_CONTAINS(advance_jadwals.user_dept_id, ?)',
+                      ['"' . $user_dept_id . '"']
+                    );
+                })
+                // ROLE != RUKNE_SHURA → match ONLY from task_dept_id
+                ->orWhere(function ($c) use ($user_dept_id) {
+                  $c->where('advance_jadwals.role_id', '!=', RUKNE_SHURA)
+                    ->whereRaw(
+                      'FIND_IN_SET(?, advance_jadwals.task_dept_id) > 0',
+                      [$user_dept_id]
+                    );
+                });
+              });
+            });
+        });
       })
       ->orderBy('advance_jadwals.id', 'asc')
       ->get()
@@ -1272,7 +1333,8 @@ class JDController extends Controller
       ->where('org_hier_level_id', $org_hier_level_id)
       ->where('country_id', $country_id)
       ->where('client_id', $client_id)
-      ->where('hierarchy_details', $lastOrgHierId);
+      ->where('hierarchy_details', $lastOrgHierId)
+      ->whereNotNull('task_id'); //exclude madani_mshwara
     if ($dept_id) {
       $userTaskIds->where('user_dept_id', $dept_id);
     }
@@ -1296,54 +1358,85 @@ class JDController extends Controller
           ->orWhere(function ($sub) use ($lastOrgHierId, $userTaskIds, $country_id, $client_id, $dept_id, $org_hier_level_id) {
 
             // Tasks for same hierarchy ---
-            $sub->where(function ($q1) use ($lastOrgHierId, $userTaskIds, $country_id, $client_id, $dept_id) {
+            $sub->where(function ($q1) use ($lastOrgHierId, $userTaskIds, $country_id, $client_id, $dept_id,$org_hier_level_id) {
               $q1->where('advance_jadwals.task_selected_hd_id', $lastOrgHierId)
+                ->where('jadwal_tasks.level', $org_hier_level_id)
+                // ->whereRaw("FIND_IN_SET(?, advance_jadwals.task_dept_id) > 0", [$dept_id])
                 ->whereNotIn('advance_jadwals.task_id', $userTaskIds)
                 ->where(function ($f1) use ($country_id, $client_id, $dept_id) {
                   $f1->where(function ($x) use ($country_id) {
                     $x->whereRaw('JSON_CONTAINS(advance_jadwals.country_id, ?)', ['"' . $country_id . '"'])
                       ->orWhere('advance_jadwals.country_id', $country_id);
                   })
-                    ->where(function ($x) use ($client_id) {
-                      $x->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"'])
-                        ->orWhere('advance_jadwals.client_id', $client_id);
-                    })
-                    ->when($dept_id, function ($x) use ($dept_id) {
-                      $x->where(function ($x) use ($dept_id) {
-                        $x->whereNull('advance_jadwals.user_dept_id')
-                          ->orWhereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $dept_id . '"'])
-                          ->orWhere('advance_jadwals.user_dept_id', $dept_id);
-                      });
-                    });
+                  ->where(function ($x) use ($client_id) {
+                    $x->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"'])
+                    ->orWhere('advance_jadwals.client_id', $client_id);
+                  })
+                  ->where(function ($x) use ($dept_id) {
+                    $x->whereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $dept_id . '"'])
+                    ->orWhere('advance_jadwals.user_dept_id', $dept_id)
+                    ->orWhere('task_departments.department_id', $dept_id);
+                  });
                 });
             })
-
-              //  "Everyone" tasks but level-based ---
-              ->orWhere(function ($q2) use ($userTaskIds, $country_id, $client_id, $dept_id, $org_hier_level_id) {
-                $q2->where('advance_jadwals.task_selected_hd_id', 0)
-                  ->where('jadwal_tasks.level', $org_hier_level_id) //  match user's org level
-                  ->whereNotIn('advance_jadwals.task_id', $userTaskIds)
-                  ->where(function ($f2) use ($country_id, $client_id, $dept_id) {
-                    $f2->where(function ($x) use ($country_id) {
-                      $x->whereRaw('JSON_CONTAINS(advance_jadwals.country_id, ?)', ['"' . $country_id . '"'])
-                        ->orWhere('advance_jadwals.country_id', $country_id)
-                        ->orWhere('jadwal_tasks.pms_country_id', $country_id);
+            //  "Everyone" tasks but level-based ---
+            ->orWhere(function ($q2) use ($userTaskIds,$country_id, $client_id,$dept_id,$org_hier_level_id) {
+              $q2->where('advance_jadwals.task_selected_hd_id', 0)
+                ->where('jadwal_tasks.level', $org_hier_level_id)
+                ->whereNotIn('advance_jadwals.task_id', $userTaskIds)
+                ->where(function ($f2) use ($country_id, $client_id, $dept_id) {
+                  /* ================= COUNTRY ================= */
+                  $f2->where(function ($x) use ($country_id) {
+                    $x->where(function ($c) use ($country_id) {
+                      $c->where('advance_jadwals.role_id', RUKNE_SHURA)
+                      ->whereRaw(
+                        'JSON_CONTAINS(advance_jadwals.country_id, ?)',
+                        ['"' . $country_id . '"']
+                      );
                     })
-                      ->where(function ($x) use ($client_id) {
-                        $x->whereRaw('JSON_CONTAINS(advance_jadwals.client_id, ?)', ['"' . $client_id . '"'])
-                          ->orWhere('advance_jadwals.client_id', $client_id)
-                          ->orWhere('jadwal_tasks.client_id', $client_id);
-                      })
-                      ->when($dept_id, function ($x) use ($dept_id) {
-                        $x->where(function ($x) use ($dept_id) {
-                          $x->whereNull('advance_jadwals.user_dept_id')
-                            ->orWhereRaw('JSON_CONTAINS(advance_jadwals.user_dept_id, ?)', ['"' . $dept_id . '"'])
-                            ->orWhere('advance_jadwals.user_dept_id', $dept_id)
-                            ->orWhere('task_departments.department_id', $dept_id);
+                    ->orWhere(function ($c) use ($country_id) {
+                      $c->where('advance_jadwals.role_id', '!=', RUKNE_SHURA)
+                        ->where(function ($y) use ($country_id) {
+                          $y->where('advance_jadwals.country_id', $country_id)
+                          ->orWhere('jadwal_tasks.pms_country_id', $country_id);
                         });
+                    });
+                  });
+                  /* ================= CLIENT ================= */
+                  $f2->where(function ($x) use ($client_id) {
+                    $x->where(function ($c) use ($client_id) {
+                      $c->where('advance_jadwals.role_id', RUKNE_SHURA)
+                      ->whereRaw(
+                        'JSON_CONTAINS(advance_jadwals.client_id, ?)',
+                        ['"' . $client_id . '"']
+                      );
+                    })
+                    ->orWhere(function ($c) use ($client_id) {
+                      $c->where('advance_jadwals.role_id', '!=', RUKNE_SHURA)
+                      ->where(function ($y) use ($client_id) {
+                          $y->where('advance_jadwals.client_id', $client_id)
+                            ->orWhere('jadwal_tasks.client_id', $client_id);
                       });
+                    });
+                  });
+                  /* ================= DEPARTMENT ================= */
+                  $f2->where(function ($x) use ($dept_id) {
+                    $x->where(function ($c) use ($dept_id) {
+                      $c->where('advance_jadwals.role_id', RUKNE_SHURA)
+                        ->whereRaw(
+                          'JSON_CONTAINS(advance_jadwals.user_dept_id, ?)',
+                          ['"' . $dept_id . '"']
+                        );
+                    })
+                    ->orWhere(function ($c) use ($dept_id) {
+                      $c->where('advance_jadwals.role_id', '!=',RUKNE_SHURA)
+                        ->where(function ($y) use ($dept_id) {
+                            $y->where('task_departments.department_id', $dept_id);
+                        });
+                    });
                   });
               });
+            });
           });
       })
       ->where('advance_jadwals.date', $date)
@@ -1518,7 +1611,11 @@ class JDController extends Controller
       $task = $task->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
         ->select('advance_jadwals.*', 'jadwal_tasks.reply_option')
         ->first();
-      $replyOption = $task->reply_option;
+      if ($task) {
+        $replyOption = $task->reply_option;
+      } else {
+        $replyOption = null;
+      }
       $userRoleLevels = session('user_role_levels');
       $country_id = $userRoleLevels['country_id'] ?? null;
       $client_id = $userRoleLevels['client_id'] ?? null;

@@ -253,9 +253,20 @@ $(document).ready(function () {
         }
         // New row HTML
         function newFieldHTML(date, index) {
-            const options = window.workTypes.map(t =>
-                `<option value="${t.heading}" data-id="${t.id}">${t.heading} (Target: ${t.target})</option>`
-            ).join('');
+            const options = window.workTypes.map(t => `
+                <option
+                  value="${t.heading}"
+                  data-id="${t.id}"
+                  data-client-id="${t.client_id ?? ''}"
+                  data-country-id="${t.pms_country_id ?? ''}"
+                  data-dept-id="${t.department_id ?? ''}"
+                  data-meeting-type="${t.meeting_type ?? ''}"
+                  data-level-task="${t.level_task ?? ''}"
+                  data-level-id="${t.level ?? ''}"
+                >
+                  ${t.heading} (Target: ${t.target})
+                </option>
+              `).join('');
             const defaultId = window.workTypes[0]?.id || '';
 
             return `
