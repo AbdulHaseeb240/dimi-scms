@@ -61,16 +61,16 @@
                         @endif
 
                         <div class="button-container">
-                                <button class="btn btn-outline-primary px-4" type="submit">
-                                    <i class="fas fa-eye"></i> Report
-                                </button>
-                                <button type="button" class="btn btn-outline-primary px-4" onclick="downloadPdf()">
-                                    <i class="fas fa-download"></i> PDF
-                                </button>
-                                <button type="button" class="btn btn-outline-primary px-4" onclick="downloadExcel()">
-                                    <i class="fas fa-download"></i> Excel
-                                </button>
-                            </div>
+                            <button type="button" class="btn btn-outline-primary px-4" onclick="viewReport()">
+                                <i class="fas fa-eye"></i> Report
+                            </button>
+                            <button type="button" class="btn btn-outline-primary px-4" onclick="downloadPdf()">
+                                <i class="fas fa-download"></i> PDF
+                            </button>
+                            <button type="button" class="btn btn-outline-primary px-4" onclick="downloadExcel()">
+                                <i class="fas fa-download"></i> Excel
+                            </button>
+                        </div>
                         </form>
                         <!-- Hidden form for PDF download -->
                         <form id="pdfDownloadForm" method="POST" action="{{ route('download.jadwal.report.pdf') }}" style="display: none;">
@@ -82,6 +82,12 @@
                             <input type="hidden" name="level" id="pdf_level">
                             <input type="hidden" name="hierarchy_levels" id="pdf_hierarchy_levels">
                             <input type="hidden" name="department_id" id="pdf_department_id">
+                            <input type="hidden" name="displayHierarchyLevels" id="pdf_displayHierarchyLevels">
+                            <input type="hidden" name="departmentName" id="pdf_departmentName">
+                            <input type="hidden" name="clientName" id="pdf_clientName">
+                            <input type="hidden" name="levelName" id="pdf_levelName">
+                            <input type="hidden" name="role_selection" id="pdf_role_selection">
+                            <input type="hidden" name="monthName" id="pdf_monthName">
                         </form>
 
                         <!-- Hidden form for Excel download -->
@@ -94,6 +100,12 @@
                             <input type="hidden" name="level" id="excel_level">
                             <input type="hidden" name="hierarchy_levels" id="excel_hierarchy_levels">
                             <input type="hidden" name="department_id" id="excel_department_id">
+                            <input type="hidden" name="displayHierarchyLevels" id="excel_displayHierarchyLevels">
+                            <input type="hidden" name="departmentName" id="excel_departmentName">
+                            <input type="hidden" name="clientName" id="excel_clientName">
+                            <input type="hidden" name="levelName" id="excel_levelName">
+                            <input type="hidden" name="role_selection" id="excel_role_selection">
+                            <input type="hidden" name="monthName" id="excel_monthName">
                         </form>
                     </form>
 
@@ -129,6 +141,35 @@
         
         const department_id = document.querySelector('[name="department_id"]').value;
         
+        // Collect display hierarchy levels
+        let displayHierarchyLevels = [];
+        $('select[name="hierarchy_levels[]"]').each(function() {
+            let val = $(this).val();
+            let label = $(this).find("option:selected").text();  
+            let fieldLabel = $(this).prev('label').text().replace(/:$/, '').trim();
+            if (val && label) {
+                displayHierarchyLevels.push({
+                    herLevel: fieldLabel,
+                    herLevelName: label           
+                });
+            }
+        });
+        
+        // Get department name
+        let departmentName = '';
+        if (department_id) {
+            departmentName = $('#department_id option:selected').text();
+        }
+        
+        // Get client name
+        let clientName = $('#client_id option:selected').text();
+        
+        // Get level name
+        let levelName = $('#level option:selected').text();
+        
+        // Get role selection
+        let role_selection = $('#role_selection').val() || 'Shuba Zimadar';
+
         // Set values in hidden form
         document.getElementById('pdf_year').value = year;
         document.getElementById('pdf_month').value = month;
@@ -140,6 +181,14 @@
         document.getElementById('pdf_hierarchy_levels').value = JSON.stringify(hierarchy_levels);
         
         document.getElementById('pdf_department_id').value = department_id;
+        
+        // Add new fields
+        document.getElementById('pdf_displayHierarchyLevels').value = JSON.stringify(displayHierarchyLevels);
+        document.getElementById('pdf_departmentName').value = departmentName;
+        document.getElementById('pdf_clientName').value = clientName;
+        document.getElementById('pdf_levelName').value = levelName;
+        document.getElementById('pdf_role_selection').value = role_selection;
+        document.getElementById('pdf_monthName').value = $('#month option:selected').text();
         
         // Submit the form
         document.getElementById('pdfDownloadForm').submit();
@@ -160,6 +209,35 @@
         
         const department_id = document.querySelector('[name="department_id"]').value;
         
+        // Collect display hierarchy levels
+        let displayHierarchyLevels = [];
+        $('select[name="hierarchy_levels[]"]').each(function() {
+            let val = $(this).val();
+            let label = $(this).find("option:selected").text();  
+            let fieldLabel = $(this).prev('label').text().replace(/:$/, '').trim();
+            if (val && label) {
+                displayHierarchyLevels.push({
+                    herLevel: fieldLabel,
+                    herLevelName: label           
+                });
+            }
+        });
+        
+        // Get department name
+        let departmentName = '';
+        if (department_id) {
+            departmentName = $('#department_id option:selected').text();
+        }
+        
+        // Get client name
+        let clientName = $('#client_id option:selected').text();
+        
+        // Get level name
+        let levelName = $('#level option:selected').text();
+        
+        // Get role selection
+        let role_selection = $('#role_selection').val() || 'Shuba Zimadar';
+
         // Set values in hidden form
         document.getElementById('excel_year').value = year;
         document.getElementById('excel_month').value = month;
@@ -172,8 +250,82 @@
         
         document.getElementById('excel_department_id').value = department_id;
         
+        // Add new fields
+        document.getElementById('excel_displayHierarchyLevels').value = JSON.stringify(displayHierarchyLevels);
+        document.getElementById('excel_departmentName').value = departmentName;
+        document.getElementById('excel_clientName').value = clientName;
+        document.getElementById('excel_levelName').value = levelName;
+        document.getElementById('excel_role_selection').value = role_selection;
+        document.getElementById('excel_monthName').value = $('#month option:selected').text();
+        
         // Submit the form
         document.getElementById('excelDownloadForm').submit();
+    }
+        
+    // Function to handle Report view
+    function viewReport() {
+        let csrf = $('meta[name="csrf-token"]').attr('content');
+
+        // collect hierarchy levels dynamically
+        let hierarchyLevels = [];
+        let displayHierarchyLevels = [];
+        $('select[name="hierarchy_levels[]"]').each(function() {
+            let val = $(this).val();
+            let label = $(this).find("option:selected").text();  
+            let fieldLabel = $(this).prev('label').text().replace(/:$/, '').trim();
+            if (val) hierarchyLevels.push(val);
+            if (label) {
+                displayHierarchyLevels.push({
+                    herLevel: fieldLabel,
+                    herLevelName: label           
+                });
+            }
+        });
+        
+        let data = {
+            _token: csrf,
+            year: $('#year').val(),
+            month: $('#month').val(),
+            monthName : $('#month option:selected').text(),
+            pms_country_id: $('#pms_country_id').val(),
+            client_id: $('#client_id').val(),
+            clientName: $('#client_id option:selected').text(),
+            level: $('#level').val(),
+            levelName: $('#level option:selected').text(),
+            role_selection: $('#role_selection').val() ?? 'Shuba Zimadar', //for rukne shura need Shuba Zimadar
+            department_id: $('#department_id').val(),
+            departmentName: $('#department_id').val() ? $('#department_id option:selected').text() : '',
+            hierarchy_levels: hierarchyLevels,
+            displayHierarchyLevels:JSON.stringify(displayHierarchyLevels),
+        };
+
+        let form = $('<form>', {
+            action: '{{ route('monthly-get.jadwal-report') }}',
+            method: 'POST',
+            target: '_blank'
+        });
+
+        $.each(data, function (key, value) {
+            if (Array.isArray(value)) {
+                value.forEach(v => {
+                    form.append($('<input>', {
+                        type: 'hidden',
+                        name: key + '[]',
+                        value: v
+                    }));
+                });
+            } else {
+                form.append($('<input>', {
+                    type: 'hidden',
+                    name: key,
+                    value: value
+                }));
+            }
+        });
+
+        $('body').append(form);
+        form.submit();
+        form.remove();
     }
 </script>
 <script src="{{ asset('js/report/jadwal-report-form.js') }}"></script>
