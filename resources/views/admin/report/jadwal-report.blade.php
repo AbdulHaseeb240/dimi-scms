@@ -179,10 +179,10 @@
                 </td>
             </tr>
             <tr>
-                <td class="report-font-heading1" colspan="" align="center" valign="middle" bgcolor="#7A68E0">
+                <td class="report-font-heading1" colspan="2" align="center" valign="middle" bgcolor="#7A68E0">
                     {{ session('app_locale', 'ENG') === 'URD' ? 'کل اخراجات' : 'Total Expenses' }}
                 </td>
-                <td class="report-font-heading1" colspan="2" align="center" valign="middle" bgcolor="#7A68E0">
+                <td class="report-font-heading1" colspan="1" align="center" valign="middle" bgcolor="#7A68E0">
                     {{ session('app_locale', 'ENG') === 'URD' ? 'کلومیٹر/کرایہ' : 'Kilometer/Rent' }}
                 </td>
                 <td class="report-font-heading1" align="center" valign="middle" bgcolor="#7A68E0">
