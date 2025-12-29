@@ -84,13 +84,22 @@
                             $roleSelection = $userRoleLevel['user_type'] ?? '';
                             $roleName = session('active_role_name');
                             $org_hier_level_id = $userRoleLevel['org_hier_level_id'] ?? '';
+                            $hierarchy_details = $userRoleLevel['hierarchy_details'] ?? [];  
+                            $lastHierarchy = end($hierarchy_details);
+                            $orgHierId = $lastHierarchy['org_hier_id'] ?? null;
                             $roleHierarchy = '';
-
-                            if (isset($data['authUserPerms'])) {
+                            if (!empty($data['authUserPerms'])) {
                                 foreach ($data['authUserPerms'] as $perm) {
-                                    if ($perm->role_id == $activeRoleId && $perm->user_type == $roleSelection && $perm->org_hier_level_id == $org_hier_level_id) {
-                                        $roleHierarchy = $perm->hierarchy_name ?? '';
-                                        break;
+                                    if ($perm->role_id == $activeRoleId && $perm->user_type == $roleSelection) {
+                                        // Make a local copy of hierarchy_details
+                                        $permHierarchyDetails = $perm->hierarchy_details;
+                                        if (!empty($permHierarchyDetails)) {
+                                            $permLast = end($permHierarchyDetails); 
+                                            if (($permLast['org_hier_id'] ?? null) == $orgHierId) {
+                                                $roleHierarchy = $perm->hierarchy_name;
+                                                break;
+                                            }
+                                        }
                                     }
                                 }
                             }

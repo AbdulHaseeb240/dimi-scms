@@ -122,62 +122,59 @@
                     <label for="role_id">Choose Role:</label>
                     <div style="position: relative;">
                         <i class="ti ti-user user-icon"></i>
-
+                        @php
+                        $activeRoleId = session('active_role_id');
+                        $userRoleLevel = session('user_role_levels') ?? [];
+                        $roleSelection = $userRoleLevel['user_type'] ?? '';
+                        $lastHierarchyId = null;
+                        if (!empty($userRoleLevel['hierarchy_details'])) {
+                            $lastHierarchy = $userRoleLevel['hierarchy_details'][count($userRoleLevel['hierarchy_details']) - 1];
+                            $lastHierarchyId = $lastHierarchy['org_hier_id'] ?? null;
+                        }
+                        @endphp
                         <select name="role_id" id="role_id" class="form-control mt-2" required>
-                            @php
-                            // Get the active role from session
-                            $activeRoleId = session('active_role_id');
-                            $userRoleLevel = session('user_role_levels') ?? [];
-                            $roleSelection = $userRoleLevel['user_type'] ?? '';
-                            @endphp
-                            
-                            @foreach($data['header_roles'] as $role)
-                            @php
-                            $pivot = $role->pivot;
-                            $org_hier_level_id = $pivot->org_hier_level_id ?? '';
-                            $client_id = $pivot->client_id ?? '';
-                            $country_id = $pivot->country_id ?? '';
-                            $user_type = $pivot->role_selection ?? '';
-	                    
-			                $user_dept_id = $pivot->user_dept_id ?? '';
-                            @endphp
-                            @php
-                            $org_hier_level_id = $role->pivot->org_hier_level_id;
-                            $role_id = $role->id;
-
-                            $matchedPerm = collect($data['authUserPerms'])->first(function($perm) use ($org_hier_level_id, $role_id) {
-                            return $perm->org_hier_level_id == $org_hier_level_id && $perm->role_id == $role_id;
-                            });
-
-                            $hierarchy = $matchedPerm->hierarchy_name ?? '';
-                            $client_id = $matchedPerm->client_id ?? '';
-                            $country_id = $matchedPerm->country_id ?? '';
-                            $user_type = $user_type ?? '';
-                            
-                            // Check if this is the currently active role
-                            $isSelected = ($role_id == $activeRoleId && $user_type == $roleSelection);
-                            @endphp
-
-                            <option value="{{ $role->id }}"
-                                data-org-hier-level-id="{{ $org_hier_level_id }}"
-                                data-client-id="{{ $client_id }}"
-                                data-country-id="{{ $country_id }}"
-                                data-user-type="{{ $user_type }}"
-                                data-user-dept-id="{{ $user_dept_id }}"
-                                {{ $isSelected ? 'selected' : '' }}>
-                                {{ $role->name }} 
-                                @if(!empty($pivot->role_selection) || !empty($hierarchy))
-                                    @if(!empty($pivot->role_selection))
-                                        ({{ $pivot->role_selection }})
+                            @foreach($data['authUserPerms'] as $perm)
+                                @php
+                                    $permHierarchy = $perm->hierarchy_details ? json_decode(json_encode($perm->hierarchy_details), true) : [];
+                                    $permLastId = !empty($permHierarchy) ? $permHierarchy[count($permHierarchy) - 1]['org_hier_id'] : null;
+                        
+                                    $isSelected = (
+                                        $perm->role_id == $activeRoleId &&
+                                        $perm->user_type == $roleSelection &&
+                                        $permLastId == $lastHierarchyId
+                                    );
+                        
+                                    // Safe fallback for orgHierId attribute
+                                    $orgHierId = null;
+                                    if (!empty($perm->hierarchy_details)) {
+                                        foreach ($perm->hierarchy_details as $detail) {
+                                            if (isset($detail['org_hier_level_id']) && $detail['org_hier_level_id'] == $perm->org_hier_level_id) {
+                                                $orgHierId = $detail['org_hier_id'];
+                                                break;
+                                            }
+                                        }
+                                    }
+                                @endphp
+                        
+                                <option value="{{ $perm->role_id }}"
+                                        data-org-hier-level-id="{{ $perm->org_hier_level_id }}"
+                                        data-client-id="{{ $perm->client_id }}"
+                                        data-country-id="{{ $perm->country_id }}"
+                                        data-user-type="{{ $perm->user_type }}"
+                                        data-user-dept-id="{{ $perm->user_dept_id }}"
+                                        data-org-hd-id="{{ $orgHierId }}"
+                                        {{ $isSelected ? 'selected' : '' }}>
+                                    {{ $perm->role->role_name }}
+                                    @if(!empty($perm->user_type))
+                                        ({{ $perm->user_type }})
                                     @endif
-                                    @if(!empty($pivot->role_selection) && !empty($hierarchy))
+                                    @if(!empty($perm->user_type) && !empty($perm->hierarchy_name))
                                         -
                                     @endif
-                                    @if(!empty($hierarchy))
-                                        ({{ $hierarchy }})
+                                    @if(!empty($perm->hierarchy_name))
+                                        ({{ $perm->hierarchy_name }})
                                     @endif
-                                @endif
-                            </option>
+                                </option>
                             @endforeach
                         </select>
 
@@ -206,7 +203,8 @@
             client_id: selected.data('client-id'),
             country_id: selected.data('country-id'),
             user_type: selected.data('user-type'),
-            user_dept_id: selected.data('user-dept-id')
+            user_dept_id: selected.data('user-dept-id'),
+            org_hd_id : selected.data('org-hd-id'),
         };
         $.ajax({
             url: '{{ route("store.role") }}',

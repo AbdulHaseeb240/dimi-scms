@@ -277,6 +277,20 @@ class RoleController extends Controller
                     }
                 });
             })
+            ->when($request->org_hd_id, function ($q) use ($request) {
+                $orgHierIds = is_array($request->org_hd_id)
+                    ? $request->org_hd_id
+                    : [$request->org_hd_id];
+            
+                $q->where(function ($query) use ($orgHierIds) {
+                    foreach ($orgHierIds as $id) {
+                        $query->orWhereRaw(
+                            "JSON_CONTAINS(hierarchy_details, ?)",
+                            [json_encode(['org_hier_id' => (string) $id])]
+                        );
+                    }
+                });
+            })
             ->latest('id')
             ->first();
         session([

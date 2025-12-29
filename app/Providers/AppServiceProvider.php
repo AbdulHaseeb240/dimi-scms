@@ -75,7 +75,7 @@ class AppServiceProvider extends ServiceProvider
                 $user = Auth::user();
 
                 $data['header_roles'] = $user->roles;
-                $data['authUserPerms'] = AuthUserPerms::where('user_id', $user->id)
+                $data['authUserPerms'] = AuthUserPerms::with('role:id,name as role_name')->where('user_id', $user->id)
                     ->latest('id')
                     ->get();
 
