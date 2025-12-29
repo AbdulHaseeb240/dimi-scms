@@ -35,7 +35,13 @@ class AuthUserPerms extends Model
     ];
 
     protected $otherColumnList = [];
-
+     /**
+     * Get role details
+     */
+    public function role()
+    {
+        return $this->belongsTo(Role::class, 'role_id', 'id');
+    }
     /**
      * The attributes excluded from the model's JSON form.
      *
