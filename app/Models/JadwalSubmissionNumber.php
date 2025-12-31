@@ -28,4 +28,8 @@ class JadwalSubmissionNumber extends Model
     {
         return $this->hasMany(JadwalSubmissionNumberPoint::class, 'submission_id');
     }
+    public function createdByUser()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
 }

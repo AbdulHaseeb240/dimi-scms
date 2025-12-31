@@ -44,7 +44,8 @@ class JDController extends Controller
     $this->middleware('permission:jadwal-submit-practical-jadwal', ['only' => ['submitPracticalJadwal']]);
     $this->middleware('permission:jd-submission-no', ['only' => ['createJdSubmissionsNo']]);
     $this->middleware('permission:jd-submission-no-store', ['only' => ['storeJdSubmissionNumber']]);
-
+    $this->middleware('permission:jd-submission-no-store', ['only' => ['storeJdSubmissionNumber']]);
+    $this->middleware('permission:jd-submission-no-store', ['only' => ['storeJdSubmissionNumber']]);
     $this->middleware('permission:bulk-advance-jadwal-entry', ['only' => ['bulk_create_advance_jadwal']]);
     $this->middleware('permission:jadwal-bulk-store-advance-shura', ['only' => ['bulk_storeAdvanceJadwal']]);
   }
@@ -2214,11 +2215,13 @@ class JDController extends Controller
       'level'          => $request->level,
       'jadwal_type'    => $request->jadwal_type,
     ];
+    $matchData = $baseData;
+    unset($matchData['year'], $matchData['month']); 
     $user_id = Auth::id();
     DB::beginTransaction();
     try {
       //  Mark previous records as not latest
-      JadwalSubmissionNumber::where($baseData)->update(['is_latest' => 0]);
+      JadwalSubmissionNumber::where($matchData)->update(['is_latest' => 0]);
       //  Create the new latest record
       $submission = JadwalSubmissionNumber::create($baseData + ['is_latest' => 1, 'created_by' => $user_id]);
       // Save point settings
@@ -2236,5 +2239,85 @@ class JDController extends Controller
       DB::rollBack();
       return redirect()->back()->with('error', 'Something went wrong: ' . $e->getMessage());
     }
+  }
+  public function listJdSubmissionsNo(Request $request)
+  {
+    if ($request->ajax()) {
+      $query = JadwalSubmissionNumber::with('createdByUser')
+      ->select('id', 'year', 'month', 'role_selection', 'pms_country_id', 'client_id', 'department_id', 'level', 'jadwal_type', 'is_latest', 'created_by', 'created_at')
+      ->orderBy('is_latest', 'desc')
+      ->orderBy('created_at', 'desc');
+      if (Auth::id() != 1) {
+        $query->where('created_by', Auth::id());
+      }
+      return DataTables::of($query)
+      ->addColumn('country_name', function ($row) {
+        $country = $this->kpisApiService->getCountries(['activate' => 1])['data'] ?? [];
+        $country = collect($country)->firstWhere('id', $row->pms_country_id);
+        return $country['name'] ?? $row->pms_country_id;
+      })
+      ->addColumn('client_name', function ($row) {
+        $clients = $this->kpisApiService->getOneCountry($row->pms_country_id)['data']['clients'] ?? [];
+        $client = collect($clients)->firstWhere('id', $row->client_id);
+        return $client['client_name'] ?? $row->client_id;
+      })
+      ->addColumn('department_name', function ($row) {
+        $departments = $this->kpisApiService->getClientDepartments($row->client_id)['data']['data']['clientDepartments'] ?? [];
+        foreach ($departments as $dept) {
+            if ($dept['department']['id'] == $row->department_id) {
+                return $dept['department']['dept_name'];
+            }
+        }
+        return $row->department_id;
+      })
+      ->addColumn('level_name', function ($row) {
+        $levels = $this->kpisApiService->getOrgHierarchyLevelChild([
+            'client_id' => $row->client_id,
+            'order_by' => 'order',
+            'order_type' => 'asc',
+            'activate' => 1
+        ])['data'] ?? [];
+        $level = collect($levels)->firstWhere('id', $row->level);
+        return $level['hl_name'] ?? $row->level;
+      })
+      ->addColumn('jadwal_type_name', function ($row) {
+        return match ($row->jadwal_type) {
+          1 => 'Advance Schedule',
+          2 => 'Practical Schedule',
+          default => 'Unknown',
+        };
+      })
+      ->addColumn('year_month', fn($row) => $row->year.'-'.str_pad($row->month,2,'0',STR_PAD_LEFT))
+      ->addColumn('status', fn($row) => $row->is_latest ? '<span class="badge bg-success">Latest</span>' : '<span class="badge bg-secondary">Old</span>')
+      ->addColumn('created_by', fn($row) => $row->createdByUser->account_title ?? 'Unknown')
+      ->addColumn('action', fn($row) => '<button type="button" class="btn btn-light-primary icon-btn b-r-4 view-btn" data-id="'.$row->id.'" data-bs-toggle="modal" data-bs-target="#submissionDetailModal"><i class="ti ti-eye text-primary"></i></button>')
+      ->rawColumns(['status','action'])
+      ->editColumn('created_at', function ($row) {
+        return $row->created_at->format('Y-m-d H:i');
+      })
+      ->make(true);
+    }
+    return view('admin.jd-submission-number.list');
+  }
+  public function submissionPointSettings(Request $request)
+  {
+    $submissionId = $request->query('id');
+    if (!$submissionId) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Submission ID is required.'
+        ]);
+    }
+    $submission = JadwalSubmissionNumber::with('pointSettings')->find($submissionId);
+    if (!$submission) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Submission not found.'
+        ]);
+    }
+    return response()->json([
+        'success' => true,
+        'point_settings' => $submission->pointSettings ?? []
+    ]);
   }
 }

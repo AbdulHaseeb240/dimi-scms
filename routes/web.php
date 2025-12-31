@@ -186,9 +186,12 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     Route::post('/jadwal/submit-shura-practical-jadwal', [RukneShura::class, 'submitPracticalJadwal'])->name('jadwal.submit-shura-practical-jadwal');
     Route::post('/attendance-shuraPracticalJadwal', [RukneShura::class, 'saveAttendancePracticalJadwal'])->name('event-attendance.shuraPracticalJadwal');
     Route::post('/advance-jadwal/shura/get-dates', [RukneShura::class, 'getDates'])->name('advance.jadwal.shura.getDates');
+    //schedule assign number
     Route::get('/jd/submission-number', [JDController::class, 'createJdSubmissionsNo'])->name('jd.submission.no');
     Route::post('/jd/submission-number', [JDController::class, 'storeJdSubmissionNumber'])
     ->name('jd.submission.no.store');
+    Route::get('/jd/submission-number-list', [JDController::class, 'listJdSubmissionsNo'])->name('list.submission.no');    
+    Route::get('/submission/point/settings', [JDController::class, 'submissionPointSettings'])->name('submission.point.settings');
     //monthly summary Report 
     Route::get('monthly-summary-report', [JadwalReportController::class, 'monthlySummaryReport'])
     ->name('monthly.summaryJadwal.report');
