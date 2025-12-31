@@ -44,8 +44,8 @@ class JDController extends Controller
     $this->middleware('permission:jadwal-submit-practical-jadwal', ['only' => ['submitPracticalJadwal']]);
     $this->middleware('permission:jd-submission-no', ['only' => ['createJdSubmissionsNo']]);
     $this->middleware('permission:jd-submission-no-store', ['only' => ['storeJdSubmissionNumber']]);
-    $this->middleware('permission:jd-submission-no-store', ['only' => ['storeJdSubmissionNumber']]);
-    $this->middleware('permission:jd-submission-no-store', ['only' => ['storeJdSubmissionNumber']]);
+    $this->middleware('permission:list-submission-number', ['only' => ['listJdSubmissionsNo']]);
+    $this->middleware('permission:submission-point-settings', ['only' => ['submissionPointSettings']]);
     $this->middleware('permission:bulk-advance-jadwal-entry', ['only' => ['bulk_create_advance_jadwal']]);
     $this->middleware('permission:jadwal-bulk-store-advance-shura', ['only' => ['bulk_storeAdvanceJadwal']]);
   }
