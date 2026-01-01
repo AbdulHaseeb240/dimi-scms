@@ -12,7 +12,7 @@
     //     }
     // }
     // Listen for changes in the parent_id select
-    parentIdSelect.addEventListener('change', toggleUrlRequired);
+    // parentIdSelect.addEventListener('change', toggleUrlRequired);
 
     // Initial check when the page loads
     // toggleUrlRequired();
