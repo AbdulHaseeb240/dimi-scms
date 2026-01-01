@@ -4,19 +4,18 @@
     const urlInput = document.getElementById('url');
 
     // Function to update the required state of the URL field based on the Parent Menu selection
-    function toggleUrlRequired() {
-        if (parentIdSelect.value === "") {
-            urlInput.removeAttribute('required');
-        } else {
-            urlInput.setAttribute('required', 'required');
-        }
-    }
-
+    // function toggleUrlRequired() {
+    //     if (parentIdSelect.value === "") {
+    //         urlInput.removeAttribute('required');
+    //     } else {
+    //         urlInput.setAttribute('required', 'required');
+    //     }
+    // }
     // Listen for changes in the parent_id select
     parentIdSelect.addEventListener('change', toggleUrlRequired);
 
     // Initial check when the page loads
-    toggleUrlRequired();
+    // toggleUrlRequired();
     document.addEventListener('DOMContentLoaded', function () {
         const parentCheckboxes = document.querySelectorAll('.parent-checkbox');
 
