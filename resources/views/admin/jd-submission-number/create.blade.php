@@ -73,7 +73,7 @@
                     @include('partials.breadcrumb')
                 </div>
                 <div class="col-12 col-md text-md-end">
-                    {{-- <a href="{{ route('task.index') }}" class="btn btn-outline-primary b-r-22">List View</a> --}}
+                    <a href="{{ route('list.submission.no') }}" class="btn btn-outline-primary b-r-22">List View</a>
                 </div>
             </div>
             <div class="col-12">
