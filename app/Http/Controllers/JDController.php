@@ -2243,59 +2243,91 @@ class JDController extends Controller
   public function listJdSubmissionsNo(Request $request)
   {
     if ($request->ajax()) {
-      $query = JadwalSubmissionNumber::with('createdByUser')
-      ->select('id', 'year', 'month', 'role_selection', 'pms_country_id', 'client_id', 'department_id', 'level', 'jadwal_type', 'is_latest', 'created_by', 'created_at')
-      ->orderBy('is_latest', 'desc')
-      ->orderBy('created_at', 'desc');
-      if (Auth::id() != 1) {
-        $query->where('created_by', Auth::id());
-      }
-      return DataTables::of($query)
-      ->addColumn('country_name', function ($row) {
-        $country = $this->kpisApiService->getCountries(['activate' => 1])['data'] ?? [];
-        $country = collect($country)->firstWhere('id', $row->pms_country_id);
-        return $country['name'] ?? $row->pms_country_id;
-      })
-      ->addColumn('client_name', function ($row) {
-        $clients = $this->kpisApiService->getOneCountry($row->pms_country_id)['data']['clients'] ?? [];
-        $client = collect($clients)->firstWhere('id', $row->client_id);
-        return $client['client_name'] ?? $row->client_id;
-      })
-      ->addColumn('department_name', function ($row) {
-        $departments = $this->kpisApiService->getClientDepartments($row->client_id)['data']['data']['clientDepartments'] ?? [];
-        foreach ($departments as $dept) {
-            if ($dept['department']['id'] == $row->department_id) {
-                return $dept['department']['dept_name'];
-            }
+        $query = JadwalSubmissionNumber::with('createdByUser')
+            ->select('id','year','month','role_selection','pms_country_id','client_id',
+                    'department_id','level','jadwal_type','is_latest','created_by','created_at')
+            ->orderBy('is_latest','desc')
+            ->orderBy('created_at','desc');
+        if (Auth::id() != 1) {
+            $query->where('created_by', Auth::id());
         }
-        return $row->department_id;
-      })
-      ->addColumn('level_name', function ($row) {
-        $levels = $this->kpisApiService->getOrgHierarchyLevelChild([
-            'client_id' => $row->client_id,
-            'order_by' => 'order',
-            'order_type' => 'asc',
-            'activate' => 1
-        ])['data'] ?? [];
-        $level = collect($levels)->firstWhere('id', $row->level);
-        return $level['hl_name'] ?? $row->level;
-      })
-      ->addColumn('jadwal_type_name', function ($row) {
-        return match ($row->jadwal_type) {
-          1 => 'Advance Schedule',
-          2 => 'Practical Schedule',
-          default => 'Unknown',
-        };
-      })
-      ->addColumn('year_month', fn($row) => $row->year.'-'.str_pad($row->month,2,'0',STR_PAD_LEFT))
-      ->addColumn('status', fn($row) => $row->is_latest ? '<span class="badge bg-success">Latest</span>' : '<span class="badge bg-secondary">Old</span>')
-      ->addColumn('created_by', fn($row) => $row->createdByUser->account_title ?? 'Unknown')
-      ->addColumn('action', fn($row) => '<button type="button" class="btn btn-light-primary icon-btn b-r-4 view-btn" data-id="'.$row->id.'" data-bs-toggle="modal" data-bs-target="#submissionDetailModal"><i class="ti ti-eye text-primary"></i></button>')
-      ->rawColumns(['status','action'])
-      ->editColumn('created_at', function ($row) {
-        return $row->created_at->format('Y-m-d H:i');
-      })
-      ->make(true);
+        //  PRE-LOAD LOOKUP DATA (ONLY ONCE)
+        $countries = collect(
+            $this->kpisApiService->getCountries(['activate' => 1])['data'] ?? []
+        );
+        $clientsByCountry = [];
+        $departmentsByClient = [];
+        $levelsByClient = [];
+        return DataTables::of($query)
+            ->addColumn('country_name', function ($row) use ($countries) {
+                return optional(
+                    $countries->firstWhere('id', $row->pms_country_id)
+                )['name'] ?? $row->pms_country_id;
+            })
+            ->addColumn('client_name', function ($row) use (&$clientsByCountry) {
+                if (! isset($clientsByCountry[$row->pms_country_id])) {
+                    $clientsByCountry[$row->pms_country_id] =
+                        collect($this->kpisApiService->getOneCountry($row->pms_country_id)['data']['clients'] ?? []);
+                }
+                $client = $clientsByCountry[$row->pms_country_id]
+                    ->firstWhere('id', $row->client_id);
+                return $client['client_name'] ?? $row->client_id;
+            })
+            ->addColumn('department_name', function ($row) use (&$departmentsByClient) {
+                if (! isset($departmentsByClient[$row->client_id])) {
+                    $departmentsByClient[$row->client_id] =
+                        $this->kpisApiService->getClientDepartments($row->client_id)['data']['data']['clientDepartments'] ?? [];
+                }
+                foreach ($departmentsByClient[$row->client_id] as $dept) {
+                    if ($dept['department']['id'] == $row->department_id) {
+                        return $dept['department']['dept_name'];
+                    }
+                }
+                return $row->department_id;
+            })
+            ->addColumn('level_name', function ($row) use (&$levelsByClient) {
+                if (! isset($levelsByClient[$row->client_id])) {
+                    $levelsByClient[$row->client_id] =
+                        collect($this->kpisApiService->getOrgHierarchyLevelChild([
+                                'client_id' => $row->client_id,
+                                'order_by' => 'order',
+                                'order_type' => 'asc',
+                                'activate' => 1
+                            ])['data'] ?? []
+                        );
+                }
+                $level = $levelsByClient[$row->client_id]->firstWhere('id', $row->level);
+                return $level['hl_name'] ?? $row->level;
+            })
+            ->addColumn('jadwal_type_name', fn($row) => match ($row->jadwal_type) {
+                1 => 'Advance Schedule',
+                2 => 'Practical Schedule',
+                default => 'Unknown',
+            })
+            ->addColumn('year_month', fn($row) =>
+                $row->year.'-'.str_pad($row->month,2,'0',STR_PAD_LEFT)
+            )
+            ->addColumn('status', fn($row) =>
+                $row->is_latest
+                    ? '<span class="badge bg-success">Latest</span>'
+                    : '<span class="badge bg-secondary">Old</span>'
+            )
+            ->addColumn('created_by', fn($row) =>
+                $row->createdByUser->account_title ?? 'Unknown'
+            )
+            ->addColumn('action', fn($row) =>
+                '<button type="button" class="btn btn-light-primary icon-btn b-r-4 view-btn"
+                    data-id="'.$row->id.'"
+                    data-bs-toggle="modal"
+                    data-bs-target="#submissionDetailModal">
+                    <i class="ti ti-eye text-primary"></i>
+                </button>'
+            )
+            ->rawColumns(['status','action'])
+            ->editColumn('created_at', fn($row) =>
+                $row->created_at->format('Y-m-d H:i')
+            )
+            ->make(true);
     }
     return view('admin.jd-submission-number.list');
   }
