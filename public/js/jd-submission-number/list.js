@@ -131,10 +131,12 @@ $(document).ready(function () {
                                 <small class="text-muted">Client</small>
                                 <div class="fw-semibold">${rowData.client_name}</div>
                             </div>
-                            <div class="col-md-4">
-                                <small class="text-muted">Department</small>
-                                <div class="fw-semibold">${rowData.department_name}</div>
-                            </div>
+                            ${rowData.department_name ? `
+                                <div class="col-md-4">
+                                    <small class="text-muted">Department</small>
+                                    <div class="fw-semibold">${rowData.department_name}</div>
+                                </div>
+                                ` : ''}
                             <div class="col-md-4">
                                 <small class="text-muted">Level</small>
                                 <div class="fw-semibold">${rowData.level_name}</div>
