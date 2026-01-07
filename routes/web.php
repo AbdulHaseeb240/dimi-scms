@@ -205,7 +205,7 @@ Route::group(['middleware' => ['auth', 'role.permission']], function () {  // Us
     //bulk advance jadwal
     Route::get('bulk-advance-jadwal-entry', [JDController::class, 'bulk_create_advance_jadwal'])->name('bulk-advance.jadwal.entry');
     Route::post('jadwal/bulk-store-advance-entry', [JDController::class, 'bulk_storeAdvanceJadwal'])->name('jadwal.bulk-store.advance.shura');
-    Route::get('/jadwal/get-work-types', [JDController::class, 'getWorkTypesAjax'])->name('jadwal.getWorkTypesAjax');
+    Route::post('/jadwal/get-work-types', [JDController::class, 'getWorkTypesAjax'])->name('jadwal.getWorkTypesAjax');
     //jadwal Monthly Report
     Route::get('jadwal-report', [JadwalReportController::class, 'monthlyCreateJadwalreport'])->name('monthly.jadwal.report');
     Route::post('/jadwal-report/pdf', [JadwalReportController::class, 'downloadJadwalReportPdf'])->name('download.jadwal.report.pdf');

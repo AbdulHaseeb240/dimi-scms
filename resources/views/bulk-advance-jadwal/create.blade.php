@@ -170,6 +170,7 @@
         window.jadwalGetDatesUrl = '{{ route("advance.jadwal.getDates") }}';
         window.csrfToken = '{{ csrf_token() }}';
         window.getWorkTypes = '{{ route("jadwal.getWorkTypesAjax") }}';
+        window.csrfToken = '{{ csrf_token() }}';
     </script>
     @if (!empty($error))
     <script>
