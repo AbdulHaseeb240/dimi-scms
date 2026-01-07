@@ -403,6 +403,7 @@ class RukneShura extends Controller
   }
   private function getWorkTypes($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month = null)
   {
+    // dd($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month);
     // Decode JSON if coming as string
     foreach (['country_id', 'client_id', 'user_dept_id', 'hierarchyDetails'] as $var) {
       if (is_string($$var)) {
@@ -426,10 +427,10 @@ class RukneShura extends Controller
     //  Base query
     $query = JadwalAssign::query()->where('is_latest', 0)->where('role_id', $role_id);
     // Filters
-    if ($year && $monthNum) {
-      $query->where('jadwal_assigns.year', $year)
-        ->where('jadwal_assigns.month', $monthNum);
-    }
+    // if ($year && $monthNum) {
+    //   $query->where('jadwal_assigns.year', $year)
+    //     ->where('jadwal_assigns.month', $monthNum);
+    // }
     if (!empty($country_id)) {
       $query->where(function ($q) use ($country_id) {
         $q->whereIn('jadwal_assigns.pms_country_id', $country_id)

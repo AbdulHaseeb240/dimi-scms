@@ -41,22 +41,19 @@
                             @csrf
                             <div class="col-12 mt-3 p-3 border rounded field-container">
                                 <div class="row g-3">
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
+                                        <label>Work Time</label>
+                                        <select name="work_time" id="work_time" class="form-control">
+                                            <option value="">Select Work Time</option>
+                                            <option value="all">All</option>
+                                            <option value="1">Daily</option>
+                                            <option value="2">Weekly</option>
+                                            <option value="3">Monthly</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
                                         <label>Work</label>
                                         <select class="select-basic-multiple-four form-select" name="work[]" id="work_drop" multiple required>
-                                            @foreach ($workTypes as $workType)
-                                            <option value="{{ $workType['heading'] }}"
-                                                data-id="{{ $workType['id'] }}"
-                                                data-country-id="{{ $workType['pms_country_id'] }}"
-                                                data-client-id="{{ $workType['client_id'] }}"
-                                                data-level-id="{{ $workType['level'] }}"
-                                                data-dept-id="{{ $workType['department_id'] }}"
-                                                data-meeting-type="{{ $workType['meeting_type'] }}"
-                                                data-level-task="{{ $workType['level_task'] }}">
-                                                {{ ucfirst($workType['heading']) }}
-                                                (Target: {{ $workType['target'] }})
-                                            </option>
-                                            @endforeach
                                         </select>
 
                                         <!-- Hidden input for storing selected task_ids as comma-separated -->
@@ -65,13 +62,13 @@
                                     </div>
 
                                     <!-- Place -->
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <label>Place</label>
                                         <input class="form-control" name="place" type="text" placeholder="Enter the place">
                                     </div>
 
                                     <!-- Multiple Dates -->
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <label>Select Dates</label>
                                         <div class="input-group">
                                             <input type="text" class="form-control" id="multiDates" placeholder="Select Date">
@@ -94,15 +91,15 @@
 
                                 <!-- Extra Info -->
                                 <div class="row g-3 mt-3">
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <label>Start Time</label>
                                         <input class="form-control" name="start_time" type="time">
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <label>End Time</label>
                                         <input class="form-control" name="end_time" type="time">
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <label>More Information</label>
                                         <input class="form-control" name="more_info" type="text" placeholder="Enter details">
                                     </div>
@@ -172,7 +169,7 @@
     <script>
         window.jadwalGetDatesUrl = '{{ route("advance.jadwal.getDates") }}';
         window.csrfToken = '{{ csrf_token() }}';
-        window.workTypes = @json($workTypes);
+        window.getWorkTypes = '{{ route("jadwal.getWorkTypesAjax") }}';
     </script>
     @if (!empty($error))
     <script>
