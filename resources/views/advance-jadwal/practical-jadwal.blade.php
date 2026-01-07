@@ -456,8 +456,17 @@
                             data-submit-url="{{ route('jadwal.submit-practical-jadwal') }}"
                            data-event-attendance-url = "{{ route('event-attendance.practicalJadwal') }}"
                             data-csrf-token="{{ csrf_token() }}">
-                            <table class="table table-bordered table-hover align-middle mb-0 mt-2"
-                                style="background-color: #F3F3F3;">
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <button id="prev-date-top" class="btn btn-outline-primary b-r-22 fw-bolder px-3" type="button" title="Previous Date">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <button id="next-date-top" class="btn btn-outline-primary b-r-22 fw-bolder px-3" type="button" title="Next Date">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            
+                            <table class="table table-bordered table-hover align-middle mb-0 mt-2">
                                 <thead>
                                     <tr>
                                         <th>Work</th>
