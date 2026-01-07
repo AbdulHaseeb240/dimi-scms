@@ -1,5 +1,56 @@
 
 $(document).ready(function () {
+    $('#work_time').on('change', function () {
+        const workTime = $(this).val();
+        const workDrop = $('#work_drop');
+        const taskIdsContainer = $('#taskIdsContainer');
+        workDrop.empty(); 
+        taskIdsContainer.empty();
+        if (workTime) {
+            $.ajax({
+                url: window.getWorkTypes,
+                data: { work_time: workTime },
+                dataType: 'json',
+                success: function (data) {
+                    if (data.length > 0) {
+                        data.forEach(function (item) {
+                            const option = $('<option>')
+                                .val(item.heading)
+                                .attr('data-id', item.id)
+                                .attr('data-country-id', item.pms_country_id)
+                                .attr('data-client-id', item.client_id)
+                                .attr('data-level-id', item.level)
+                                .attr('data-dept-id', item.department_id)
+                                .attr('data-meeting-type', item.meeting_type)
+                                .attr('data-level-task', item.level_task)
+                                .text(item.heading + ' (Target: ' + item.target + ')');
+    
+                            workDrop.append(option);
+                        });
+    
+                        workDrop.prop('disabled', false).trigger('change');
+                    } else {
+                        // No data found
+                        workDrop
+                            .append($('<option>', {
+                                text: 'No work found',
+                                disabled: true,
+                                selected: true
+                            }))
+                            .prop('disabled', true);
+                    }
+                }
+            });
+        } else {
+            workDrop
+                .append($('<option>', {
+                    text: 'No work found',
+                    disabled: true,
+                    selected: true
+                }))
+                .prop('disabled', true);
+        }
+    });
     $('#work_drop').on('change', function () {
         const selectedOptions = $(this).find('option:selected');
         const container = document.getElementById("taskIdsContainer");

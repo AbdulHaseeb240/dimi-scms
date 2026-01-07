@@ -48,6 +48,7 @@ class JDController extends Controller
     $this->middleware('permission:submission-point-settings', ['only' => ['submissionPointSettings']]);
     $this->middleware('permission:bulk-advance-jadwal-entry', ['only' => ['bulk_create_advance_jadwal']]);
     $this->middleware('permission:jadwal-bulk-store-advance-shura', ['only' => ['bulk_storeAdvanceJadwal']]);
+    $this->middleware('permission:jadwal-get-work-types', ['only' => ['getWorkTypesAjax']]);
   }
   public function index(Request $request)
   {
@@ -361,7 +362,7 @@ class JDController extends Controller
     }
 
     // 🔹 WorkTypes load
-    $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
+    $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id, $work_time = null);
 
     // 🔹 Month + Dates + Saved Entries
     $user_id = Auth::id();
@@ -401,7 +402,7 @@ class JDController extends Controller
 
 
     // 🔹 WorkTypes load
-    $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
+    $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id, $work_time = null);
 
     // 🔹 Dates + Saved Entries
     $user_id = Auth::id();
@@ -481,7 +482,7 @@ class JDController extends Controller
     return $query->first();
   }
 
-  private function getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id)
+  private function getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id,$work_time)
   {
     $query = JadwalAssign::where('jadwal_assigns.pms_country_id', $country_id)
       ->where('jadwal_assigns.client_id', $client_id)
@@ -497,6 +498,9 @@ class JDController extends Controller
 
     return $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
       ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
+      ->when($work_time, function ($q) use ($work_time) {
+        $q->where('jadwal_tasks.work_time', $work_time);
+      })
       ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id')
       ->selectRaw('jadwal_tasks.id,jadwal_tasks.heading,jadwal_tasks.target,jadwal_tasks.pms_country_id,jadwal_tasks.client_id,
       jadwal_tasks.level,jadwal_tasks.level_task,jadwal_tasks.meeting_type,GROUP_CONCAT(DISTINCT task_departments.department_id ORDER BY task_departments.department_id SEPARATOR ",") AS department_ids
@@ -517,7 +521,7 @@ class JDController extends Controller
       })
       ->toArray();
   }
-  private function getWorkTypesShura($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month = null)
+  private function getWorkTypesShura($country_id, $client_id, $hierarchyDetails, $user_dept_id, $month = null, $work_time = null)
   {
     // Decode JSON if coming as string
     foreach (['country_id', 'client_id', 'user_dept_id', 'hierarchyDetails'] as $var) {
@@ -542,10 +546,10 @@ class JDController extends Controller
     //  Base query
     $query = JadwalAssign::query()->where('is_latest', 0)->where('role_id', $role_id);
     // Filters
-    if ($year && $monthNum) {
-      $query->where('jadwal_assigns.year', $year)
-        ->where('jadwal_assigns.month', $monthNum);
-    }
+    // if ($year && $monthNum) {
+    //   $query->where('jadwal_assigns.year', $year)
+    //     ->where('jadwal_assigns.month', $monthNum);
+    // }
     if (!empty($country_id)) {
       $query->where(function ($q) use ($country_id) {
         $q->whereIn('jadwal_assigns.pms_country_id', $country_id)
@@ -571,6 +575,9 @@ class JDController extends Controller
     // Final join + select
     return  $query->join('jadwal_works', 'jadwal_assigns.jadwal_id', '=', 'jadwal_works.jadwal_id')
       ->join('jadwal_tasks', 'jadwal_works.jadwal_task_id', '=', 'jadwal_tasks.id')
+      ->when($work_time, function ($q) use ($work_time) {
+        $q->where('jadwal_tasks.work_time', $work_time);
+      })
       ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id')
       ->selectRaw('
                 jadwal_tasks.id,
@@ -2031,6 +2038,7 @@ class JDController extends Controller
 
     $ad_month = substr($selectedMonth, 5, 2);
     $ad_year = substr($selectedMonth, 0, 4);
+    $work_time = $request->input('work_time');
     $result = $this->checkJadwalPermission($country_id, $client_id, $user_dept_id, $user_type, $org_hier_level_id, $hierarchyDetails, $ad_month, $ad_year);
     if (!empty($result)) {
       if ($result->jadwal_permission == 2) {
@@ -2041,13 +2049,6 @@ class JDController extends Controller
           'usedWorkTypes' => [],
         ])->with('error', 'You don’t have permission to fill this!');
       }
-    }
-
-    // 🔹 WorkTypes load
-    if (in_array($role_id, [44, 45, 111])) {
-      $workTypes = $this->getWorkTypesShura($country_id, $client_id, $hierarchyDetails, $user_dept_id, $ad_month);
-    } else {
-      $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id);
     }
     // 🔹 Month + Dates + Saved Entries
     $user_id = Auth::id();
@@ -2064,7 +2065,6 @@ class JDController extends Controller
     return view(
       'bulk-advance-jadwal.create',
       compact(
-        'workTypes',
         'dates',
         'savedEntries',
         'usedWorkTypes',
@@ -2174,6 +2174,32 @@ class JDController extends Controller
 
 
     return redirect()->back()->with('success', 'All entries saved successfully!');
+  }
+  public function getWorkTypesAjax(Request $request)
+  {
+    $work_time = $request->input('work_time');
+    $userRoleLevels = session('user_role_levels');
+
+    $role_id = $userRoleLevels['role_id'] ?? '';
+    $country_id = $userRoleLevels['country_id'] ?? null;
+    $client_id = $userRoleLevels['client_id'] ?? null;
+    $user_dept_id = $userRoleLevels['user_dept_id'] ?? null;
+    $user_type = $userRoleLevels['user_type'] ?? null;
+    $org_hier_level_id = $userRoleLevels['org_hier_level_id'] ?? null;
+    $hierarchy_details = $userRoleLevels['hierarchy_details'] ?? [];
+    $hierarchyDetails = is_array($hierarchy_details) ? array_column($hierarchy_details, 'org_hier_id') : [];
+
+    $workTypes = [];
+    $work_time = $work_time === 'all' ? null : $work_time;
+    // if (!empty($work_time)) {
+    if (in_array($role_id, [44, 45, 111])) {
+        $workTypes = $this->getWorkTypesShura($country_id, $client_id, $hierarchyDetails, $user_dept_id, now()->format('m'), $work_time);
+    } else {
+        $workTypes = $this->getWorkTypes($country_id, $client_id, $org_hier_level_id, $user_type, $hierarchyDetails, $user_dept_id, $work_time);
+    }
+    // }
+
+      return response()->json($workTypes);
   }
   public function createJdSubmissionsNo()
   {
