@@ -9,7 +9,11 @@ $(document).ready(function () {
         if (workTime) {
             $.ajax({
                 url: window.getWorkTypes,
-                data: { work_time: workTime },
+                type: 'POST',
+                data: {
+                    work_time: workTime,
+                    _token: window.csrfToken
+                },
                 dataType: 'json',
                 success: function (data) {
                     if (data.length > 0) {
