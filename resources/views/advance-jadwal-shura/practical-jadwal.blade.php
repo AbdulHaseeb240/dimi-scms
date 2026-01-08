@@ -5,68 +5,21 @@
 
 @section('css')
     <style>
-        .calendar-button-row {
+        #prev-date-top,
+        #next-date-top {
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
             display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: space-between;
             align-items: center;
-        }
-
-        .calendar-button-row .btn {
-            height: 40px;
-            min-width: 120px;
-            font-size: 14px;
-            padding: 0 16px;
-            border-radius: 22px;
-            display: flex;
             justify-content: center;
-            align-items: center;
-            text-align: center;
-            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
         }
 
-        .calendar-button-row .btn svg {
-            flex-shrink: 0;
-        }
-
-        /* Desktop and Tablet (min-width: 769px) */
-        @media (min-width: 769px) {
-            .calendar-button-row {
-                flex-wrap: nowrap;
-            }
-
-            .calendar-button-row .col-md-4 {
-                flex: 1;
-                display: flex;
-                justify-content: center;
-            }
-
-            .calendar-button-row .btn {
-                width: 100%;
-                max-width: 200px;
-            }
-        }
-
-        /* Mobile (max-width: 768px) */
-        @media (max-width: 768px) {
-            .calendar-button-row {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .calendar-button-row .col-md-4 {
-                width: 100%;
-                margin-bottom: 10px;
-            }
-
-            .calendar-button-row .btn {
-                width: 100%;
-                max-width: 100%;
-                font-size: 13px;
-                padding: 0 12px;
-            }
-        }
         .tasks-table {
             margin-top: 20px;
         }
@@ -253,11 +206,6 @@
                 margin-right: 8px;
             }
 
-
-
-
-
-
             /* Questions row styling for mobile */
             .questions-row {
                 background-color: #f8f9fa;
@@ -413,8 +361,16 @@
                         <div class="row calendar-button-row align-items-center mb-4 text-center text-md-start">
                             <!-- Selected Date -->
                             <div class="col-md-4 col-12 mb-3 mb-md-0 d-flex justify-content-md-start justify-content-center">
-                                <div id="selected-date" class="btn btn-outline-primary b-r-22 fw-bolder px-4">
-                                    {{ now()->format('Y-m-d') }}
+                                <div class="d-flex align-items-center gap-2">
+                                    <button id="prev-date-top" class="btn btn-outline-primary b-r-22 fw-bolder px-3 d-flex align-items-center justify-content-center" type="button" title="Previous Date" aria-label="Previous Date">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <div id="selected-date" class="btn btn-outline-primary b-r-22 fw-bolder px-4">
+                                        {{ now()->format('Y-m-d') }}
+                                    </div>
+                                    <button id="next-date-top" class="btn btn-outline-primary b-r-22 fw-bolder px-3 d-flex align-items-center justify-content-center" type="button" title="Next Date" aria-label="Next Date">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
                                 </div>
                             </div>
 
@@ -456,6 +412,7 @@
                             data-submit-url="{{ route('jadwal.submit-shura-practical-jadwal') }}"
                             data-event-attendance-url = "{{ route('event-attendance.shuraPracticalJadwal') }}"
                             data-csrf-token="{{ csrf_token() }}">
+                        
                             <table class="table table-bordered table-hover align-middle mb-0 mt-2"
                                 style="background-color: #F3F3F3;">
                                 <thead>
