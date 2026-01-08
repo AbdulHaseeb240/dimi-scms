@@ -25,6 +25,7 @@ $(document).ready(function () {
                 $("#selected-date").text(pickedDate);
                 localStorage.setItem('selectedDate', pickedDate);
                 loadTasks(pickedDate);
+                updateNavigationButtons(); // Update button states after date change
             }
         }
     });
@@ -32,6 +33,44 @@ $(document).ready(function () {
     $("#selected-date").on("click", function () {
         datePicker.open();
     });
+
+    function updateNavigationButtons() {
+        const current = new Date(selectedDate);
+        const min = new Date(previousMonthStart);
+        const max = new Date(today);
+
+        toggleBtn('#prev-date, #prev-date-top', current <= min);
+        toggleBtn('#next-date, #next-date-top', current >= max);
+
+        $('#table-date-display, #selected-date').text(selectedDate);
+    }
+
+    function toggleBtn(selector, disabled) {
+        $(selector).prop('disabled', disabled)
+                .toggleClass('disabled', disabled);
+    }
+
+    function changeDate(days) {
+        let newDate = new Date(selectedDate);
+        newDate.setDate(newDate.getDate() + days);
+
+        if (newDate < new Date(previousMonthStart) || newDate > new Date(today)) return;
+
+        selectedDate = newDate.toISOString().split('T')[0];
+        localStorage.setItem('selectedDate', selectedDate);
+        
+        datePicker.setDate(selectedDate);
+
+        loadTasks(selectedDate);
+        updateNavigationButtons();
+    }
+
+    // All buttons handled in one place
+    $('#next-date, #next-date-top').on('click', () => changeDate(1));
+    $('#prev-date, #prev-date-top').on('click', () => changeDate(-1));
+
+    // Init
+    updateNavigationButtons();
 
     function loadTasks(date) {
         console.log('Loading tasks for date:', date);
@@ -826,6 +865,7 @@ $(document).ready(function () {
 
     // Ensure tasks load on page refresh
     loadTasks(selectedDate);
+    updateNavigationButtons(); // Update button states after initial load
     $(document).on('change', '.attendance-radio, .task-attendance-radio', function () {
         let $this = $(this);
         let status        = $this.val() === "yes" ? 1 : 0;
