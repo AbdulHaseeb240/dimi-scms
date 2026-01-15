@@ -90,12 +90,17 @@ $(document).ready(function () {
                 // Show success toast
                 showToast('success', 'JD Assign successfully!');
 
-                var ruknVal = $('input[name="rukny_shura_dept"]').val();
-
-                if (ruknVal === "true") {
+                var shuraDeptVal = $('input[name="rukny_shura_dept"]').val();
+                var ownShuraVal = $('input[name="rukny_shura"]').val();
+                if (shuraDeptVal === "true") {
                     setTimeout(function () {
                         window.location.href = '/jd-assign-rukn-shura-dept';
                     }, 1000);
+                } else if (ownShuraVal === "true") {
+                    setTimeout(function () {
+                        window.location.href = '/jd-assign-rukn-shura';
+                    }, 1000);
+                
                 } else {
                     setTimeout(function () {
                         window.location.href = '/jd-assign/create';

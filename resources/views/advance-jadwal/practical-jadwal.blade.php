@@ -86,39 +86,44 @@
             .tasks-table th:nth-child(1),
             .tasks-table td:nth-child(1) {
                 /* Work */
-                width: 25%;
+                width: 20%;
             }
 
             .tasks-table th:nth-child(2),
             .tasks-table td:nth-child(2) {
                 /* Place */
-                width: 12%;
+                width: 17%;
             }
 
             .tasks-table th:nth-child(3),
             .tasks-table td:nth-child(3) {
-                /* Start Time */
+                /* Department Name*/
                 width: 12%;
             }
 
             .tasks-table th:nth-child(4),
             .tasks-table td:nth-child(4) {
-                /* End Time */
+                /* Start Time */
                 width: 12%;
             }
 
             .tasks-table th:nth-child(5),
             .tasks-table td:nth-child(5) {
-                /* More Info */
-                width: 20%;
+                /* End time */
+                width: 12%;
             }
 
             .tasks-table th:nth-child(6),
             .tasks-table td:nth-child(6) {
-                /* Reply */
-                width: 19%;
+                /* more info */
+                width: 16%;
             }
-
+            
+            .tasks-table th:nth-child(7),
+            .tasks-table td:nth-child(7) {
+                /* Reply */
+                width: 11%;
+            }
             /* Modal aur button styling */
             .modal .form-control {
                 margin-bottom: 10px;
@@ -462,6 +467,7 @@
                                     <tr>
                                         <th>Work</th>
                                         <th>Place</th>
+                                        <th>Department</th>
                                         <th>Start Time</th>
                                         <th>End Time</th>
                                         <th>More Info</th>
@@ -494,19 +500,35 @@
                                                     <option value="">Select Work</option>
                                                     @foreach ($workTypes as $work)
                                                         <option value="{{ $work['heading'] }}"
-                                                            data-task-id="{{ $work['id'] }}">{{ $work['heading'] }}
-                                                            (Target:{{ $work['target'] }})
+                                                            data-task-id="{{ $work['id'] }}"
+                                                            data-client-id="{{ $work['client_id'] }}"
+                                                            data-country-id="{{ $work['pms_country_id'] }}"
+                                                            data-dept-id="{{ $work['department_id'] }}"
+                                                            data-meeting-type="{{ $work['meeting_type'] }}"
+                                                            data-level-task="{{ $work['level_task'] }}"
+                                                            data-level-id="{{ $work['level'] }}"
+                                                            data-task-selected-hl-id="{{ $work['task_selected_hd_id'] ?? '' }}">
+                                                            {{ $work['heading'] }}(Target:{{ $work['target'] }})
                                                         </option>
                                                     @endforeach
                                                 </select>
                                                 <input type="hidden" name="task_id" id="task_id">
+                                                <input type="hidden" name="task_dept_id" id="task_dept_id">
                                                 <div class="error-message" id="work-error">Please select a work</div>
                                             </div>
                                             <div class="mb-3">
                                                 <label for="place" class="form-label">Place:</label>
-                                                <input type="text" id="place" name="place" class="form-control"
-                                                    required>
+                                                <input type="text" id="place" name="place" class="form-control">
                                                 <div class="error-message" id="place-error">Please enter a place</div>
+                                            </div>
+                                            <div class="mb-3" id="hierarchy-container" style="display: none;">
+                                                <label for="hierarchy" class="form-label">Hierarchy:</label>
+                                                <select id="hd_id" name="hd_id" class="form-select"></select>
+                                            </div>
+                                            
+                                            <div class="mb-3" id="department-container" style="display: none;">
+                                                <label for="department" class="form-label">Department:</label>
+                                                <input type="text" id="department" name="department" class="form-control" readonly>
                                             </div>
                                             <div class="mb-3">
                                                 <label for="more_details" class="form-label">More Details:</label>
@@ -529,13 +551,17 @@
                         </div>
                     </div>
     </main>
-    @php $lastOrgHierId = collect(session('user_role_levels.hierarchy_details'))->last()['org_hier_id'] ?? null @endphp
+    @php
+    $lastOrgHierId = collect(session('user_role_levels.hierarchy_details'))->last()['org_hier_id'] ?? null;
+    $role_selection = session('user_role_levels.user_type');
+    @endphp
 @endsection
 
 @section('script')
     <script>
         window.workTypes = @json($workTypes);
         window.lastOrgHierId = @json($lastOrgHierId);
+        window.role_selection = @json($role_selection);
     </script>
     <script src="{{ asset('js/practical-jadwal/practical-jadwal.js') }}"></script>
 @endsection

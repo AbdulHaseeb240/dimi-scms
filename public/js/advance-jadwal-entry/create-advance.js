@@ -13,9 +13,10 @@ $(document).ready(function () {
         const date = container.data('date');
         const index = container.data('index');
 
-        const hlIdInputName = `task_selected_hd_id[${date}][${index}]`;
-        const task_selected_hd_id = $(`input[name="${hlIdInputName}"]`).val();
-
+        // const hlIdInputName = `task_selected_hd_id[${date}][${index}]`;
+        // const task_selected_hd_id = $(`input[name="${hlIdInputName}"]`).val();
+        const task_selected_hd_id = selectedOption.data('task-selected-hl-id');
+        const assign_task_other_user = selectedOption.data('assign-task')
         container.find('.org-hier-select, .dept-display').remove();
         container.find('input[name^="place"]').closest('.col-md-3').show();
 
@@ -101,9 +102,10 @@ $(document).ready(function () {
                     method: 'GET',
                     success: function (response) {
                         if (response && response.hlDetails && Object.keys(response.hlDetails).length > 0) {
+                            const isDisabled = assign_task_other_user ? 'disabled' : '';
                             let html = `
                             <div class="col-md-3 org-hier-select">
-                                <select name="org_hierarchy[${date}][${index}]" class="form-control">
+                                <select name="org_hierarchy[${date}][${index}]" class="form-control" ${isDisabled}>
                         `;
                             $.each(response.hlDetails, function (key, value) {
                                 const selected = (task_selected_hd_id != null && task_selected_hd_id == key)

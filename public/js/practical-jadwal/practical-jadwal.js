@@ -61,7 +61,7 @@ $(document).ready(function () {
                                            name="attendance_${uniqueId}"
                                            data-advance-jd-id="${uniqueId}" 
                                            data-mashwara-id="${task.madni_mashwara_id}"
-                                           data-hierarchy-detail-id = "${task.hierarchy_details}"
+                                           data-hierarchy-detail-id = "${window.lastOrgHierId}"
                                            type="radio" value="yes" ${task.event_attendance_status === '1' ? 'checked' : ''}>
                                     <label class="form-check-label" for="yes_${uniqueId}">Yes</label>
                                 </div>
@@ -71,7 +71,7 @@ $(document).ready(function () {
                                            name="attendance_${uniqueId}"
                                            data-advance-jd-id="${uniqueId}" 
                                            data-mashwara-id="${task.madni_mashwara_id}"
-                                           data-hierarchy-detail-id = "${task.hierarchy_details}"
+                                           data-hierarchy-detail-id = "${window.lastOrgHierId}"
                                            type="radio" value="no" ${task.event_attendance_status === '0' ? 'checked' : ''}>
                                    <label class="form-check-label" for="no_${uniqueId}">
                                         No 
@@ -88,7 +88,7 @@ $(document).ready(function () {
                             replyContent = `
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input f-s-18 reply-radio task-attendance-radio" id="yes_${task.id}" name="reply_${task.id}" type="radio" value="yes" ${task.reply_value === '1' ? 'checked' : ''}  data-advance-jd-id="${task.id}" data-mashwara-id="${task.madni_mashwara_id}"
-                                    data-hierarchy-detail-id = "${task.hierarchy_details}" ${task.event_attendance_status === '1' ? 'checked' : ''}>
+                                    data-hierarchy-detail-id = "${window.lastOrgHierId}" ${task.event_attendance_status === '1' ? 'checked' : ''}>
                                     <label class="form-check-label" for="yes_${task.id}">Yes</label>
                                 </div>
                                 <div class="form-check form-check-inline">
@@ -143,17 +143,29 @@ $(document).ready(function () {
                                 `;
                             showQuestions = task.total && task.get && !isNaN(task.total) && !isNaN(task.get) && parseFloat(task.total) > 0 && parseFloat(task.get) > 0;
                         }
-                        
-                        const bgColor = (task.task_selected_hd_id != null  && (task.task_selected_hd_id === 0 || task.task_selected_hd_id == window.lastOrgHierId)) ? ((task.role_id === RUKNE_SHURA || task.role_id === NIGRAN_RUKNE_SHURA) ? '#fab5ee' : '#f3f4c6') : 'transparent';
+                        const isHierarchyMatched = task.task_selected_hd_id != null && (task.task_selected_hd_id === 0 || task.task_selected_hd_id == window.lastOrgHierId);
+                        const isShubaZimadar = window.role_selection === 'Shuba Zimadar';
+                        let bgColor = 'transparent';
+                        if (isHierarchyMatched && isShubaZimadar) {
+                            bgColor = (task.role_id === RUKNE_SHURA || task.role_id === NIGRAN_RUKNE_SHURA) ? '#fab5ee' : '#f3f4c6';
+                        }
+                        const effectiveHdId = task.task_selected_hd_id ?? task.task_assigned_hd_id ?? '';
+                        const isReadonlyHierarchyWise = isHierarchyMatched ? 'readonly' : '';
                         rows += `
                             <tr style="background-color: ${bgColor};" class="${task.mashwara_subject ? 'table-success' : ''}${task.task_selected_hd_id != null ? 'rukne-shura-assign' : ''}" data-task-id="${task.id}" data-reply-option="${task.reply_option}">
-                                <input type="hidden" class="task_selected_hd_id" value="${task.task_selected_hd_id ?? ''}">  
+                                <input type="hidden" class="task_selected_hd_id" value="${effectiveHdId}"> 
+                                <input type="hidden" class="pms_country_id" value="${task.pms_country_id ?? ''}">
+                                <input type="hidden" class="client_id" value="${task.client_id ?? ''}">
+                                <input type="hidden" class="level_id" value="${task.level ?? ''}">
+                                <input type="hidden" class="level_task" value="${task.level_task ?? ''}">
+                                <input type="hidden" class="meeting_type" value="${task.meeting_type ?? ''}">
+                                <input type="hidden" class="department_id" value="${(task.department_ids || []).join(',')}">
                                 <td data-label="Work">${task.work ?? task.mashwara_subject}</td>
                                 <td data-label="Place">${task.place ?? ''}</td>
-                                <td data-label="Start Time"><input type="time" class="form-control start-time" value="${task.start_time ?? ''}" ${isReadonly}></td>
+                                <td data-label="Start Time"><input type="time" class="form-control start-time" value="${task.start_time ?? ''}" ${isReadonly} ${isReadonlyHierarchyWise}></td>
                                 <td data-label="End Time"><input type="time" class="form-control end-time" value="${task.end_time ?? ''}"></td>
                                 <td data-label="More Info">
-                                    <textarea rows="2" class="form-control more-info" placeholder="More Info" ${isReadonly}>${task.more_info ?? ''}</textarea>
+                                    <textarea rows="2" class="form-control more-info" placeholder="More Info" ${isReadonly} ${isReadonlyHierarchyWise}>${task.more_info ?? ''}</textarea>
                                     <div class="error-message error-message-more-info"></div>
                                 </td>
                                 <td data-label="Reply">${replyContent}</td>
@@ -164,18 +176,37 @@ $(document).ready(function () {
                         if (task.reply_option == 1 || task.reply_option == 2 || task.reply_option == 3) {
                             rows += `
                                 <tr class="alternate-row hidden" data-task-id="${task.id}">
-                                    <td colspan="6">
+                                    <td colspan="7">
                                         <div class="row">
-                                            <div class="col-md-4">
+                                            <div class="col-md-2">
                                                 <select class="form-control select-work" name="select_work_${task.id}" data-task-id="${task.id}">
                                                     <option value="">Select the Work</option>
-                                                    ${window.workTypes ? window.workTypes.map(work => `<option value="${work.heading}" data-task-id="${work.id}">${work.heading} (Target: ${work.target})</option>`).join('') : ''}
+                                                    ${window.workTypes ? window.workTypes.map(work => `
+                                                    <option value="${work.heading}" data-task-id="${work.id}"
+                                                    data-client-id="${work.client_id || ''}"
+                                                    data-country-id="${work.pms_country_id || ''}"
+                                                    data-dept-id="${work.department_id || ''}"
+                                                    data-level-id="${work.level || ''}"
+                                                    data-meeting-type="${work.meeting_type || ''}"
+                                                    data-level-task="${work.level_task || ''}"
+                                                    data-dept-id="${work.dept_id || ''}"
+                                                    data-task-selected-hd-id="${work.task_selected_hd_id || ''}">
+                                                    ${work.heading} (Target: ${work.target})
+                                                    </option>
+                                                    `).join('') : ''}
                                                 </select>
                                                 <div class="error-message error-message-select-work-${task.id}"></div>
                                             </div>
                                             <div class="col-md-2">
                                                 <input type="text" class="form-control place-name" name="place_name_${task.id}" placeholder="Place name">
                                                 <div class="error-message error-message-place-name-${task.id}"></div>
+                                                 <!-- Hierarchy dropdown (hidden by default) -->
+                                                <select class="form-control hierarchy-select" name="hierarchy_${task.id}" style="display:none;"></select>
+
+                                            </div>
+                                            <div class="col-md-2">
+                                            <input type="text" class="form-control department-name" name="department_${task.id}" placeholder="Department name" disabled>
+                                            <input type="hidden" class="form-control dept-id" name="dept_id_${task.id}">
                                             </div>
                                             <div class="col-md-2">
                                                 <input type="time" class="form-control start-time-new" name="start_time_new_${task.id}" placeholder="Start Time">
@@ -226,6 +257,7 @@ $(document).ready(function () {
                         }
                     });
                     $('#tasks-body').html(rows);
+                    disableHierarchyAndDepartment();
                     if (res.isJadwalSubmitted === true) {
                         $('.jadwal-submiited-alert').removeClass('d-none');
                         $('.submitted-jadwal-msg').text('Jadwal Submitted');
@@ -254,7 +286,156 @@ $(document).ready(function () {
     $('#work').on('change', function () {
         $('#task_id').val($(this).find('option:selected').data('task-id'));
     });
-
+    function disableHierarchyAndDepartment() {
+        $('#tasks-body tr').each(function () {
+            const row = $(this);
+            const hlId        = row.find('.level_id').val();
+            const clientId    = row.find('.client_id').val();
+            const countryId   = row.find('.pms_country_id').val();
+            const deptIds     = row.find('.department_id').val();
+            const meetingType = row.find('.meeting_type').val();
+            const placeTd     = row.find('td[data-label="Place"]');
+            const task_selected_hd_id = row.find('.task_selected_hd_id').val();
+            const isHierarchyMatched = task_selected_hd_id && (task_selected_hd_id == 0 || task_selected_hd_id == window.lastOrgHierId);
+            const hierarchyDisabled = 'disabled'; // always disabled
+    
+            /* ================= DEPARTMENT COLUMN ================= */
+    
+            if (!row.find('.dept-td').length) {
+                placeTd.after('<td class="dept-td">-</td>');
+            }
+    
+            if (deptIds && clientId && meetingType == 1) {
+                const firstDeptId = deptIds.split(',')[0];
+                $.get(`/client-departments?clientId=${clientId}`, function (res) {
+                    row.find('.dept-td').text(res?.data?.[firstDeptId] ?? '-');
+                });
+            } else {
+                row.find('.dept-td').text('');
+            }
+    
+            /* ================= HIERARCHY IN PLACE COLUMN ================= */
+            if (hlId && clientId && countryId && meetingType == 1 && task_selected_hd_id) {
+                $.get(`/orgHierDetail?hl_id=${hlId}&clientId=${clientId}&countryId=${countryId}`, function (res) {
+                    if (res?.hlDetails && res.hlDetails[task_selected_hd_id]) {
+                        const selectedName = res.hlDetails[task_selected_hd_id];
+                        // Only show selected hierarchy, disabled
+                        placeTd.html(`
+                            <select class="form-control hierarchy-select" disabled>
+                                <option value="${task_selected_hd_id}" selected>${selectedName}</option>
+                            </select>
+                        `);
+                    } else {
+                        // fallback if hierarchy not found
+                        placeTd.text('-');
+                    }
+                });
+            } 
+    
+        });
+    }
+    
+    $('#work').on('change', function () {
+        let selectedOption = $(this).find('option:selected');
+        let taskId = selectedOption.data('task-id');
+        let clientId = selectedOption.data('client-id');
+        let countryId = selectedOption.data('country-id');
+        let deptId = selectedOption.data('dept-id'); 
+        let hlId = selectedOption.data('level-id');
+        let meetingType = selectedOption.data('meeting-type');
+    
+        $('#task_id').val(taskId);
+    
+        // ================== HIERARCHY ==================
+        if (hlId && clientId && countryId && meetingType == 1) {
+            $.get(`/orgHierDetail?hl_id=${hlId}&clientId=${clientId}&countryId=${countryId}`, function (res) {
+                if (res?.hlDetails && Object.keys(res.hlDetails).length) {
+                    let options = '';
+                    $.each(res.hlDetails, function (id, name) {
+                        options += `<option value="${id}">${name}</option>`;
+                    });
+                    $('#hd_id').html(options);
+                    $('#hierarchy-container').show();
+                    $('#place').closest('.mb-3').hide(); // hide place input
+                } else {
+                    $('#hierarchy-container').hide();
+                    $('#place').closest('.mb-3').show();
+                }
+            });
+        } else {
+            $('#hierarchy-container').hide();
+            $('#place').closest('.mb-3').show();
+        }
+    
+        // ================== DEPARTMENT ==================
+        if (deptId && clientId && meetingType == 1) {
+            $('#task_dept_id').val(deptId);
+            $.get(`/client-departments?clientId=${clientId}`, function (res) {
+                let deptName = res?.data?.[deptId] ?? '';
+                if (deptName) {
+                    $('#department').val(deptName);
+                    $('#department-container').show();
+                } else {
+                    $('#department-container').hide();
+                }
+            });
+        } else {
+            $('#department-container').hide();
+        }
+    });
+    $('#tasks-body').on('change', '.select-work', function () {
+        const selectedOption = $(this).find('option:selected');
+        const row = $(this).closest('tr');
+        const taskId = $(this).data('task-id');
+    
+        const hlId = selectedOption.data('level-id');
+        const clientId = selectedOption.data('client-id');
+        const countryId = selectedOption.data('country-id');
+        const deptIds = selectedOption.data('dept-id');
+        const meetingType = selectedOption.data('meeting-type');
+        const taskSelectedHdId = selectedOption.data('task-selected-hd-id');
+    
+        const hierarchySelect = row.find('.hierarchy-select');
+        const placeInput = row.find('.place-name');
+        const departmentInput = row.find('.department-name');
+        const dept_id = row.find('.dept-id');
+    
+        // ================= HIERARCHY / PLACE =================
+        if (hlId && clientId && countryId && meetingType == 1) {
+            // hierarchy available → show dropdown, hide place
+            $.get(`/orgHierDetail?hl_id=${hlId}&clientId=${clientId}&countryId=${countryId}`, function(res) {
+                if (res?.hlDetails && Object.keys(res.hlDetails).length) {
+                    let options = '';
+                    $.each(res.hlDetails, function(id, name) {
+                        options += `<option value="${id}" ${id == taskSelectedHdId ? 'selected' : ''}>${name}</option>`;
+                    });
+                    hierarchySelect.html(options).show();
+                    placeInput.hide(); // hide place input
+                } else {
+                    hierarchySelect.hide();
+                    placeInput.show(); // fallback: show place
+                }
+            });
+        } else {
+            hierarchySelect.hide();
+            placeInput.show(); // hierarchy nai → show place
+        }
+    
+        // ================= DEPARTMENT =================
+        if (deptIds && clientId && meetingType == 1) {
+            const firstDeptId = deptIds.toString().split(',')[0];
+            $.get(`/client-departments?clientId=${clientId}`, function(res) {
+                const deptName = res?.data?.[firstDeptId] ?? '';
+                if (deptName) {
+                    departmentInput.val(deptName).show();
+                } else {
+                    departmentInput.hide();
+                }
+            });
+        } else {
+            departmentInput.hide();
+        }
+    });
     $(document).on('change', '.reply-radio', function () {
         let taskId = $(this).closest('tr').data('task-id');
         let replyValue = $(this).val();
@@ -735,9 +916,11 @@ $(document).ready(function () {
             $('#work-error').show();
             valid = false;
         }
-        if ($('#place').val() === '') {
+        if ($('#place').is(':visible') && $('#place').val() === '') {
             $('#place-error').show();
             valid = false;
+        } else {
+            $('#place-error').hide();
         }
         if (!valid) return;
 
