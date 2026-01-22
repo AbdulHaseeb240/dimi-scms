@@ -12,9 +12,6 @@ $(document).ready(function () {
         const container = workSelect.closest('.field-container');
         const date = container.data('date');
         const index = container.data('index');
-
-        // const hlIdInputName = `task_selected_hd_id[${date}][${index}]`;
-        // const task_selected_hd_id = $(`input[name="${hlIdInputName}"]`).val();
         const task_selected_hd_id = selectedOption.data('task-selected-hl-id');
         const assign_task_other_user = selectedOption.data('assign-task')
         container.find('.org-hier-select, .dept-display').remove();

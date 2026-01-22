@@ -144,9 +144,10 @@ $(document).ready(function () {
                             showQuestions = task.total && task.get && !isNaN(task.total) && !isNaN(task.get) && parseFloat(task.total) > 0 && parseFloat(task.get) > 0;
                         }
                         const isHierarchyMatched = task.task_selected_hd_id != null && (task.task_selected_hd_id === 0 || task.task_selected_hd_id == window.lastOrgHierId);
+                        const isSelfCreatedTask = task.task_selected_hd_id === 0 && task.hierarchy_details == window.lastOrgHierId;
                         const isShubaZimadar = window.role_selection === 'Shuba Zimadar';
                         let bgColor = 'transparent';
-                        if (isHierarchyMatched && isShubaZimadar) {
+                        if (!isSelfCreatedTask && isHierarchyMatched && isShubaZimadar) {
                             bgColor = (task.role_id === RUKNE_SHURA || task.role_id === NIGRAN_RUKNE_SHURA) ? '#fab5ee' : '#f3f4c6';
                         }
                         const effectiveHdId = task.task_selected_hd_id ?? task.task_assigned_hd_id ?? '';
@@ -178,7 +179,7 @@ $(document).ready(function () {
                                 <tr class="alternate-row hidden" data-task-id="${task.id}">
                                     <td colspan="7">
                                         <div class="row">
-                                            <div class="col-md-2">
+                                            <div class="col-md-4 work-col">
                                                 <select class="form-control select-work" name="select_work_${task.id}" data-task-id="${task.id}">
                                                     <option value="">Select the Work</option>
                                                     ${window.workTypes ? window.workTypes.map(work => `
@@ -189,7 +190,6 @@ $(document).ready(function () {
                                                     data-level-id="${work.level || ''}"
                                                     data-meeting-type="${work.meeting_type || ''}"
                                                     data-level-task="${work.level_task || ''}"
-                                                    data-dept-id="${work.dept_id || ''}"
                                                     data-task-selected-hd-id="${work.task_selected_hd_id || ''}">
                                                     ${work.heading} (Target: ${work.target})
                                                     </option>
@@ -204,8 +204,8 @@ $(document).ready(function () {
                                                 <select class="form-control hierarchy-select" name="hierarchy_${task.id}" style="display:none;"></select>
 
                                             </div>
-                                            <div class="col-md-2">
-                                            <input type="text" class="form-control department-name" name="department_${task.id}" placeholder="Department name" disabled>
+                                            <div class="col-md-2 dept-colom" style="display:none;">
+                                            <input type="text" class="form-control department-name" name="department_${task.id}" placeholder="Department name" readonly>
                                             <input type="hidden" class="form-control dept-id" name="dept_id_${task.id}">
                                             </div>
                                             <div class="col-md-2">
@@ -286,6 +286,7 @@ $(document).ready(function () {
     $('#work').on('change', function () {
         $('#task_id').val($(this).find('option:selected').data('task-id'));
     });
+    // disabled hierarchy on list 
     function disableHierarchyAndDepartment() {
         $('#tasks-body tr').each(function () {
             const row = $(this);
@@ -296,9 +297,6 @@ $(document).ready(function () {
             const meetingType = row.find('.meeting_type').val();
             const placeTd     = row.find('td[data-label="Place"]');
             const task_selected_hd_id = row.find('.task_selected_hd_id').val();
-            const isHierarchyMatched = task_selected_hd_id && (task_selected_hd_id == 0 || task_selected_hd_id == window.lastOrgHierId);
-            const hierarchyDisabled = 'disabled'; // always disabled
-    
             /* ================= DEPARTMENT COLUMN ================= */
     
             if (!row.find('.dept-td').length) {
@@ -334,7 +332,7 @@ $(document).ready(function () {
     
         });
     }
-    
+    //hierarchy on new task on modal
     $('#work').on('change', function () {
         let selectedOption = $(this).find('option:selected');
         let taskId = selectedOption.data('task-id');
@@ -362,6 +360,13 @@ $(document).ready(function () {
                     $('#place').closest('.mb-3').show();
                 }
             });
+        } else if (meetingType == 2) {
+            $('#hierarchy-container').hide();
+            $('#place').closest('.mb-3').show();
+            // everyone
+            $('#hd_id').html('<option value="0">Everyone</option>');
+            $('#hd_id').val(0);
+            $('#task_dept_id').val(deptId);
         } else {
             $('#hierarchy-container').hide();
             $('#place').closest('.mb-3').show();
@@ -383,6 +388,7 @@ $(document).ready(function () {
             $('#department-container').hide();
         }
     });
+    // hierarchy on alternative 
     $('#tasks-body').on('change', '.select-work', function () {
         const selectedOption = $(this).find('option:selected');
         const row = $(this).closest('tr');
@@ -399,7 +405,8 @@ $(document).ready(function () {
         const placeInput = row.find('.place-name');
         const departmentInput = row.find('.department-name');
         const dept_id = row.find('.dept-id');
-    
+        const workCol = row.find('.work-col');      
+        const deptCol = row.find('.dept-colom');   
         // ================= HIERARCHY / PLACE =================
         if (hlId && clientId && countryId && meetingType == 1) {
             // hierarchy available → show dropdown, hide place
@@ -416,9 +423,15 @@ $(document).ready(function () {
                     placeInput.show(); // fallback: show place
                 }
             });
+        } else if (meetingType == 2) {
+            // Everyone 
+            hierarchySelect.hide();
+            placeInput.show();
+            hierarchySelect.html('<option value="0">Everyone</option>');
+            hierarchySelect.val(0);
         } else {
             hierarchySelect.hide();
-            placeInput.show(); // hierarchy nai → show place
+            placeInput.show(); 
         }
     
         // ================= DEPARTMENT =================
@@ -428,12 +441,24 @@ $(document).ready(function () {
                 const deptName = res?.data?.[firstDeptId] ?? '';
                 if (deptName) {
                     departmentInput.val(deptName).show();
+                    dept_id.val(firstDeptId); 
+                    workCol.removeClass('col-md-4').addClass('col-md-2');
+                    deptCol.show();
                 } else {
                     departmentInput.hide();
                 }
             });
+        } else if (deptIds && clientId && meetingType  && meetingType == 2) {
+            // Everyone 
+            departmentInput.hide();
+            workCol.removeClass('col-md-2').addClass('col-md-4');
+            deptCol.hide();
+            // deptIds may be "1,2,3"
+            dept_id.val(deptIds ?? '');
         } else {
             departmentInput.hide();
+            workCol.removeClass('col-md-2').addClass('col-md-4');
+            deptCol.hide();
         }
     });
     $(document).on('change', '.reply-radio', function () {
@@ -577,11 +602,14 @@ $(document).ready(function () {
                 let startTimeNew = alternateRow.find('.start-time-new').val();
                 let endTimeNew = alternateRow.find('.end-time-new').val();
                 let moreInfoNew = alternateRow.find('.more-info-new').val();
+                let hierarchyVal = alternateRow.find('.hierarchy-select').val();
+                let departmentVal = alternateRow.find('.dept-id').val();
+                let isHierarchyBased = (hierarchyVal && hierarchyVal !== '') || (departmentVal && departmentVal.trim() !== '');
                 if (!selectWork) {
                     alternateRow.find(`.error-message-select-work-${taskId}`).text('Please select a work').show();
                     hasError = true;
                 }
-                if (!placeName) {
+                if (!isHierarchyBased && !placeName) {
                     alternateRow.find(`.error-message-place-name-${taskId}`).text('Please enter a place').show();
                     hasError = true;
                 }
@@ -592,7 +620,9 @@ $(document).ready(function () {
                         place: placeName,
                         start_time: startTimeNew || null,
                         end_time: endTimeNew || null,
-                        more_info: moreInfoNew || null
+                        more_info: moreInfoNew || null,
+                        task_selected_hd_id: hierarchyVal || null,
+                        task_dept_id: departmentVal || null,
                     };
                 }
             }
@@ -610,11 +640,14 @@ $(document).ready(function () {
                 let startTimeNew = alternateRow.find('.start-time-new').val();
                 let endTimeNew = alternateRow.find('.end-time-new').val();
                 let moreInfoNew = alternateRow.find('.more-info-new').val();
+                let hierarchyVal = alternateRow.find('.hierarchy-select').val();
+                let departmentVal = alternateRow.find('.dept-id').val();
+                let isHierarchyBased = (hierarchyVal && hierarchyVal !== '') || (departmentVal && departmentVal.trim() !== '');
                 if (!selectWork) {
                     alternateRow.find(`.error-message-select-work-${taskId}`).text('Please select a work').show();
                     hasError = true;
                 }
-                if (!placeName) {
+                if (!isHierarchyBased && !placeName) {
                     alternateRow.find(`.error-message-place-name-${taskId}`).text('Please enter a place').show();
                     hasError = true;
                 }
@@ -625,7 +658,9 @@ $(document).ready(function () {
                         place: placeName,
                         start_time: startTimeNew || null,
                         end_time: endTimeNew || null,
-                        more_info: moreInfoNew || null
+                        more_info: moreInfoNew || null,
+                        task_selected_hd_id: hierarchyVal || null,
+                        task_dept_id: departmentVal || null,
                     };
                 }
             }
@@ -656,11 +691,14 @@ $(document).ready(function () {
                 let startTimeNew = alternateRow.find('.start-time-new').val();
                 let endTimeNew = alternateRow.find('.end-time-new').val();
                 let moreInfoNew = alternateRow.find('.more-info-new').val();
+                let hierarchyVal = alternateRow.find('.hierarchy-select').val();
+                let departmentVal = alternateRow.find('.dept-id').val();
+                let isHierarchyBased = (hierarchyVal && hierarchyVal !== '') || (departmentVal && departmentVal.trim() !== '');
                 if (!selectWork) {
                     alternateRow.find(`.error-message-select-work-${taskId}`).text('Please select a work').show();
                     hasError = true;
                 }
-                if (!placeName) {
+                if (!isHierarchyBased && !placeName) {
                     alternateRow.find(`.error-message-place-name-${taskId}`).text('Please enter a place').show();
                     hasError = true;
                 }
@@ -671,7 +709,9 @@ $(document).ready(function () {
                         place: placeName,
                         start_time: startTimeNew || null,
                         end_time: endTimeNew || null,
-                        more_info: moreInfoNew || null
+                        more_info: moreInfoNew || null,
+                        task_selected_hd_id: hierarchyVal || null,
+                        task_dept_id: departmentVal || null,
                     };
                 }
             }

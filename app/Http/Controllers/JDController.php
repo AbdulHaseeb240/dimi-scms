@@ -1617,6 +1617,7 @@ class JDController extends Controller
   }
   public function updatePracticalJadwal(Request $request)
   {
+    // dd($request->all());
     $tasks = $request->input('tasks');
     $userId = Auth::id();
     $selectedMonth = now()->format('Y-m');
@@ -1660,17 +1661,6 @@ class JDController extends Controller
       $task = $task->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
         ->select('advance_jadwals.*', 'jadwal_tasks.reply_option')
         ->first();
-    // //  HIERARCHY LOCK SECURITY CHECK
-    //   if ($task && $task->task_selected_hd_id !== null) {
-    //     if ($incomingHierarchyId !== null && (int)$incomingHierarchyId !== (int)$task->task_selected_hd_id) {
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'Hierarchy modification is not allowed for this task'
-    //         ], 403);
-    //     }
-    //     // extra safety → force correct value
-    //     $data['hierarchy_detail_id'] = $task->task_selected_hd_id;
-    //   }
       if ($task) {
         $replyOption = $task->reply_option;
       } else {
@@ -1759,7 +1749,7 @@ class JDController extends Controller
           $newTask->is_practical      = 0;
           $newTask->task_selected_hd_id = null;
           $newTask->task_assigned_hd_id = $task->task_selected_hd_id;
-          $newTask->task_dept_id = null;
+          $newTask->task_dept_id = $task->task_dept_id;
           $newTask->save();
 
           // 🔹 Keep reply_option in memory
@@ -1788,6 +1778,8 @@ class JDController extends Controller
           'end_time'   => $alt['end_time'] ?? null,
           'more_info'  => $alt['more_info'] ?? null,
           'is_change'  => $isChanged ? 1 : ($task->is_change ?? 0),
+          'task_selected_hd_id'=> $alt['task_selected_hd_id'] ?? null,
+          'task_dept_id'       => $alt['task_dept_id'] ?? null,
           'history'    => $isChanged ? json_encode([
             'task_id' => $task->task_id,
             'work' => $task->work,
@@ -1996,7 +1988,6 @@ class JDController extends Controller
 
   public function storeSingleTask(Request $request)
   {
-    // dd($request->all());
     $userRoleLevels = session('user_role_levels');
     $role_id = $userRoleLevels['role_id'] ?? null;
     $country_id = $userRoleLevels['country_id'] ?? null;
@@ -2042,7 +2033,7 @@ class JDController extends Controller
         'hierarchy_details' => $lastOrgHierId,
         'date' => $validated['date'],
         'work' => $validated['work'],
-        'place' => $validated['place'],
+        'place' => $validated['place'] ?? 'default_place',
         'start_time' =>  $start_time,
         'end_time'   => $end_time,
         'more_info' => $validated['more_info'] ?? null,
@@ -2055,11 +2046,6 @@ class JDController extends Controller
         'task_dept_id' => $validated['task_dept_id'] ?? null,
       ];
 
-      // $existingEntry = AdvanceJadwal::where('user_id', $user_id)
-      //   ->where('date', $validated['date'])
-      //   ->where('work', $validated['work'])
-      //   ->where('place', $validated['place'])
-      //   ->first();
       $existingEntryQuery = AdvanceJadwal::where('user_id', $user_id)
       ->where('date', $validated['date'])
       ->where('work', $validated['work']);
@@ -2077,8 +2063,6 @@ class JDController extends Controller
       }
 
       $existingEntry = $existingEntryQuery->first();
-
-
       if (!$existingEntry) {
         $savedEntry = AdvanceJadwal::create($entryData);
 
@@ -2350,9 +2334,6 @@ class JDController extends Controller
                     'department_id','level','jadwal_type','is_latest','created_by','created_at')
             ->orderBy('is_latest','desc')
             ->orderBy('created_at','desc');
-        if (Auth::id() != 1) {
-            $query->where('created_by', Auth::id());
-        }
         //  PRE-LOAD LOOKUP DATA (ONLY ONCE)
         $countries = collect(
             $this->kpisApiService->getCountries(['activate' => 1])['data'] ?? []
