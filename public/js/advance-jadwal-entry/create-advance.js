@@ -12,7 +12,10 @@ $(document).ready(function () {
         const container = workSelect.closest('.field-container');
         const date = container.data('date');
         const index = container.data('index');
-        const task_selected_hd_id = selectedOption.data('task-selected-hl-id');
+        let task_selected_hd_id = selectedOption.data('task-selected-hl-id');
+        if (!task_selected_hd_id) {
+            task_selected_hd_id = container.find(`input[name="task_selected_hd_id[${date}][${index}]"]`).val();
+        }
         const assign_task_other_user = selectedOption.data('assign-task')
         container.find('.org-hier-select, .dept-display').remove();
         container.find('input[name^="place"]').closest('.col-md-3').show();

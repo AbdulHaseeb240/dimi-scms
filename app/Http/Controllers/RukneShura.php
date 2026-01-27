@@ -525,6 +525,7 @@ class RukneShura extends Controller
         'advance_jadwals.hierarchy_details',
         'advance_jadwals.madni_mashwara_id',
         'advance_jadwals.task_selected_hd_id',
+        'advance_jadwals.task_assigned_hd_id',
         'advance_jadwals.reply_value',
         'advance_jadwals.comparison_data',
         'advance_jadwals.question_answers',
@@ -991,6 +992,7 @@ class RukneShura extends Controller
       ->where('advance_jadwals.org_hier_level_id', $org_hier_level_id)
       ->where('advance_jadwals.date', $date)
       ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
+      ->leftJoin('task_departments', 'task_departments.jadwal_task_id', '=', 'jadwal_tasks.id')
       ->leftJoin('task_questions', 'jadwal_tasks.id', '=', 'task_questions.jadwal_task_id')
       ->leftJoin('jadwal_questions', 'task_questions.question_id', '=', 'jadwal_questions.id')
       // ->leftJoin('madani_mashwaras', 'advance_jadwals.madni_mashwara_id', '=', 'madani_mashwaras.id')
@@ -1010,6 +1012,13 @@ class RukneShura extends Controller
         'jadwal_tasks.reply_option',
         'jadwal_questions.question',
         'advance_jadwals.hierarchy_details',
+        'advance_jadwals.task_selected_hd_id',
+        'jadwal_tasks.pms_country_id',
+        'jadwal_tasks.client_id',
+        'jadwal_tasks.level',
+        'jadwal_tasks.level_task',
+        'jadwal_tasks.meeting_type',
+        'task_departments.department_id',
         // 'madani_mashwaras.subject as mashwara_subject',
         // 'event_attendance.status as event_attendance_status',
         // 'event_attendance.reason'
@@ -1038,6 +1047,13 @@ class RukneShura extends Controller
         'event_attendance_status' => $first->event_attendance_status,
         'reason' => $first->reason,
         'created_at' => $first->created_at, //for soting
+        'task_selected_hd_id' => $first->task_selected_hd_id,
+        'pms_country_id' => $first->pms_country_id,
+        'client_id' => $first->client_id,
+        'level' => $first->level,
+        'level_task' => $first->level_task,
+        'meeting_type' => $first->meeting_type,
+        'department_id' => $group->pluck('department_id')->filter()->unique()->values(),
       ];
     })->values()->toArray();
     $usedMashwaraIds = array_filter(array_column($tasks, 'madni_mashwara_id'));
@@ -1127,7 +1143,7 @@ class RukneShura extends Controller
 
       $validated = $request->validate([
         'work' => 'required|string',
-        'place' => 'required|string',
+        'place' => 'nullable|string|required_without:hd_id',
         'task_id' => 'nullable|integer',
         'more_info' => 'nullable|string|max:1000',
         'date' => 'required|date',
@@ -1137,6 +1153,8 @@ class RukneShura extends Controller
         'comparison_data' => 'nullable|string',
         'question_answers' => 'nullable|string',
         'is_practical' => 'nullable|integer',
+        'hd_id' => 'nullable|integer',
+        'task_dept_id' => 'nullable|string',
       ]);
 
       $start_time = $request->input('start_time');
@@ -1161,6 +1179,8 @@ class RukneShura extends Controller
         'reply_value' => $validated['reply_value'] ?? null,
         'comparison_data' => $validated['comparison_data'] ?? null,
         'question_answers' => $validated['question_answers'] ?? null,
+        'task_selected_hd_id' => $validated['hd_id'] ?? null,
+        'task_dept_id' => $validated['task_dept_id'] ?? null,
       ];
 
       $existingEntry = AdvanceJadwal::where('user_id', $user_id)
@@ -1291,6 +1311,8 @@ class RukneShura extends Controller
           'end_time'   => $alt['end_time'] ?? null,
           'more_info'  => $alt['more_info'] ?? null,
           'is_change'  => $isChanged ? 1 : ($task->is_change ?? 0),
+          'task_selected_hd_id'=> $alt['task_selected_hd_id'] ?? null,
+          'task_dept_id'       => $alt['task_dept_id'] ?? null,
           'history'    => $isChanged ? json_encode([
             'task_id' => $task->task_id,
             'work' => $task->work,
