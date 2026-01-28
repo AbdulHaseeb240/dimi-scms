@@ -512,6 +512,7 @@
                                                     @endforeach
                                                 </select>
                                                 <input type="hidden" name="task_id" id="task_id">
+                                                <input type="hidden" name="task_dept_id" id="task_dept_id">
                                                 <div class="error-message" id="work-error">Please select a work</div>
                                             </div>
                                             <div class="mb-3">
