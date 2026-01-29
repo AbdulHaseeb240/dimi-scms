@@ -12,10 +12,11 @@ $(document).ready(function () {
         const container = workSelect.closest('.field-container');
         const date = container.data('date');
         const index = container.data('index');
-
-        const hlIdInputName = `task_selected_hd_id[${date}][${index}]`;
-        const task_selected_hd_id = $(`input[name="${hlIdInputName}"]`).val();
-
+        let task_selected_hd_id = selectedOption.data('task-selected-hl-id');
+        if (!task_selected_hd_id) {
+            task_selected_hd_id = container.find(`input[name="task_selected_hd_id[${date}][${index}]"]`).val();
+        }
+        const assign_task_other_user = selectedOption.data('assign-task')
         container.find('.org-hier-select, .dept-display').remove();
         container.find('input[name^="place"]').closest('.col-md-3').show();
 
@@ -234,18 +235,23 @@ $(document).ready(function () {
             const existingStartTime = $('input[name="selected_start_time[' + date + '][' + index + ']"]').val() || '';
             const existingEndTime = $('input[name="selected_end_time[' + date + '][' + index + ']"]').val() || '';
             const existingMoreInfo = $('input[name="selected_more_info[' + date + '][' + index + ']"]').val() || '';
-
+            // Get current selected option to detect meetingType and levelTask
+            const selectedOption = $(`select[name="work[${date}][${index}]"]`).find(':selected');
+            const meetingType = selectedOption.data('meeting-type');
+            const levelTask = selectedOption.data('level-task');
+            // Decide column size dynamically   
+            const colSize = (levelTask == 1 && meetingType == 1) ? 'col-md-3' : 'col-md-4';
             return `
             <div class="row g-3">
-                <div class="col-md-4">
+                <div class="${colSize}">
                     <label>Start Time</label>
                     <input class="form-control" name="selected_start_time[${date}][${index}]" type="time" value="${existingStartTime}" readonly>
                 </div>
-                <div class="col-md-4">
+                <div class="${colSize}">
                     <label>End Time</label>
                     <input class="form-control" name="selected_end_time[${date}][${index}]" type="time" value="${existingEndTime}">
                 </div>
-                <div class="col-md-4">
+                <div class="${colSize}">
                     <label>More Info</label>
                     <input class="form-control" name="selected_more_info[${date}][${index}]" type="text" value="${existingMoreInfo}" readonly>
                 </div>
