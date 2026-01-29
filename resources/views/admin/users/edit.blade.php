@@ -87,8 +87,7 @@
                                                     Update
                                                 </button>
                                             @endcan
-
-                                            @can('user-update')
+                                            @if(env('KEYCLOAK_ADMIN_ID') == Auth::user()->keycloak_id)
                                                 <button type="button" class="btn btn-outline-primary flex-fill" id="add_rukne_shura">
                                                     Add Rukne Shura
                                                 </button>

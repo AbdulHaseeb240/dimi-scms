@@ -8,10 +8,6 @@
     .madani-mashwara {
         background-color: #d1e7dd !important;
     }
-    .hierarchy-selected .form-control:disabled {
-        background-color: #fff !important;
-        opacity: 1 !important;
-    }
 
     [dir="rtl"] .breadcrumb-button-row .text-md-end {
         text-align: end !important;
@@ -447,31 +443,21 @@
                             <div class="col-12 field-container mt-2 hierarchy-selected"
                                 data-date="{{ $dateString }}" data-index="{{ $index }}" style="background-color: {{ $bgColor }};">
                                 <div class="row g-3 field-row">
-                                    <div class="col-md-3">
-                                        <select class="form-control" name="work[{{ $dateString }}][{{ $index }}]"  disabled>
-                                            <option value="{{ $selected['work'] }}" data-id="{{ $selected['id'] }}"
-                                                data-client-id="{{ $selected['client_id'] }}"
-                                                data-country-id="{{ $selected['pms_country_id'] }}"
-                                                data-dept-id="{{ $selected['department_id'] }}"
-                                                data-meeting-type="{{ $selected['meeting_type'] }}"
-                                                data-level-task="{{ $selected['level_task'] }}"
-                                                data-level-id="{{ $selected['level'] }}"
-                                                data-task-selected-hl-id="{{ $selected['task_selected_hd_id'] ?? '' }}" 
-                                                data-assign-task = true>
-                                                {{ ucfirst($selected['work']) }} 
-                                            </option>
-                                        </select>
+                                    <div class="col-md-4">
+                                        <input class="form-control" type="text"
+                                            value="{{ $selected['work'] }}" readonly>
                                         <input type="hidden" name="selected_ad_jd_id[{{ $dateString }}][{{ $index }}]"
                                             value="{{ $selected['id'] }}">
                                         <input type="hidden" name="selected_task_id[{{ $dateString }}][{{ $index }}]"
                                             value="{{ $selected['task_id'] }}">
                                         <input type="hidden" name="selected_work[{{ $dateString }}][{{ $index }}]"
                                             value="{{ $selected['work'] }}">
-                                        <input type="hidden" name="task_selected_hd_id[{{ $dateString }}][{{ $index }}]"
+                                        <input type="hidden" name="selected_task_selected_hd_id[{{ $dateString }}][{{ $index }}]"
                                             value="{{ $selected['task_selected_hd_id']}}">
+
                                     </div>
-                                    <div class="col-md-3">
-                                        <input class="form-control" type="text" name="place[{{ $dateString }}][{{ $index }}]"
+                                    <div class="col-md-4">
+                                        <input class="form-control" type="text" name="selected_place[{{ $dateString }}][{{ $index }}]"
                                             value="{{ $selected['place'] }}" readonly>
                                     </div>
                                     <div class="col-md-2">
@@ -479,7 +465,7 @@
                                             More Information
                                         </button>
                                     </div>
-                                    <div class="col-md-1">
+                                    <div class="col-md-2">
                                         <span class="badge bg-secondary">{{ $role_name }}</span>
                                     </div>
                                 </div>
@@ -533,7 +519,6 @@
                                             @endforeach
                                         </select>
                                         <input type="hidden" name="task_id[{{ $dateString }}][0]" value="">
-                                        <input type="hidden" name="task_dept_id[{{ $dateString }}][0]" value="">
                                         <!-- Add this -->
                                     </div>
                                     <div class="col-md-4">
