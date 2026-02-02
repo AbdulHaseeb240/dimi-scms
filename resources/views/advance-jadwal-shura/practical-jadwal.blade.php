@@ -39,7 +39,7 @@
             .tasks-table th:nth-child(1),
             .tasks-table td:nth-child(1) {
                 /* Work */
-                width: 25%;
+                width: 20%;
             }
 
             .tasks-table th:nth-child(2),
@@ -47,29 +47,35 @@
                 /* Place */
                 width: 12%;
             }
-
+            
             .tasks-table th:nth-child(3),
             .tasks-table td:nth-child(3) {
-                /* Start Time */
+                /* Department Name*/
                 width: 12%;
             }
 
             .tasks-table th:nth-child(4),
             .tasks-table td:nth-child(4) {
-                /* End Time */
+                /* Start Time */
                 width: 12%;
             }
 
             .tasks-table th:nth-child(5),
             .tasks-table td:nth-child(5) {
-                /* More Info */
-                width: 20%;
+                /* End Time */
+                width: 12%;
             }
 
             .tasks-table th:nth-child(6),
             .tasks-table td:nth-child(6) {
+                /* More Info */
+                width: 16%;
+            }
+
+            .tasks-table th:nth-child(7),
+            .tasks-table td:nth-child(7) {
                 /* Reply */
-                width: 19%;
+                width: 11%;
             }
 
             /* Modal aur button styling */
@@ -419,6 +425,7 @@
                                     <tr>
                                         <th>Work</th>
                                         <th>Place</th>
+                                        <th>Department</th>
                                         <th>Start Time</th>
                                         <th>End Time</th>
                                         <th>More Info</th>
@@ -462,13 +469,21 @@
                                                     @endforeach
                                                 </select>
                                                 <input type="hidden" name="task_id" id="task_id">
+                                                <input type="hidden" name="task_dept_id" id="task_dept_id">
                                                 <div class="error-message" id="work-error">Please select a work</div>
                                             </div>
                                             <div class="mb-3">
                                                 <label for="place" class="form-label">Place:</label>
-                                                <input type="text" id="place" name="place" class="form-control"
-                                                    required>
+                                                <input type="text" id="place" name="place" class="form-control">
                                                 <div class="error-message" id="place-error">Please enter a place</div>
+                                            </div>
+                                            <div class="mb-3" id="hierarchy-container" style="display: none;">
+                                                <label for="hierarchy" class="form-label">Hierarchy:</label>
+                                                <select id="hd_id" name="hd_id" class="form-select"></select>
+                                            </div>
+                                            <div class="mb-3" id="department-container" style="display: none;">
+                                                <label for="department" class="form-label">Department:</label>
+                                                <input type="text" id="department" name="department" class="form-control" readonly>
                                             </div>
                                             <div class="mb-3">
                                                 <label for="more_details" class="form-label">More Details:</label>
