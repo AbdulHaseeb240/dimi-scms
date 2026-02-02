@@ -94,9 +94,9 @@ class ShuraReportController extends Controller
         $hy = 30 * $n + $j - 30;
 
         return [
-            'year'  => $hy,
+            'year' => $hy,
             'month' => $hm,
-            'day'   => $hd
+            'day' => $hd
         ];
     }
 
@@ -121,12 +121,12 @@ class ShuraReportController extends Controller
     }
     public function shuraJadwalReportForm()
     {
-            $years = Helper::getYears();
-            $months = Helper::getMonths();
-            return view('admin.shura-report.shura-jadwal-report-form', array_merge([
-                'years' => $years,
-                'months' => $months,
-            ]));
+        $years = Helper::getYears();
+        $months = Helper::getMonths();
+        return view('admin.shura-report.shura-jadwal-report-form', array_merge([
+            'years' => $years,
+            'months' => $months,
+        ]));
     }
 
     // Function to fetch user profile
@@ -181,7 +181,11 @@ class ShuraReportController extends Controller
             ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
             ->select(
                 'advance_jadwals.*',
-                'jadwal_tasks.reply_option'
+                'jadwal_tasks.reply_option',
+                'jadwal_tasks.pms_country_id',
+                'jadwal_tasks.client_id',
+                'jadwal_tasks.level',
+                'jadwal_tasks.meeting_type'
             )
             ->where('advance_jadwals.user_id', $user_id)
             ->where('advance_jadwals.role_id', $role_id)
@@ -189,8 +193,9 @@ class ShuraReportController extends Controller
             ->whereMonth('advance_jadwals.date', (int) $month)
             ->get();
 
+        $enrichedResults = $this->enrichReportData($records);
         $dates = $this->generateMonthDates($year, $month);
-        $groupedResults = $records->groupBy('date');
+        $groupedResults = $enrichedResults->groupBy('date');
 
         $profileApi = $this->fetchUserProfile($request);
 
@@ -235,8 +240,9 @@ class ShuraReportController extends Controller
             ->whereMonth('advance_jadwals.date', (int) $month)
             ->get();
 
+        $enrichedResults = $this->enrichReportData($records);
         $dates = $this->generateMonthDates($year, $month);
-        $groupedResults = $records->groupBy('date');
+        $groupedResults = $enrichedResults->groupBy('date');
 
         $profileApi = $this->fetchUserProfile($request);
 
@@ -314,8 +320,9 @@ class ShuraReportController extends Controller
             ->whereMonth('advance_jadwals.date', (int) $month)
             ->get();
 
+        $enrichedResults = $this->enrichReportData($records);
         $dates = $this->generateMonthDates($year, $month);
-        $groupedResults = $records->groupBy('date');
+        $groupedResults = $enrichedResults->groupBy('date');
 
         $profileApi = $this->fetchUserProfile($request);
 
@@ -342,6 +349,52 @@ class ShuraReportController extends Controller
         $fileName = session('app_locale', 'ENG') === 'URD' ? "ماہانہ_شوریٰ_جدول_رپورٹ_{$year}_{$month}.xlsx" : "Monthly_Shura_Schedule_Report_{$year}_{$month}.xlsx";
         return Excel::download(new ShuraJadwalReportExport($data), $fileName);
     }
+
+    private function enrichReportData($records)
+    {
+        
+        $hierarchyCache = [];
+        $departmentCache = [];
+
+        return collect($records)->map(function ($item) use (&$hierarchyCache, &$departmentCache) {
+            
+            // ───────────── Hierarchy Detail ─────────────
+            if (!empty($item->task_selected_hd_id) && !empty($item->pms_country_id) && !empty($item->level) && ($item->meeting_type ?? 0) == 1) {
+                $cacheKey = "{$item->pms_country_id}_{$item->level}_{$item->client_id}";
+
+                if (!isset($hierarchyCache[$cacheKey])) {
+                    $resp = $this->kpisApiService->getOrgHierDetail([
+                        'hl_id' => $item->level,
+                        'client_id' => $item->client_id,
+                        'countryId' => $item->pms_country_id
+                    ]);
+                    $hierarchyCache[$cacheKey] = $resp['status'] === 'success' ? $resp['data']['orgHierarchyDetails'] ?? [] : [];
+                }
+
+                $item->hierarchy_detail_name = collect($hierarchyCache[$cacheKey])
+                    ->firstWhere('id', $item->task_selected_hd_id)['h_detail'] ?? null;
+            } else {
+                $item->hierarchy_detail_name = null;
+            }
+
+            // ───────────── Department Name ─────────────
+            if (!empty($item->task_dept_id) && !empty($item->client_id) && ($item->meeting_type ?? 0) == 1) {
+                if (!isset($departmentCache[$item->client_id])) {
+                    $resp = $this->kpisApiService->getClientDepartments($item->client_id);
+                    $departmentCache[$item->client_id] = $resp['status'] === 'success' ? $resp['data']['data']['clientDepartments'] ?? [] : [];
+                }
+
+                $item->department_name = collect($departmentCache[$item->client_id])
+                    ->first(function ($dept) use ($item) {
+                        return isset($dept['department']['id']) && $dept['department']['id'] == $item->task_dept_id;
+                    })['department']['dept_name'] ?? null;
+            } else {
+                $item->department_name = null;
+            }
+
+            return $item;
+        });
+    }
     public function shuraDeptMonthlySummary()
     {
         try {
@@ -360,5 +413,5 @@ class ShuraReportController extends Controller
             return view('admin.shura-report.monthly-jadwalSummary', compact('countries', 'selections'))
                 ->with('error', 'Failed to fetch data: ' . $e->getMessage());
         }
-    }  
+    }
 }

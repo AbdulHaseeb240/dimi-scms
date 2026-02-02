@@ -267,7 +267,11 @@
                                 {{ $e->end_time ? Carbon::parse($e->end_time)->format('h:i A') : '' }}
                             </td>
                             <td class="report-font" bgcolor="#F8F8FF">
-                                {{ $e->place ?? '' }}
+                                @if(isset($e->meeting_type) && $e->meeting_type == 1)
+                                    {{ $e->hierarchy_detail_name ?? '' }} - {{ $e->department_name ?? '' }}
+                                @else
+                                    {{ $e->place ?? '' }}
+                                @endif
                             </td>
 
                             {{-- DATE ROWSPAN ONLY ON FIRST ROW --}}

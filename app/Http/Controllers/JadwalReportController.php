@@ -193,91 +193,70 @@ class JadwalReportController extends Controller
             ->select(
                 'advance_jadwals.*',
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
-                'jadwal_tasks.reply_option'
+                'jadwal_tasks.reply_option',
+                'jadwal_tasks.pms_country_id',
+                'jadwal_tasks.client_id',
+                'jadwal_tasks.level',
+                'jadwal_tasks.meeting_type'
             )
             ->where(function ($q) use ($levelId) {
                 $q->where('advance_jadwals.org_hier_level_id', $levelId)
-                    ->orWhereNull('advance_jadwals.org_hier_level_id');
+                ->orWhereNull('advance_jadwals.org_hier_level_id');
             })
             ->whereYear('advance_jadwals.date', (int) $year)
             ->whereMonth('advance_jadwals.date', (int) $month);
 
-        // Country & Client filters
+        // Country filter
         if ($countryId) {
             $query->where(function ($q) use ($countryId) {
                 $q->where('advance_jadwals.country_id', $countryId)
-                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.country_id, ?)", ['"' . $countryId . '"']);
+                ->orWhereRaw("JSON_CONTAINS(advance_jadwals.country_id, ?)", ['"' . $countryId . '"']);
             });
         }
+
+        // Client filter
         if ($clientId) {
             $query->where(function ($q) use ($clientId) {
                 $q->where('advance_jadwals.client_id', $clientId)
-                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.client_id, ?)", ['"' . $clientId . '"']);
+                ->orWhereRaw("JSON_CONTAINS(advance_jadwals.client_id, ?)", ['"' . $clientId . '"']);
             });
         }
 
-        // ──────────────────────────────────────────────────────────────
-        // 1. Department Logic: user_dept_id pe filter
-        // ──────────────────────────────────────────────────────────────
+        // Department filter
         if ($departmentId) {
-            // Dept select kiya → sirf match wale
             $query->where(function ($q) use ($departmentId) {
                 $q->where('advance_jadwals.user_dept_id', $departmentId)
-                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.user_dept_id, ?)", ['"' . $departmentId . '"']);
+                ->orWhereRaw("JSON_CONTAINS(advance_jadwals.user_dept_id, ?)", ['"' . $departmentId . '"']);
             });
         } else {
-            // Dept null → sirf general (user_dept_id null)
             $query->whereNull('advance_jadwals.user_dept_id');
         }
 
-        // ──────────────────────────────────────────────────────────────
-        // 2. Hierarchy Logic: hierarchy_details match + general allow jab null
-        // ──────────────────────────────────────────────────────────────
+        // Hierarchy filter
         if ($lastHierarchyId) {
-            // Hierarchy select kiya → hierarchy_details match ya task_selected_hd_id match
             $query->where(function ($q) use ($lastHierarchyId) {
                 $q->where('advance_jadwals.hierarchy_details', $lastHierarchyId)
-                    ->orWhere('advance_jadwals.task_selected_hd_id', $lastHierarchyId);
+                ->orWhere('advance_jadwals.task_selected_hd_id', $lastHierarchyId)
+                ->orWhereNull('advance_jadwals.task_selected_hd_id'); // allow general task
             });
         } else {
-            // Hierarchy null → general allow (hierarchy_details null)
             $query->whereNull('advance_jadwals.hierarchy_details');
         }
 
-        // ──────────────────────────────────────────────────────────────
-        // 3. Specific Task Logic: task_selected_hd_id + task_dept_id exact match
-        //    Yeh alag se add – sirf jab dono mojood hon
-        // ──────────────────────────────────────────────────────────────
-        $query->where(function ($q) use ($lastHierarchyId, $departmentId) {
-            $q->where(function ($sub) use ($lastHierarchyId, $departmentId) {
-                // Agar dono task fields mojood hon → exact match chahiye
-                $sub->whereNotNull('advance_jadwals.task_selected_hd_id')
-                    ->whereNotNull('advance_jadwals.task_dept_id')
-                    ->where('advance_jadwals.task_selected_hd_id', $lastHierarchyId)
-                    ->where(function ($deep) use ($departmentId) {
-                        $deep->where('advance_jadwals.task_dept_id', $departmentId)
-                            ->orWhereRaw("JSON_CONTAINS(advance_jadwals.task_dept_id, ?)", ['"' . $departmentId . '"']);
-                    });
-            })
-                // Agar dono null hon → allow (lekin role 44 exclude neeche)
-                ->orWhere(function ($sub) {
-                    $sub->whereNull('advance_jadwals.task_selected_hd_id')
-                        ->whereNull('advance_jadwals.task_dept_id');
-                });
-        });
-
-        // ──────────────────────────────────────────────────────────────
-        // 4. Exclude role_id 44 ka general task (dono task fields null)
-        // ──────────────────────────────────────────────────────────────
+        // Exclude role 44 general tasks
         $query->whereNot(function ($q) {
             $q->where('advance_jadwals.role_id', 44)
-                ->whereNull('advance_jadwals.task_selected_hd_id')
-                ->whereNull('advance_jadwals.task_dept_id');
+            ->whereNull('advance_jadwals.task_selected_hd_id')
+            ->whereNull('advance_jadwals.task_dept_id');
         });
 
         $results = $query->get();
+        
+        // Enrich results with hierarchy details and department names
+        $enrichedResults = $this->enrichReportData($results);
+
         $dates = $this->generateMonthDates($year, $month);
-        $groupedResults = $results->groupBy('date');
+        $groupedResults = $enrichedResults->groupBy('date');
 
         // Fetch jadwal submission date
         $submissionQuery = DB::table('jadwal_submission_details')
@@ -359,88 +338,68 @@ class JadwalReportController extends Controller
             ->select(
                 'advance_jadwals.*',
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
-                'jadwal_tasks.reply_option'
+                'jadwal_tasks.reply_option',
+                'jadwal_tasks.pms_country_id',
+                'jadwal_tasks.client_id',
+                'jadwal_tasks.level',
+                'jadwal_tasks.meeting_type'
             )
             ->where(function ($q) use ($levelId) {
                 $q->where('advance_jadwals.org_hier_level_id', $levelId)
-                    ->orWhereNull('advance_jadwals.org_hier_level_id');
+                ->orWhereNull('advance_jadwals.org_hier_level_id');
             })
             ->whereYear('advance_jadwals.date', (int) $year)
             ->whereMonth('advance_jadwals.date', (int) $month);
 
+        // Country filter
         if ($countryId) {
             $query->where(function ($q) use ($countryId) {
                 $q->where('advance_jadwals.country_id', $countryId)
-                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.country_id, ?)", ['"' . $countryId . '"']);
+                ->orWhereRaw("JSON_CONTAINS(advance_jadwals.country_id, ?)", ['"' . $countryId . '"']);
             });
         }
+
+        // Client filter
         if ($clientId) {
             $query->where(function ($q) use ($clientId) {
                 $q->where('advance_jadwals.client_id', $clientId)
-                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.client_id, ?)", ['"' . $clientId . '"']);
+                ->orWhereRaw("JSON_CONTAINS(advance_jadwals.client_id, ?)", ['"' . $clientId . '"']);
             });
         }
 
-        // ──────────────────────────────────────────────────────────────
-        // 1. Department Logic: user_dept_id pe filter
-        // ──────────────────────────────────────────────────────────────
+        // Department filter
         if ($departmentId) {
-            // Dept select kiya → sirf match wale
             $query->where(function ($q) use ($departmentId) {
                 $q->where('advance_jadwals.user_dept_id', $departmentId)
-                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.user_dept_id, ?)", ['"' . $departmentId . '"']);
+                ->orWhereRaw("JSON_CONTAINS(advance_jadwals.user_dept_id, ?)", ['"' . $departmentId . '"']);
             });
         } else {
-            // Dept null → sirf general (user_dept_id null)
             $query->whereNull('advance_jadwals.user_dept_id');
         }
 
-        // ──────────────────────────────────────────────────────────────
-        // 2. Hierarchy Logic: hierarchy_details match + general allow jab null
-        // ──────────────────────────────────────────────────────────────
+        // Hierarchy filter
         if ($lastHierarchyId) {
-            // Hierarchy select kiya → hierarchy_details match ya task_selected_hd_id match
             $query->where(function ($q) use ($lastHierarchyId) {
                 $q->where('advance_jadwals.hierarchy_details', $lastHierarchyId)
-                    ->orWhere('advance_jadwals.task_selected_hd_id', $lastHierarchyId);
+                ->orWhere('advance_jadwals.task_selected_hd_id', $lastHierarchyId)
+                ->orWhereNull('advance_jadwals.task_selected_hd_id'); // allow general task
             });
         } else {
-            // Hierarchy null → general allow (hierarchy_details null)
             $query->whereNull('advance_jadwals.hierarchy_details');
         }
 
-        // ──────────────────────────────────────────────────────────────
-        // 3. Specific Task Logic: task_selected_hd_id + task_dept_id exact match
-        //    Yeh alag se add – sirf jab dono mojood hon
-        // ──────────────────────────────────────────────────────────────
-        $query->where(function ($q) use ($lastHierarchyId, $departmentId) {
-            $q->where(function ($sub) use ($lastHierarchyId, $departmentId) {
-                // Agar dono task fields mojood hon → exact match chahiye
-                $sub->whereNotNull('advance_jadwals.task_selected_hd_id')
-                    ->whereNotNull('advance_jadwals.task_dept_id')
-                    ->where('advance_jadwals.task_selected_hd_id', $lastHierarchyId)
-                    ->where(function ($deep) use ($departmentId) {
-                        $deep->where('advance_jadwals.task_dept_id', $departmentId)
-                            ->orWhereRaw("JSON_CONTAINS(advance_jadwals.task_dept_id, ?)", ['"' . $departmentId . '"']);
-                    });
-            })
-                // Agar dono null hon → allow (lekin role 44 exclude neeche)
-                ->orWhere(function ($sub) {
-                    $sub->whereNull('advance_jadwals.task_selected_hd_id')
-                        ->whereNull('advance_jadwals.task_dept_id');
-                });
-        });
-
-        // ──────────────────────────────────────────────────────────────
-        // 4. Exclude role_id 44 ka general task (dono task fields null)
-        // ──────────────────────────────────────────────────────────────
+        // Exclude role 44 general tasks
         $query->whereNot(function ($q) {
             $q->where('advance_jadwals.role_id', 44)
-                ->whereNull('advance_jadwals.task_selected_hd_id')
-                ->whereNull('advance_jadwals.task_dept_id');
+            ->whereNull('advance_jadwals.task_selected_hd_id')
+            ->whereNull('advance_jadwals.task_dept_id');
         });
 
         $results = $query->get();
+        
+        // Enrich results with hierarchy details and department names
+        $enrichedResults = $this->enrichReportData($results);
+
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $results->groupBy('date');
 
@@ -557,89 +516,68 @@ class JadwalReportController extends Controller
             ->select(
                 'advance_jadwals.*',
                 DB::raw('COALESCE(madani_mashwaras.subject, advance_jadwals.work) as work'),
-                'jadwal_tasks.reply_option'
+                'jadwal_tasks.reply_option',
+                'jadwal_tasks.pms_country_id',
+                'jadwal_tasks.client_id',
+                'jadwal_tasks.level',
+                'jadwal_tasks.meeting_type'
             )
             ->where(function ($q) use ($levelId) {
                 $q->where('advance_jadwals.org_hier_level_id', $levelId)
-                    ->orWhereNull('advance_jadwals.org_hier_level_id');
+                ->orWhereNull('advance_jadwals.org_hier_level_id');
             })
             ->whereYear('advance_jadwals.date', (int) $year)
             ->whereMonth('advance_jadwals.date', (int) $month);
 
-        // Country & Client filters
+        // Country filter
         if ($countryId) {
             $query->where(function ($q) use ($countryId) {
                 $q->where('advance_jadwals.country_id', $countryId)
-                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.country_id, ?)", ['"' . $countryId . '"']);
+                ->orWhereRaw("JSON_CONTAINS(advance_jadwals.country_id, ?)", ['"' . $countryId . '"']);
             });
         }
+
+        // Client filter
         if ($clientId) {
             $query->where(function ($q) use ($clientId) {
                 $q->where('advance_jadwals.client_id', $clientId)
-                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.client_id, ?)", ['"' . $clientId . '"']);
+                ->orWhereRaw("JSON_CONTAINS(advance_jadwals.client_id, ?)", ['"' . $clientId . '"']);
             });
         }
 
-        // ──────────────────────────────────────────────────────────────
-        // 1. Department Logic: user_dept_id pe filter
-        // ──────────────────────────────────────────────────────────────
+        // Department filter
         if ($departmentId) {
-            // Dept select kiya → sirf match wale
             $query->where(function ($q) use ($departmentId) {
                 $q->where('advance_jadwals.user_dept_id', $departmentId)
-                    ->orWhereRaw("JSON_CONTAINS(advance_jadwals.user_dept_id, ?)", ['"' . $departmentId . '"']);
+                ->orWhereRaw("JSON_CONTAINS(advance_jadwals.user_dept_id, ?)", ['"' . $departmentId . '"']);
             });
         } else {
-            // Dept null → sirf general (user_dept_id null)
             $query->whereNull('advance_jadwals.user_dept_id');
         }
 
-        // ──────────────────────────────────────────────────────────────
-        // 2. Hierarchy Logic: hierarchy_details match + general allow jab null
-        // ──────────────────────────────────────────────────────────────
+        // Hierarchy filter
         if ($lastHierarchyId) {
-            // Hierarchy select kiya → hierarchy_details match ya task_selected_hd_id match
             $query->where(function ($q) use ($lastHierarchyId) {
                 $q->where('advance_jadwals.hierarchy_details', $lastHierarchyId)
-                    ->orWhere('advance_jadwals.task_selected_hd_id', $lastHierarchyId);
+                ->orWhere('advance_jadwals.task_selected_hd_id', $lastHierarchyId)
+                ->orWhereNull('advance_jadwals.task_selected_hd_id'); // allow general task
             });
         } else {
-            // Hierarchy null → general allow (hierarchy_details null)
             $query->whereNull('advance_jadwals.hierarchy_details');
         }
 
-        // ──────────────────────────────────────────────────────────────
-        // 3. Specific Task Logic: task_selected_hd_id + task_dept_id exact match
-        //    Yeh alag se add – sirf jab dono mojood hon
-        // ──────────────────────────────────────────────────────────────
-        $query->where(function ($q) use ($lastHierarchyId, $departmentId) {
-            $q->where(function ($sub) use ($lastHierarchyId, $departmentId) {
-                // Agar dono task fields mojood hon → exact match chahiye
-                $sub->whereNotNull('advance_jadwals.task_selected_hd_id')
-                    ->whereNotNull('advance_jadwals.task_dept_id')
-                    ->where('advance_jadwals.task_selected_hd_id', $lastHierarchyId)
-                    ->where(function ($deep) use ($departmentId) {
-                        $deep->where('advance_jadwals.task_dept_id', $departmentId)
-                            ->orWhereRaw("JSON_CONTAINS(advance_jadwals.task_dept_id, ?)", ['"' . $departmentId . '"']);
-                    });
-            })
-                // Agar dono null hon → allow (lekin role 44 exclude neeche)
-                ->orWhere(function ($sub) {
-                    $sub->whereNull('advance_jadwals.task_selected_hd_id')
-                        ->whereNull('advance_jadwals.task_dept_id');
-                });
-        });
-
-        // ──────────────────────────────────────────────────────────────
-        // 4. Exclude role_id 44 ka general task (dono task fields null)
-        // ──────────────────────────────────────────────────────────────
+        // Exclude role 44 general tasks
         $query->whereNot(function ($q) {
             $q->where('advance_jadwals.role_id', 44)
-                ->whereNull('advance_jadwals.task_selected_hd_id')
-                ->whereNull('advance_jadwals.task_dept_id');
+            ->whereNull('advance_jadwals.task_selected_hd_id')
+            ->whereNull('advance_jadwals.task_dept_id');
         });
 
         $results = $query->get();
+        
+        // Enrich results with hierarchy details and department names
+        $enrichedResults = $this->enrichReportData($results);
+
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $results->groupBy('date');
 
@@ -684,6 +622,54 @@ class JadwalReportController extends Controller
         return Excel::download(new JadwalReportExport($data), $fileName);
     }
 
+    /**
+     * Enrich report data with hierarchy details and department names
+     */
+    private function enrichReportData($results)
+    {
+        $hierarchyCache = [];
+        $departmentCache = [];
+        
+        return collect($results)->map(function ($item) use (&$hierarchyCache, &$departmentCache) {
+
+            // ───────────── Hierarchy Detail ─────────────
+            if (!empty($item->task_selected_hd_id) && !empty($item->pms_country_id) && !empty($item->level) && ($item->meeting_type ?? 0) == 1) {
+                $cacheKey = "{$item->pms_country_id}_{$item->level}_{$item->client_id}";
+
+                if (!isset($hierarchyCache[$cacheKey])) {
+                    $resp = $this->kpisApiService->getOrgHierDetail([
+                        'hl_id' => $item->level,
+                        'client_id' => $item->client_id,
+                        'countryId' => $item->pms_country_id
+                    ]);
+                    $hierarchyCache[$cacheKey] = $resp['status'] === 'success' ? $resp['data']['orgHierarchyDetails'] ?? [] : [];
+                }
+
+                $item->hierarchy_detail_name = collect($hierarchyCache[$cacheKey])
+                    ->firstWhere('id', $item->task_selected_hd_id)['h_detail'] ?? null;
+            } else {
+                $item->hierarchy_detail_name = null;
+            }
+
+            // ───────────── Department Name ─────────────
+            if (!empty($item->task_dept_id) && !empty($item->client_id) && ($item->meeting_type ?? 0) == 1) {
+                if (!isset($departmentCache[$item->client_id])) {
+                    $resp = $this->kpisApiService->getClientDepartments($item->client_id);
+                    $departmentCache[$item->client_id] = $resp['status'] === 'success' ? $resp['data']['data']['clientDepartments'] ?? [] : [];
+                }
+
+                $item->department_name = collect($departmentCache[$item->client_id])
+                    ->first(function ($dept) use ($item) {
+                        return isset($dept['department']['id']) && $dept['department']['id'] == $item->task_dept_id;
+                    })['department']['dept_name'] ?? null;
+            } else {
+                $item->department_name = null;
+            }
+
+            return $item;
+        });
+    }
+    
     public function monthlySummaryReport()
     {
         try {
