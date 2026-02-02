@@ -194,6 +194,8 @@ class ShuraReportController extends Controller
             ->get();
 
         $enrichedResults = $this->enrichReportData($records);
+        dd($enrichedResults);
+
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $enrichedResults->groupBy('date');
 
@@ -232,7 +234,11 @@ class ShuraReportController extends Controller
             ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
             ->select(
                 'advance_jadwals.*',
-                'jadwal_tasks.reply_option'
+                'jadwal_tasks.reply_option',
+                'jadwal_tasks.pms_country_id',
+                'jadwal_tasks.client_id',
+                'jadwal_tasks.level',
+                'jadwal_tasks.meeting_type'
             )
             ->where('advance_jadwals.user_id', $user_id)
             ->where('advance_jadwals.role_id', $role_id)
@@ -312,7 +318,11 @@ class ShuraReportController extends Controller
             ->leftJoin('jadwal_tasks', 'advance_jadwals.task_id', '=', 'jadwal_tasks.id')
             ->select(
                 'advance_jadwals.*',
-                'jadwal_tasks.reply_option'
+                'jadwal_tasks.reply_option',
+                'jadwal_tasks.pms_country_id',
+                'jadwal_tasks.client_id',
+                'jadwal_tasks.level',
+                'jadwal_tasks.meeting_type'
             )
             ->where('advance_jadwals.user_id', $user_id)
             ->where('advance_jadwals.role_id', $role_id)
