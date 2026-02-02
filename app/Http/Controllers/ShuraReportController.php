@@ -269,7 +269,7 @@ class ShuraReportController extends Controller
         ))->render();
 
         // Generate PDF using mPDF with proper Urdu font support
-        $mpdf = new \Mpdf\Mpdf([
+         $mpdf = new \Mpdf\Mpdf([
             'mode' => 'utf-8',
             'format' => 'A4-L',
             'margin_left' => 5,
