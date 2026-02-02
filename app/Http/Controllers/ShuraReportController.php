@@ -194,8 +194,6 @@ class ShuraReportController extends Controller
             ->get();
 
         $enrichedResults = $this->enrichReportData($records);
-        dd($enrichedResults);
-
         $dates = $this->generateMonthDates($year, $month);
         $groupedResults = $enrichedResults->groupBy('date');
 
