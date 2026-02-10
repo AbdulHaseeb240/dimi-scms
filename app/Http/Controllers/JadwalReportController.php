@@ -718,6 +718,29 @@ class JadwalReportController extends Controller
         $hierarchyIds = $request->hierarchy_levels;
         $lastHierarchyId = !empty($hierarchyIds) ? end($hierarchyIds) : null;
         $department_id = $request->department_id;
+        $effectiveSubmissionIds = DB::table('jadwal_submission_numbers as jsn')
+        ->whereIn('jsn.jadwal_type', [1, 2])
+        ->where('jsn.pms_country_id', $countryId)
+        ->where('jsn.client_id', $clientId)
+        ->where('jsn.role_selection', $role_selection)
+        ->where('jsn.level', $levelId)
+        ->when($department_id, fn($q) => $q->where('jsn.department_id', $department_id))
+        // important (continuity logic)
+        ->where(function ($q) use ($year, $month) {
+            $q->where('jsn.year', '<', $year)
+            ->orWhere(function ($q2) use ($year, $month) {
+                $q2->where('jsn.year', '=', $year)
+                ->where('jsn.month', '<=', $month);
+            });
+        })
+        // latest first
+        ->orderByDesc('jsn.year')
+        ->orderByDesc('jsn.month')
+        ->orderByDesc('jsn.created_at')
+        ->get()
+        ->groupBy('jadwal_type')
+        ->map(fn($g) => $g->first()->id)
+        ->values();
         $report_submision_data = DB::table('jadwal_submission_numbers as jsn')
             ->leftJoin('jadwal_submission_number_points as jsnp', function ($join) {
                 $join->on('jsnp.submission_id', '=', 'jsn.id')
@@ -738,8 +761,7 @@ class JadwalReportController extends Controller
                             ->orWhereNull('jsd.month');
                     });
             })
-            ->whereIn('jsn.jadwal_type', [1, 2])
-            ->where('jsn.is_latest', 1)
+            ->whereIn('jsn.id', $effectiveSubmissionIds)
             ->where('jsn.pms_country_id', $countryId)
             ->where('jsn.client_id', $clientId)
             ->where('jsn.role_selection', $role_selection)
