@@ -257,9 +257,9 @@
                                                         <h6 class="text-info-dark txt-ellipsis-1 mb-0">{{ $task['mashwara_subject'] ?? 'Mashwara Task' }}</h6>
                                                         <div class="d-flex align-items-center gap-2">
                                                             <div>
-                                                                @if($task['event_attendance_status'] === '1')
+                                                                @if(($task['event_attendance_status'] ?? '') === '1')
                                                                     <span class="badge bg-success">Attended</span>
-                                                                @elseif($task['event_attendance_status'] === '0')
+                                                                @elseif(($task['event_attendance_status'] ?? '') === '0')
                                                                     <span class="badge bg-danger">Not Attended</span>
                                                                 @else
                                                                     <span class="badge bg-warning">Pending</span>

@@ -21,9 +21,6 @@
                         <select class="form-control" name="work[{{ $dateString }}][{{ $index }}]">
                             <option value="" disabled {{ empty($entry['work']) ? 'selected' : '' }}>Select the work</option>
                             @foreach ($workTypes as $workType)
-                                @php
-                                    $isUsedInMonth = !empty($usedWorkTypes) && in_array($workType['heading'], $usedWorkTypes);
-                                @endphp
                                 <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}" 
                                 data-client-id="{{ $workType['client_id'] }}"
                                 data-country-id="{{ $workType['pms_country_id'] }}"
@@ -35,11 +32,6 @@
                                 {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
                                     {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                 </option>
-                                <style>
-                                    option[value="{{ $workType['heading'] }}"] {
-                                        background-color: {{ $isUsedInMonth ? '#ffffff' : '#8C76F0' }};
-                                    }
-                                </style>
                             @endforeach
                         </select>
                         <input type="hidden" name="task_id[{{ $dateString }}][{{ $index }}]" value="{{ $entry['task_id'] ?? '' }}"> <!-- Add this -->

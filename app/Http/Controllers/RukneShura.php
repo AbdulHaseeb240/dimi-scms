@@ -351,10 +351,8 @@ class RukneShura extends Controller
     $dates = Helper::getDatesInMonth($month);
     $savedEntries = $this->getSavedEntries($user_id, $org_hier_level_id, $month);
 
-    // Extract used work types
-    $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
     // $madaniMashwaraEntries = $this->getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails, $user_type);
-    return view('advance-jadwal-shura.create', compact('workTypes', 'dates', 'savedEntries', 'usedWorkTypes'));
+    return view('advance-jadwal-shura.create', compact('workTypes', 'dates', 'savedEntries'));
   }
   public function getDates(Request $request)
   {
@@ -380,8 +378,6 @@ class RukneShura extends Controller
     $dates = Helper::getDatesInMonth($selectedMonth);
     $savedEntries = $this->getSavedEntries($user_id, $org_hier_level_id, $selectedMonth);
 
-    // Extract used work types
-    $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
     // $madaniEntries = $this->getMadaniMashwaraEntries(
     //     $user_id,
     //     $org_hier_level_id,
@@ -393,7 +389,6 @@ class RukneShura extends Controller
       'workTypes'    => $workTypes,
       'dates'        => $dates,
       'savedEntries' => $savedEntries,
-      'usedWorkTypes' => $usedWorkTypes,
       // 'madaniEntries' => $madaniEntries
     ];
     return response()->json(data: [
@@ -583,18 +578,7 @@ class RukneShura extends Controller
       })
       ->toArray();
   }
-  private function extractUsedWorkTypes($savedEntries)
-  {
-    $usedWorkTypes = [];
-    foreach ($savedEntries as $dateEntries) {
-      foreach ($dateEntries as $entry) {
-        if (!empty($entry['work'])) {
-          $usedWorkTypes[] = $entry['work'];
-        }
-      }
-    }
-    return array_unique($usedWorkTypes);
-  }
+
   public function storeAdvanceJadwal(Request $request)
   {
     $userRoleLevels = session('user_role_levels');
@@ -928,9 +912,7 @@ class RukneShura extends Controller
 
     $dates = [];
 
-    $usedWorkTypes = [];
-
-    return view('advance-jadwal-shura.practical-jadwal', compact('dates',  'workTypes', 'usedWorkTypes'));
+    return view('advance-jadwal-shura.practical-jadwal', compact('dates',  'workTypes'));
   }
   public function getTasksByDate(Request $request)
   {
