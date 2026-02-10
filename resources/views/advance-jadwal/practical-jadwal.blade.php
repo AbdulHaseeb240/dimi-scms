@@ -5,67 +5,19 @@
 
 @section('css')
     <style>
-        .calendar-button-row {
+       #prev-date-top,
+        #next-date-top {
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
             display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: space-between;
             align-items: center;
-        }
-
-        .calendar-button-row .btn {
-            height: 40px;
-            min-width: 120px;
-            font-size: 14px;
-            padding: 0 16px;
-            border-radius: 22px;
-            display: flex;
             justify-content: center;
-            align-items: center;
-            text-align: center;
-            gap: 8px;
-        }
-
-        .calendar-button-row .btn svg {
-            flex-shrink: 0;
-        }
-
-        /* Desktop and Tablet (min-width: 769px) */
-        @media (min-width: 769px) {
-            .calendar-button-row {
-                flex-wrap: nowrap;
-            }
-
-            .calendar-button-row .col-md-4 {
-                flex: 1;
-                display: flex;
-                justify-content: center;
-            }
-
-            .calendar-button-row .btn {
-                width: 100%;
-                max-width: 200px;
-            }
-        }
-
-        /* Mobile (max-width: 768px) */
-        @media (max-width: 768px) {
-            .calendar-button-row {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .calendar-button-row .col-md-4 {
-                width: 100%;
-                margin-bottom: 10px;
-            }
-
-            .calendar-button-row .btn {
-                width: 100%;
-                max-width: 100%;
-                font-size: 13px;
-                padding: 0 12px;
-            }
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
         }
         .tasks-table {
             margin-top: 20px;
@@ -86,44 +38,39 @@
             .tasks-table th:nth-child(1),
             .tasks-table td:nth-child(1) {
                 /* Work */
-                width: 20%;
+                width: 25%;
             }
 
             .tasks-table th:nth-child(2),
             .tasks-table td:nth-child(2) {
                 /* Place */
-                width: 17%;
+                width: 12%;
             }
 
             .tasks-table th:nth-child(3),
             .tasks-table td:nth-child(3) {
-                /* Department Name*/
+                /* Start Time */
                 width: 12%;
             }
 
             .tasks-table th:nth-child(4),
             .tasks-table td:nth-child(4) {
-                /* Start Time */
+                /* End Time */
                 width: 12%;
             }
 
             .tasks-table th:nth-child(5),
             .tasks-table td:nth-child(5) {
-                /* End time */
-                width: 12%;
+                /* More Info */
+                width: 20%;
             }
 
             .tasks-table th:nth-child(6),
             .tasks-table td:nth-child(6) {
-                /* more info */
-                width: 16%;
-            }
-            
-            .tasks-table th:nth-child(7),
-            .tasks-table td:nth-child(7) {
                 /* Reply */
-                width: 11%;
+                width: 19%;
             }
+
             /* Modal aur button styling */
             .modal .form-control {
                 margin-bottom: 10px;
@@ -418,8 +365,16 @@
                         <div class="row calendar-button-row align-items-center mb-4 text-center text-md-start">
                             <!-- Selected Date -->
                             <div class="col-md-4 col-12 mb-3 mb-md-0 d-flex justify-content-md-start justify-content-center">
-                                <div id="selected-date" class="btn btn-outline-primary b-r-22 fw-bolder px-4">
-                                    {{ now()->format('Y-m-d') }}
+                                <div class="d-flex align-items-center gap-2">
+                                    <button id="prev-date-top" class="btn btn-outline-primary b-r-22 fw-bolder px-3 d-flex align-items-center justify-content-center" type="button" title="Previous Date" aria-label="Previous Date">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <div id="selected-date" class="btn btn-outline-primary b-r-22 fw-bolder px-4">
+                                        {{ now()->format('Y-m-d') }}
+                                    </div>
+                                    <button id="next-date-top" class="btn btn-outline-primary b-r-22 fw-bolder px-3 d-flex align-items-center justify-content-center" type="button" title="Next Date" aria-label="Next Date">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
                                 </div>
                             </div>
 
@@ -461,13 +416,12 @@
                             data-submit-url="{{ route('jadwal.submit-practical-jadwal') }}"
                            data-event-attendance-url = "{{ route('event-attendance.practicalJadwal') }}"
                             data-csrf-token="{{ csrf_token() }}">
-                            <table class="table table-bordered table-hover align-middle mb-0 mt-2"
-                                style="background-color: #F3F3F3;">
+
+                            <table class="table table-bordered table-hover align-middle mb-0 mt-2">
                                 <thead>
                                     <tr>
                                         <th>Work</th>
                                         <th>Place</th>
-                                        <th>Department</th>
                                         <th>Start Time</th>
                                         <th>End Time</th>
                                         <th>More Info</th>
@@ -500,35 +454,19 @@
                                                     <option value="">Select Work</option>
                                                     @foreach ($workTypes as $work)
                                                         <option value="{{ $work['heading'] }}"
-                                                            data-task-id="{{ $work['id'] }}"
-                                                            data-client-id="{{ $work['client_id'] }}"
-                                                            data-country-id="{{ $work['pms_country_id'] }}"
-                                                            data-dept-id="{{ $work['department_id'] }}"
-                                                            data-meeting-type="{{ $work['meeting_type'] }}"
-                                                            data-level-task="{{ $work['level_task'] }}"
-                                                            data-level-id="{{ $work['level'] }}"
-                                                            data-task-selected-hl-id="{{ $work['task_selected_hd_id'] ?? '' }}">
-                                                            {{ $work['heading'] }}(Target:{{ $work['target'] }})
+                                                            data-task-id="{{ $work['id'] }}">{{ $work['heading'] }}
+                                                            (Target:{{ $work['target'] }})
                                                         </option>
                                                     @endforeach
                                                 </select>
                                                 <input type="hidden" name="task_id" id="task_id">
-                                                <input type="hidden" name="task_dept_id" id="task_dept_id">
                                                 <div class="error-message" id="work-error">Please select a work</div>
                                             </div>
                                             <div class="mb-3">
                                                 <label for="place" class="form-label">Place:</label>
-                                                <input type="text" id="place" name="place" class="form-control">
+                                                <input type="text" id="place" name="place" class="form-control"
+                                                    required>
                                                 <div class="error-message" id="place-error">Please enter a place</div>
-                                            </div>
-                                            <div class="mb-3" id="hierarchy-container" style="display: none;">
-                                                <label for="hierarchy" class="form-label">Hierarchy:</label>
-                                                <select id="hd_id" name="hd_id" class="form-select"></select>
-                                            </div>
-                                            
-                                            <div class="mb-3" id="department-container" style="display: none;">
-                                                <label for="department" class="form-label">Department:</label>
-                                                <input type="text" id="department" name="department" class="form-control" readonly>
                                             </div>
                                             <div class="mb-3">
                                                 <label for="more_details" class="form-label">More Details:</label>
@@ -551,17 +489,13 @@
                         </div>
                     </div>
     </main>
-    @php
-    $lastOrgHierId = collect(session('user_role_levels.hierarchy_details'))->last()['org_hier_id'] ?? null;
-    $role_selection = session('user_role_levels.user_type');
-    @endphp
+    @php $lastOrgHierId = collect(session('user_role_levels.hierarchy_details'))->last()['org_hier_id'] ?? null @endphp
 @endsection
 
 @section('script')
     <script>
         window.workTypes = @json($workTypes);
         window.lastOrgHierId = @json($lastOrgHierId);
-        window.role_selection = @json($role_selection);
     </script>
     <script src="{{ asset('js/practical-jadwal/practical-jadwal.js') }}"></script>
 @endsection
