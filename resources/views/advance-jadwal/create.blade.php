@@ -214,6 +214,28 @@
             right: 10px;
         }
     }
+
+    /* Highlight selected options in dropdown */
+    select option[data-selected="true"] {
+        background-color: #d4edda !important;
+        color: #155724;
+        font-weight: bold;
+    }
+    
+    select option[data-selected="true"]:hover {
+        background-color: #c3e6cb !important;
+    }
+    
+    /* Highlight currently selected option distinctly */
+    select option[data-selected-current="true"] {
+        background-color: #4CAF50 !important;
+        color: white;
+        font-weight: bold;
+    }
+    
+    select option[data-selected-current="true"]:hover {
+        background-color: #45a049 !important;
+    }
 </style>
 @endsection
 
@@ -297,9 +319,6 @@
                                             <option value="" disabled {{ empty($entry['work']) ? 'selected' : '' }}>
                                                 Select the work</option>
                                             @foreach ($workTypes as $workType)
-                                            @php
-                                            $isUsedInMonth = !empty($usedWorkTypes) && in_array($workType['heading'], $usedWorkTypes);
-                                            @endphp
                                             <option value="{{ $workType['heading'] }}" data-id="{{ $workType['id'] }}"
                                                 data-client-id="{{ $workType['client_id'] }}"
                                                 data-country-id="{{ $workType['pms_country_id'] }}"
@@ -308,20 +327,9 @@
                                                 data-level-task="{{ $workType['level_task'] }}"
                                                 data-level-id="{{ $workType['level'] }}"
                                                 data-task-selected-hl-id="{{ $workType['task_selected_hd_id'] ?? '' }}"
-                                                {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected' : '' }}>
+                                                {{ isset($entry['work']) && $entry['work'] == $workType['heading'] ? 'selected data-selected="true"' : '' }}>
                                                 {{ ucfirst($workType['heading']) }} (Target: {{ $workType['target'] }})
                                             </option>
-                                            <style>
-                                                option[value="{{ $workType['heading'] }}"] {
-                                                    background-color: {
-                                                            {
-                                                            $isUsedInMonth ? '#ffffff': '#8C76F0'
-                                                        }
-                                                    }
-
-                                                    ;
-                                                }
-                                            </style>
                                             @endforeach
                                         </select>
                                         <input type="hidden" name="task_id[{{ $dateString }}][{{ $index }}]"
@@ -570,6 +578,40 @@
     window.BulkJadwalEntry = '{{ route("bulk-advance.jadwal.entry") }}';
     window.csrfToken = '{{ csrf_token() }}';
     window.workTypes = @json($workTypes);
+
+    const workSelects = () =>
+    document.querySelectorAll('select[name^="work["]');
+
+    const getSelectedValues = () =>
+        [...workSelects()]
+            .map(s => s.value)
+            .filter(Boolean);
+
+    const highlightOptions = () => {
+        const selectedValues = new Set(getSelectedValues());
+
+        workSelects().forEach(select => {
+            [...select.options].forEach(opt => {
+                opt.dataset.selected = selectedValues.has(opt.value) ? 'true' : '';
+                opt.dataset.selectedCurrent =
+                    opt.value === select.value ? 'true' : '';
+            });
+        });
+    };
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', highlightOptions);
+
+    // On change
+    document.addEventListener('change', e => {
+        if (e.target.matches('select[name^="work["]')) {
+            highlightOptions();
+        }
+    });
+
+    // Observe dynamically added selects
+    new MutationObserver(highlightOptions)
+        .observe(document.body, { childList: true, subtree: true });
 </script>
 @if (!empty($error))
 <script>
