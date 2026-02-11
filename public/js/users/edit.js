@@ -793,18 +793,20 @@ $('#add_rukne_shura').on('click', function () {
 });
 
 function addRukneShuraPermissionSet(index) {
+    console.log(RUKNE_SHURA, NIGRAN_RUKNE_SHURA, OVERSEAS);
 
     let rolesOptions = window.AppRoles
         ? Object.entries(window.AppRoles)
             .filter(([key, _]) =>
                 key === String(RUKNE_SHURA) ||
                 key === String(NIGRAN_RUKNE_SHURA) ||
-                key === String(OVERSEAS) ||
-                key === String(SUPERADMIN)
+                key === String(OVERSEAS)
             )
             .map(([key, val]) => `<option value="${key}">${val}</option>`)
             .join('')
         : '';
+
+    console.log(window.AppRoles);
 
     let selectionsOptions = window.AppSelections ? Object.entries(window.AppSelections).map(([key, selection]) =>
         `<option value="${key}">${selection}</option>`
