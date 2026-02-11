@@ -356,7 +356,6 @@ class JDController extends Controller
           'dates' => [],
           'bulk' => 0,
           'savedEntries' => [],
-          'usedWorkTypes' => [],
         ])->with('error', 'You don’t have permission to fill this!');
       }
     }
@@ -372,11 +371,9 @@ class JDController extends Controller
     $dates = Helper::getDatesInMonth($month);
     $savedEntries = $this->getSavedEntries($user_id, $role_id, $org_hier_level_id, $month, $hierarchyDetails, $user_dept_id);
 
-    // Extract used work types
-    $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
     $madaniMashwaraEntries = $this->getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails, $user_type);
     $selectedHierarchyEntries = $this->getSelectedHierarchyEntries($user_id, $role_id, $country_id, $client_id, $org_hier_level_id, $user_dept_id, $hierarchyDetails, $month);
-    return view('advance-jadwal.create', compact('workTypes', 'dates', 'savedEntries', 'usedWorkTypes', 'madaniMashwaraEntries', 'selectedHierarchyEntries'));
+    return view('advance-jadwal.create', compact('workTypes', 'dates', 'savedEntries', 'madaniMashwaraEntries', 'selectedHierarchyEntries'));
   }
 
 
@@ -409,8 +406,6 @@ class JDController extends Controller
     $dates = Helper::getDatesInMonth($selectedMonth);
     $savedEntries = $this->getSavedEntries($user_id, $role_id, $org_hier_level_id, $selectedMonth, $hierarchyDetails, $user_dept_id);
 
-    // Extract used work types
-    $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
     $selectedHierarchyEntries = $this->getSelectedHierarchyEntries($user_id, $role_id, $country_id, $client_id, $org_hier_level_id, $user_dept_id, $hierarchyDetails, $selectedMonth);
     $madaniEntries = $this->getMadaniMashwaraEntries(
       $user_id,
@@ -424,7 +419,6 @@ class JDController extends Controller
       'workTypes'    => $workTypes,
       'dates'        => $dates,
       'savedEntries' => $savedEntries,
-      'usedWorkTypes' => $usedWorkTypes,
       'madaniEntries' => $madaniEntries,
       'selectedHierarchyEntries' => $selectedHierarchyEntries,
     ];
@@ -692,19 +686,6 @@ class JDController extends Controller
       ->toArray();
   }
 
-
-  private function extractUsedWorkTypes($savedEntries)
-  {
-    $usedWorkTypes = [];
-    foreach ($savedEntries as $dateEntries) {
-      foreach ($dateEntries as $entry) {
-        if (!empty($entry['work'])) {
-          $usedWorkTypes[] = $entry['work'];
-        }
-      }
-    }
-    return array_unique($usedWorkTypes);
-  }
   private function getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails, $user_type)
   {
     if (!$user_id) return [];
@@ -1296,9 +1277,7 @@ class JDController extends Controller
 
     $dates = [];
 
-    $usedWorkTypes = [];
-
-    return view('advance-jadwal.practical-jadwal', compact('dates',  'workTypes', 'usedWorkTypes'));
+    return view('advance-jadwal.practical-jadwal', compact('dates',  'workTypes'));
   }
   public function getTasksByDate(Request $request)
   {
@@ -2106,7 +2085,6 @@ class JDController extends Controller
           'workTypes' => [],
           'dates' => [],
           'savedEntries' => [],
-          'usedWorkTypes' => [],
         ])->with('error', 'You don’t have permission to fill this!');
       }
     }
@@ -2118,8 +2096,6 @@ class JDController extends Controller
     $dates = Helper::getDatesInMonth($month);
     $savedEntries = $this->getSavedEntries($user_id, $role_id, $org_hier_level_id, $month, $hierarchyDetails, $user_dept_id);
 
-    // Extract used work types
-    $usedWorkTypes = $this->extractUsedWorkTypes($savedEntries);
     $madaniMashwaraEntries = $this->getMadaniMashwaraEntries($user_id, $org_hier_level_id, $month, $hierarchyDetails, $user_type);
     $selectedHierarchyEntries = $this->getSelectedHierarchyEntries($user_id, $role_id, $country_id, $client_id, $org_hier_level_id, $user_dept_id, $hierarchyDetails, $month);
     return view(
@@ -2127,7 +2103,6 @@ class JDController extends Controller
       compact(
         'dates',
         'savedEntries',
-        'usedWorkTypes',
         'madaniMashwaraEntries',
         'selectedHierarchyEntries'
       )
